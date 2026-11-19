@@ -325,6 +325,12 @@
     if (document.body.classList.contains("ov")) flyTo(camOverview(), 0); else flyTo(camFor(idx), 0);
   });
 
+  // Draw every JS-rendered slide once, so figures are already there when the
+  // camera flies past them or the overview shows all slides at once.
+  if (D.hooks) {
+    S.forEach(function (s, i) { if (D.hooks[s.id] && D.hooks[s.id].enter) hooks(i, "enter"); });
+  }
+
   var start = Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1);
   cam = camFor(start);
   apply();
