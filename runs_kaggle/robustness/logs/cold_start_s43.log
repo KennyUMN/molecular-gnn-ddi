@@ -1,0 +1,92 @@
+[10:00:33] device=cuda gpus=1 torch=2.10.0+cu128
+[10:00:33]   cuda:0 Tesla T4
+[10:00:34] dataset data/tdc_drugbank_ddi.csv: (382804, 7) labels={1: 191402, 0: 191402}
+[10:00:38] SMILES Parse Error: syntax error while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:38] SMILES Parse Error: check for mistakes around position 76:
+[10:00:38] C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C
+[10:00:38] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:38] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:38] SMILES Parse Error: check for mistakes around position 32:
+[10:00:38] C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2
+[10:00:38] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:38] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:38] SMILES Parse Error: check for mistakes around position 49:
+[10:00:38] )\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2
+[10:00:38] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:38] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:38] SMILES Parse Error: check for mistakes around position 66:
+[10:00:38] )=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(
+[10:00:38] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:38] SMILES Parse Error: Failed parsing SMILES 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1' for input: 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1'
+   ↳ 117498 straddling pairs dropped (strict entity-disjoint split; includes unparsable rows, exact count in split_dataset.stats)
+📐 Split regime [cold_start] -> Train 258988 | Val 2607 | Test 3493 | dropped: 117455 straddlers, 2 clinical hold-out rows
+[10:00:40] split[cold_start] train=258988 val=2607 test=3493
+[10:00:42] SMILES Parse Error: syntax error while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:42] SMILES Parse Error: check for mistakes around position 76:
+[10:00:42] C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C
+[10:00:42] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:42] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:42] SMILES Parse Error: check for mistakes around position 32:
+[10:00:42] C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2
+[10:00:42] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:42] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:42] SMILES Parse Error: check for mistakes around position 49:
+[10:00:42] )\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2
+[10:00:42] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:42] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:42] SMILES Parse Error: check for mistakes around position 66:
+[10:00:42] )=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(
+[10:00:42] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:42] SMILES Parse Error: Failed parsing SMILES 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1' for input: 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1'
+[10:00:42] graph cache: 1705 unique drugs in 2.5s
+[10:01:03] params=118021
+[10:02:11] epoch 01 train_loss=0.6137 val_loss=0.6468 val_auroc=0.6575 val_auprc=0.4941 val_f1=0.4141 (64s, lr=1.00e-03)
+[10:02:11]   ↳ new best val AUROC 0.6575 -> runs/cold_start_s43/best_model.pt
+[10:03:16] epoch 02 train_loss=0.5555 val_loss=0.6495 val_auroc=0.6818 val_auprc=0.5326 val_f1=0.5177 (65s, lr=1.00e-03)
+[10:03:16]   ↳ new best val AUROC 0.6818 -> runs/cold_start_s43/best_model.pt
+[10:04:22] epoch 03 train_loss=0.5207 val_loss=0.6602 val_auroc=0.6868 val_auprc=0.5380 val_f1=0.4644 (66s, lr=1.00e-03)
+[10:04:22]   ↳ new best val AUROC 0.6868 -> runs/cold_start_s43/best_model.pt
+[10:05:27] epoch 04 train_loss=0.4941 val_loss=0.6421 val_auroc=0.7084 val_auprc=0.5729 val_f1=0.5250 (66s, lr=1.00e-03)
+[10:05:27]   ↳ new best val AUROC 0.7084 -> runs/cold_start_s43/best_model.pt
+[10:06:33] epoch 05 train_loss=0.4741 val_loss=0.6811 val_auroc=0.7058 val_auprc=0.5690 val_f1=0.5411 (65s, lr=1.00e-03)
+[10:07:38] epoch 06 train_loss=0.4594 val_loss=0.6778 val_auroc=0.7067 val_auprc=0.5736 val_f1=0.5148 (65s, lr=5.00e-04)
+[10:08:44] epoch 07 train_loss=0.4358 val_loss=0.6785 val_auroc=0.7123 val_auprc=0.5902 val_f1=0.5496 (66s, lr=5.00e-04)
+[10:08:44]   ↳ new best val AUROC 0.7123 -> runs/cold_start_s43/best_model.pt
+[10:09:49] epoch 08 train_loss=0.4294 val_loss=0.7057 val_auroc=0.7087 val_auprc=0.5730 val_f1=0.5385 (66s, lr=5.00e-04)
+[10:10:55] epoch 09 train_loss=0.4213 val_loss=0.6933 val_auroc=0.7070 val_auprc=0.5878 val_f1=0.5269 (66s, lr=2.50e-04)
+[10:12:01] epoch 10 train_loss=0.4106 val_loss=0.7112 val_auroc=0.7105 val_auprc=0.5871 val_f1=0.5323 (66s, lr=2.50e-04)
+[10:13:10] epoch 11 train_loss=0.4051 val_loss=0.7333 val_auroc=0.7122 val_auprc=0.5851 val_f1=0.5372 (69s, lr=1.25e-04)
+[10:13:10] early stop at epoch 11 (no val improvement for 4)
+[10:13:11] TEST[cold_start] auroc=0.7561 auprc=0.7468 acc=0.6814 f1=0.6880
+Loaded trained weights from runs/cold_start_s43/best_model.pt
+Exporting model to ONNX: runs/cold_start_s43/molecular_gnn_ddi.onnx...
+[torch.onnx] Obtain model graph for `ONNXExportWrapper([...]` with `torch.export.export(..., strict=False)`...
+[torch.onnx] Obtain model graph for `ONNXExportWrapper([...]` with `torch.export.export(..., strict=False)`... ✅
+[torch.onnx] Run decomposition...
+/usr/lib/python3.12/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+[torch.onnx] Run decomposition... ✅
+[torch.onnx] Translate the graph into ONNX...
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+[torch.onnx] Translate the graph into ONNX... ✅
+/usr/local/lib/python3.12/dist-packages/torch/onnx/_internal/exporter/_onnx_program.py:460: UserWarning: # The axis name: num_atoms_1 will not be used, since it shares the same shape constraints with another axis: num_atoms_1.
+  rename_mapping = _dynamic_shapes.create_rename_mapping(
+/usr/local/lib/python3.12/dist-packages/torch/onnx/_internal/exporter/_onnx_program.py:460: UserWarning: # The axis name: num_atoms_2 will not be used, since it shares the same shape constraints with another axis: num_atoms_2.
+  rename_mapping = _dynamic_shapes.create_rename_mapping(
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+✅ Model successfully exported to ONNX: runs/cold_start_s43/molecular_gnn_ddi.onnx (FP32 size: 822.8 KB)
+   ONNX parity vs PyTorch: max |delta| = 8.94e-08 -> PASS
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+❌ INT8 ONNX export FAILED (removed runs/cold_start_s43/molecular_gnn_ddi_int8.onnx): [ONNXRuntimeError] : 1 : FAIL : Load model from runs/cold_start_s43/molecular_gnn_ddi_int8.onnx failed:Node (node_linear_7_MatMul_quant) Op (MatMulInteger) [ShapeInferenceError] Incompatible dimensions for matrix multiplication
+[10:13:53] attribution drift n=400 mean_rho=0.9824 min_rho=0.6842 mean_J5=0.9053
+[10:13:53] clinical panel: {"Warfarin+Aspirin": {"molecular_probability": 0.9467, "tier2_risk": 0.9648, "tier3_risk": 0.9804, "cyp_motifs_drug1": ["CYP2C9_coumarin"], "cyp_motifs_drug2": ["CYP2C9_benzoic_acid", "CYP2C9_carboxylate"]}, "Simvastatin+Amiodarone": {"molecular_probability": 0.9562, "tier2_risk": 0.9712, "tier3_risk": 0.984, "cyp_motifs_drug1": [], "cyp_motifs_drug2": ["CYP2D6_basic_amine_5_7A", "CYP3A4_benzofuran", "CYP3A4_tertiary_amine"]}}
+[10:13:53] summary written to runs/cold_start_s43/summary.json
+[10:13:53] DONE

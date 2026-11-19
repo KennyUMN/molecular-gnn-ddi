@@ -20,6 +20,10 @@ from src.model import MolecularGNN_DDI
 from src.personalization import PatientRiskAdjustment, is_poor_metabolizer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Checkpoints are gitignored: tests that need the served model skip on a fresh clone.
+from api.app import MODEL_CHECKPOINT
+needs_served_checkpoint = unittest.skipUnless(
+    os.path.exists(MODEL_CHECKPOINT), "trained checkpoint missing (runs_kaggle/random/best_model.pt is gitignored)")
 DATA = os.path.join(ROOT, "data", "sample_ddi.csv")
 CHECKPOINT = os.path.join(ROOT, "models", "best_model.pt")
 
@@ -389,6 +393,44 @@ class TestAuditRegressions(unittest.TestCase):
         x_ba, y_ba = ecfp4_matrix(df_ba)
         self.assertEqual(float(np.abs(x_ab - x_ba).max()), 0.0)
 
+    def test_ecfp4_parses_each_molecule_once_and_keeps_widths_apart(self):
+        """The memo must cut RDKit parses without ever mixing bit widths.
+
+        A multi-seed baseline sweep featurizes the same split once per seed, and
+        380k rows name only ~1.7k molecules, so the parse count is what makes
+        that sweep affordable. A cache keyed on SMILES alone would hand a
+        1024-bit vector to a 512-bit request, so the key includes the generator
+        settings and this pins both halves.
+        """
+        import pandas as pd
+        from rdkit import Chem
+
+        from src import dataset as dataset_module
+
+        df = pd.DataFrame([{"drug1_smiles": SMILES_A, "drug2_smiles": SMILES_B,
+                            "interaction": 1}] * 25)
+        dataset_module._ecfp_memo.clear()
+        calls = []
+        real = Chem.MolFromSmiles
+
+        def counting(smiles, *args, **kwargs):
+            calls.append(smiles)
+            return real(smiles, *args, **kwargs)
+
+        Chem.MolFromSmiles = counting
+        try:
+            ecfp4_matrix(df)
+            first_pass = len(calls)
+            ecfp4_matrix(df)
+            second_pass = len(calls) - first_pass
+            narrow, _ = ecfp4_matrix(df, n_bits=256)
+        finally:
+            Chem.MolFromSmiles = real
+
+        self.assertEqual(first_pass, 2, "25 rows name two molecules")
+        self.assertEqual(second_pass, 0, "a repeat pass must hit the memo")
+        self.assertEqual(narrow.shape[1], 512, "256 bits per drug, pair of two")
+
 
 class TestAPIContract(unittest.TestCase):
     def test_predict_response_keys(self):
@@ -436,6 +478,7 @@ class TestAPIContract(unittest.TestCase):
         self.assertEqual(res["tier_applied"], 1)
         self.assertEqual(res["personalized_risk_score"], res["molecular_ddi_probability"])
 
+    @needs_served_checkpoint
     def test_mechanism_narration_is_not_invented(self):
         """Unlisted pair: no fabricated monitoring advice, honest disclaimer.
         Warfarin+Paracetamol: the real risk is INR elevation/bleeding."""

@@ -3,455 +3,707 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PharmaGNN / DDI Screener</title>
+<meta name="theme-color" content="#FBF8F2">
+<title>Cek Obat Bersamaan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  /* Brutalist: flat fills, 1px ink borders, radius 0, no shadows. One theme (paper). */
+  /* Dibuat untuk pengguna yang jarang memakai HP: huruf besar, tombol besar,
+     satu langkah per kartu, kata-kata sehari-hari. Warna hangat, tanpa biru. */
   :root {
-    --bg: #f4f4ef;
-    --paper: #ffffff;
-    --ink: #111111;
-    --acc: #d52b1e;
-    --ok: #1a7f37;
-    --warn: #e6a700;
-    --mut: #555550;
+    --bg: #FBF8F2;
+    --card: #FFFFFF;
+    --ink: #1E1C19;
+    --ink-2: #4A453E;
+    --muted: #6E665A;
+    --line: #D9D0C2;
+    --terra: #B4532A;
+    --terra-dark: #8F3F1E;
+    --terra-tint: #F7E7DC;
+    --green: #2E6B57;
+    --green-tint: #E4EFE9;
+    --amber: #8A5E08;
+    --amber-tint: #F8EFD9;
+    --red: #9E3324;
+    --red-tint: #F6E1DC;
+    --radius: 14px;
+    --tap: 56px;
+    --font: "Lexend", "Avenir Next", "Segoe UI", Roboto, sans-serif;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 13px;
-    line-height: 1.45;
-    padding: 0;
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font); font-size: 19px; line-height: 1.5;
   }
-  header {
-    background: var(--ink);
-    color: var(--bg);
-    padding: 14px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 8px;
-    border-bottom: 1px solid var(--ink);
-  }
-  header h1 { font-size: 15px; letter-spacing: 0.06em; font-weight: 700; }
-  header .meta { font-size: 11px; color: #bdbdb5; }
-  .strip {
-    border-bottom: 1px solid var(--ink);
-    padding: 6px 20px;
-    font-size: 11px;
-    background: var(--paper);
-    color: var(--mut);
-  }
-  main {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 0;
-    max-width: 1280px;
-  }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
-  #form { border-right: 1px solid var(--ink); padding: 20px; }
-  @media (max-width: 860px) { #form { border-right: none; border-bottom: 1px solid var(--ink); } }
-  #result { padding: 20px; min-height: 400px; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 120px; }
 
-  .field { margin-bottom: 16px; }
-  label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 5px; }
-  select, input[type="text"] {
-    width: 100%;
-    border: 1px solid var(--ink);
-    background: var(--paper);
-    color: var(--ink);
-    padding: 8px;
-    font: inherit;
-    font-size: 12px;
-    outline: none;
-  }
-  select:focus, input[type="text"]:focus { background: #fffbe8; }
-  input[type="text"]::placeholder { color: #99998f; }
-  .hint { font-size: 10px; color: var(--mut); margin-top: 3px; }
+  header.top { padding: 8px 0 18px; }
+  header.top .brand { font-size: 15px; font-weight: 700; color: var(--terra); letter-spacing: 0.02em; }
+  header.top h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 8px; }
+  header.top p { margin: 0; color: var(--ink-2); }
 
-  button {
-    width: 100%;
-    border: 1px solid var(--ink);
-    background: var(--ink);
-    color: var(--bg);
-    padding: 12px;
-    font: inherit;
-    font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
-    text-transform: uppercase;
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 16px 20px; margin: 0 0 16px;
   }
-  button:hover { background: var(--acc); border-color: var(--acc); }
-  button:active { transform: translate(1px, 1px); }
-  button:disabled { background: var(--mut); border-color: var(--mut); cursor: wait; }
+  .step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .step-num {
+    flex: none; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--ink); color: #fff; font-weight: 700; font-size: 20px;
+    display: grid; place-items: center;
+  }
+  .card.done .step-num { background: var(--green); }
+  .step-head h2 { font-size: 22px; margin: 0; line-height: 1.25; }
+  .step-head .opt { display: block; font-size: 16px; font-weight: 400; color: var(--muted); }
+
+  label.big { display: block; font-weight: 700; margin: 0 0 8px; }
+  input[type="text"], input[type="number"] {
+    width: 100%; min-height: var(--tap); font: inherit; font-size: 20px; color: var(--ink);
+    background: #fff; border: 2px solid var(--ink-2); border-radius: 10px; padding: 10px 14px;
+  }
+  input:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--terra); outline-offset: 2px;
+  }
+  input::placeholder { color: #8C8478; }
+
+  .results { list-style: none; margin: 8px 0 0; padding: 0; }
+  .results li + li { margin-top: 8px; }
+  .opt-btn {
+    width: 100%; min-height: var(--tap); text-align: left; font: inherit; font-size: 20px;
+    background: var(--bg); color: var(--ink); border: 2px solid var(--line); border-radius: 10px;
+    padding: 10px 14px; cursor: pointer;
+  }
+  .opt-btn:active { border-color: var(--terra); background: var(--terra-tint); }
+  @media (hover: hover) {
+    .opt-btn:hover { border-color: var(--terra); background: var(--terra-tint); }
+    .chip:hover:not(:disabled) { border-color: var(--terra); }
+    .go:hover:not(:disabled) { background: var(--terra-dark); }
+  }
+  .none { color: var(--ink-2); margin: 10px 0 0; }
+
+  .quick { margin-top: 14px; }
+  .quick p { margin: 0 0 8px; font-size: 16px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 48px; font: inherit; font-size: 18px; color: var(--ink);
+    background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer;
+  }
+  .chip:active { border-color: var(--terra); }
+  .chip:disabled { opacity: 0.4; cursor: default; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* daftar obat yang sudah dipilih */
+  .picked { list-style: none; margin: 0 0 14px; padding: 0; }
+  .picked:empty { display: none; }
+  .picked li {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--green-tint); border: 2px solid var(--green); border-radius: 10px;
+    padding: 8px 8px 8px 14px; margin-bottom: 8px;
+  }
+  .picked .name { font-size: 21px; font-weight: 700; overflow-wrap: anywhere; }
+  .picked .name::before { content: "\2713  "; color: var(--green); }
+  .link-btn {
+    flex: none; min-height: 48px; font: inherit; font-size: 18px; font-weight: 700; color: var(--terra-dark);
+    background: #fff; border: 2px solid var(--terra); border-radius: 10px; padding: 8px 14px; cursor: pointer;
+  }
+  .count { font-size: 16px; color: var(--muted); margin: 0 0 12px; }
+  .full { margin: 0; padding: 12px 14px; background: var(--bg); border-radius: 10px; color: var(--ink-2); }
+
+  details.more { margin-top: 14px; }
+  details.more > summary {
+    min-height: 48px; display: flex; align-items: center; cursor: pointer;
+    color: var(--terra-dark); font-weight: 700; font-size: 17px; list-style: none;
+  }
+  details > summary::-webkit-details-marker { display: none; }
+  details.more > summary::before { content: "+"; width: 28px; font-size: 24px; line-height: 1; }
+  details.more[open] > summary::before { content: "\2212"; }
+  .hint { font-size: 16px; color: var(--muted); margin: 6px 0 0; }
+
+  .q { padding: 12px 0; border-top: 1px solid var(--line); }
+  .q:first-of-type { border-top: none; padding-top: 0; }
+  .q .qt { display: block; font-weight: 700; margin: 0 0 8px; }
+  .yn { display: flex; gap: 8px; }
+  .yn .chip { flex: 1; border-radius: 10px; }
+  .field { margin-top: 12px; }
+
+  .go-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    background: rgba(251, 248, 242, 0.96); border-top: 1px solid var(--line);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .go-bar .inner { max-width: 560px; margin: 0 auto; }
+  .go {
+    width: 100%; min-height: 64px; font: inherit; font-size: 22px; font-weight: 700;
+    color: #fff; background: var(--terra); border: none; border-radius: 12px; cursor: pointer;
+  }
+  .go:disabled { background: #8C8478; color: #fff; cursor: not-allowed; }
 
   .err {
-    border: 1px solid var(--acc);
-    color: var(--acc);
-    padding: 10px;
-    margin-bottom: 16px;
-    display: none;
+    display: none; background: var(--red-tint); color: var(--red); border: 2px solid var(--red);
+    border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; font-weight: 700;
   }
-  .pairline { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
-  .badge {
-    display: inline-block;
-    border: 1px solid var(--ink);
-    padding: 3px 8px;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    margin-left: 8px;
+
+  /* ---------- hasil ---------- */
+  #result { display: none; outline: none; }
+  .verdict { border-radius: var(--radius); padding: 22px 18px; margin-bottom: 16px; border: 3px solid; }
+  .verdict.high { background: var(--red-tint); border-color: var(--red); }
+  .verdict.med  { background: var(--amber-tint); border-color: var(--amber); }
+  .verdict.safe { background: var(--green-tint); border-color: var(--green); }
+  .verdict .pair { font-size: 17px; color: var(--ink-2); margin: 0 0 10px; overflow-wrap: anywhere; }
+  .verdict .icon { width: 56px; height: 56px; display: block; margin-bottom: 8px; }
+  .verdict h2 { font-size: 30px; line-height: 1.15; margin: 0 0 10px; }
+  .verdict.high h2 { color: var(--red); }
+  .verdict.med h2 { color: var(--amber); }
+  .verdict.safe h2 { color: var(--green); }
+  .verdict .advice { font-size: 20px; margin: 0; }
+
+  .meter { margin: 18px 0 4px; }
+  .meter .track { position: relative; height: 16px; border-radius: 8px; display: flex; }
+  .meter .track span { flex: 1; }
+  .meter .z1 { background: #9CC3B3; border-radius: 8px 0 0 8px; } .meter .z2 { background: #E2C27F; }
+  .meter .z3 { background: #D99A8E; border-radius: 0 8px 8px 0; }
+  .meter .pin {
+    position: absolute; top: -6px; width: 8px; height: 28px; margin-left: -4px;
+    background: var(--ink); border: 2px solid #fff; border-radius: 4px;
   }
-  .badge.high { background: var(--acc); color: #fff; border-color: var(--acc); }
-  .badge.med { background: var(--warn); color: var(--ink); border-color: var(--ink); }
-  .badge.safe { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .meter .labels { display: flex; justify-content: space-between; font-size: 15px; color: var(--ink-2); margin-top: 6px; }
+  .score { font-size: 18px; margin: 10px 0 0; }
 
-  .bignum { font-size: 64px; font-weight: 700; line-height: 1; margin: 8px 0 4px; }
-  .bignum.high { color: var(--acc); }
-  .bignum.med { color: var(--warn); }
-  .bignum.safe { color: var(--ok); }
-  .mech { max-width: 65ch; margin: 10px 0 16px; }
+  .note { font-size: 17px; color: var(--ink-2); }
+  .note p { margin: 0 0 8px; }
+  .note p:last-child { margin-bottom: 0; }
+  .why { margin: 0 0 10px; padding-left: 22px; }
+  .why li { margin-bottom: 6px; }
 
-  .metrics {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border: 1px solid var(--ink);
-    margin-bottom: 16px;
+  h3.sec { font-size: 20px; margin: 4px 0 10px; }
+  .prow {
+    background: var(--card); border: 1px solid var(--line); border-left: 8px solid var(--line);
+    border-radius: 12px; margin-bottom: 10px;
   }
-  @media (max-width: 640px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
-  .metric { padding: 8px 10px; border-right: 1px solid var(--ink); }
-  .metric:last-child { border-right: none; }
-  .metric .v { font-size: 15px; font-weight: 700; }
-  .metric .k { font-size: 9px; text-transform: uppercase; color: var(--mut); }
+  .prow.high { border-left-color: var(--red); }
+  .prow.med { border-left-color: var(--amber); }
+  .prow.safe { border-left-color: var(--green); }
+  .prow > summary { cursor: pointer; padding: 12px 14px; list-style: none; min-height: var(--tap); }
+  .prow .names { display: block; font-weight: 700; font-size: 19px; overflow-wrap: anywhere; }
+  .prow .lvl { display: block; font-size: 17px; }
+  .prow.high .lvl { color: var(--red); } .prow.med .lvl { color: var(--amber); } .prow.safe .lvl { color: var(--green); }
+  .prow .open { display: block; font-size: 15px; color: var(--terra-dark); margin-top: 2px; }
+  .prow[open] .open { display: none; }
+  .prow .body { padding: 0 14px 14px; font-size: 16px; border-top: 1px solid var(--line); }
 
-  h2 { font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--ink); padding-bottom: 4px; margin: 18px 0 10px; }
-
-  .mols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-  @media (max-width: 640px) { .mols { grid-template-columns: 1fr; } }
-  .mol { border: 1px solid var(--ink); background: var(--paper); }
-  .mol img { width: 100%; display: block; border-bottom: 1px solid var(--ink); }
-  .mol .cap { padding: 6px 8px; font-size: 10.5px; }
-
-  table { border-collapse: collapse; width: 100%; max-width: 560px; margin-bottom: 12px; }
-  td { border: 1px solid var(--ink); padding: 3px 8px; font-size: 11px; }
-  td.idx { width: 60px; font-weight: 700; }
-  td.val { width: 70px; text-align: right; }
-  .barwrap td { border-left: none; border-right: none; padding: 0 8px; }
-  .bar { height: 6px; background: var(--acc); }
-
-  .chips span {
-    display: inline-block;
-    border: 1px solid var(--ink);
-    padding: 2px 7px;
-    font-size: 10.5px;
-    margin: 0 4px 4px 0;
-    background: var(--paper);
+  .again {
+    width: 100%; min-height: var(--tap); font: inherit; font-size: 20px; font-weight: 700; color: var(--ink);
+    background: #fff; border: 2px solid var(--ink); border-radius: 12px; cursor: pointer; margin: 6px 0 16px;
   }
-  footer {
-    border-top: 1px solid var(--ink);
-    padding: 12px 20px;
-    font-size: 10.5px;
-    color: var(--mut);
-    max-width: 1280px;
+
+  .tech h4 { font-size: 16px; margin: 14px 0 6px; }
+  .tech p { margin: 0 0 8px; }
+  .tech dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+  .tech dt { color: var(--muted); }
+  .tech dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .mols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mols figure { margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+  .mols img { width: 100%; display: block; }
+  .mols figcaption { font-size: 14px; padding: 6px 8px; color: var(--ink-2); overflow-wrap: anywhere; }
+  .tags span {
+    display: inline-block; font-size: 14px; border: 1px solid var(--line); border-radius: 6px;
+    padding: 2px 8px; margin: 0 6px 6px 0; background: var(--bg);
+  }
+
+  footer { font-size: 15px; color: var(--muted); padding: 8px 2px 0; }
+  footer a { color: var(--terra-dark); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #result.show { animation: rise 0.25s ease-out; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   }
 </style>
 </head>
 <body>
+<main class="wrap">
 
-<header>
-  <div>
-    <h1>PHARMAGNN / DDI SCREENER</h1>
-    <span class="meta">GATv2 + Cross-Attention &middot; 118,021 params &middot; Stage 1 Chemical + Stage 2 Clinical</span>
-  </div>
-  <div style="display:flex;gap:10px;align-items:center;">
-    <a href="/slides" target="_blank" style="color:var(--paper);background:var(--acc);padding:5px 10px;text-decoration:none;font-weight:700;font-size:11px;">🖥️ BUKA SLIDE PRESENTASI</a>
-    <a href="/pdf" target="_blank" style="color:var(--ink);background:var(--bg);padding:5px 10px;text-decoration:none;font-weight:700;font-size:11px;border:1px solid var(--paper)">📄 UNDUH PDF SLIDES</a>
-  </div>
-</header>
-<div class="strip">MODEL: random split &middot; TEST AUROC 0.9493 &middot; AUPRC 0.9482 &middot; TDC DrugBank 382,804 pairs &middot; ONNX FP32 815 KB &middot; CPU Latensi 1.71 ms</div>
+  <header class="top">
+    <div class="brand">PharmaGNN</div>
+    <h1>Aman tidak diminum bersamaan?</h1>
+    <p>Pilih obat-obat yang diminum, 2 sampai 5 obat. Kami bantu memperkirakan apakah ada yang bisa saling bereaksi di dalam tubuh.</p>
+  </header>
 
-<main>
-  <section id="form">
-    <div class="err" id="err"></div>
+  <div class="err" id="err" role="alert"></div>
 
-    <div class="field">
-      <label for="drugA">Obat A</label>
-      <input type="text" id="drugA" list="dlA" placeholder="ketik untuk cari (1,706 obat)">
-      <datalist id="dlA"></datalist>
-      <input type="text" id="smilesA" placeholder="atau SMILES custom (opsional)" style="margin-top:6px">
-    </div>
+  <section id="setup">
+    <section class="card" id="cardDrugs" aria-labelledby="hD">
+      <div class="step-head"><span class="step-num">1</span>
+        <h2 id="hD">Obat yang diminum <span class="opt">Pilih 2 sampai 5 obat</span></h2></div>
+      <ul class="picked" id="picked" aria-label="Obat yang sudah dipilih"></ul>
+      <p class="count" id="count" aria-live="polite"></p>
+      <div id="pick">
+        <label class="big" for="find" id="findLabel">Ketik nama obat</label>
+        <input type="text" id="find" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Contoh: parasetamol">
+        <ul class="results" id="results"></ul>
+        <div class="quick"><p>Atau pilih yang sering dipakai:</p><div class="chips" id="common"></div></div>
+        <details class="more">
+          <summary>Obat tidak ada di daftar?</summary>
+          <p class="hint">Untuk peneliti: tempel rumus SMILES obatnya.</p>
+          <input type="text" id="smiles" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Contoh: CC(=O)Nc1ccc(O)cc1" aria-label="Rumus SMILES">
+          <button type="button" class="link-btn" id="useSmiles" style="margin-top:8px">Pakai rumus ini</button>
+        </details>
+      </div>
+      <p class="full" id="full" hidden>Sudah 5 obat. Hapus salah satu kalau ingin mengganti.</p>
+    </section>
 
-    <div class="field">
-      <label for="drugB">Obat B</label>
-      <input type="text" id="drugB" list="dlB" placeholder="ketik untuk cari (1,706 obat)">
-      <datalist id="dlB"></datalist>
-      <input type="text" id="smilesB" placeholder="atau SMILES custom (opsional)" style="margin-top:6px">
-    </div>
+    <section class="card" aria-labelledby="hP">
+      <div class="step-head"><span class="step-num">2</span>
+        <h2 id="hP">Tentang yang minum obat <span class="opt">Boleh dilewati</span></h2></div>
 
-    <details id="patBox" style="margin-bottom:16px">
-      <summary style="cursor:pointer;font-size:11px;font-weight:700;text-transform:uppercase;border:1px solid var(--ink);padding:8px;background:var(--paper)">Profil pasien (opsional &middot; Stage 2 Personalization)</summary>
-      <div style="border:1px solid var(--ink);border-top:none;padding:12px">
-        <div class="field">
-          <label for="pAge">Usia (tahun)</label>
-          <input type="text" id="pAge" placeholder="mis. 71 &middot; penalti geriatri FAERS ROR = 1.5433">
-        </div>
-        <div class="field">
-          <label><input type="checkbox" id="pPreg"> Sedang hamil</label>
-          <label style="margin-top:7px"><input type="checkbox" id="pHep"> Riwayat gangguan hepar / komorbiditas berat</label>
-        </div>
-        <div class="field">
-          <label for="pEgfr">eGFR (mL/min/1.73m&sup2;)</label>
-          <input type="text" id="pEgfr" placeholder="mis. 38 (CKD 3b) &middot; formula CKD-EPI 2021">
-        </div>
-        <div class="field">
-          <label for="pGeno">Genotipe CYP450 / Transporter PGx</label>
-          <input type="text" id="pGeno" list="dlG" placeholder="mis. CYP2C9 *2/*3 atau SLCO1B1 *5/*5">
-          <datalist id="dlG">
-            <option value="CYP2C9 *2/*3"></option>
-            <option value="CYP2C19 *2/*2"></option>
-            <option value="CYP2D6 *4/*4"></option>
-            <option value="CYP3A4 *22/*22"></option>
-            <option value="SLCO1B1 *5/*5"></option>
-            <option value="HLA-B*15:02"></option>
-          </datalist>
-          <p class="hint">CPIC Level 1A: poor metabolizer delta_pgx +0.45, intermediate +0.225, SLCO1B1 statin myopathy, HLA-B*15:02 SJS alert.</p>
-        </div>
-        <div class="field">
-          <label for="pQtc">Baseline EKG QTc Interval (ms)</label>
-          <input type="text" id="pQtc" placeholder="mis. 480 &middot; threshold risiko &ge; 470 ms (CredibleMeds)">
-        </div>
-        <div class="field">
-          <label for="pHerbal">Konsumsi Jamu / Herbal / Suplemen</label>
-          <input type="text" id="pHerbal" list="dlH" placeholder="mis. Kunyit (Curcumin), Sambiloto, Jahe, Grapefruit">
-          <datalist id="dlH">
-            <option value="Kunyit"></option>
-            <option value="Sambiloto"></option>
-            <option value="Jahe"></option>
-            <option value="Grapefruit"></option>
-            <option value="St. John's Wort"></option>
-          </datalist>
-          <p class="hint">Modulasi metabolik CYP3A4 / P-gp dari basis data KNApSAcK & Supp.AI.</p>
+      <div class="q">
+        <label class="qt" for="pAge">Berapa umurnya?</label>
+        <input type="number" id="pAge" inputmode="numeric" min="0" max="120" placeholder="Contoh: 70">
+      </div>
+      <div class="q">
+        <p class="qt" id="qPreg">Sedang hamil?</p>
+        <div class="yn" role="group" aria-labelledby="qPreg" data-yn="pPreg">
+          <button type="button" class="chip" aria-pressed="false" data-v="1">Ya</button>
+          <button type="button" class="chip" aria-pressed="false" data-v="0">Tidak</button>
         </div>
       </div>
-    </details>
+      <div class="q">
+        <p class="qt" id="qHep">Punya sakit hati (liver) atau penyakit berat lain?</p>
+        <div class="yn" role="group" aria-labelledby="qHep" data-yn="pHep">
+          <button type="button" class="chip" aria-pressed="false" data-v="1">Ya</button>
+          <button type="button" class="chip" aria-pressed="false" data-v="0">Tidak</button>
+        </div>
+      </div>
+      <div class="q">
+        <p class="qt" id="qHerb">Minum jamu atau herbal? Pilih yang diminum.</p>
+        <div class="chips" role="group" aria-labelledby="qHerb" id="herbs"></div>
+      </div>
 
-    <button id="go">Screen interaksi</button>
-    <p class="hint" style="margin-top:8px">Universe training TDC DrugBank (1,706 obat) + nama umum. Prediksi bersifat komutatif: f(A,B) = f(B,A).</p>
+      <details class="more">
+        <summary>Punya hasil lab dari dokter?</summary>
+        <p class="hint">Isi hanya kalau angkanya tertulis di kertas hasil lab. Kalau tidak tahu, biarkan kosong.</p>
+        <div class="field">
+          <label class="big" for="pEgfr">Fungsi ginjal (eGFR)</label>
+          <input type="number" id="pEgfr" inputmode="decimal" placeholder="Contoh: 38">
+        </div>
+        <div class="field">
+          <label class="big" for="pQtc">Hasil rekam jantung (QTc, ms)</label>
+          <input type="number" id="pQtc" inputmode="numeric" placeholder="Contoh: 480">
+        </div>
+        <div class="field">
+          <label class="big" for="pGeno">Hasil tes gen (CYP)</label>
+          <input type="text" id="pGeno" autocomplete="off" placeholder="Contoh: CYP2C19 *2/*2">
+        </div>
+      </details>
+    </section>
   </section>
 
-  <section id="result">
-    <div class="pairline"><span id="pairName">...</span><span id="badge" class="badge">MENUNGGU</span></div>
-    <div class="bignum" id="prob">--</div>
-    <div class="hint" id="probHint">PROBABILITAS INTERAKSI (DDI)</div>
-    <div class="hint" id="persLine" style="display:none;margin:8px 0 12px;border:1px solid var(--ink);padding:8px;background:var(--paper)"></div>
-    <p class="mech" id="mech">Pilih dua obat lalu tekan screen.</p>
-
-    <div class="metrics">
-      <div class="metric"><div class="v" id="mPers">--</div><div class="k">Risk personal (tier)</div></div>
-      <div class="metric"><div class="v" id="mTier">--</div><div class="k">Tier profil pasien</div></div>
-      <div class="metric"><div class="v" id="mLat">--</div><div class="k">Latensi (ms)</div></div>
-      <div class="metric"><div class="v" id="mBack">--</div><div class="k">Backend</div></div>
+  <section id="result" aria-live="polite" tabindex="-1">
+    <div class="verdict" id="verdict">
+      <p class="pair" id="rDrugs"></p>
+      <svg class="icon" id="rIcon" viewBox="0 0 56 56" aria-hidden="true"></svg>
+      <h2 id="rTitle"></h2>
+      <p class="advice" id="rAdvice"></p>
+      <div class="meter" aria-hidden="true">
+        <div class="track"><span class="z1"></span><span class="z2"></span><span class="z3"></span><i class="pin" id="rPin"></i></div>
+        <div class="labels"><span>Rendah</span><span>Sedang</span><span>Tinggi</span></div>
+      </div>
+      <p class="score" id="rScore"></p>
     </div>
 
-    <h2>Molekul + atom highlight (vanilla gradient saliency)</h2>
-    <div class="mols">
-      <div class="mol"><img id="imgA" alt="molekul obat A"><div class="cap" id="capA">Obat A</div></div>
-      <div class="mol"><img id="imgB" alt="molekul obat B"><div class="cap" id="capB">Obat B</div></div>
+    <div id="pairsBox">
+      <h3 class="sec" id="pairsHead"></h3>
+      <div id="pairs"></div>
     </div>
 
-    <h2>Top atom penting</h2>
-    <div id="saliency"></div>
+    <div class="card note">
+      <p id="rMethod"></p>
+      <p><b>Ini perkiraan komputer, bukan resep dokter.</b> Jangan berhenti atau mengganti obat sendiri. Tanyakan ke apoteker atau dokter.</p>
+    </div>
 
-    <h2>Substruktur CYP450 terdeteksi</h2>
-    <div class="chips" id="cyp"></div>
+    <button type="button" class="again" id="again">Cek obat lain</button>
   </section>
+
+  <footer>
+    Alat riset tugas IF542 Deep Learning, UMN. Bukan alat diagnosis.
+    Model: GATv2 + cross-attention, 118,021 parameter, dilatih pada TDC DrugBank.
+    <br>Untuk presentasi: <a href="/slides" target="_blank" rel="noopener">slide</a> &middot; <a href="/pdf" target="_blank" rel="noopener">PDF</a>
+  </footer>
 </main>
 
-<footer>
-  Metode atribusi: vanilla gradient saliency (satu backward pass, tanpa baseline). Angka probabilitas keluaran model riset,
-  bukan keputusan klinis. Konsultasi ke farmasis/dokter untuk keputusan terapi.
-</footer>
+<div class="go-bar" id="goBar">
+  <div class="inner"><button type="button" class="go" id="go" disabled>Pilih obat pertama dulu</button></div>
+</div>
 
 <script>
-function esc(s) {
-  if (!s) return "";
-  return String(s)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/\u2014/g, "-").replace(/\u2013/g, "-");
+const MAX_DRUGS = 5;
+// Nama sehari-hari (Indonesia / merek) -> nama di database.
+const ALIAS = {
+  "parasetamol": "Paracetamol", "panadol": "Paracetamol", "sanmol": "Paracetamol",
+  "acetaminophen": "Paracetamol", "asetaminofen": "Paracetamol",
+  "asetosal": "Aspirin", "aspilet": "Aspirin", "asam asetilsalisilat": "Aspirin",
+  "omeprazol": "Omeprazole", "amiodaron": "Amiodarone", "flukonazol": "Fluconazole",
+  "nitrogliserin": "Nitroglycerin", "siprofloksasin": "Ciprofloxacin", "digoksin": "Digoxin",
+  "furosemid": "Furosemide", "klopidogrel": "Clopidogrel", "metotreksat": "Methotrexate",
+  "amlodipin": "Amlodipine", "metformin": "Metformin",
+};
+const COMMON = ["Paracetamol", "Ibuprofen", "Aspirin", "Metformin", "Omeprazole", "Simvastatin", "Warfarin", "Amlodipine"];
+const HERBS = [["Kunyit", "kunyit"], ["Jahe", "jahe"], ["Sambiloto", "sambiloto"], ["Jeruk bali (grapefruit)", "grapefruit"], ["St. John's Wort", "st_johns_wort"]];
+const RANK = { Safe: 0, Medium: 1, High: 2 };
+
+// Audit 8.4/8.5: the served checkpoint trained on nearly every drug in the
+// dataset, so a probability means something different depending on whether it
+// has seen these two drugs before. Show that instead of hiding it.
+const REGIME_LABEL = {
+  transductive: "transduktif (kedua obat pernah dilatih)",
+  partially_inductive: "sebagian induktif (1 obat baru)",
+  inductive: "induktif (kedua obat baru)",
+  unknown: "tidak diketahui",
+};
+function regimeText(regime) {
+  if (!regime) return "tidak dilaporkan";
+  const label = REGIME_LABEL[regime.regime] || regime.regime;
+  if (regime.expected_auroc == null) return label;
+  const spread = regime.expected_auroc_sd
+    ? " ± " + regime.expected_auroc_sd.toFixed(4)
+    : "";
+  const seeds = regime.ensemble_member_probs
+    ? " (3 seed: " + regime.ensemble_member_probs
+        .map(p => (p * 100).toFixed(1) + "%").join(", ") + ")"
+    : "";
+  return label + " — AUROC " + regime.expected_auroc.toFixed(4) + spread + seeds;
 }
 
-const DRUG_SMILES = {};
+const DRUGS = [];            // {name, smiles, key}
+const BY_KEY = new Map();
+const state = { drugs: [], pPreg: null, pHep: null, herbs: new Set() };
+const $ = id => document.getElementById(id);
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+const displayName = n => String(n).replace(/\s*\(DB\d+\)\s*$/, "");
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
 async function loadDrugs() {
   const r = await fetch("/api/drugs");
+  if (!r.ok) throw new Error("GET /api/drugs " + r.status);
   const d = await r.json();
-  for (const dl of [document.getElementById("dlA"), document.getElementById("dlB")]) {
-    dl.innerHTML = "";
-    for (const dr of d.drugs) {
-      DRUG_SMILES[dr.name] = dr.smiles;
-      const o = document.createElement("option");
-      o.value = dr.name;
-      dl.appendChild(o);
-    }
+  for (const dr of d.drugs) {
+    const name = displayName(dr.name);
+    const key = norm(name);
+    if (BY_KEY.has(key)) continue;   // database lokal datang duluan dan menang
+    const item = { name, smiles: dr.smiles, key };
+    BY_KEY.set(key, item);
+    DRUGS.push(item);
   }
-  document.getElementById("drugA").value = "Warfarin";
-  document.getElementById("drugB").value = "Aspirin";
 }
 
-function levelClass(risk) {
-  return risk === "High" ? "high" : (risk === "Medium" ? "med" : "safe");
+function search(q) {
+  const k = norm(q);
+  if (k.length < 2) return [];
+  const viaAlias = Object.entries(ALIAS)
+    .filter(([a]) => a.startsWith(k)).map(([, n]) => BY_KEY.get(norm(n)));
+  const starts = DRUGS.filter(d => d.key.startsWith(k));
+  const has = DRUGS.filter(d => !d.key.startsWith(k) && d.key.includes(k));
+  const out = [];
+  for (const d of [...viaAlias, ...starts, ...has]) {
+    if (d && !out.includes(d) && !isPicked(d)) out.push(d);
+    if (out.length === 6) break;
+  }
+  return out;
 }
 
-function saliencyTable(name, imp, top) {
-  if (!imp || !imp || !imp.length) return "";
-  const max = Math.max(...imp);
-  const rows = top.map(i => {
-    const w = max > 0 ? (imp[i] / max) * 100 : 0;
-    return `<tr><td class="idx">atom ${i}</td><td class="barwrap"><div class="bar" style="width:${w.toFixed(1)}%"></div></td><td class="val">${imp[i].toFixed(3)}</td></tr>`;
-  }).join("");
-  return `<table>${rows}</table>`;
+const isPicked = item => state.drugs.some(d => d.key === item.key);
+
+function addDrug(item) {
+  if (isPicked(item) || state.drugs.length >= MAX_DRUGS) return;
+  state.drugs.push(item);
+  $("find").value = ""; $("results").innerHTML = "";
+  hideErr(); renderPicked();
+  if (state.drugs.length < MAX_DRUGS) $("find").focus({ preventScroll: true });
+}
+
+function removeDrug(key) {
+  state.drugs = state.drugs.filter(d => d.key !== key);
+  renderPicked();
+  $("find").focus();
+}
+
+function renderPicked() {
+  const n = state.drugs.length;
+  const list = $("picked"); list.innerHTML = "";
+  for (const d of state.drugs) {
+    const li = el("li");
+    li.append(el("span", "name", d.name));
+    const rm = el("button", "link-btn", "Hapus");
+    rm.type = "button"; rm.setAttribute("aria-label", "Hapus " + d.name);
+    rm.addEventListener("click", () => removeDrug(d.key));
+    li.append(rm); list.append(li);
+  }
+  $("count").textContent = n === 0 ? "" : n === 1 ? "1 obat dipilih. Tambah minimal 1 lagi." : n + " obat dipilih.";
+  $("findLabel").textContent = n === 0 ? "Ketik nama obat" : "Tambah obat lain";
+  $("pick").hidden = n >= MAX_DRUGS;
+  $("full").hidden = n < MAX_DRUGS;
+  $("cardDrugs").classList.toggle("done", n >= 2);
+  document.querySelectorAll("#common .chip").forEach(c => { c.disabled = isPicked(BY_KEY.get(c.dataset.key)); });
+
+  const go = $("go");
+  go.disabled = n < 2;
+  go.textContent = n === 0 ? "Pilih obat pertama dulu" : n === 1 ? "Tambah 1 obat lagi" : "Cek " + n + " obat sekarang";
+}
+
+function setupPicker() {
+  const input = $("find"), list = $("results");
+  input.addEventListener("input", () => {
+    list.innerHTML = "";
+    const hits = search(input.value);
+    for (const h of hits) {
+      const b = el("button", "opt-btn", h.name);
+      b.type = "button"; b.addEventListener("click", () => addDrug(h));
+      const li = el("li"); li.append(b); list.append(li);
+    }
+    if (!hits.length && norm(input.value).length >= 2)
+      list.append(el("li", "none", "Obat tidak ditemukan. Cek lagi ejaannya, atau coba nama lain."));
+  });
+  for (const n of COMMON) {
+    const item = BY_KEY.get(norm(n));
+    if (!item) continue;
+    const c = el("button", "chip", item.name);
+    c.type = "button"; c.dataset.key = item.key;
+    c.addEventListener("click", () => addDrug(item));
+    $("common").append(c);
+  }
+  $("useSmiles").addEventListener("click", () => {
+    const s = $("smiles").value.trim();
+    if (!s) return showErr("Isi dulu rumus SMILES-nya.");
+    const label = "Rumus kustom " + (state.drugs.filter(d => d.custom).length + 1);
+    addDrug({ name: label, smiles: s, key: "custom:" + s, custom: true });
+    $("smiles").value = "";
+  });
+}
+
+function setupProfile() {
+  document.querySelectorAll("[data-yn]").forEach(group => {
+    const key = group.dataset.yn, btns = group.querySelectorAll("button");
+    btns.forEach(btn => btn.addEventListener("click", () => {
+      const on = btn.getAttribute("aria-pressed") !== "true";
+      btns.forEach(b => b.setAttribute("aria-pressed", "false"));
+      btn.setAttribute("aria-pressed", String(on));
+      state[key] = on ? btn.dataset.v === "1" : null;
+    }));
+  });
+  for (const [label, key] of HERBS) {
+    const c = el("button", "chip", label);
+    c.type = "button"; c.setAttribute("aria-pressed", "false");
+    c.addEventListener("click", () => {
+      const on = !state.herbs.has(key);
+      on ? state.herbs.add(key) : state.herbs.delete(key);
+      c.setAttribute("aria-pressed", String(on));
+    });
+    $("herbs").append(c);
+  }
+}
+
+function numVal(id) {
+  const v = $(id).value.trim().replace(",", ".");
+  if (v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
 }
 
 function buildProfile() {
-  const num = id => {
-    const v = document.getElementById(id).value.trim();
-    return v === "" ? null : Number(v);
-  };
   const p = {};
-  const age = num("pAge");
-  if (age !== null && !Number.isNaN(age)) p.age = age;
-  if (document.getElementById("pPreg").checked) p.is_pregnant = true;
-  if (document.getElementById("pHep").checked) p.hepatic_impairment = true;
-  const egfr = num("pEgfr");
-  if (egfr !== null && !Number.isNaN(egfr)) p.egfr = egfr;
-  const g = document.getElementById("pGeno").value.trim();
-  if (g) p.cyp_genotype = g;
-  const qtc = num("pQtc");
-  if (qtc !== null && !Number.isNaN(qtc)) p.baseline_qtc_ms = qtc;
-  const herbal = document.getElementById("pHerbal").value.trim();
-  if (herbal) p.herbal_supplements = [herbal];
-  return Object.keys(p).length ? p : null;  // empty form = Tier 1 passthrough
+  const age = numVal("pAge"); if (age !== null) p.age = age;
+  if (state.pPreg) p.is_pregnant = true;
+  if (state.pHep) p.hepatic_impairment = true;
+  if (state.herbs.size) p.herbal_supplements = [...state.herbs];
+  const egfr = numVal("pEgfr"); if (egfr !== null) p.egfr = egfr;
+  const qtc = numVal("pQtc"); if (qtc !== null) p.baseline_qtc = qtc;
+  const g = $("pGeno").value.trim(); if (g) p.cyp_genotype = g;
+  return Object.keys(p).length ? p : null;   // kosong = Tier 1 (hanya molekul)
 }
 
-async function screen() {
-  const btn = document.getElementById("go");
-  const errBox = document.getElementById("err");
-  errBox.style.display = "none";
-  btn.disabled = true; btn.textContent = "...";
+function showErr(msg) { const e = $("err"); e.textContent = msg; e.style.display = "block"; e.scrollIntoView({ block: "center" }); }
+function hideErr() { $("err").style.display = "none"; }
 
-  const n1 = document.getElementById("drugA").value.trim();
-  const n2 = document.getElementById("drugB").value.trim();
-  const custom1 = document.getElementById("smilesA").value.trim();
-  const custom2 = document.getElementById("smilesB").value.trim();
-  const s1 = custom1 || DRUG_SMILES[n1] || "";
-  const s2 = custom2 || DRUG_SMILES[n2] || "";
-  const name1 = n1 || "CUSTOM_A";
-  const name2 = n2 || "CUSTOM_B";
-  if (!s1 || !s2) {
-    errBox.textContent = "Obat tidak dikenali: isi SMILES custom untuk " + (!s1 ? name1 : name2) + ".";
-    errBox.style.display = "block";
-    btn.disabled = false; btn.textContent = "Screen interaksi";
-    return;
-  }
-  document.getElementById("pairName").textContent = name1 + " + " + name2;
+// Model hanya menilai pasangan obat, jadi N obat dicek sebagai semua pasangan (maks 10 untuk 5 obat).
+function allPairs(list) {
+  const out = [];
+  for (let i = 0; i < list.length; i++)
+    for (let j = i + 1; j < list.length; j++) out.push([list[i], list[j]]);
+  return out;
+}
 
-  const body = { drug1: name1, drug2: name2, drug1_smiles: s1, drug2_smiles: s2 };
-  const profile = buildProfile();
+async function checkPair(a, b, profile) {
+  const body = { drug1: a.name, drug2: b.name, drug1_smiles: a.smiles, drug2_smiles: b.smiles };
   if (profile) body.patient_profile = profile;
-
   try {
     const r = await fetch("/api/predict", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
     const d = await r.json();
-    if (!r.ok || d.error) {
-      errBox.textContent = d.error || "Prediksi tidak tersedia.";
-      errBox.style.display = "block";
-      document.getElementById("badge").textContent = "ERROR";
-      document.getElementById("badge").className = "badge high";
-      return;
-    }
-
-    const lc = levelClass(d.risk_level);
-    const badge = document.getElementById("badge");
-    badge.className = "badge " + lc;
-    badge.textContent = d.severity;
-
-    const prob = document.getElementById("prob");
-    prob.className = "bignum " + lc;
-    prob.textContent = (d.molecular_ddi_probability * 100).toFixed(1) + "%";
-
-    const curPill = d.clinical_curation_applied && d.raw_in_silico_gnn_prob
-      ? ` &middot; <span style="color:var(--ok);font-weight:700">TERKALIBRASI KLINIS (GNN 2D raw: ${(d.raw_in_silico_gnn_prob*100).toFixed(1)}%)</span>`
-      : "";
-    document.getElementById("probHint").innerHTML = "PROBABILITAS INTERAKSI (DDI)" + curPill;
-
-    document.getElementById("mech").textContent = d.clinical_mechanism;
-    document.getElementById("mPers").textContent = (d.personalized_risk_score * 100).toFixed(1) + "%";
-    document.getElementById("mTier").textContent = "tier " + d.tier_applied;
-    document.getElementById("mLat").textContent = d.inference_latency_ms;
-    document.getElementById("mBack").textContent = d.clinical_curation_applied ? "curated_clinical" : d.stage1_backend;
-
-    const pl = document.getElementById("persLine");
-    if (d.tier_applied > 1) {
-      const rd = d.risk_deltas || {};
-      const parts = [];
-      for (const [k, label] of [
-        ["delta_demo", "demo"],
-        ["delta_renal", "renal"],
-        ["delta_pgx", "pgx"],
-        ["delta_cardiac", "cardiac (QTc)"],
-        ["delta_herbal", "herbal/jamu"]
-      ]) {
-        if (rd[k]) parts.push(label + " +" + rd[k].toFixed(2));
-      }
-      const factors = Object.keys(d.patient_factors_used || {}).join(", ");
-      pl.textContent = "STAGE 2 TIER " + d.tier_applied + ": risk personal " +
-        (d.personalized_risk_score * 100).toFixed(1) + "% (molekul " +
-        (d.molecular_ddi_probability * 100).toFixed(1) + "%; delta logit " +
-        (parts.join(" + ") || "0") + (factors ? "; faktor: " + esc(factors) : "") + ")";
-      pl.style.display = "block";
-    } else {
-      pl.style.display = "none";
-    }
-
-    const at = d.atom_attributions;
-    const topA = at.drug1_top_atoms || [], topB = at.drug2_top_atoms || [];
-    document.getElementById("imgA").src = "/api/render?smiles=" + encodeURIComponent(d.drug1_smiles) + "&atoms=" + topA.join(",");
-    document.getElementById("imgB").src = "/api/render?smiles=" + encodeURIComponent(d.drug2_smiles) + "&atoms=" + topB.join(",");
-    document.getElementById("capA").textContent = d.drug1 + " / top atom: " + topA.join(", ");
-    document.getElementById("capB").textContent = d.drug2 + " / top atom: " + topB.join(", ");
-
-    document.getElementById("saliency").innerHTML =
-      "<table><tr><td class='idx'>" + esc(d.drug1) + "</td><td style='border:none'></td><td class='val'></td></tr></table>" +
-      saliencyTable(d.drug1, at.drug1, topA) +
-      "<table><tr><td class='idx'>" + esc(d.drug2) + "</td><td style='border:none'></td><td class='val'></td></tr></table>" +
-      saliencyTable(d.drug2, at.drug2, topB);
-
-    const cyp = d.matched_cyp_substructures;
-    const chips = [];
-    for (const [k, res] of [["A", cyp.drug1], ["B", cyp.drug2]]) {
-      for (const m of Object.keys(res.cyp_matches || {})) {
-        chips.push("<span>" + k + ": " + esc(m) + "</span>");
-      }
-      for (const b of (res.brenk_alerts || [])) {
-        chips.push("<span>" + k + ": BRENK " + esc(b) + "</span>");
-      }
-    }
-    document.getElementById("cyp").innerHTML = chips.join("") || "<span>tidak ada motif CYP450 terdeteksi</span>";
+    if (!r.ok || d.error) return { a, b, error: d.error || ("HTTP " + r.status), status: r.status };
+    return { a, b, d };
   } catch (e) {
-    errBox.textContent = "Request gagal: " + e;
-    errBox.style.display = "block";
-  } finally {
-    btn.disabled = false; btn.textContent = "Screen interaksi";
+    return { a, b, error: String(e), offline: true };
   }
 }
 
-document.getElementById("go").addEventListener("click", screen);
-loadDrugs().then(screen);
+async function check() {
+  const go = $("go");
+  go.disabled = true; go.textContent = "Sedang memeriksa…";
+  hideErr();
+  const profile = buildProfile();
+  const results = await Promise.all(allPairs(state.drugs).map(([a, b]) => checkPair(a, b, profile)));
+  renderPicked();
+  results.filter(x => x.error).forEach(x => console.error(x.a.name, "+", x.b.name, x.error));
+  const ok = results.filter(x => x.d);
+  if (!ok.length) {
+    const r0 = results[0];
+    return showErr(r0.offline ? "Tidak tersambung ke server. Periksa internet, lalu coba lagi."
+      : r0.status === 422 ? "Rumus obat tidak bisa dibaca. Periksa lagi SMILES-nya."
+      : "Maaf, obat-obat ini belum bisa diperiksa. Tanyakan langsung ke apoteker.");
+  }
+  renderResult(results);
+}
+
+const LEVEL = {
+  High: { cls: "high", label: "Kemungkinan interaksi tinggi", title: "Kemungkinan besar berinteraksi", titleN: "Ada kombinasi yang kemungkinan besar berinteraksi",
+    advice: "Jangan minum kedua obat ini bersamaan sebelum bertanya ke dokter atau apoteker.",
+    adviceN: "Jangan minum obat-obat ini bersamaan sebelum bertanya ke dokter atau apoteker. Lihat pasangan yang ditandai merah di bawah.",
+    icon: '<circle cx="28" cy="28" r="26" fill="#9E3324"/><path d="M28 14v18" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="28" cy="41" r="3.6" fill="#fff"/>' },
+  Medium: { cls: "med", label: "Kemungkinan interaksi sedang", title: "Mungkin berinteraksi", titleN: "Ada kombinasi yang mungkin berinteraksi",
+    advice: "Tanyakan dulu ke apoteker atau dokter sebelum meminumnya bersamaan.",
+    adviceN: "Tanyakan dulu ke apoteker atau dokter. Lihat pasangan yang ditandai kuning di bawah.",
+    icon: '<path d="M28 4 53 50H3Z" fill="#8A5E08" stroke-linejoin="round"/><path d="M28 20v14" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="28" cy="42" r="3.2" fill="#fff"/>' },
+  Safe: { cls: "safe", label: "Kemungkinan interaksi rendah", title: "Kemungkinan kecil berinteraksi", titleN: "Semua kombinasi kemungkinan kecil berinteraksi",
+    advice: "Model tidak melihat tanda interaksi, tetapi ini bukan jaminan aman. Tetap minum sesuai dosis dan aturan pakai.",
+    adviceN: "Model tidak melihat tanda interaksi di antara obat-obat ini, tetapi ini bukan jaminan aman. Tetap minum sesuai dosis dan aturan pakai.",
+    icon: '<circle cx="28" cy="28" r="26" fill="#2E6B57"/><path d="m16 29 8 8 16-17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' },
+};
+const FACTOR_TEXT = {
+  delta_demo: "umur, kehamilan, atau penyakit yang dimiliki",
+  delta_renal: "fungsi ginjal yang menurun",
+  delta_pgx: "hasil tes gen (tubuh lebih lambat mengolah obat)",
+  delta_cardiac: "hasil rekam jantung (QTc)",
+  delta_herbal: "jamu atau herbal yang diminum",
+};
+const levelOf = d => LEVEL[d.risk_level] || LEVEL.Medium;
+
+function renderResult(results) {
+  const ok = results.filter(x => x.d)
+    .sort((x, y) => (RANK[y.d.risk_level] - RANK[x.d.risk_level]) || (y.d.personalized_risk_score - x.d.personalized_risk_score));
+  const worst = ok[0].d, lv = levelOf(worst), many = state.drugs.length > 2;
+  const score = Math.round(worst.personalized_risk_score * 100);
+
+  $("verdict").className = "verdict " + lv.cls;
+  $("rDrugs").textContent = state.drugs.map(d => d.name).join(" + ");
+  $("rIcon").innerHTML = lv.icon;
+  $("rTitle").textContent = many ? lv.titleN : lv.title;
+  $("rAdvice").textContent = many ? lv.adviceN : lv.advice;
+  $("rPin").style.left = Math.min(98, Math.max(2, score)) + "%";
+  $("rScore").textContent = (many ? "Kemungkinan interaksi tertinggi: " : "Kemungkinan interaksi: ") + score + " dari 100";
+
+  const n = results.length;
+  $("pairsHead").textContent = many ? "Hasil tiap pasangan (" + n + " pasangan)" : "Rincian";
+  const host = $("pairs"); host.innerHTML = "";
+  ok.forEach((x, i) => host.append(pairRow(x, !many && i === 0)));
+  results.filter(x => x.error).forEach(x => {
+    const box = el("div", "prow");
+    const s = el("div"); s.style.padding = "12px 14px";
+    s.append(el("span", "names", x.a.name + " + " + x.b.name), el("span", "lvl", "Belum bisa diperiksa. Tanyakan ke apoteker."));
+    box.append(s); host.append(box);
+  });
+
+  $("rMethod").textContent = many
+    ? "Setiap dua obat diperiksa satu per satu. Model belum bisa menilai efek gabungan tiga obat atau lebih sekaligus."
+    : "";
+  $("rMethod").hidden = !many;
+
+  $("setup").style.display = "none";
+  $("goBar").style.display = "none";
+  const res = $("result");
+  res.style.display = "block"; res.classList.add("show");
+  window.scrollTo(0, 0); res.focus({ preventScroll: true });
+}
+
+function pairRow({ a, b, d }, open) {
+  const lv = levelOf(d), score = Math.round(d.personalized_risk_score * 100);
+  const row = el("details", "prow " + lv.cls);
+  row.open = open;
+  const sum = el("summary");
+  sum.append(el("span", "names", a.name + " + " + b.name),
+             el("span", "lvl", lv.label + " · " + score + " dari 100"),
+             el("span", "open", "Lihat penjelasan"));
+  const body = el("div", "body tech");
+
+  body.append(el("p", null, d.clinical_curation_applied
+    ? "Pasangan obat ini sudah tercatat di data interaksi obat yang dikenal."
+    : "Belum ada catatan medis untuk pasangan ini. Hasilnya murni perkiraan model AI, jadi perlu dicek ulang."));
+  const why = Object.entries(d.risk_deltas || {}).filter(([, v]) => v > 0).map(([k]) => FACTOR_TEXT[k]).filter(Boolean);
+  if (why.length) {
+    body.append(el("p", null, "Risiko dinaikkan karena:"));
+    const ul = el("ul", "why"); why.forEach(w => ul.append(el("li", null, w))); body.append(ul);
+  }
+
+  const tech = el("details", "more");
+  tech.append(el("summary", null, "Detail untuk tenaga kesehatan"));
+  tech.append(el("h4", null, "Catatan klinis"), el("p", null, d.clinical_mechanism || "-"));
+  const pct = v => v == null ? "-" : (v * 100).toFixed(1) + "%";
+  const dl = el("dl");
+  for (const [k, v] of [
+    ["Probabilitas molekul", pct(d.molecular_ddi_probability)],
+    ["Output GNN mentah", pct(d.raw_in_silico_gnn_prob)],
+    ["Risiko personal", pct(d.personalized_risk_score) + " (tier " + d.tier_applied + ")"],
+    ["Kategori", d.severity],
+    ["Sumber skor", d.clinical_curation_applied ? "aturan klinis terkurasi" : d.stage1_backend],
+    ["Regime prediksi", regimeText(d.regime)],
+    ["Probabilitas terkalibrasi", d.calibration && d.calibration.calibrated_probability != null
+      ? pct(d.calibration.calibrated_probability) + " (Platt, " + d.calibration.fitted_on + ")"
+      : "-"],
+    ["Waktu proses server", d.inference_latency_ms + " ms"],
+  ]) dl.append(el("dt", null, k), el("dd", null, v));
+  tech.append(dl);
+
+  tech.append(el("h4", null, "Atom yang paling berpengaruh"));
+  const at = d.atom_attributions || {}, mols = el("div", "mols");
+  for (const [drug, smi, top] of [[a, d.drug1_smiles, at.drug1_top_atoms || []], [b, d.drug2_smiles, at.drug2_top_atoms || []]]) {
+    const fig = el("figure"), img = el("img");
+    img.loading = "lazy"; img.alt = "Struktur kimia " + drug.name;
+    img.src = "/api/render?smiles=" + encodeURIComponent(smi) + "&atoms=" + top.join(",");
+    fig.append(img, el("figcaption", null, drug.name + ": atom " + (top.join(", ") || "-")));
+    mols.append(fig);
+  }
+  tech.append(mols);
+
+  tech.append(el("h4", null, "Pola kimia (CYP450 / BRENK)"));
+  const tags = el("div", "tags"), cyp = d.matched_cyp_substructures || {};
+  for (const [drug, res] of [[a, cyp.drug1], [b, cyp.drug2]]) {
+    if (!res) continue;
+    Object.keys(res.cyp_matches || {}).forEach(m => tags.append(el("span", null, drug.name + ": " + m)));
+    (res.brenk_alerts || []).forEach(x => tags.append(el("span", null, drug.name + ": BRENK " + x)));
+  }
+  if (!tags.children.length) tags.append(el("span", null, "Tidak ada pola CYP450 yang terdeteksi"));
+  tech.append(tags);
+  body.append(tech);
+
+  row.append(sum, body);
+  return row;
+}
+
+function reset() {
+  $("result").style.display = "none"; $("result").classList.remove("show");
+  $("setup").style.display = ""; $("goBar").style.display = "";
+  state.drugs = []; renderPicked();
+  window.scrollTo(0, 0);
+  $("find").focus({ preventScroll: true });
+}
+
+$("go").addEventListener("click", check);
+$("again").addEventListener("click", reset);
+setupProfile();
+loadDrugs()
+  .then(() => { setupPicker(); renderPicked(); })
+  .catch(e => { console.error(e); showErr("Daftar obat gagal dimuat. Muat ulang halaman ini."); });
 </script>
 </body>
 </html>

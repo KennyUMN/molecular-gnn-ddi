@@ -1,0 +1,403 @@
+% ANGKA BELUM FINAL — update di sini saja; semua nilai dari hasil sementara.
+%
+% Every numeric result used in main.tex is defined here as a macro. The body of
+% the paper must never hard-code a result number. Each group names the file the
+% value was read from, so a re-run only requires editing this file.
+%
+% Conventions:
+%   * Probabilities / metrics: 4 decimals, as stored in the JSON artefacts.
+%   * Counts: typeset with \,{} thousands separators already applied.
+%   * "seed 42" = headline run; "3 seeds" = seeds 42/43/44.
+
+% =====================================================================
+% 1. DATASET  (source: data/eda_stats.json, data/build_tdc_dataset.py)
+% =====================================================================
+\newcommand{\dsName}{TDC DrugBank DDI}
+\newcommand{\nPositivePairs}{191{,}402}
+\newcommand{\nRowsBalanced}{382{,}804}
+\newcommand{\nRowsUsable}{382{,}545}
+\newcommand{\nRowsUnparseable}{259}
+\newcommand{\nUnparseableDrugs}{1}
+\newcommand{\nDrugs}{1{,}706}
+\newcommand{\negRatio}{1:1}
+\newcommand{\baseRatePct}{50}
+\newcommand{\atomFeatDim}{24}
+\newcommand{\heavyAtomMean}{27.39}
+\newcommand{\heavyAtomStd}{23.59}
+\newcommand{\molWeightMean}{398.63}
+\newcommand{\pctMwBelowFiveHundred}{83.6}
+\newcommand{\pctLipinskiClean}{75.4}
+\newcommand{\pairsPerDrugMean}{448.8}
+
+% =====================================================================
+% 2. SPLIT SIZES  (source: runs_kaggle/{random,scaffold,cold_start}/summary.json,
+%                  key "train_rows"/"val_rows"/"test_rows"/"split_stats")
+% =====================================================================
+\newcommand{\trainRandom}{305{,}766}
+\newcommand{\valRandom}{38{,}291}
+\newcommand{\testRandom}{38{,}488}
+% Sizes below are after the audit fix that merges structural twins in the
+% cold-start split (four test drugs shared a canonical structure with a
+% training drug). Pre-fix values were scaffold 200,383/4,560/10,979 and
+% cold-start 258,988/2,607/3,493.
+\newcommand{\trainScaffold}{200{,}384}
+\newcommand{\valScaffold}{4{,}587}
+\newcommand{\testScaffold}{10{,}923}
+\newcommand{\trainColdStart}{261{,}359}
+\newcommand{\valColdStart}{2{,}534}
+\newcommand{\testColdStart}{3{,}333}
+\newcommand{\straddlersScaffold}{166{,}649}
+\newcommand{\straddlersScaffoldPct}{43.6}
+\newcommand{\straddlersColdStart}{115{,}317}
+\newcommand{\straddlersColdStartPct}{30.1}
+% structural-twin contamination found and removed by the audit
+\newcommand{\coldStartTwinDrugs}{4}
+\newcommand{\coldStartTwinPairs}{160}
+\newcommand{\coldStartTestRowsPreFix}{3{,}493}
+\newcommand{\aurocColdStartTwinSubset}{0.8208}
+\newcommand{\holdoutExcluded}{2}
+
+% =====================================================================
+% 3. MAIN RESULTS, SEED 42  (source: runs_kaggle/{split}/summary.json -> "test";
+%                            cross-checked against runs_kaggle/eval_metrics.json)
+% =====================================================================
+% -- random (transductive)
+\newcommand{\aurocRandom}{0.9493}
+\newcommand{\auprcRandom}{0.9482}
+\newcommand{\accRandom}{0.8719}
+\newcommand{\fOneRandom}{0.8769}
+\newcommand{\precRandom}{0.8425}
+\newcommand{\recRandom}{0.9142}
+% -- scaffold (Bemis-Murcko disjoint)
+\newcommand{\aurocScaffold}{0.6605}
+\newcommand{\auprcScaffold}{0.5981}
+\newcommand{\accScaffold}{0.6631}
+\newcommand{\fOneScaffold}{0.4691}
+\newcommand{\precScaffold}{0.6769}
+\newcommand{\recScaffold}{0.3589}
+% -- cold start (inductive, unseen drugs)
+% 0.7623/0.7596 were measured on a split in which four test drugs shared a
+% canonical structure with a training drug; after merging structural twins the
+% same checkpoint scores the values below on 3,333 test pairs.
+\newcommand{\aurocColdStart}{0.7590}
+\newcommand{\auprcColdStart}{0.7524}
+\newcommand{\accColdStart}{0.6894}
+\newcommand{\fOneColdStart}{0.6695}
+\newcommand{\precColdStart}{0.7235}
+\newcommand{\recColdStart}{0.6230}
+% -- gaps
+\newcommand{\gapRandomScaffold}{-0.2888}
+\newcommand{\gapRandomColdStart}{-0.1903}
+% unsigned forms, for sentences that already say "drop"
+\newcommand{\gapRandomScaffoldAbs}{0.2888}
+\newcommand{\gapRandomColdStartAbs}{0.1903}
+
+% =====================================================================
+% 4. CALIBRATION  (source: runs_kaggle/eval_metrics.json)
+% =====================================================================
+\newcommand{\brierRandom}{0.0912}
+\newcommand{\brierScaffold}{0.2526}
+\newcommand{\brierColdStart}{0.2235}
+\newcommand{\eceRandom}{0.0316}
+\newcommand{\eceScaffold}{0.1537}
+\newcommand{\eceColdStart}{0.1410}
+\newcommand{\rsqRandom}{0.6351}
+\newcommand{\rsqScaffold}{-0.0408}
+\newcommand{\rsqColdStart}{0.1058}
+\newcommand{\eceBins}{10}
+
+% =====================================================================
+% 5. NON-DEEP CONTROL: ECFP4 (Morgan, 1024-bit) + XGBoost
+%    (source: runs_kaggle/baseline_ecfp4_xgb.json, baseline_fingerprint.py,
+%     runs_kaggle/robustness/logs/baseline.log)
+% =====================================================================
+\newcommand{\baseBits}{1024}
+\newcommand{\baseAurocRandom}{0.8864}
+\newcommand{\baseAuprcRandom}{0.8735}
+\newcommand{\baseFOneRandom}{0.8118}
+\newcommand{\baseAccRandom}{0.8070}
+\newcommand{\baseAccScaffold}{0.6408}
+\newcommand{\baseAccColdStart}{0.6613}
+\newcommand{\baseAurocScaffold}{0.6590}
+\newcommand{\baseAuprcScaffold}{0.5951}
+\newcommand{\baseFOneScaffold}{0.3873}
+% 0.7320 was measured on the pre-twin-fix cold-start split (3,493 test pairs).
+% Recomputed on the corrected split (3,333 pairs): 0.7243.
+\newcommand{\baseAurocColdStart}{0.7243}
+\newcommand{\baseAuprcColdStartClean}{0.7040}
+\newcommand{\baseAurocColdStartPreFix}{0.7320}
+% GNN advantage over the control on cold start, in units of the GNN's own
+% between-seed standard deviation at patience 10 (0.0366).
+\newcommand{\coldStartControlGap}{0.0165}
+\newcommand{\coldStartControlGapSd}{0.45}
+\newcommand{\coldStartControlT}{0.783}
+\newcommand{\coldStartControlTCrit}{4.303}
+
+% =====================================================================
+% 8b. QUANTITATIVE ATTRIBUTION EVALUATION  (audit 2026-11-16; sources:
+%     data/attribution_deletion_fidelity.py, data/attribution_alert_hit_rate.py,
+%     data/cyp_motif_prevalence.py)
+% =====================================================================
+% Deletion fidelity: mean drop in predicted probability when the top-3
+% attributed atoms are masked, versus 3 atoms chosen at random.
+\newcommand{\delTopRandom}{0.2114}
+\newcommand{\delRandRandom}{0.1344}
+\newcommand{\delTopColdStart}{0.2168}
+\newcommand{\delRandColdStart}{0.1602}
+\newcommand{\delTopScaffold}{0.1544}
+\newcommand{\delRandScaffold}{0.1136}
+\newcommand{\delWinRateLow}{59.0}
+\newcommand{\delWinRateHigh}{67.7}
+% SMARTS alert hit rate: fraction of top-5 attributed atoms falling inside a
+% CYP450 motif, against each molecule's own chance rate.
+\newcommand{\hitRandom}{0.3778}
+\newcommand{\chanceRandom}{0.3856}
+\newcommand{\hitColdStart}{0.3529}
+\newcommand{\chanceColdStart}{0.4147}
+\newcommand{\hitScaffold}{0.3815}
+\newcommand{\chanceScaffold}{0.4406}
+% the panel itself, as a predictor: motif-presence-only AUROC
+\newcommand{\motifAurocRandom}{0.574}
+\newcommand{\motifAurocColdStart}{0.594}
+\newcommand{\motifPrevalentShare}{46.5}
+\newcommand{\baseAuprcColdStart}{0.7141}
+\newcommand{\baseFOneColdStart}{0.6323}
+
+% =====================================================================
+% 6. SEED VARIANCE  (source: runs_kaggle/robustness/{scaffold,cold_start}_s4{3,4}/
+%    summary.json together with the seed-42 runs; mean +/- sample s.d., n = 3)
+% =====================================================================
+\newcommand{\nSeeds}{3}
+\newcommand{\seedList}{42/43/44}
+\newcommand{\aurocColdStartMean}{0.7559}
+\newcommand{\aurocColdStartSd}{0.0065}
+\newcommand{\aurocScaffoldMean}{0.6792}
+\newcommand{\aurocScaffoldSd}{0.0163}
+\newcommand{\auprcColdStartMean}{0.7467}
+\newcommand{\auprcColdStartSd}{0.0128}
+\newcommand{\auprcScaffoldMean}{0.6191}
+\newcommand{\auprcScaffoldSd}{0.0191}
+\newcommand{\fOneColdStartMean}{0.6831}
+\newcommand{\fOneColdStartSd}{0.0119}
+\newcommand{\fOneScaffoldMean}{0.5004}
+\newcommand{\fOneScaffoldSd}{0.0375}
+% ---------------------------------------------------------------------
+% 6b. SEED VARIANCE UNDER A LONGER PATIENCE  (audit 2026-11-16; source:
+%     runs2/{cold,scaf}_base_s4{2,3,4}/summary.json, post-audit code and
+%     corrected splits, --epochs 40 --patience 10)
+%     The narrow spread in block 6 above is an early-stopping artefact:
+%     patience 4 halts every seed in a similarly unconverged state.
+% ---------------------------------------------------------------------
+% SUPERSEDED by block 6c below (five-seed sweep, 19 Nov 2026). Kept because the
+% three-versus-five seed comparison is itself a result: the n=3 spread was
+% dominated by one outlying seed, so 0.0366 was an estimate of a spread rather
+% than the spread. These macros are no longer referenced by main.tex.
+\newcommand{\aurocColdStartMeanThree}{0.7408}
+\newcommand{\aurocColdStartSdThree}{0.0366}
+\newcommand{\aurocColdStartRangeThree}{0.7614/0.6986/0.7625}
+\newcommand{\aurocScaffoldMeanThree}{0.6660}
+\newcommand{\aurocScaffoldSdThree}{0.0167}
+\newcommand{\aurocScaffoldRangeThree}{0.6483/0.6816/0.6680}
+\newcommand{\stopEpochsColdThree}{28/12/34}
+% ---------------------------------------------------------------------
+% 6c. FIVE-SEED SWEEP  (19 Nov 2026; source:
+%     runs_kaggle/seeds/{cold_start,scaffold,random}_s4{2..6}/summary.json,
+%     aggregated into runs_kaggle/seed_variance.json;
+%     --epochs 60 --patience 10, torch 2.10.0+cu128, rdkit 2025.09.6)
+%     Cold-start spread HALVED against n=3 and scaffold spread WIDENED 1.7x,
+%     so neither published sd survived the larger sweep.
+% ---------------------------------------------------------------------
+\newcommand{\aurocColdStartMeanLong}{0.7340}
+\newcommand{\aurocColdStartSdLong}{0.0187}
+\newcommand{\aurocColdStartRangeLong}{0.7625/0.7103/0.7347/0.7296/0.7329}
+\newcommand{\aurocColdStartCiLong}{0.0232}
+\newcommand{\aurocScaffoldMeanLong}{0.6693}
+\newcommand{\aurocScaffoldSdLong}{0.0281}
+\newcommand{\aurocScaffoldRangeLong}{0.6417/0.6837/0.6942/0.6361/0.6907}
+\newcommand{\aurocScaffoldCiLong}{0.0348}
+\newcommand{\auprcColdStartMeanLong}{0.7247}
+\newcommand{\auprcColdStartSdLong}{0.0235}
+\newcommand{\auprcScaffoldMeanLong}{0.6027}
+\newcommand{\auprcScaffoldSdLong}{0.0295}
+\newcommand{\stopEpochsColdLong}{23/12/19/16/23}
+\newcommand{\seedCountLong}{5}
+\newcommand{\aurocRandomMeanLong}{0.9640}
+\newcommand{\aurocRandomSdLong}{0.0007}
+% Symmetric comparison against the fingerprint baseline, five seeds per side
+% (runs_kaggle/baseline_ecfp4_xgb_seeds.json; Welch, two-sided 0.05 crit 2.776).
+\newcommand{\baselineColdStartMeanFive}{0.7234}
+\newcommand{\baselineColdStartSdFive}{0.0027}
+\newcommand{\baselineScaffoldMeanFive}{0.6566}
+\newcommand{\baselineScaffoldSdFive}{0.0071}
+\newcommand{\welchColdStart}{1.255}
+\newcommand{\welchScaffold}{0.979}
+\newcommand{\welchCritical}{2.776}
+\newcommand{\patienceLong}{10}
+\newcommand{\patienceShort}{4}
+% longer-schedule control for the random split (single seed, 60 epochs)
+\newcommand{\aurocRandomSixty}{0.9640}
+\newcommand{\auprcRandomSixty}{0.9632}
+\newcommand{\epochsRandomSixty}{60}
+
+% =====================================================================
+% 7. TRAINING BUDGET  (source: runs_kaggle/{split}/summary.json,
+%                      runs_kaggle/logs/train_{split}.log)
+% =====================================================================
+\newcommand{\paramCount}{118{,}021}
+\newcommand{\hiddenDim}{64}
+\newcommand{\nGnnLayers}{3}
+\newcommand{\nSubstructures}{4}
+\newcommand{\nAttnHeads}{4}
+\newcommand{\dropoutRate}{0.15}
+\newcommand{\batchSize}{256}
+\newcommand{\learningRate}{10^{-3}}
+\newcommand{\weightDecay}{10^{-4}}
+\newcommand{\earlyStopPatience}{4}
+\newcommand{\epochsRandom}{30}
+\newcommand{\epochsScaffold}{7}
+\newcommand{\epochsColdStart}{24}
+\newcommand{\bestValRandom}{0.9493}
+\newcommand{\bestValScaffold}{0.7087}
+\newcommand{\bestValColdStart}{0.7321}
+\newcommand{\gpuDesc}{2$\times$NVIDIA Tesla T4 (one GPU per run)}
+\newcommand{\torchVersion}{2.10.0+cu128}
+
+% =====================================================================
+% 8. EDGE EXPORT AND LATENCY  (source: runs_kaggle/onnx_latency.json,
+%    runs_kaggle/{split}/summary.json -> "onnx", runs_kaggle/logs/*.log)
+% =====================================================================
+\newcommand{\onnxOpset}{18}
+\newcommand{\onnxSizeKiB}{815.4}
+\newcommand{\onnxBudgetMiB}{1}
+\newcommand{\latencyRandom}{0.2053}
+\newcommand{\latencyScaffold}{0.2092}
+\newcommand{\latencyColdStart}{0.2061}
+\newcommand{\throughputRandom}{4{,}871}
+\newcommand{\latencyRuns}{1{,}000}
+\newcommand{\parityRandom}{5.81\times10^{-7}}
+\newcommand{\parityScaffold}{5.22\times10^{-8}}
+\newcommand{\parityColdStart}{2.24\times10^{-8}}
+\newcommand{\apiLatencyRange}{6--8}
+% 518.3 KB was the old jit-traced artefact that fails MatMulInteger shape
+% inference. The current dynamo-exported graph quantizes successfully; the
+% value below is the measured INT8 file size in KiB (audit 2026-11-16).
+\newcommand{\intEightSizeKB}{502.7}
+\newcommand{\intEightAurocRandom}{0.94923}
+\newcommand{\intEightAurocScaffold}{0.66062}
+\newcommand{\intEightAurocColdStart}{0.75892}
+\newcommand{\intEightMaxDrift}{0.095}
+\newcommand{\intEightFlipRate}{0.51}
+
+% =====================================================================
+% 9. INT8 WEIGHT-EMULATION ATTRIBUTION STABILITY
+%    (source: runs_kaggle/{split}/summary.json -> "attribution_drift")
+% =====================================================================
+\newcommand{\driftPairsPerSplit}{200}
+\newcommand{\driftVectorsPerSplit}{400}
+\newcommand{\rhoMeanRandom}{0.9755}
+\newcommand{\rhoMeanScaffold}{0.9852}
+\newcommand{\rhoMeanColdStart}{0.9781}
+\newcommand{\rhoMinRandom}{0.8084}
+\newcommand{\rhoMinScaffold}{0.5000}
+\newcommand{\rhoMinColdStart}{0.4985}
+\newcommand{\rhoPFiveRandom}{0.9361}
+\newcommand{\rhoPFiveScaffold}{0.9428}
+\newcommand{\rhoPFiveColdStart}{0.9401}
+\newcommand{\jaccardRandom}{0.8378}
+\newcommand{\jaccardScaffold}{0.9343}
+\newcommand{\jaccardColdStart}{0.8504}
+\newcommand{\jaccardTopK}{5}
+\newcommand{\rhoThreshold}{0.85}
+
+% =====================================================================
+% 10. STAGE 2 LOGIT SHIFTS  (source: src/personalization.py,
+%     data/delta_calibration.json)
+% =====================================================================
+\newcommand{\deltaAge}{0.4339}
+\newcommand{\faersRor}{1.5433}
+\newcommand{\faersReports}{29{,}096}
+\newcommand{\faersFatal}{4{,}238}
+\newcommand{\faersPairs}{6}
+\newcommand{\deltaPregnant}{0.10}
+\newcommand{\deltaHepatic}{0.2662}
+\newcommand{\deltaRenalMax}{0.25}
+\newcommand{\egfrReference}{90}
+\newcommand{\deltaPgx}{0.45}
+\newcommand{\deltaCardiacKnown}{0.35}
+\newcommand{\deltaCardiacPossible}{0.20}
+\newcommand{\deltaHerbal}{0.15}
+\newcommand{\knownRulesCount}{16}
+\newcommand{\knownRulesExampleRaw}{0.734}
+\newcommand{\knownRulesExampleOverride}{0.08}
+\newcommand{\riskThresholdHigh}{0.7}
+\newcommand{\riskThresholdLow}{0.4}
+\newcommand{\decisionThreshold}{0.5}
+
+% =====================================================================
+% 11. MIMIC-IV INTERACTION-OR CALIBRATION (aggregates only)
+%     (source: data/delta_calibration.json -> "mimic_iv";
+%      method: data/calibrate_mimic.py)
+% =====================================================================
+\newcommand{\mimicVersion}{3.1}
+\newcommand{\mimicRetrieved}{8 November 2026}
+\newcommand{\mimicExposedAdmissions}{49{,}209}
+\newcommand{\mimicComparatorAdmissions}{378{,}805}
+\newcommand{\mimicPairs}{6}
+\newcommand{\mimicSmallCell}{11}
+% hepatic stratum (adopted)
+\newcommand{\mimicHepaticN}{5{,}983}
+\newcommand{\mimicHepaticLnOrExposed}{1.9807}
+\newcommand{\mimicHepaticDelta}{0.2662}
+\newcommand{\mimicHepaticCiLo}{0.1410}
+\newcommand{\mimicHepaticCiHi}{0.3914}
+% age >= 65 cross-check (not adopted)
+\newcommand{\mimicAgeN}{34{,}143}
+\newcommand{\mimicAgeLnOrExposed}{0.9370}
+\newcommand{\mimicAgeDelta}{-0.1752}
+\newcommand{\mimicAgeCiLo}{-0.3424}
+\newcommand{\mimicAgeCiHi}{-0.0081}
+% eGFR < 60 cross-check (not adopted)
+\newcommand{\mimicEgfrN}{22{,}239}
+\newcommand{\mimicEgfrLnOrExposed}{0.8997}
+\newcommand{\mimicEgfrDelta}{-0.2547}
+\newcommand{\mimicEgfrCiLo}{-0.3857}
+\newcommand{\mimicEgfrCiHi}{-0.1238}
+% pregnancy stratum (insufficient n)
+\newcommand{\mimicPregnantN}{73}
+
+% =====================================================================
+% 12. HELD-OUT CLINICAL PANEL, RANDOM REGIME
+%     (source: runs_kaggle/random/summary.json -> "clinical_panel")
+% =====================================================================
+\newcommand{\panelPair}{Warfarin + Aspirin}
+\newcommand{\panelStageOne}{0.8851}
+\newcommand{\panelTierTwo}{0.9224}
+\newcommand{\panelTierThree}{0.9560}
+\newcommand{\panelAge}{68}
+\newcommand{\panelEgfr}{35}
+\newcommand{\panelGenotype}{CYP2C9 *2/*3}
+\newcommand{\nCypPatterns}{10}
+
+% =====================================================================
+% 13. LITERATURE FIGURES QUOTED FROM OTHER PAPERS (not reproduced by us)
+%     (source: paper/Q1_DDI_BENCHMARK_COMPILATION_AND_COMPARISON.md and the
+%      cited papers themselves; protocols differ from ours -- see Table I)
+% =====================================================================
+\newcommand{\litSsiddiRandom}{0.9838}
+\newcommand{\litGmpnnRandom}{0.9846}
+\newcommand{\litSaddiRandom}{0.9880}
+\newcommand{\litSaddiStructure}{0.8575}
+\newcommand{\litSaddiNewNew}{0.7914}
+\newcommand{\litGmpnnNewNew}{0.7748}
+\newcommand{\litSsiddiNewNew}{0.6833}
+\newcommand{\litSaddiDropPct}{29.6}
+\newcommand{\litGmpnnDropPct}{21.3}
+\newcommand{\litEmergnnParams}{137{,}164}
+\newcommand{\litDecagonAuroc}{0.872}
+\newcommand{\litThreeDgtRandom}{0.970}
+\newcommand{\litEmergnnTwosidesSTwo}{0.796}
+% derived comparisons used in the Discussion
+\newcommand{\paramsVsEmergnnPct}{14}
+\newcommand{\regimenDrugs}{10}
+\newcommand{\regimenPairs}{45}
+\newcommand{\regimenLatencyMs}{9.2}

@@ -1,0 +1,114 @@
+{
+  "why": "Audit 8.9 follow-up: measures QUANTISATION FIDELITY of the shipped ONNX artifacts on real molecule pairs, not generalisation. The INT8 file previously failed to load, so its real-data behaviour had never been measured; parity on one torch.randn dummy pair says nothing because INT8 error depends on the real activation distribution. Scope warning: this is the served random checkpoint scored on samples of all three test sets, and audit 8.4 measured that 89.8% of entity-split test pairs sit in that model's own train/val, so the high AUROC here is overlap, not unseen-drug performance (0.7590 cold_start / 0.6605 scaffold remain the honest figures). Batch size 1 because the exported graph pools by the batch vector.",
+  "fp32_artifact": "models/molecular_gnn_ddi.onnx",
+  "int8_artifact": "models/molecular_gnn_ddi_int8.onnx",
+  "source_checkpoint": "runs_kaggle/random/best_model.pt",
+  "n_pairs_per_split": 400,
+  "splits": {
+    "random": {
+      "n": 400,
+      "pytorch": {
+        "auroc": 0.9668,
+        "auprc": 0.9658,
+        "accuracy": 0.8975,
+        "f1": 0.9017,
+        "precision": 0.8664,
+        "recall": 0.94
+      },
+      "fp32": {
+        "auroc": 0.9668,
+        "auprc": 0.9658,
+        "accuracy": 0.8975,
+        "f1": 0.9017,
+        "precision": 0.8664,
+        "recall": 0.94
+      },
+      "int8": {
+        "auroc": 0.9672,
+        "auprc": 0.9663,
+        "accuracy": 0.9025,
+        "f1": 0.9065,
+        "precision": 0.871,
+        "recall": 0.945
+      },
+      "max_abs_delta_fp32_vs_pytorch": 2.3245811462402344e-06,
+      "max_abs_delta_int8_vs_fp32": 0.030291318893432617,
+      "mean_abs_delta_int8_vs_fp32": 0.0035992932971566916,
+      "int8_flip_rate": {
+        "0.4": 0.0025,
+        "0.5": 0.005,
+        "0.7": 0.0025
+      }
+    },
+    "cold_start": {
+      "n": 400,
+      "pytorch": {
+        "auroc": 0.9488,
+        "auprc": 0.9458,
+        "accuracy": 0.8575,
+        "f1": 0.8571,
+        "precision": 0.8143,
+        "recall": 0.9048
+      },
+      "fp32": {
+        "auroc": 0.9488,
+        "auprc": 0.9458,
+        "accuracy": 0.8575,
+        "f1": 0.8571,
+        "precision": 0.8143,
+        "recall": 0.9048
+      },
+      "int8": {
+        "auroc": 0.9484,
+        "auprc": 0.9451,
+        "accuracy": 0.855,
+        "f1": 0.8557,
+        "precision": 0.8075,
+        "recall": 0.9101
+      },
+      "max_abs_delta_fp32_vs_pytorch": 2.086162567138672e-06,
+      "max_abs_delta_int8_vs_fp32": 0.04183250665664673,
+      "mean_abs_delta_int8_vs_fp32": 0.004646169487386942,
+      "int8_flip_rate": {
+        "0.4": 0.005,
+        "0.5": 0.0075,
+        "0.7": 0.0
+      }
+    },
+    "scaffold": {
+      "n": 400,
+      "pytorch": {
+        "auroc": 0.946,
+        "auprc": 0.9328,
+        "accuracy": 0.8875,
+        "f1": 0.8688,
+        "precision": 0.8713,
+        "recall": 0.8663
+      },
+      "fp32": {
+        "auroc": 0.946,
+        "auprc": 0.9328,
+        "accuracy": 0.8875,
+        "f1": 0.8688,
+        "precision": 0.8713,
+        "recall": 0.8663
+      },
+      "int8": {
+        "auroc": 0.9462,
+        "auprc": 0.9327,
+        "accuracy": 0.8875,
+        "f1": 0.8688,
+        "precision": 0.8713,
+        "recall": 0.8663
+      },
+      "max_abs_delta_fp32_vs_pytorch": 1.7285346984863281e-06,
+      "max_abs_delta_int8_vs_fp32": 0.03930133581161499,
+      "mean_abs_delta_int8_vs_fp32": 0.002931352937594056,
+      "int8_flip_rate": {
+        "0.4": 0.0,
+        "0.5": 0.0,
+        "0.7": 0.0
+      }
+    }
+  }
+}

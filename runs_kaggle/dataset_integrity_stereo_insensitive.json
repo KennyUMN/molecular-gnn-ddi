@@ -1,0 +1,98 @@
+{
+  "stereo_insensitive_distinct_structures": 1678,
+  "twin_groups": 26,
+  "ids_in_twin_groups": 53,
+  "twin_examples": [
+    [
+      "DB00523",
+      "DB00755",
+      "DB00982"
+    ],
+    [
+      "DB00468",
+      "DB00908"
+    ],
+    [
+      "DB01227",
+      "DB01433"
+    ],
+    [
+      "DB04896",
+      "DB08918"
+    ],
+    [
+      "DB00424",
+      "DB00572"
+    ],
+    [
+      "DB00448",
+      "DB05351"
+    ],
+    [
+      "DB00852",
+      "DB01364"
+    ],
+    [
+      "DB00402",
+      "DB01198"
+    ]
+  ],
+  "structure_pairs": 375598,
+  "contradictory_structure_pairs": 580,
+  "structure_self_pairs": 17,
+  "structure_pairs_more_than_once": 6814,
+  "rows_in_duplicated_structure_pairs": 13761,
+  "self_pair_labels": [
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      0
+    ],
+    [
+      1
+    ],
+    [
+      0
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      0
+    ],
+    [
+      0
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ]
+  ]
+}

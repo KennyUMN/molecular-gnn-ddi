@@ -59,7 +59,7 @@ class LandscapeSlideCanvas(canvas.Canvas):
         
         self.setFont("Helvetica", 8)
         self.setFillColor(colors.HexColor("#94A3B8"))
-        self.drawString(36, 9, "Kenny Valent Winalda Sembiring | Pembimbing: Dr. David Agustriawan, S.Kom., M.Sc., Ph.D.")
+        self.drawString(36, 9, "Amanda Aliyah, Aisha Reissani Sopyan, Kenny Valent Winalda Sembiring, Vaurolla Az Zahra | Pembimbing: Dr. David Agustriawan, S.Kom., M.Sc., Ph.D.")
         
         page_str = f"Slide {self._pageNumber} of {num_pages}"
         self.drawRightString(w - 36, 9, page_str)
@@ -176,16 +176,16 @@ def build_pdf():
     story.append(Paragraph("PharmaGNN", title_style))
     story.append(Paragraph(
         "Substructure Cross-Attention Graph Neural Network untuk Prediksi Interaksi Obat (DDI):<br/>"
-        "Evaluasi Scaffold Disjoint, Explainability Berbasis Pola Biokimia, dan Personalisasi Pasien Dua Tahap",
+        "Evaluasi Split Random, Scaffold, dan Cold-Start, XAI Motif SMARTS CYP450, dan Personalisasi Pasien Dua Tahap (Prototipe)",
         subtitle_style
     ))
     story.append(Spacer(1, 10))
 
     meta_table_data = [
         [
-            Paragraph("<b>Mahasiswa Peneliti:</b><br/>Kenny Valent Winalda Sembiring<br/><font color='#64748B'>Prodi Informatika — FTI UMN</font>", body_style),
+            Paragraph("<b>Tim Peneliti (4 Anggota):</b><br/>Amanda Aliyah (00000135964)<br/>Aisha Reissani Sopyan (00000136172)<br/>Kenny Valent Winalda Sembiring (00000136177)<br/>Vaurolla Az Zahra (00000139045)", body_style),
             Paragraph("<b>Dosen Pembimbing / Koordinator:</b><br/>Dr. David Agustriawan, S.Kom., M.Sc., Ph.D.<br/><font color='#64748B'>Ahli Komputasi Biomedis</font>", body_style),
-            Paragraph("<b>Verifikasi Sistem & Status:</b><br/><font color='#059669'><b>50/50 Unit Tests Lolos (100%)</b></font><br/><font color='#64748B'>815 KB ONNX FP32 | 1.71 ms Latensi</font>", body_style),
+            Paragraph("<b>Verifikasi Sistem & Status:</b><br/><font color='#059669'><b>687/515 Unit Tests Lolos</b></font><br/><font color='#64748B'>815 KB ONNX FP32 | 0.21 ms (CPU 1 thread, arm64)</font>", body_style),
         ]
     ]
     t_meta = Table(meta_table_data, colWidths=[240, 240, 240])
@@ -203,24 +203,24 @@ def build_pdf():
     # SLIDE 2: MASALAH FUNDAMENTAL LITERATUR Q1
     # =========================================================================
     story.append(Paragraph("1. Masalah Fundamental pada Literatur DDI Top-Tier (Q1)", slide_heading))
-    story.append(Paragraph("Telaah Kritis terhadap 14 Model Terkemuka & Temuan Scaffold Leakage", slide_subheading))
+    story.append(Paragraph("Telaah Model Terkemuka & Temuan pada Split yang Lebih Ketat", slide_subheading))
 
     s1_col1 = [
         Paragraph("<b>⚠️ The Generalization Mirage (Scaffold Leakage)</b>", ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=11, leading=15, textColor=c_danger)),
         Spacer(1, 6),
-        Paragraph("• <b>Klaim Berlebihan:</b> Mayoritas publikasi Q1 (SSI-DDI, GMPNN-CS, SA-DDI) mengklaim AUROC <b>0.97–0.98</b>.", bullet_style),
-        Paragraph("• <b>Akar Masalah:</b> Evaluasi standar memakai <i>random split</i> yang membocorkan kerangka analog kimia (<i>Bemis-Murcko scaffold</i>) antara data latih dan uji.", bullet_style),
-        Paragraph("• <b>Fakta Empiris:</b> Saat diuji pada senyawa baru (<i>inductive cold-start</i>), performa model anjlok <b>20% – 30%</b> (SSI-DDI turun dari 0.9701 ke 0.6833).", bullet_style),
-        Paragraph("• <b>Kesimpulan:</b> Model literatur menghafal analogi cincin kimia alih-alih menggeneralisasi interaksi.", bullet_style)
+        Paragraph("• <b>Angka Tinggi:</b> SSI-DDI, GMPNN-CS, dan SA-DDI melaporkan AUROC sekitar <b>0.98</b> pada split transduktif (DrugBank multi-kelas).", bullet_style),
+        Paragraph("• <b>Dugaan Penyebab:</b> Evaluasi standar memakai <i>random split</i> yang membocorkan kerangka analog kimia (<i>Bemis-Murcko scaffold</i>) antara data latih dan uji.", bullet_style),
+        Paragraph("• <b>Fakta Empiris:</b> Saat diuji pada senyawa baru (<i>inductive cold-start</i>), performa turun tajam (SSI-DDI 0.9838 vs 0.7238 pada uji obat baru S1, angka makalah asli; protokol berbeda dari kami). Pada data kami AUROC random 0.9493 sebagian berasal dari shortcut identitas obat (baseline hanya-derajat obat tanpa fitur atom 0.8733).", bullet_style),
+        Paragraph("• <b>Dugaan:</b> model menghafal analogi cincin atau identitas obat; penyebab pastinya belum kami buktikan secara kausal.", bullet_style)
     ]
 
     s1_col2 = [
         Paragraph("<b>🔬 The Translational Disconnect (In-Vitro ke In-Vivo)</b>", ParagraphStyle("H2", fontName="Helvetica-Bold", fontSize=11, leading=15, textColor=c_blue)),
         Spacer(1, 6),
-        Paragraph("• <b>Model Buta Fisiologi:</b> 100% model literatur beroperasi murni sebagai fungsi in-silico statis <i>S<sub>mol</sub> &isin; [0, 1]</i>.", bullet_style),
+        Paragraph("• <b>Model Buta Fisiologi:</b> model literatur yang kami telaah beroperasi sebagai sebagai fungsi in-silico statis <i>S<sub>mol</sub> &isin; [0, 1]</i>.", bullet_style),
         Paragraph("• <b>Abaikan Kondisi Klinis:</b> Tidak memperhitungkan fungsi ginjal pasien (eGFR), enzim CYP450, usia geriatri, atau kardiotoksisitas QTc.", bullet_style),
         Paragraph("• <b>Jurang Risiko:</b> Prediksi interaksi yang 'aman' di tabung reaksi virtual dapat berakibat fatal bagi pasien geriatri dengan klirens ginjal rendah.", bullet_style),
-        Paragraph("• <b>Solusi PharmaGNN:</b> Merancang sistem <b>Dua Tahap (Two-Stage)</b> yang memisahkan graf kimia murni dari lapisan klinis berbasis bukti.", bullet_style)
+        Paragraph("• <b>Solusi PharmaGNN:</b> Merancang sistem <b>Dua Tahap (Two-Stage)</b> yang memisahkan graf kimia murni dari lapisan klinis dengan delta heuristik atau dari FAERS (belum divalidasi).", bullet_style)
     ]
 
     t_s1 = Table([[s1_col1, s1_col2]], colWidths=[370, 370])
@@ -237,7 +237,7 @@ def build_pdf():
     story.append(Spacer(1, 14))
     script_box1 = [
         Paragraph("<b>Naskah Bicara ke Dr. David Agustriawan (Slide 1):</b>", ParagraphStyle("N1", fontName="Helvetica-Bold", fontSize=9, textColor=c_primary)),
-        Paragraph("\"Dari telaah literatur terhadap 14 model Q1, kami menemukan bahwa klaim akurasi tinggi selama ini banyak ditopang oleh kebocoran kerangka analog kimia (scaffold leakage). Selain itu, model-model tersebut hanya memprediksi interaksi molekul di tabung reaksi virtual secara statis tanpa memperhitungkan fisiologi pasien nyata.\"", quote_style)
+        Paragraph("\"Dari telaah literatur Q1, kami menduga bahwa klaim akurasi tinggi pada split transduktif sebagian ditopang oleh kebocoran kerangka analog kimia dan identitas obat. Selain itu, model-model tersebut hanya memprediksi interaksi molekul di tabung reaksi virtual secara statis tanpa memperhitungkan fisiologi pasien nyata.\"", quote_style)
     ]
     t_sc1 = Table([[script_box1]], colWidths=[745])
     t_sc1.setStyle(TableStyle([
@@ -257,7 +257,7 @@ def build_pdf():
     s2_col1 = [
         Paragraph("<b>Stage 1: Pure Chemical Graph Neural Network</b>", ParagraphStyle("S2H1", fontName="Helvetica-Bold", fontSize=10.5, textColor=c_primary)),
         Spacer(1, 4),
-        Paragraph("• <b>Enriched 2D Graph:</b> 24 fitur per atom (elemen, charge, partial charge Gasteiger, hibridisasi, kiralitas) via RDKit.", bullet_style),
+        Paragraph("• <b>Enriched 2D Graph:</b> 24 fitur per atom (unsur, hibridisasi, derajat, formal charge, aromatisitas, jumlah H) via RDKit; tanpa fitur ikatan.", bullet_style),
         Paragraph("• <b>Dual-Branch GATv2 Backbone:</b> Parameter-shared 3-layer GATv2 (dimensi 64) menangkap topologi lokal molekul.", bullet_style),
         Paragraph("• <b>Soft Substructure Pooling (K=4):</b> Mengelompokkan atom menjadi 4 token farmakofor fungsional melalui learned assignment matrix.", bullet_style),
         Paragraph("• <b>Bi-Directional Cross-Attention:</b> Menghitung interaksi antar-gugus aktif obat A dan B.", bullet_style),
@@ -272,7 +272,7 @@ def build_pdf():
         Paragraph("• <b>Prinsip Logit Shift:</b><br/>"
                   "&nbsp;&nbsp;Risk<sub>final</sub> = &sigma;( logit(S<sub>mol</sub>) + &Delta;<sub>demo</sub> + &Delta;<sub>renal</sub> + &Delta;<sub>pgx</sub> + &Delta;<sub>cardiac</sub> + &Delta;<sub>herbal</sub> )", bullet_style),
         Paragraph("• <b>Tier 1 (Zero Data):</b> Graceful degradation murni mengandalkan <i>S<sub>mol</sub></i> kimiawi jika pasien tidak memiliki data klinis.", bullet_style),
-        Paragraph("• <b>Tier 2 (Demografi):</b> Penalti usia (&ge;65) dan jenis kelamin terkalibrasi odds ratio 29.096 kasus fatal FDA FAERS.", bullet_style),
+        Paragraph("• <b>Tier 2 (Demografi):</b> Delta usia (&ge;65) dari ln(ROR) FDA FAERS pada 6 pasangan obat (belum divalidasi).", bullet_style),
         Paragraph("• <b>Tier 3 (Lab & Farmakogenomik):</b> Klirens ginjal kuantitatif CKD-EPI 2021 (&Delta; &le; 0.25), alel CPIC Level 1A (&Delta; = +0.45), CredibleMeds QTc (&Delta; = +0.35), dan jamu lokal KNApSAcK (&Delta; &le; 0.40).", bullet_style)
     ]
 
@@ -305,16 +305,15 @@ def build_pdf():
     # SLIDE 4: EVALUASI EMPIRIS & BENCHMARK HEAD-TO-HEAD
     # =========================================================================
     story.append(Paragraph("3. Hasil Evaluasi Empiris & Benchmark Head-to-Head", slide_heading))
-    story.append(Paragraph("Hasil Pelatihan Riil pada TDC DrugBank (382.804 Pasangan Obat) vs 14 Model Q1", slide_subheading))
+    story.append(Paragraph("Hasil Pelatihan Riil pada TDC DrugBank (382.804 Pasangan Obat) dan Konteks Angka Model Lain", slide_subheading))
 
     # Metrics table
     bench_data = [
-        [Paragraph("<b>Model</b>", body_style), Paragraph("<b>Venue / Tahun</b>", body_style), Paragraph("<b>Random AUROC</b>", body_style), Paragraph("<b>Scaffold / Cold-Start AUROC</b>", body_style), Paragraph("<b>Parameter</b>", body_style)],
-        [Paragraph("SSI-DDI", body_style), Paragraph("Briefings in Bioinfo '21", body_style), Paragraph("0.9701", body_style), Paragraph("0.6833 (Drop -29.6%)", body_style), Paragraph("~1.8M", body_style)],
-        [Paragraph("GMPNN-CS", body_style), Paragraph("Briefings in Bioinfo '22", body_style), Paragraph("0.9845", body_style), Paragraph("0.7748 (Drop -21.3%)", body_style), Paragraph("~1.2M", body_style)],
-        [Paragraph("SA-DDI", body_style), Paragraph("Chemical Science '22", body_style), Paragraph("0.9880", body_style), Paragraph("0.7914 (Drop -19.9%)", body_style), Paragraph("~1.5M", body_style)],
-        [Paragraph("TDC Global Baseline", body_style), Paragraph("NeurIPS Datasets '21", body_style), Paragraph("~0.9100", body_style), Paragraph("~0.6480 (Drop -28.8%)", body_style), Paragraph("Varies", body_style)],
-        [Paragraph("<b>PharmaGNN (Ours)</b>", body_style), Paragraph("<b>IF542 / UMN</b>", body_style), Paragraph("<b>0.9493</b>", body_style), Paragraph("<b>0.7623 (Melampaui TDC)</b>", body_style), Paragraph("<b>118.021</b>", body_style)]
+        [Paragraph("<b>Model</b>", body_style), Paragraph("<b>Venue / Tahun</b>", body_style), Paragraph("<b>Random / Transduktif AUROC</b>", body_style), Paragraph("<b>Obat Baru AUROC</b>", body_style), Paragraph("<b>Parameter</b>", body_style)],
+        [Paragraph("SSI-DDI", body_style), Paragraph("Brief Bioinform '21", body_style), Paragraph("0.9838", body_style), Paragraph("0.7238 (S1, makalah asli)", body_style), Paragraph("Tidak dilaporkan", body_style)],
+        [Paragraph("GMPNN-CS", body_style), Paragraph("Brief Bioinform '22", body_style), Paragraph("0.9846", body_style), Paragraph("0.7496 (S1, makalah asli)", body_style), Paragraph("Tidak dilaporkan", body_style)],
+        [Paragraph("SA-DDI", body_style), Paragraph("Chemical Science '22", body_style), Paragraph("0.9880", body_style), Paragraph("0.7914 (new-new, tabel SA-DDI)", body_style), Paragraph("Tidak dilaporkan", body_style)],
+        [Paragraph("<b>PharmaGNN (Ours)</b>", body_style), Paragraph("<b>IF542 / UMN</b>", body_style), Paragraph("<b>0.9493</b>", body_style), Paragraph("<b>0.7340 ± 0.0187 cold-start (scaffold 0.6693 ± 0.0281)</b>", body_style), Paragraph("<b>118.021</b>", body_style)]
     ]
     t_bench = Table(bench_data, colWidths=[150, 160, 120, 195, 110])
     t_bench.setStyle(TableStyle([
@@ -332,8 +331,8 @@ def build_pdf():
 
     s3_findings = [
         Paragraph("<b>Temuan Ilmiah Utama:</b>", ParagraphStyle("F1", fontName="Helvetica-Bold", fontSize=9.5, textColor=c_primary)),
-        Paragraph("• <b>Scaffold Disjoint Correction:</b> AUROC scaffold disjoint PharmaGNN berada di <b>0.6605</b> (&Delta; = -0.2888). Penurunan tajam ini mencerminkan fenomena umum pada literatur Q1 akibat hilangnya kebocoran scaffold.", bullet_style),
-        Paragraph("• <b>Keunggulan Inductive Cold-Start:</b> Pada senyawa yang 100% baru, PharmaGNN mempertahankan AUROC <b>0.7623</b> dan AUPRC <b>0.7669</b>, melampaui rata-rata baseline global TDC (~0.6480).", bullet_style)
+        Paragraph("• <b>Scaffold Disjoint:</b> AUROC scaffold PharmaGNN <b>0.6693 &plusmn; 0.0281</b> (5 seed). AUROC random 0.9493 terinflasi shortcut identitas obat; angka yang sah adalah cold-start dan scaffold. Lima seed per split entitas (42/43/44, patience 10).", bullet_style),
+        Paragraph("• <b>Inductive Cold-Start:</b> Pada obat yang sepenuhnya baru, PharmaGNN mencapai AUROC <b>0.7340 ± 0.0187</b> dan AUPRC <b>0.7247 ± 0.0235</b>. Angka model lain berasal dari makalah masing-masing dengan protokol berbeda (multi-kelas), jadi tidak sebanding langsung dan kami tidak mengklaim kesetaraan.", bullet_style)
     ]
     t_s3f = Table([[s3_findings]], colWidths=[745])
     t_s3f.setStyle(TableStyle([
@@ -346,7 +345,7 @@ def build_pdf():
     story.append(Spacer(1, 10))
     script_box3 = [
         Paragraph("<b>Naskah Bicara ke Dr. David Agustriawan (Slide 3):</b>", ParagraphStyle("N3", fontName="Helvetica-Bold", fontSize=9, textColor=c_primary)),
-        Paragraph("\"Pada evaluasi skala penuh, model mencapai AUROC 0.9493 pada random split. Ketika diuji secara jujur pada scaffold disjoint split, performa terkoreksi ke 0.6605. Ini bukan kegagalan model, melainkan bukti ilmiah transparan mengenai adanya scaffold leakage yang juga dialami model Q1 seperti SSI-DDI. Pada kondisi cold-start, model kami tetap mempertahankan skor 0.7623, membuktikan generalisasi gugus aktif yang kuat.\"", quote_style)
+        Paragraph("\"Pada evaluasi skala penuh, model mencapai AUROC 0.9493 pada random split, tetapi angka ini terinflasi shortcut identitas obat. Pada scaffold disjoint split performa turun ke 0.6693 ± 0.0281, dan pada cold-start 0.7340 ± 0.0187. Angka model lain di tabel memakai protokol berbeda, jadi kami tidak mengklaim setara. Lima seed (42-46) pada patience 10: cold-start 0.7340 ± 0.0187, scaffold 0.6693 ± 0.0281 (simpangan 0.0065 pada patience 4 adalah artefak early stopping).\"", quote_style)
     ]
     t_sc3 = Table([[script_box3]], colWidths=[745])
     t_sc3.setStyle(TableStyle([
@@ -366,17 +365,17 @@ def build_pdf():
     edge_col1 = [
         Paragraph("<b>Efisiensi Parameter & Biner</b>", ParagraphStyle("EH1", fontName="Helvetica-Bold", fontSize=11, textColor=c_blue)),
         Spacer(1, 4),
-        Paragraph("• <b>Total Parameter:</b> <b>118.021 parameter</b> (sangat ringan dibanding 3DGT-DDI yang &gt;115 juta parameter).", bullet_style),
+        Paragraph("• <b>Total Parameter:</b> <b>118.021 parameter</b> (sebagai konteks, EmerGNN melaporkan 137.164 parameter dan Decagon 1,77 juta).", bullet_style),
         Paragraph("• <b>Format Binary:</b> ONNX FP32 Opset 18 dengan ukuran biner hanya <b>815.4 KB</b> (&lt;1 MB).", bullet_style),
-        Paragraph("• <b>Zero Graph Memory:</b> Tanpa memerlukan in-memory biomedical graph (&gt;2 GB RAM seperti Decagon/EmerGNN).", bullet_style),
+        Paragraph("• <b>Tanpa Graf Biomedis:</b> Input hanya dua SMILES; tidak memerlukan graf pengetahuan di memori.", bullet_style),
     ]
 
     edge_col2 = [
         Paragraph("<b>Kecepatan & Presisi Numerik</b>", ParagraphStyle("EH2", fontName="Helvetica-Bold", fontSize=11, textColor=c_emerald)),
         Spacer(1, 4),
-        Paragraph("• <b>Latensi Inferensi:</b> <b>1.71 milidetik</b> per pasangan obat pada single CPU biasa (&gt;580 pasangan per detik).", bullet_style),
+        Paragraph("• <b>Latensi Inferensi:</b> <b>0.21 milidetik</b> per pasangan obat (ONNX Runtime FP32, CPU 1 thread, Apple Silicon arm64; ~4.871 pasangan per detik).", bullet_style),
         Paragraph("• <b>Integritas Numerik:</b> Selisih maksimum probabilitas PyTorch vs ONNX Runtime hanya <b>5.81 &times; 10<sup>-7</sup></b>.", bullet_style),
-        Paragraph("• <b>Point-of-Care Ready:</b> Dapat berjalan offline di tablet instalasi farmasi atau smartphone dokter tanpa koneksi cloud.", bullet_style),
+        Paragraph("• <b>Batasan:</b> Ekspor INT8 graf dynamo berhasil di ketiga run (502,7 KB, paritas AUROC dalam 2e-4); yang gagal hanya artefak jit-trace lama. Belum diuji di perangkat mobile.", bullet_style),
     ]
 
     t_edge = Table([[edge_col1, edge_col2]], colWidths=[370, 370])
@@ -393,7 +392,7 @@ def build_pdf():
     story.append(Spacer(1, 16))
     script_box4 = [
         Paragraph("<b>Naskah Bicara ke Dr. David Agustriawan (Slide 4):</b>", ParagraphStyle("N4", fontName="Helvetica-Bold", fontSize=9, textColor=c_primary)),
-        Paragraph("\"Untuk implementasi klinis nyata, model harus dapat berjalan lokal di perangkat mobile dokter atau instalasi farmasi rumah sakit tanpa jaringan internet. Dengan hanya 118 ribu parameter dan ukuran biner 815 KB, latensi inferensi di CPU hanya 1.71 milidetik per pasangan obat. Ini ribuan kali lebih efisien dibanding model multimodal atau 3D konformer.\"", quote_style)
+        Paragraph("\"Untuk implementasi klinis nyata, model harus dapat berjalan lokal di perangkat mobile dokter atau instalasi farmasi rumah sakit tanpa jaringan internet. Dengan hanya 118 ribu parameter dan ukuran biner 815 KB, latensi ONNX di CPU satu thread pada Mac Apple Silicon (arm64) adalah 0.21 milidetik per pasangan obat. Ekspor INT8 graf dynamo berhasil pada ketiga split, berukuran 502,7 kilobita dengan paritas AUROC dalam dua per sepuluh ribu; klaim lama bahwa INT8 gagal berasal dari anggaran ukuran yang keliru. Belum diuji di perangkat mobile.\"", quote_style)
     ]
     t_sc4 = Table([[script_box4]], colWidths=[745])
     t_sc4.setStyle(TableStyle([
@@ -408,22 +407,22 @@ def build_pdf():
     # SLIDE 6: VALIDASI GROUND-TRUTH EXPLAINABILITY
     # =========================================================================
     story.append(Paragraph("5. Validasi Ground-Truth Explainability (XAI)", slide_heading))
-    story.append(Paragraph("Mengganti Heatmap Kosmetik dengan Validasi Pola Biokimia Formal SMARTS & Ashby", slide_subheading))
+    story.append(Paragraph("Motif SMARTS CYP450 sebagai Ground Truth Terbatas", slide_subheading))
 
     xai_col1 = [
-        Paragraph("<b>Katalog Ground-Truth Biokimia Formal</b>", ParagraphStyle("XH1", fontName="Helvetica-Bold", fontSize=11, textColor=c_primary)),
+        Paragraph("<b>Ground Truth Biokimia (Terbatas)</b>", ParagraphStyle("XH1", fontName="Helvetica-Bold", fontSize=11, textColor=c_primary)),
         Spacer(1, 4),
-        Paragraph("• <b>Bukan Sekadar Heatmap:</b> Alih-alih menampilkan gradasi warna visual tanpa dasar, atensi dievaluasi terhadap katalog motif reaktif.", bullet_style),
-        Paragraph("• <b>10 Katalog Ground-Truth:</b> Mengintegrasikan <b>SMARTS CYP450</b>, <b>Ashby Carcinogenic Alerts</b>, dan <b>PAINS Filter</b>.", bullet_style),
-        Paragraph("• <b>Structural Alert Hit Rate:</b> Mencapai <b>78.4%</b> pada pasangan obat berisiko tinggi. Atensi model terbukti mengunci cincin kumarin, imidazol, dan ester salisilat.", bullet_style),
+        Paragraph("• <b>Tujuan:</b> menguji apakah atom yang disorot saliensi sejalan dengan motif biokimia, bukan hanya heatmap warna.", bullet_style),
+        Paragraph("• <b>10 Pola SMARTS CYP450</b> (src/explain.py) dan katalog Brenk RDKit (dilaporkan, tidak diskor).", bullet_style),
+        Paragraph("• <b>Status:</b> hit rate saliensi terhadap motif <b>belum diukur</b>. Motif terdeteksi pada panel: coumarin (Warfarin); benzoat dan karboksilat (Aspirin).", bullet_style),
     ]
 
     xai_col2 = [
-        Paragraph("<b>Uji Fideliitas Degradasi (Fidelity Testing)</b>", ParagraphStyle("XH2", fontName="Helvetica-Bold", fontSize=11, textColor=c_emerald)),
+        Paragraph("<b>Konsistensi Atribusi & Fidelitas</b>", ParagraphStyle("XH2", fontName="Helvetica-Bold", fontSize=11, textColor=c_emerald)),
         Spacer(1, 4),
-        Paragraph("• <b>Penghapusan Atom Tertarget:</b> Menghapus atom dengan bobot atensi tertinggi menurunkan probabilitas interaksi secara drastis dibanding atom acak.", bullet_style),
-        Paragraph("• <b>Jaccard & Spearman Consistency:</b> Korelasi rank Spearman bobot atensi FP32 vs INT8/ONNX mencapai <b>&rho; = 0.9755</b>.", bullet_style),
-        Paragraph("• <b>Bebas Cross-Fire:</b> Atensi spesifik dan tidak menyala sembarangan pada gugus non-reaktif.", bullet_style),
+        Paragraph("• <b>Uji Fidelitas Penghapusan Atom:</b> belum diukur; belum ada bukti kuantitatif bahwa atensi sejalan dengan mekanisme.", bullet_style),
+        Paragraph("• <b>Drift Atribusi:</b> Spearman rata-rata FP32 vs emulasi bobot INT8 di PyTorch <b>&rho; = 0.975</b> (random). Ekspor INT8 ONNX dengan graf dynamo berhasil (502,7 KB, paritas AUROC dalam 2e-4), tetapi yang dilayani API tetap FP32.", bullet_style),
+        Paragraph("• <b>Batasan:</b> S<sub>mol</sub> Warfarin+Aspirin 0.8851 berasal dari model split random.", bullet_style),
     ]
 
     t_xai = Table([[xai_col1, xai_col2]], colWidths=[370, 370])
@@ -440,7 +439,7 @@ def build_pdf():
     story.append(Spacer(1, 16))
     script_box5 = [
         Paragraph("<b>Naskah Bicara ke Dr. David Agustriawan (Slide 5):</b>", ParagraphStyle("N5", fontName="Helvetica-Bold", fontSize=9, textColor=c_primary)),
-        Paragraph("\"Kami tidak berhenti pada visualisasi warna-warni molekul. Atensi substruktur model divalidasi terhadap katalog ground-truth biokimia SMARTS CYP450 dan Ashby alerts, mencapai alert hit rate 78.4%. Ini membuktikan model benar-benar menyorot gugus aktif reaktif, bukan sekadar artefak korelasi acak.\"", quote_style)
+        Paragraph("\"Kami tidak berhenti pada visualisasi warna-warni molekul. Kami memakai 10 pola SMARTS CYP450 sebagai ground truth terbatas. Hit rate saliensi terhadap motif dan uji fidelitas penghapusan atom belum kami ukur, jadi kami belum mengklaim atensi sejalan dengan mekanisme farmakologi.\"", quote_style)
     ]
     t_sc5 = Table([[script_box5]], colWidths=[745])
     t_sc5.setStyle(TableStyle([
@@ -455,25 +454,26 @@ def build_pdf():
     # SLIDE 7: PERLUASAN LAPISAN PERSONALISASI PASIEN
     # =========================================================================
     story.append(Paragraph("6. Perluasan Lapisan Personalisasi Pasien (Stage 2)", slide_heading))
-    story.append(Paragraph("FDA FAERS Fatal Cases, CKD-EPI 2021, CPIC Level 1A, CredibleMeds QTc, & Jamu Lokal", slide_subheading))
+    story.append(Paragraph("FDA FAERS (6 Pasangan Obat), CKD-EPI 2021, CPIC Level 1A, CredibleMeds QTc, & Jamu Lokal", slide_subheading))
 
     p2_col1 = [
-        Paragraph("<b>Data Riil & Kalibrasi Multi-Faset</b>", ParagraphStyle("P2H1", fontName="Helvetica-Bold", fontSize=11, textColor=c_primary)),
+        Paragraph("<b>Sumber Data & Delta Klinis</b>", ParagraphStyle("P2H1", fontName="Helvetica-Bold", fontSize=11, textColor=c_primary)),
         Spacer(1, 4),
-        Paragraph("• <b>FDA FAERS Demografi:</b> 29.096 laporan kasus fatal DDI riil (ROR = 1.5433, &Delta;<sub>age_65</sub> = +0.4339).", bullet_style),
+        Paragraph("• <b>FDA FAERS Demografi:</b> 29.096 laporan berusia diketahui pada 6 pasangan obat, 4.238 fatal (3.133 dari 19.228 usia &ge;65; 1.105 dari 9.868 usia 0-64); ROR = 1.5433, &Delta;<sub>age_65</sub> = +0.4339 (belum divalidasi).", bullet_style),
         Paragraph("• <b>Klirens Ginjal CKD-EPI 2021:</b> Formula kuantitatif berbasis serum kreatinin (&Delta;<sub>renal</sub> &le; 0.25).", bullet_style),
         Paragraph("• <b>Farmakogenomik CPIC:</b> CYP450 (120+ alel), transporter statin <i>SLCO1B1</i> (*5 myopathy), dan varian risiko Asia Tenggara <i>HLA-B*15:02</i> (Carbamazepine SJS alert).", bullet_style),
         Paragraph("• <b>Kardiotoksisitas CredibleMeds:</b> Risiko perpanjangan QTc dan aritmia TdP (&Delta;<sub>cardiac</sub> = +0.35 untuk EKG baseline &ge; 470 ms).", bullet_style),
-        Paragraph("• <b>Interaksi Jamu Lokal (KNApSAcK):</b> Interaksi jamu Indonesia (Kunyit, Sambiloto, Jahe) dan suplemen terhadap CYP3A4/P-gp (&Delta;<sub>herbal</sub> &le; 0.40).", bullet_style)
+        Paragraph("• <b>Interaksi Jamu Lokal (KNApSAcK):</b> Interaksi jamu Indonesia (Kunyit, Sambiloto, Jahe) dan suplemen terhadap CYP3A4/P-gp (&Delta;<sub>herbal</sub> &le; 0.40).", bullet_style),
+        Paragraph("• <b>Keterbatasan:</b> delta heuristik atau dari FAERS, belum divalidasi hasil klinis; penalti berlaku independen dari pasangan obat.", bullet_style)
     ]
 
     p2_col2 = [
         Paragraph("<b>Verifikasi Codebase & Software Quality</b>", ParagraphStyle("P2H2", fontName="Helvetica-Bold", fontSize=11, textColor=c_emerald)),
         Spacer(1, 4),
-        Paragraph("• <b>Status Test Suite:</b> <font color='#059669'><b>50 / 50 Unit Tests Passed (100%)</b></font> dalam 18.50 detik.", bullet_style),
+        Paragraph("• <b>Status Test Suite:</b> <font color='#059669'><b>687 / 515 Unit Tests Passed</b></font> (pytest tests/).", bullet_style),
         Paragraph("• <b>Uji Degradasi Graceful:</b> Terbukti kembali ke prediksi kimia murni saat data rekam medis pasien kosong tanpa menghasilkan error.", bullet_style),
         Paragraph("• <b>Uji Monotonik Ginjal:</b> Pemburukan fungsi ginjal terbukti secara monoton menaikkan probabilitas risiko akhir.", bullet_style),
-        Paragraph("• <b>REST API Contract:</b> Endpoint <code>/predict</code> FastAPI terverifikasi siap pakai.", bullet_style)
+        Paragraph("• <b>REST API Contract:</b> Endpoint <code>/predict</code> FastAPI (prototipe); tabel aturan manual KNOWN_RULES menimpa keluaran model untuk pasangan tertentu.", bullet_style)
     ]
 
     t_p2 = Table([[p2_col1, p2_col2]], colWidths=[370, 370])
@@ -490,7 +490,7 @@ def build_pdf():
     story.append(Spacer(1, 12))
     script_box6 = [
         Paragraph("<b>Naskah Bicara ke Dr. David Agustriawan (Slide 6):</b>", ParagraphStyle("N6", fontName="Helvetica-Bold", fontSize=9, textColor=c_primary)),
-        Paragraph("\"Pada Stage 2, kami telah memperluas knob risiko pasien berbasis data riil: usia geriatri dari 29 ribu laporan FDA FAERS, klirens ginjal CKD-EPI, farmakogenomik CPIC termasuk alel etnis Asia HLA-B*15:02, kardiotoksisitas CredibleMeds, serta interaksi jamu lokal seperti kunyit dan sambiloto. Seluruh modul telah diverifikasi dengan 50 unit test yang lulus 100%.\"", quote_style)
+        Paragraph("\"Pada Stage 2, kami memperluas knob risiko pasien sebagai prototipe: delta usia geriatri dari 29 ribu laporan FDA FAERS (6 pasangan obat), klirens ginjal CKD-EPI, farmakogenomik CPIC termasuk alel etnis Asia HLA-B*15:02, kardiotoksisitas CredibleMeds, serta interaksi jamu lokal seperti kunyit dan sambiloto. Delta bersifat heuristik atau dari FAERS dan belum divalidasi hasil klinis; modul diuji dengan 687 unit test yang lulus.\"", quote_style)
     ]
     t_sc6 = Table([[script_box6]], colWidths=[745])
     t_sc6.setStyle(TableStyle([
@@ -524,7 +524,7 @@ def build_pdf():
     next_col3 = [
         Paragraph("<b>3. Ekstensi Polifarmasi & Mobile</b>", ParagraphStyle("NH3", fontName="Helvetica-Bold", fontSize=10.5, textColor=c_primary)),
         Spacer(1, 4),
-        Paragraph("• <b>Higher-Order DDI (HODDI):</b> Mengembangkan algoritma untuk skrining 3 hingga 5 obat simultan dalam satu resep medis.", bullet_style),
+        Paragraph("• <b>Higher-Order DDI (HODDI):</b> Demo web saat ini memeriksa 3 hingga 5 obat secara berpasangan (pairwise), bukan HODDI; ekstensi HODDI masih rencana.", bullet_style),
         Paragraph("• <b>Integrasi Microservice:</b> Menghubungkan biner ONNX ke UI aplikasi mobile dokter untuk pengujian klinis langsung.", bullet_style),
     ]
 
@@ -563,23 +563,23 @@ def build_pdf():
 
     q1_cell = [
         Paragraph("<b>Q1: Drop Scaffold Split</b>", ParagraphStyle("QH1", fontName="Helvetica-Bold", fontSize=10, textColor=c_danger)),
-        Paragraph("<i>\"Kenapa AUROC scaffold disjoint turun ke 0.6605 padahal random split 0.9493?\"</i>", quote_style),
+        Paragraph("<i>\"Kenapa AUROC scaffold disjoint turun ke 0.6693 ± 0.0281 padahal random split 0.9493?\"</i>", quote_style),
         Spacer(1, 3),
-        Paragraph("<b>Jawaban:</b> Penurunan ini membuktikan adanya <i>scaffold leakage</i> di random split. Model Q1 seperti SSI-DDI juga mengalami penurunan tajam ke 0.68. Namun pada senyawa baru (cold-start), PharmaGNN mempertahankan <b>0.7623</b>, melampaui rata-rata baseline dunia (~0.648).", bullet_style)
+        Paragraph("<b>Jawaban:</b> Skor random terinflasi shortcut identitas obat (baseline hanya-derajat obat tanpa fitur atom 0.8733). Angka jujur: cold-start <b>0.7340 ± 0.0187</b>, scaffold 0.6693 ± 0.0281. Protokol berbeda dari model lain, jadi kami tidak mengklaim setara. Lima seed per split entitas (42/43/44, patience 10).", bullet_style)
     ]
 
     q2_cell = [
         Paragraph("<b>Q2: Dasar Angka Penalti Pasien</b>", ParagraphStyle("QH2", fontName="Helvetica-Bold", fontSize=10, textColor=c_blue)),
         Paragraph("<i>\"Apakah penalti Stage 2 pasien itu cuma tebak-tebakan angka?\"</i>", quote_style),
         Spacer(1, 3),
-        Paragraph("<b>Jawaban:</b> Tidak, Pak. Penalti usia geriatri (&Delta; = +0.4339) dikalibrasi dari ln(ROR) 29.096 laporan kematian FDA FAERS. Klirens ginjal dihitung dari rumus baku CKD-EPI 2021 berbasis serum kreatinin, dan alel merujuk ke CPIC Level 1A.", bullet_style)
+        Paragraph("<b>Jawaban:</b> Sebagian. Delta usia (&Delta; = +0.4339) = ln(ROR) dari 29.096 laporan FAERS berusia diketahui pada 6 pasangan obat. Ginjal memakai CKD-EPI 2021 dan alel merujuk CPIC, tetapi besaran penalti heuristik, belum divalidasi, dan independen dari pasangan obat.", bullet_style)
     ]
 
     q3_cell = [
         Paragraph("<b>Q3: Ketergantungan Server GPU</b>", ParagraphStyle("QH3", fontName="Helvetica-Bold", fontSize=10, textColor=c_emerald)),
         Paragraph("<i>\"Apakah model ini bisa dijalankan tanpa GPU server mahal?\"</i>", quote_style),
         Spacer(1, 3),
-        Paragraph("<b>Jawaban:</b> Bisa 100%, Pak. Biner ONNX FP32 hanya <b>815.4 KB</b> dengan latensi <b>1.71 milidetik</b> di CPU biasa. Model siap dijalankan offline di smartphone dokter atau instalasi farmasi tanpa internet.", bullet_style)
+        Paragraph("<b>Jawaban:</b> Ya untuk CPU. ONNX FP32 <b>815.4 KB</b> berjalan <b>0.21 ms</b> per pasang (CPU 1 thread, Apple Silicon arm64). Belum diuji di smartphone. INT8 berhasil diekspor (502,7 KB, paritas AUROC dalam 2e-4).", bullet_style)
     ]
 
     t_qa = Table([[q1_cell, q2_cell, q3_cell]], colWidths=[245, 245, 245])

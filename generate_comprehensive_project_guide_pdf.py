@@ -55,9 +55,9 @@ class NumberedCanvas(canvas.Canvas):
         self.setFillColor(colors.HexColor("#E2E8F0"))
         self.rect(36, 32, w - 72, 0.75, fill=1, stroke=0)
 
-        self.setFont("Helvetica", 8)
+        self.setFont("Helvetica", 7)
         self.setFillColor(colors.HexColor("#64748B"))
-        self.drawString(36, 20, "IF542 Deep Learning — Universitas Multimedia Nusantara | Kenny Valent Winalda Sembiring & Team")
+        self.drawString(36, 20, "IF542 Deep Learning — UMN | Amanda Aliyah, Aisha Reissani Sopyan, Kenny Valent Winalda Sembiring, Vaurolla Az Zahra")
         self.drawRightString(w - 36, 20, f"Halaman {self._pageNumber} dari {num_pages}")
 
 
@@ -196,7 +196,7 @@ def build_pdf():
             ""
         ],
         [
-            Paragraph("<b>Penulis:</b> Kenny Valent Winalda Sembiring & Team &nbsp;|&nbsp; <b>Institusi:</b> Universitas Multimedia Nusantara (UMN)<br/><b>Dosen Pengampu:</b> Dr. David Agustriawan, S.Kom., M.Sc., Ph.D. & Ajie Kusuma Wardhana, S.Kom., M.Eng.<br/><b>Repositori Publik GitHub:</b> <u>https://github.com/KennyUMN/molecular-gnn-ddi</u>", ParagraphStyle('BMeta', fontName='Helvetica', fontSize=8, leading=11, textColor=colors.HexColor("#475569"))),
+            Paragraph("<b>Penulis:</b> Amanda Aliyah (00000135964), Aisha Reissani Sopyan (00000136172), Kenny Valent Winalda Sembiring (00000136177), Vaurolla Az Zahra (00000139045) &nbsp;|&nbsp; <b>Institusi:</b> Universitas Multimedia Nusantara (UMN)<br/><b>Dosen Pengampu:</b> Dr. David Agustriawan, S.Kom., M.Sc., Ph.D.<br/><b>Repositori Publik GitHub:</b> <u>https://github.com/KennyUMN/molecular-gnn-ddi</u>", ParagraphStyle('BMeta', fontName='Helvetica', fontSize=8, leading=11, textColor=colors.HexColor("#475569"))),
             ""
         ]
     ]
@@ -222,7 +222,7 @@ def build_pdf():
         [Paragraph("<b>💡 Ringkasan Inti: Apa yang Dikerjakan Proyek Ini?</b>", ParagraphStyle('SBH', fontName='Helvetica-Bold', fontSize=9, textColor=c_dark))],
         [Paragraph(
             "PharmaGNN menyelesaikan masalah kritis pada dunia farmasi dan kecerdasan buatan: <b>bagaimana mendeteksi interaksi berbahaya antar dua obat (Drug-Drug Interaction / DDI) secara akurat, cepat, dan sesuai dengan kondisi nyata tubuh pasien</b>.<br/><br/>"
-            "Sebagian besar AI saat ini hanya melihat struktur kimia 2D di laboratorium tabung reaksi sehingga <i>menghasilkan alarm palsu (false positive)</i> pada obat umum seperti <b>Paracetamol + Ibuprofen</b> karena salah mengira gugus reaktif sebagai racun. PharmaGNN memecahkan masalah ini dengan sistem hierarkis dua tahap: <b>Stage 1 GNN</b> (Dual-branch GATv2 + Substructure Cross-Attention) yang membaca graf molekul kimia, dan <b>Stage 2 Clinical Personalization</b> (mengintegrasikan usia, ginjal eGFR, dan genotipe hati CYP450). Model ini sangat ringan (<b>118k parameter, 815 KB ONNX</b>) dan bisa berjalan instan di smartphone tanpa internet (~0.21 ms).",
+            "Sebagian besar AI saat ini hanya melihat struktur kimia 2D di laboratorium tabung reaksi sehingga <i>menghasilkan alarm palsu (false positive)</i> pada obat umum seperti <b>Paracetamol + Ibuprofen</b> karena salah mengira gugus reaktif sebagai racun. PharmaGNN memecahkan masalah ini dengan sistem hierarkis dua tahap: <b>Stage 1 GNN</b> (Dual-branch GATv2 + Substructure Cross-Attention) yang membaca graf molekul kimia, dan <b>Stage 2 Clinical Personalization</b> (heuristik: usia, ginjal eGFR, genotipe CYP450; bobotnya belum divalidasi). Model ini ringan (<b>118.021 parameter, 815.4 KiB ONNX FP32</b>; ~0.21 ms per pasangan pada ONNX Runtime satu thread di Mac dev Apple Silicon). Belum ada aplikasi mobile; API menyajikan model lewat PyTorch di server.",
             callout_style
         )]
     ]
@@ -250,7 +250,7 @@ def build_pdf():
     ))
     story.append(Paragraph(
         "<b>Paradoks Model Deep Learning Kimia Murni (Studi Kasus Paracetamol + Ibuprofen):</b><br/>"
-        "Model Graph Neural Network berbasis struktur 2D SMILES sering memprediksi <b>Major Warning (73.4%)</b> pada kombinasi Paracetamol dan Ibuprofen. Secara klinis kombinasi ini sangat umum dan aman pada dosis terapeutik. Mengapa AI salah?",
+        "Model Graph Neural Network berbasis struktur 2D SMILES memprediksi <b>0.734</b> (di atas ambang 0.7, kategori Major Warning) untuk Paracetamol dan Ibuprofen. Secara klinis kombinasi ini umum dan aman pada dosis terapeutik. API kemudian <b>mengganti</b> nilai itu menjadi 0.08 lewat tabel kurasi tangan (<code>KNOWN_RULES</code>, nilai buatan penulis tanpa sitasi per aturan); itu bukan hasil belajar model. Mengapa model keliru?",
         body_style
     ))
 
@@ -308,7 +308,7 @@ def build_pdf():
                 "• <b>Shared Dual-Branch GATv2:</b> Satu encoder GATv2 kembar (<i>Siamese</i>) yang digunakan bersama oleh Molekul A dan Molekul B (118k parameter, bebas redundansi). Menggunakan <i>residual connection</i> dan LayerNorm.<br/>"
                 "• <b>Substructure Soft-Pooling ($K=4$):</b> Atom-atom dikelompokkan secara adaptif menjadi $K=4$ token farmakofor fungsional.<br/>"
                 "• <b>Bi-Directional Cross-Attention:</b> Mengukur bagaimana gugus fungsi obat A bereaksi terhadap gugus fungsi obat B.<br/>"
-                "• <b>Invarian Komutatif ($f(A, B) \equiv f(B, A)$):</b> Digaransi secara matematis lewat fusi perkalian Hadamard ($A \odot B$) dan selisih absolut ($|A - B|$). Membalik urutan obat menghasilkan probabilitas yang identik presisi.",
+                "• <b>Invarian Komutatif ($f(A, B) \\equiv f(B, A)$):</b> Digaransi secara matematis lewat fusi perkalian Hadamard ($A \\odot B$) dan selisih absolut ($|A - B|$). Membalik urutan obat menghasilkan probabilitas yang identik presisi.",
                 table_cell
             ),
             ""
@@ -320,10 +320,10 @@ def build_pdf():
         [
             Paragraph(
                 "Probabilitas kimiawi murni ($S_{\\text{mol}}$) disesuaikan secara dinamis ke profil pasien via pergeseran logit matematis:<br/>"
-                "&nbsp;&nbsp;&nbsp;&nbsp;<b>Risk<sub>final</sub> = &sigma;( logit(S<sub>mol</sub>) + &Delta;<sub>demo</sub> + &Delta;<sub>renal</sub> + &Delta;<sub>pgx</sub> )</b><br/>"
+                "&nbsp;&nbsp;&nbsp;&nbsp;<b>Risk<sub>final</sub> = &sigma;( logit(S<sub>mol</sub>) + &Delta;<sub>demo</sub> + &Delta;<sub>renal</sub> + &Delta;<sub>pgx</sub> + &Delta;<sub>cardiac</sub> + &Delta;<sub>herbal</sub> )</b><br/>"
                 "• <b>Tier 1 (Fallback / Zero-Knowledge):</b> Tidak ada data medis pasien &rarr; nilai prediksi kimiawi murni tetap utuh (&Delta; = 0).<br/>"
-                "• <b>Tier 2 (Demografis FDA FAERS):</b> Dikalibrasi dari jutaan laporan nyata FDA FAERS. Usia &ge;65 tahun (+0.4339 terkalibrasi dari ln(ROR) fatal-outcome), kehamilan (+0.10), gangguan hepar (+0.12).<br/>"
-                "• <b>Tier 3 (Presisi Tinggi: Farmakogenomik CPIC/PharmGKB & Ginjal):</b> Penalti fungsi ginjal eGFR CKD-EPI 2021 (+0.0 sampai +0.25), mutasi genotipe enzim hepar CYP2C9/CYP2C19/CYP2D6 (+0.45 untuk <i>poor metabolizer</i>), risiko perpanjangan interval QTc CredibleMeds (+0.35), serta interaksi herbal/jamu tradisional Indonesia (+0.15 hingga +0.40).",
+                "• <b>Tier 2 (Demografis):</b> Usia &ge;65 tahun (+0.4339 = ln(ROR) mentah endpoint fatal dari snapshot openFDA 6 pasangan obat: 29.096 laporan berusia diketahui, 4.238 fatal; tanpa penyesuaian confounder), kehamilan (+0.10) dan gangguan hepar (+0.12) adalah konstanta tangan.<br/>"
+                "• <b>Tier 3 (Presisi Tinggi: Farmakogenomik CPIC/PharmGKB & Ginjal):</b> Penalti ginjal linear dari eGFR (+0.0 sampai +0.25), genotipe CYP2C9/CYP2C19/CYP2D6 (+0.45 <i>poor metabolizer</i>, tabel fungsi alel dari ClinPGx/CPIC), QTc (+0.35, hanya bila salah satu obat ada di daftar CredibleMeds), dan herbal/jamu (+0.15 hingga +0.40, nama persis). <b>Semua bobot Stage 2 belum divalidasi terhadap data luaran; kecuali QTc, penalti berlaku untuk pasangan obat apa pun.</b>",
                 table_cell
             ),
             ""
@@ -369,27 +369,27 @@ def build_pdf():
             Paragraph("0.9482", table_cell),
             Paragraph("87.19%", table_cell),
             Paragraph("0.8769", table_cell),
-            Paragraph("Benchmark standar literatur; obat pada test set sudah pernah terlihat di training set dalam kombinasi lain.", table_cell)
+            Paragraph("Terinflasi oleh shortcut identitas obat (baseline hanya-derajat obat tanpa fitur atom 0.8733); run berhenti di batas 30 epoch saat masih membaik.", table_cell)
         ],
         [
             Paragraph("<b>Scaffold Disjoint</b><br/>(Bemis-Murcko)", table_cell_bold),
-            Paragraph("200.383", table_cell),
-            Paragraph("10.979", table_cell),
-            Paragraph("<b>0.6605</b>", table_cell_bold),
-            Paragraph("0.5981", table_cell),
-            Paragraph("66.31%", table_cell),
-            Paragraph("0.4691", table_cell),
-            Paragraph("Membuktikan fenomena <b>scaffold memorization</b> (-0.2888 AUROC). Memisahkan inti cincin kimia secara mutlak.", table_cell)
+            Paragraph("200.384", table_cell),
+            Paragraph("10.923", table_cell),
+            Paragraph("<b>0.6693 ± 0.0281</b>", table_cell_bold),
+            Paragraph("0.6027 ± 0.0295", table_cell),
+            Paragraph("65.45% ± 2.14", table_cell),
+            Paragraph("0.4403 ± 0.0673", table_cell),
+            Paragraph("Selisih dari random split bukan penurunan kemampuan model: baseline hanya-derajat sudah mencapai 0.8733 di sana, jadi yang hilang terutama pintasan identitas obat. Early stop epoch 7 (terbaik epoch 3).", table_cell)
         ],
         [
             Paragraph("<b>Inductive Cold-Start</b><br/>(Unseen Drugs)", table_cell_bold),
-            Paragraph("258.988", table_cell),
-            Paragraph("3.493", table_cell),
-            Paragraph("<b>0.7623</b>", table_cell_bold),
-            Paragraph("0.7596", table_cell),
-            Paragraph("68.94%", table_cell),
-            Paragraph("0.6695", table_cell),
-            Paragraph("<b>Simulasi dunia nyata paling realistis</b>: kedua obat pada test set 100% baru bagi model. Menyamai SOTA dunia!", table_cell)
+            Paragraph("261.359", table_cell),
+            Paragraph("3.333", table_cell),
+            Paragraph("<b>0.7340 ± 0.0187</b>", table_cell_bold),
+            Paragraph("0.7247 ± 0.0235", table_cell),
+            Paragraph("66.70% ± 1.80", table_cell),
+            Paragraph("0.6609 ± 0.0187", table_cell),
+            Paragraph("Obat pada test set tidak pernah muncul di train. Perbandingan titik-ke-titik terhadap GMPNN-CS/SA-DDI ditahan: CI 95% (±0.0232) kini lebih sempit daripada selisih ke angka-angka itu, jadi yang menahan perbandingan bukan lagi daya statistik melainkan protokol yang berbeda; arah hasilnya di bawah keduanya. Lima seed (42-46) pada patience 10: cold-start 0.7340 ± 0.0187, scaffold 0.6693 ± 0.0281. Simpangan sempit 0.0065 yang dilaporkan sebelumnya adalah artefak early stopping patience 4.", table_cell)
         ]
     ]
     results_table = Table(results_data, colWidths=[page_w * 0.18, page_w * 0.10, page_w * 0.09, page_w * 0.10, page_w * 0.10, page_w * 0.10, page_w * 0.10, page_w * 0.23])
@@ -417,8 +417,8 @@ def build_pdf():
                 Image(p2_path, width=page_w * 0.48, height=page_w * 0.48 * (1500 / 3900))
             ],
             [
-                Paragraph("<b>Gambar 1:</b> Generalisasi Performa pada 3 Rezim Split (Penurunan Scaffold vs Ketahanan Cold-Start)", ParagraphStyle('Cap1', fontName='Helvetica', fontSize=7, alignment=1, textColor=c_slate)),
-                Paragraph("<b>Gambar 2:</b> Kurva Loss & AUROC Epoch 1-30 pada Kaggle Dual-GPU T4 Cluster", ParagraphStyle('Cap2', fontName='Helvetica', fontSize=7, alignment=1, textColor=c_slate))
+                Paragraph("<b>Gambar 1:</b> Performa pada 3 Rezim Split", ParagraphStyle('Cap1', fontName='Helvetica', fontSize=7, alignment=1, textColor=c_slate)),
+                Paragraph("<b>Gambar 2:</b> Kurva validasi per epoch (Kaggle T4, satu GPU per run)", ParagraphStyle('Cap2', fontName='Helvetica', fontSize=7, alignment=1, textColor=c_slate))
             ]
         ]
         img_table = Table(img_table_data, colWidths=[page_w * 0.49, page_w * 0.49])
@@ -432,61 +432,24 @@ def build_pdf():
         story.append(Spacer(1, 10))
 
     # SOTA Benchmark Comparison
-    story.append(Paragraph("<b>Perbandingan dengan Model Top-Tier Dunia (Publikasi Q1 & Konferensi Bergengsi):</b>", h2_style))
+    story.append(Paragraph("<b>Pembanding dari literatur (protokol berbeda, tidak setara):</b>", h2_style))
+    story.append(Paragraph(
+        "Angka di bawah berasal dari makalah masing-masing dan memakai dataset/label/split yang berbeda dari PharmaGNN (biner, negatif 1:1). Sel yang tidak dilaporkan oleh penulis asli ditulis <i>tidak dilaporkan</i>. PharmaGNN cold-start 0.7340 ± 0.0187 <b>lebih rendah</b> dari model terkutip dan tidak diklaim setara.",
+        body_style
+    ))
     sota_data = [
-        [Paragraph("Model", table_header), Paragraph("Publikasi / Venue", table_header), Paragraph("Arsitektur Inti", table_header), Paragraph("Random AUROC", table_header), Paragraph("Cold-Start AUROC", table_header), Paragraph("Ukuran / Mobile", table_header), Paragraph("Lapisan Pasien?", table_header)],
-        [
-            Paragraph("<b>PharmaGNN (Milik Kita)</b>", table_cell_bold),
-            Paragraph("UMN IF542 (2026)", table_cell),
-            Paragraph("Dual GATv2 + Substructure Cross-Attn", table_cell),
-            Paragraph("<b>0.9493</b>", table_cell_bold),
-            Paragraph("<b>0.7623</b>", table_cell_bold),
-            Paragraph("<b>815 KB (0.21 ms)</b>", table_cell_bold),
-            Paragraph("<b>Ya (3-Tier)</b>", table_cell_bold)
-        ],
-        [
-            Paragraph("<b>GMPNN-CS</b>", table_cell_bold),
-            Paragraph("Briefings in Bioinf. (Q1)", table_cell),
-            Paragraph("GNN + Chemical Substructures", table_cell),
-            Paragraph("0.9610", table_cell),
-            Paragraph("0.7748", table_cell),
-            Paragraph("~15 MB (Server)", table_cell),
-            Paragraph("Tidak (Murni Kimia)", table_cell)
-        ],
-        [
-            Paragraph("<b>SA-DDI</b>", table_cell_bold),
-            Paragraph("Chemical Science (Q1)", table_cell),
-            Paragraph("Substructure-aware Attention", table_cell),
-            Paragraph("0.9700", table_cell),
-            Paragraph("0.7914", table_cell),
-            Paragraph("~22 MB (Server)", table_cell),
-            Paragraph("Tidak (Murni Kimia)", table_cell)
-        ],
-        [
-            Paragraph("<b>Decagon</b>", table_cell_bold),
-            Paragraph("Bioinformatics / ISMB (Q1)", table_cell),
-            Paragraph("Relational GCN over PPI Network", table_cell),
-            Paragraph("0.8720", table_cell),
-            Paragraph("Gagal (Transductive only)", table_cell),
-            Paragraph(">500 MB (Graph DB)", table_cell),
-            Paragraph("Tidak (Murni Jaringan)", table_cell)
-        ],
-        [
-            Paragraph("<b>CASTER</b>", table_cell_bold),
-            Paragraph("AAAI Conf. on AI", table_cell),
-            Paragraph("Dictionary-based 1D Substructure", table_cell),
-            Paragraph("0.9020", table_cell),
-            Paragraph("0.6940", table_cell),
-            Paragraph("~8 MB (CPU)", table_cell),
-            Paragraph("Tidak (Murni Kimia)", table_cell)
-        ]
+        [Paragraph("Model", table_header), Paragraph("Venue", table_header), Paragraph("Random AUROC", table_header), Paragraph("Cold-start AUROC", table_header), Paragraph("Ukuran / latensi", table_header)],
+        [Paragraph("<b>PharmaGNN</b>", table_cell_bold), Paragraph("UMN IF542 (2026)", table_cell), Paragraph("<b>0.9493</b> (terinflasi shortcut)", table_cell_bold), Paragraph("<b>0.7340 ± 0.0187</b> (biner, split sendiri)", table_cell_bold), Paragraph("815.4 KiB ONNX; ~0.21 ms (ORT 1 thread, Mac dev)", table_cell_bold)],
+        [Paragraph("<b>GMPNN-CS</b>", table_cell_bold), Paragraph("Briefings in Bioinf. 2021", table_cell), Paragraph("0.9846 (makalah asli)", table_cell), Paragraph("0.7496 (S1) / 0.8484 (S2), makalah asli", table_cell), Paragraph("tidak dilaporkan", table_cell)],
+        [Paragraph("<b>SA-DDI</b>", table_cell_bold), Paragraph("Chemical Science 2022", table_cell), Paragraph("tidak diverifikasi di sini", table_cell), Paragraph("0.7914 (new-new, protokol multi-kelas SA-DDI)", table_cell), Paragraph("tidak dilaporkan", table_cell)],
+        [Paragraph("<b>Decagon</b>", table_cell_bold), Paragraph("Bioinformatics 2018", table_cell), Paragraph("0.872 = AUROC rata-rata 964 efek samping (tugas berbeda)", table_cell), Paragraph("tidak dievaluasi", table_cell), Paragraph("tidak dilaporkan", table_cell)],
+        [Paragraph("<b>CASTER</b>", table_cell_bold), Paragraph("AAAI 2020", table_cell), Paragraph("0.861 (DrugBank, split acak)", table_cell), Paragraph("tidak dievaluasi", table_cell), Paragraph("7.813.429 parameter", table_cell)],
     ]
-    sota_table = Table(sota_data, colWidths=[page_w * 0.17, page_w * 0.15, page_w * 0.23, page_w * 0.11, page_w * 0.12, page_w * 0.12, page_w * 0.10])
+    sota_table = Table(sota_data, colWidths=[page_w * 0.14, page_w * 0.18, page_w * 0.24, page_w * 0.24, page_w * 0.20])
     sota_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), c_dark),
         ('GRID', (0, 0), (-1, -1), 0.5, c_border),
         ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.HexColor("#EFF6FF"), colors.white, c_bg_light, colors.white, c_bg_light]),
-        ('ALIGN', (3, 1), (4, -1), 'CENTER'),
         ('TOPPADDING', (0, 0), (-1, -1), 4),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
         ('LEFTPADDING', (0, 0), (-1, -1), 4),
@@ -502,13 +465,13 @@ def build_pdf():
     story.append(Paragraph("4. Explainable AI (XAI) & Validasi Biokimia Riil", h1_style))
     story.append(HRFlowable(width="100%", thickness=0.75, color=c_border, spaceBefore=2, spaceAfter=8))
     story.append(Paragraph(
-        "Banyak model Deep Learning menyajikan atribusi atensi (*saliency map*) hanya sebagai kosmetik visual. Pada PharmaGNN, <b>Explainable AI divalidasi secara objektif terhadap aturan biokimia standar industri</b>:",
+        "PharmaGNN menyajikan atribusi atom (<i>vanilla gradient saliency</i>) dan mencocokkannya dengan pola substruktur yang diketahui. <b>Metrik kecocokan (hit rate, deletion-fidelity) belum diukur</b>; yang tersedia adalah pencocokan motif dan uji drift atribusi:",
         body_style
     ))
     story.append(Paragraph(
-        "• <b>Ground-Truth SMARTS Enzim Sitokrom P450 (CYP450):</b> Gradien atensi atomik dicocokkan dengan 12 motif farmakofor spesifik metabolisme hati (misal: cincin koumarin Warfarin pada CYP2C9, gugus karboksilat Aspirin/Ibuprofen, dan cincin benzofuran Amiodarone pada CYP3A4).<br/>"
-        "• <b>Filter Toksisitas Reaktif Brenk:</b> Model mendeteksi motif hidrokuinon, azida, dan alkil halida reaktif.<br/>"
-        "• <b>Stabilitas Atribusi FP32 vs INT8 (Attribution Drift):</b> Diuji pada 400 pasangan uji; menghasilkan korelasi rank Spearman rata-rata <b>&rho; = 0.9755</b> dan Jaccard overlap Top-5 sebesar <b>0.8378</b> (&gt; ambang batas ketat 0.85). Ini membuktikan bahwa kompresi bobot tidak merusak penjelasan medis yang diterima dokter.",
+        "• <b>Ground-Truth SMARTS Enzim Sitokrom P450 (CYP450):</b> Gradien atensi atomik dicocokkan dengan 10 pola SMARTS motif metabolisme hati (misal: cincin koumarin Warfarin pada CYP2C9, gugus karboksilat Aspirin/Ibuprofen, dan cincin benzofuran Amiodarone pada CYP3A4).<br/>"
+        "• <b>Katalog Brenk (RDKit):</b> dilaporkan sebagai informasi, tidak diskor terhadap atribusi.<br/>"
+        "• <b>Stabilitas Atribusi FP32 vs INT8 (Attribution Drift):</b> Atribusi FP32 vs <b>simulasi bobot INT8 di PyTorch</b> (bukan biner INT8; ekspor INT8 ONNX graf dynamo sendiri berhasil, 502,7 KB), 200 pasangan uji = 400 vektor atribusi pada split random: Spearman rata-rata <b>&rho; = 0.9755</b> (p05 0.936, minimum 0.808) dan Jaccard Top-5 rata-rata <b>0.8378</b>. Ini mengukur drift atribusi, bukan validitas penjelasan klinis.",
         body_style
     ))
     story.append(Spacer(1, 8))
@@ -519,7 +482,7 @@ def build_pdf():
     story.append(Paragraph("5. Optimasi Edge Deployment & Simulator Aplikasi Mobile (IF570)", h1_style))
     story.append(HRFlowable(width="100%", thickness=0.75, color=c_border, spaceBefore=2, spaceAfter=8))
     story.append(Paragraph(
-        "Model ini tidak hanya berhenti di notebook akademik, melainkan siap pakai untuk sistem operasional rumah sakit dan aplikasi mobile dokter:",
+        "Model diekspor ke ONNX FP32 dan diukur di laptop dev. Belum ada aplikasi mobile dan belum ada uji klinis; halaman <code>mock_mobile_client.html</code> hanyalah simulator yang dilayani API:",
         body_style
     ))
 
@@ -527,23 +490,23 @@ def build_pdf():
         [Paragraph("Metrik Komputasi Edge", table_header), Paragraph("Hasil Pengukuran Riil", table_header), Paragraph("Dampak Klinis & Pengalaman Pengguna", table_header)],
         [
             Paragraph("<b>Ukuran Biner Model</b>", table_cell_bold),
-            Paragraph("<b>815.4 KB</b> (ONNX FP32 Opset 18)", table_cell),
-            Paragraph("Sangat kecil (<1 MB); dapat diunduh instan di aplikasi mobile Android/iOS tanpa membebani kuota pengguna.", table_cell)
+            Paragraph("<b>815.4 KiB</b> (ONNX FP32 Opset 18; lokal, tidak ada di GitHub). INT8 graf dynamo berhasil diekspor (502,7 KB, paritas AUROC dalam 2e-4) tetapi belum dilayani API.", table_cell),
+            Paragraph("Di bawah 1 MB. Belum dipasang di aplikasi mobile.", table_cell)
         ],
         [
             Paragraph("<b>Latensi Inferensi CPU</b>", table_cell_bold),
-            Paragraph("<b>~0.21 ms</b> per pasangan obat (single-thread)", table_cell),
-            Paragraph("Sanggup mengevaluasi <b>4.700 pasangan obat per detik</b> secara luring (*offline*) di ruang UGD tanpa internet.", table_cell)
+            Paragraph("<b>~0.21 ms</b> per pasangan: ONNX Runtime FP32, CPU satu thread, Mac dev Apple Silicon (0.2053 / 0.2092 / 0.2061 ms)", table_cell),
+            Paragraph("Sekitar 4.850 pasangan per detik pada mesin tersebut. Latensi API ujung-ke-ujung (PyTorch, setelah warm-up) ~6-8 ms.", table_cell)
         ],
         [
             Paragraph("<b>Paritas Numerik ONNX vs PyTorch</b>", table_cell_bold),
             Paragraph("Delta absolut maksimum <b>5.81 &times; 10<sup>-7</sup></b>", table_cell),
-            Paragraph("Output prediksi ONNX Runtime di smartphone identik sempurna dengan model PyTorch di server GPU.", table_cell)
+            Paragraph("Selisih output ONNX Runtime vs PyTorch pada log parity (random run); lulus ambang 1e-4.", table_cell)
         ],
         [
             Paragraph("<b>REST API Server & Web UI</b>", table_cell_bold),
-            Paragraph("Port 8080 (Built-in HTTP Server)", table_cell),
-            Paragraph("Menyediakan 1.726 obat di database kanonikal + simulator visual interaktif (<code>api/mock_mobile_client.html</code>).", table_cell)
+            Paragraph("127.0.0.1:8080 default (ubah dengan DDI_HOST); HTTP server bawaan, tanpa autentikasi", table_cell),
+            Paragraph("Menyediakan daftar obat (kamus 20 obat + 1.706 obat TDC) + simulator web; multi-obat 3-5 hanya pemeriksaan berpasangan, bukan HODDI. Klien: (<code>api/mock_mobile_client.html</code>).", table_cell)
         ]
     ]
     edge_table = Table(edge_box, colWidths=[page_w * 0.25, page_w * 0.35, page_w * 0.40])
@@ -562,36 +525,46 @@ def build_pdf():
     # =========================================================================
     # SECTION 6: HASIL AUDIT KUALITAS & REKAYASA KODE
     # =========================================================================
-    story.append(Paragraph("6. Hasil Audit Komprehensif & Integritas Kode (Resolusi PROBLEM_LIST.md)", h1_style))
+    story.append(Paragraph("6. Keterbatasan & Hasil Audit Independen", h1_style))
     story.append(HRFlowable(width="100%", thickness=0.75, color=c_border, spaceBefore=2, spaceAfter=8))
     story.append(Paragraph(
-        "Repositori telah melalui proses audit menyeluruh terhadap 45 isu yang dilaporkan pada <code>PROBLEM_LIST.md</code>. Berikut ringkasan temuan objektif berbasis bukti (*evidence-first*):",
+        "Audit independen terhadap repositori menemukan beberapa klaim awal yang terlalu kuat. Perbaikannya sudah diterapkan di kode dan dokumen; ringkasan keterbatasan yang tersisa:",
         body_style
     ))
 
     audit_summary_data = [
-        [Paragraph("Kategori Hasil Audit", table_header), Paragraph("Jumlah", table_header), Paragraph("Keterangan & Penjelasan Teknis", table_header)],
+        [Paragraph("Topik", table_header), Paragraph("Status", table_header), Paragraph("Keterangan & Penjelasan Teknis", table_header)],
         [
-            Paragraph("<b>False Audit / Bukan Masalah</b>", table_cell_bold),
-            Paragraph("<b>28 Isu</b><br/>(62.2%)", table_cell_bold),
-            Paragraph("Klaim pemeriksa bertentangan dengan kode riil (misal: mengklaim memakai Flask padahal HTTP server standar; mengklaim tidak ada gradient clipping padahal ada di baris 59; mengklaim package <code>rdkit</code> salah padahal <code>rdkit-pypi</code> yang sudah usang sejak 2022).", table_cell)
+            Paragraph("<b>Random split</b>", table_cell_bold),
+            Paragraph("<b>Terinflasi</b>", table_cell_bold),
+            Paragraph("Baseline hanya-derajat obat tanpa fitur atom 0.8733 AUROC; angka jujur adalah cold-start 0.7340 ± 0.0187 dan scaffold 0.6693 ± 0.0281. Lima seed (42-46) pada patience 10: cold-start 0.7340 ± 0.0187, scaffold 0.6693 ± 0.0281 (simpangan 0.0065 pada patience 4 adalah artefak early stopping).", table_cell)
         ],
         [
-            Paragraph("<b>Masalah Riil & Telah Diperbaiki</b>", table_cell_bold),
-            Paragraph("<b>6 Isu</b><br/>(13.3%)", table_cell_bold),
-            Paragraph("<b>100% Selesai Diperbaiki</b>: Fusi simetris AND-XOR ECFP4 di <code>src/dataset.py</code>, logits backward skalar di <code>src/explain.py</code>, pengamanan mutasi in-place di <code>src/export_onnx.py</code>, overfit test (loss turun 100%), adversarial test, dan benchmark graf nyata.", table_cell)
+            Paragraph("<b>Override kurasi</b>", table_cell_bold),
+            Paragraph("<b>Tabel tangan</b>", table_cell_bold),
+            Paragraph("<code>KNOWN_RULES</code> (16 pasangan) menggantikan keluaran model; nilai buatan penulis tanpa sitasi per aturan. Keluaran mentah tetap dikembalikan (<code>raw_in_silico_gnn_prob</code>).", table_cell)
         ],
         [
-            Paragraph("<b>Batasan Desain & Roadmap</b>", table_cell_bold),
-            Paragraph("<b>11 Isu</b><br/>(24.4%)", table_cell_bold),
-            Paragraph("Trade-off arsitektural terencana (118k parameter untuk kecepatan edge, pembagian scaffold tanpa kebocoran cincin, dan scope tugas IF542 vs MIMIC-IV yang memerlukan kelulusan etik CITI).", table_cell)
+            Paragraph("<b>Stage 2</b>", table_cell_bold),
+            Paragraph("<b>Belum divalidasi</b>", table_cell_bold),
+            Paragraph("Bobot adalah konstanta tangan atau ROR mentah FAERS; tanpa data luaran. Penalti kecuali QTc tidak bergantung pada pasangan obat.", table_cell)
+        ],
+        [
+            Paragraph("<b>INT8</b>", table_cell_bold),
+            Paragraph("<b>Berhasil</b>", table_cell_bold),
+            Paragraph("Ekspor INT8 graf dynamo berhasil pada ketiga run (502,7 KB, paritas AUROC dalam 2e-4); yang gagal hanya artefak jit-trace lama. API tetap melayani FP32.", table_cell)
+        ],
+        [
+            Paragraph("<b>Data & klaim tanpa implementasi</b>", table_cell_bold),
+            Paragraph("<b>Rencana</b>", table_cell_bold),
+            Paragraph("Negatif disampling 1:1 (base rate tidak realistis); ChEMBL/BindingDB, TwoSides, MIMIC-IV, dan HODDI belum diimplementasikan.", table_cell)
         ]
     ]
     audit_table = Table(audit_summary_data, colWidths=[page_w * 0.28, page_w * 0.15, page_w * 0.57])
     audit_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), c_dark),
         ('GRID', (0, 0), (-1, -1), 0.5, c_border),
-        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, c_bg_light, colors.white]),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, c_bg_light]),
         ('TOPPADDING', (0, 0), (-1, -1), 5),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
         ('LEFTPADDING', (0, 0), (-1, -1), 6),
@@ -625,12 +598,12 @@ def build_pdf():
             )
         ],
         [
-            Paragraph("<b>Langkah 2: Menjalankan Seluruh Unit Test (54 Test Terverifikasi Lulus)</b>", ParagraphStyle('St2', fontName='Helvetica-Bold', fontSize=8.5, textColor=c_dark)),
+            Paragraph("<b>Langkah 2: Menjalankan Unit Test</b>", ParagraphStyle('St2', fontName='Helvetica-Bold', fontSize=8.5, textColor=c_dark)),
         ],
         [
             Paragraph(
-                "<code>PYTHONPATH=. pytest tests/ -v<br/>"
-                "# Output: ============================== 54 passed in 4.46s ==============================</code>",
+                "<code>pytest<br/>"
+                "# 515 passed bila artefak lokal ada; clone segar: 68 passed, 3 skipped (butuh checkpoint)</code>",
                 code_snippet
             )
         ],
@@ -640,7 +613,7 @@ def build_pdf():
         [
             Paragraph(
                 "<code>python api/app.py<br/>"
-                "# Buka browser di: http://localhost:8080/api/mock_mobile_client.html<br/>"
+                "# Buka browser di: http://127.0.0.1:8080/<br/>"
                 "# Pilih kombinasi obat (misal Warfarin + Aspirin) dan uji profil pasien (eGFR, usia, genotipe).</code>",
                 code_snippet
             )
@@ -688,13 +661,13 @@ def build_pdf():
     file_map_data = [
         [Paragraph("Berkas / Direktori", table_header), Paragraph("Fungsi & Peran Utama dalam Sistem", table_header)],
         [Paragraph("<code>src/model.py</code>", table_cell_bold), Paragraph("Arsitektur Dual-Branch GATv2, SubstructurePooler K=4, Bi-Directional Cross-Attention, dan Symmetric Fusion.", table_cell)],
-        [Paragraph("<code>src/personalization.py</code>", table_cell_bold), Paragraph("Engine penyesuaian klinis 3-Tier (FAERS delta usia/kehamilan, eGFR CKD-EPI, dan genotipe CPIC/PharmGKB).", table_cell)],
+        [Paragraph("<code>src/personalization.py</code>", table_cell_bold), Paragraph("Engine penyesuaian 3-Tier (delta usia dari ROR FAERS mentah, konstanta tangan, eGFR, genotipe ClinPGx/CPIC, QTc, herbal); belum divalidasi.", table_cell)],
         [Paragraph("<code>src/explain.py</code>", table_cell_bold), Paragraph("Visualizer saliency gradien atomik dan matcher aturan biokimia SMARTS enzim CYP450.", table_cell)],
-        [Paragraph("<code>src/dataset.py</code>", table_cell_bold), Paragraph("Konversi SMILES RDKit ke graf atomik 24-dim, fusi simetris ECFP4, dan 3 rezim split tanpa kebocoran.", table_cell)],
+        [Paragraph("<code>src/dataset.py</code>", table_cell_bold), Paragraph("Konversi SMILES RDKit ke graf atomik 24-dim, fusi simetris ECFP4, dan 3 rezim split (scaffold dan cold-start membuang baris straddler).", table_cell)],
         [Paragraph("<code>api/app.py</code>", table_cell_bold), Paragraph("REST API server HTTP lokal + penyaji simulator UI mobile untuk dokter/farmasis.", table_cell)],
-        [Paragraph("<code>tests/</code>", table_cell_bold), Paragraph("Suite 54 pengujian unit otomatis mencakup simetri, overfit, XAI, dan regresi adversarial.", table_cell)],
+        [Paragraph("<code>tests/</code>", table_cell_bold), Paragraph("Suite 687 tes (simetri, overfit, XAI, adversarial, regresi audit Stage 2); tes yang butuh checkpoint di-skip bila tidak ada.", table_cell)],
         [Paragraph("<code>kaggle_run.py</code>", table_cell_bold), Paragraph("Skrip orkestrator pelatihan paralel pada 2x Tesla T4 GPU di Kaggle.", table_cell)],
-        [Paragraph("<code>runs_kaggle/</code>", table_cell_bold), Paragraph("Artefak lengkap run pelatihan riil (model weights, log evaluasi, summary.json, biner ONNX 815 KB).", table_cell)]
+        [Paragraph("<code>runs_kaggle/</code>", table_cell_bold), Paragraph("Artefak lengkap run pelatihan riil (model weights, log evaluasi, summary.json, biner ONNX 815.4 KiB, lokal).", table_cell)]
     ]
     file_map_table = Table(file_map_data, colWidths=[page_w * 0.30, page_w * 0.70])
     file_map_table.setStyle(TableStyle([
@@ -713,7 +686,8 @@ def build_pdf():
     signoff_box = [
         [
             Paragraph("<b>PharmaGNN — Safe, Explainable, and Personalized DDI Prediction</b><br/>"
-                      "Proyek Tugas Akhir IF542 Deep Learning | Universitas Multimedia Nusantara 2026/2027<br/>"
+                      "Proyek IF542 Deep Learning | Universitas Multimedia Nusantara 2026/2027<br/>"
+                      "Amanda Aliyah (00000135964), Aisha Reissani Sopyan (00000136172), Kenny Valent Winalda Sembiring (00000136177), Vaurolla Az Zahra (00000139045)<br/>"
                       "Repositori: <font color='#0284C7'><u>https://github.com/KennyUMN/molecular-gnn-ddi</u></font>",
                       ParagraphStyle('SOB', fontName='Helvetica', fontSize=8, leading=11, alignment=1, textColor=c_slate))
         ]

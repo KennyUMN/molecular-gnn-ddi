@@ -17,6 +17,9 @@ data/ChCh-Miner_durgbank-chem-chem.tsv
 *.onnx
 runs_kaggle/*/best_model.pt
 runs_kaggle/*/molecular_gnn_ddi.onnx
+# Fitted XGBoost boosters: 1.95 MB each, rebuild with
+# `python baseline_fingerprint.py --n_jobs 4 --seeds 42 43 44 45 46 --model_dir runs_kaggle/baseline_xgb`
+runs_kaggle/baseline_xgb/
 runs_kaggle/logs/
 models/*.pt
 models/*.onnx
@@ -26,3 +29,45 @@ kaggle_artifacts/
 
 # archify working folders (the deliverable lives in docs/)
 .archify/
+
+# HYG-01: local scripts with a hardcoded bot token. Never commit; revoke the token via @BotFather.
+dispatch_telegram.py
+dispatch_presentation_telegram.py
+
+# HYG-05/HYG-16: another student's ECG project (NC-GAT / Lead-Attention) and its scratch files
+AUDIT_REPORT_LEAD_ATTN_ECG.md
+best_lead_attn_model.pt
+docs/lead_attn_ecg_architecture.*
+nc_gat_kaggle.py
+train_rescue_kaggle.py
+scratch_docx.txt
+scratch_pptx.txt
+
+# MIMIC-IV (credentialed PhysioNet data): never commit; scripts keep it in $MIMIC_DIR
+data/mimic*/
+*.csv.gz
+data/faers_cache/
+
+# Coverage artifacts (make coverage)
+.coverage
+htmlcov/
+
+# Agent/tool caches: regenerated per machine, no value in the repo
+.impeccable/
+.serena/
+
+# Submission bundle, generated: `python build_full_zip.py`
+PharmaGNN_Laporan_Progres_IF542/
+PharmaGNN_Laporan_Progres_IF542.zip
+# Finder's duplicate of the bundle above
+PharmaGNN_Laporan_Progres_IF542 2/
+
+# Scratch reportlab layout probes: not pytest tests (pytest.ini sets testpaths=tests)
+test_render_table.py
+test_table_layout.py
+test_portrait.pdf
+test_portrait.png
+
+# Tectonic's output directory: a byte-identical copy of paper/ieee/main.pdf,
+# which is committed. Rebuild with `cd paper/ieee && tectonic -X compile main.tex`.
+paper/ieee/build/

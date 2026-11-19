@@ -1,4 +1,6 @@
+import os
 import unittest
+from api.app import MODEL_CHECKPOINT
 from src.personalization import PatientRiskAdjustment, classify_genotype, is_poor_metabolizer
 
 
@@ -82,6 +84,8 @@ class TestExtendedPersonalization(unittest.TestCase):
         self.assertGreater(res["delta_herbal"], 0)
         self.assertGreater(res["risk_score"], 0.65)
 
+    @unittest.skipUnless(os.path.exists(MODEL_CHECKPOINT),
+                         "trained checkpoint missing (runs_kaggle/random/best_model.pt is gitignored)")
     def test_otc_safe_pairs_false_positive_elimination(self):
         """Paracetamol + Ibuprofen, Paracetamol + Aspirin, and Simvastatin + Metformin
         must be classified as Safe despite in-silico 2D reactive alerts."""
@@ -96,7 +100,8 @@ class TestExtendedPersonalization(unittest.TestCase):
         self.assertEqual(res_pi["risk_level"], "Safe")
         self.assertLessEqual(res_pi["molecular_ddi_probability"], 0.10)
         self.assertTrue(res_pi["clinical_curation_applied"])
-        self.assertGreater(res_pi["raw_in_silico_gnn_prob"], 0.50)  # proved raw GNN had false positive, but was corrected!
+        # The raw GNN output (0.73 in the reported run) is overridden by the hand-curated rule table.
+        self.assertGreater(res_pi["raw_in_silico_gnn_prob"], 0.50)
 
         # 2. Paracetamol + Aspirin
         res_pa = build_prediction(

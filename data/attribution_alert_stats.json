@@ -1,0 +1,44 @@
+{
+  "random": {
+    "split": "random",
+    "checkpoint": "runs_kaggle/random/best_model.pt",
+    "top_k": 5,
+    "positives_only": true,
+    "molecules_scored": 586,
+    "molecules_skipped_no_motif_or_too_small": 214,
+    "mean_alert_hit_rate": 0.3778,
+    "mean_chance_hit_rate": 0.3856,
+    "mean_lift_over_chance": -0.0078,
+    "molecules_above_chance": 280,
+    "molecules_below_chance": 298,
+    "molecules_at_chance": 8
+  },
+  "cold_start": {
+    "split": "cold_start",
+    "checkpoint": "runs_kaggle/cold_start/best_model.pt",
+    "top_k": 5,
+    "positives_only": true,
+    "molecules_scored": 578,
+    "molecules_skipped_no_motif_or_too_small": 222,
+    "mean_alert_hit_rate": 0.3529,
+    "mean_chance_hit_rate": 0.4147,
+    "mean_lift_over_chance": -0.0617,
+    "molecules_above_chance": 214,
+    "molecules_below_chance": 354,
+    "molecules_at_chance": 10
+  },
+  "scaffold": {
+    "split": "scaffold",
+    "checkpoint": "runs_kaggle/scaffold/best_model.pt",
+    "top_k": 5,
+    "positives_only": true,
+    "molecules_scored": 401,
+    "molecules_skipped_no_motif_or_too_small": 399,
+    "mean_alert_hit_rate": 0.3815,
+    "mean_chance_hit_rate": 0.4406,
+    "mean_lift_over_chance": -0.059,
+    "molecules_above_chance": 139,
+    "molecules_below_chance": 254,
+    "molecules_at_chance": 8
+  }
+}

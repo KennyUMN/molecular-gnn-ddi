@@ -1,0 +1,26 @@
+{
+  "random": {
+    "n_test": 38488,
+    "test_rows_whose_structure_pair_is_in_train_or_val": 1247,
+    "fraction_contaminated": 0.03239970900020786,
+    "test_rows_with_a_contradictory_duplicate_anywhere": 126,
+    "auroc_contaminated": 0.9111252238187222,
+    "n_contaminated": 1247,
+    "auroc_clean": 0.9493032106158388,
+    "n_clean": 37241
+  },
+  "cold_start": {
+    "n_test": 3333,
+    "test_rows_whose_structure_pair_is_in_train_or_val": 0,
+    "fraction_contaminated": 0.0,
+    "test_rows_with_a_contradictory_duplicate_anywhere": 0,
+    "prediction_alignment": "npz n=3493 != test n=3333"
+  },
+  "scaffold": {
+    "n_test": 10923,
+    "test_rows_whose_structure_pair_is_in_train_or_val": 0,
+    "fraction_contaminated": 0.0,
+    "test_rows_with_a_contradictory_duplicate_anywhere": 12,
+    "prediction_alignment": "npz n=10979 != test n=10923"
+  }
+}

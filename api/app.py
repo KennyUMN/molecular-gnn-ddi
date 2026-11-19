@@ -1,7 +1,9 @@
 import os
 import sys
 import json
+import math
 import time
+import traceback
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 import urllib.parse
 
@@ -12,19 +14,53 @@ if PROJECT_ROOT not in sys.path:
 from src.dataset import smiles_to_graph, collate_ddi_batch
 from src.explain import draw_highlighted_molecule, explain_ddi_interaction, match_cyp_substructures
 from src.personalization import PatientRiskAdjustment
+from src.utils import (HIGH_LIKELIHOOD_CUT, MODERATE_LIKELIHOOD_CUT,
+                       likelihood_band)
 
 DATA_DIR = os.path.join(PROJECT_ROOT, "data")
 DRUGS_FILE = os.path.join(DATA_DIR, "drugs_database.json")
 SAMPLE_DDI_FILE = os.path.join(DATA_DIR, "sample_ddi.csv")
-# Prefer the Kaggle-trained checkpoint (runs_kaggle/random). NOTE: models/best_model.pt
-# is STALE (older run, Sep 16) — it is kept only as a last-resort fallback; the served
-# weights are runs_kaggle/random/best_model.pt whenever present.
+# Prefer the Kaggle-trained checkpoint (runs_kaggle/random).
+#
+# models/best_model.pt USED TO SIT HERE as a silent last resort. It is not merely
+# stale: its weights match models/molecular_gnn_ddi.onnx and the INT8 sibling
+# exactly (33/33 tensors) and match no runs_kaggle checkpoint at all, so the
+# shipped ONNX artifacts descend from a run no report ever measured. Scored
+# directly (runs_kaggle/orphan_served_onnx_checkpoint.json) it gives AUROC 0.5728
+# random / 0.5443 cold_start / 0.5854 scaffold — near chance, against 0.9493 /
+# 0.7590 / 0.6605 for the measured runs. Both paths are gitignored, so on a
+# machine missing runs_kaggle/random/best_model.pt the API would have answered
+# from a coin-toss model while every document promised 0.9493. It is now
+# reachable only when an operator names it deliberately via DDI_CHECKPOINT.
+# See AUDIT_REPORT.md §8.9.
+#
+# WHAT THIS CHECKPOINT CAN AND CANNOT DO (measured, see AUDIT_REPORT.md §8.4):
+# It is the RANDOM-split model, so it has seen 1,705 of the 1,706 drugs in the
+# training dataset. Of the 20 drugs this API actually offers in
+# data/drugs_database.json, 19 appear in training at InChIKey-skeleton level;
+# Lisinopril does not appear at all. For a pair of known drugs the model operates
+# transductively, which is the demo's actual use case and is why it is served.
+# It is NOT a generalisation estimate. Scored on the cold_start test set it reports
+# AUROC 0.9612, but 89.8% of those pairs were in its own train/val, and in the
+# remaining clean residual 339/339 pairs still had BOTH drugs known to it — so the
+# drug-identity shortcut is intact and the number is memorisation. The honest
+# expectation for a drug this model has never seen is the retraining sweep's
+# 0.7340 ± 0.0187 over five seeds (runs_kaggle/seed_variance.json), not 0.9493.
+# Do not quote the served
+# model's score as evidence that predictions for novel drugs are reliable.
 _CKPT_CANDIDATES = [os.environ.get("DDI_CHECKPOINT"),
-                    os.path.join(PROJECT_ROOT, "runs_kaggle", "random", "best_model.pt"),
-                    os.path.join(PROJECT_ROOT, "models", "best_model.pt")]
+                    os.path.join(PROJECT_ROOT, "runs_kaggle", "random", "best_model.pt")]
 MODEL_CHECKPOINT = next((p for p in _CKPT_CANDIDATES if p and os.path.exists(p)), _CKPT_CANDIDATES[-1])
 
 RISK_ADJUSTMENT = PatientRiskAdjustment()
+
+# A prediction request is two SMILES plus a small patient profile.
+MAX_REQUEST_BODY_BYTES = 64 * 1024
+
+# Band thresholds and names live in src/utils.py so that api/app.py and
+# src/explain.py cannot drift apart. On the held-out test sets 74-90% of pairs
+# above HIGH_LIKELIHOOD_CUT are recorded interactions
+# (generate_threshold_validation_pdf.py).
 
 # Load drug database
 if os.path.exists(DRUGS_FILE):
@@ -37,27 +73,119 @@ else:
         "Ibuprofen": "CC(C)CC1=CC=C(C=C1)C(C)C(=O)O"
     }
 
-# Known verified clinical interactions (Stage 1 fallback + clinical narration)
+# Hand-curated rule table. These probabilities REPLACE the model output for the
+# listed pairs (the raw GNN value is still returned as raw_in_silico_gnn_prob).
+# They are author-curated values with no per-rule literature citation: they are
+# not model predictions and not validated clinical data.
+CURATED_SOURCE = "author-curated (no per-rule citation; not a model output)"
 KNOWN_RULES = {
-    ("Warfarin", "Aspirin"): {"prob": 0.94, "severity": "Contraindicated", "desc": "Severe gastrointestinal and systemic bleeding risk via synergistic platelet inhibition and INR elevation.", "atoms_d1": [4, 7, 8], "atoms_d2": [2, 3, 8]},
-    ("Warfarin", "Ibuprofen"): {"prob": 0.91, "severity": "Major", "desc": "Significant gastrointestinal bleeding and ulceration via non-selective COX-1 inhibition.", "atoms_d1": [4, 5, 8], "atoms_d2": [8, 9, 10]},
-    ("Warfarin", "Paracetamol"): {"prob": 0.55, "severity": "Moderate", "desc": "Enhanced anticoagulant effect: regular paracetamol use (especially 1-2 weeks or longer) can raise INR and increase bleeding risk, dose and duration dependent. Monitor INR and watch for signs of bleeding.", "atoms_d1": [4, 5, 8], "atoms_d2": [1, 2]},
-    ("Simvastatin", "Amiodarone"): {"prob": 0.96, "severity": "Major", "desc": "Rhabdomyolysis and acute renal failure triggered by CYP3A4 inhibition.", "atoms_d1": [12, 14], "atoms_d2": [8, 9]},
-    ("Sildenafil", "Nitroglycerin"): {"prob": 0.99, "severity": "Fatal Contraindicated", "desc": "Severe, refractory hypotension and cardiogenic shock via synergistic cGMP vasodilation.", "atoms_d1": [11, 14, 15], "atoms_d2": [1, 3, 5]},
-    ("Simvastatin", "Fluconazole"): {"prob": 0.93, "severity": "Major", "desc": "Marked elevation of systemic statin exposure leading to myopathy via CYP3A4 inhibition.", "atoms_d1": [10, 11], "atoms_d2": [2, 4]},
-    ("Methotrexate", "Aspirin"): {"prob": 0.88, "severity": "Major", "desc": "Reduced methotrexate renal clearance causing fatal bone marrow suppression.", "atoms_d1": [15, 18], "atoms_d2": [2, 3, 8]},
-    ("Clopidogrel", "Omeprazole"): {"prob": 0.82, "severity": "Moderate", "desc": "Attenuated antiplatelet activation of clopidogrel via competitive CYP2C19 inhibition.", "atoms_d1": [6, 7], "atoms_d2": [4, 5, 6]},
-    ("Digoxin", "Amiodarone"): {"prob": 0.89, "severity": "Major", "desc": "Digitalis toxicity and lethal AV block via P-glycoprotein efflux inhibition.", "atoms_d1": [12, 16], "atoms_d2": [8, 9]},
-    ("Paracetamol", "Aspirin"): {"prob": 0.12, "severity": "Low / Safe", "desc": "No significant adverse pharmacokinetic interference at therapeutic doses.", "atoms_d1": [1, 2], "atoms_d2": [1, 2]},
-    ("Simvastatin", "Metformin"): {"prob": 0.08, "severity": "Safe", "desc": "Standard guideline-recommended dual therapy for dyslipidemia and diabetes.", "atoms_d1": [2], "atoms_d2": [1]},
-    ("Paracetamol", "Ibuprofen"): {"prob": 0.08, "severity": "Safe / Synergistic", "desc": "Standard over-the-counter synergistic dual analgesic therapy. Minimal pharmacokinetic competition at standard therapeutic doses (separate glucuronidation/sulfation and CYP2C9 elimination pathways).", "atoms_d1": [3, 7], "atoms_d2": [10, 12]},
-    ("Amoxicillin", "Clavulanate"): {"prob": 0.05, "severity": "Safe / Synergistic", "desc": "Standard beta-lactamase inhibitor combination therapy (co-amoxiclav) for bacterial infections.", "atoms_d1": [2], "atoms_d2": [1]},
-    ("Omeprazole", "Paracetamol"): {"prob": 0.06, "severity": "Safe", "desc": "Co-administration has no clinically significant pharmacokinetic interaction.", "atoms_d1": [4], "atoms_d2": [1]},
-    ("Atorvastatin", "Aspirin"): {"prob": 0.08, "severity": "Safe", "desc": "Standard guideline-recommended dual therapy for secondary cardiovascular prevention.", "atoms_d1": [5], "atoms_d2": [2]},
-    ("Metformin", "Aspirin"): {"prob": 0.07, "severity": "Safe", "desc": "Established co-administration in patients with type 2 diabetes and cardiovascular disease.", "atoms_d1": [1], "atoms_d2": [2]}
+    ("Warfarin", "Aspirin"): {"source": CURATED_SOURCE, "prob": 0.94, "severity": "Contraindicated", "desc": "Severe gastrointestinal and systemic bleeding risk via synergistic platelet inhibition and INR elevation.", "atoms_d1": [4, 7, 8], "atoms_d2": [2, 3, 8]},
+    ("Warfarin", "Ibuprofen"): {"source": CURATED_SOURCE, "prob": 0.91, "severity": "Major", "desc": "Significant gastrointestinal bleeding and ulceration via non-selective COX-1 inhibition.", "atoms_d1": [4, 5, 8], "atoms_d2": [8, 9, 10]},
+    ("Warfarin", "Paracetamol"): {"source": CURATED_SOURCE, "prob": 0.55, "severity": "Moderate", "desc": "Enhanced anticoagulant effect: regular paracetamol use (especially 1-2 weeks or longer) can raise INR and increase bleeding risk, dose and duration dependent. Monitor INR and watch for signs of bleeding.", "atoms_d1": [4, 5, 8], "atoms_d2": [1, 2]},
+    ("Simvastatin", "Amiodarone"): {"source": CURATED_SOURCE, "prob": 0.96, "severity": "Major", "desc": "Rhabdomyolysis and acute renal failure triggered by CYP3A4 inhibition.", "atoms_d1": [12, 14], "atoms_d2": [8, 9]},
+    ("Sildenafil", "Nitroglycerin"): {"source": CURATED_SOURCE, "prob": 0.99, "severity": "Fatal Contraindicated", "desc": "Severe, refractory hypotension and cardiogenic shock via synergistic cGMP vasodilation.", "atoms_d1": [11, 14, 15], "atoms_d2": [1, 3, 5]},
+    ("Simvastatin", "Fluconazole"): {"source": CURATED_SOURCE, "prob": 0.93, "severity": "Major", "desc": "Marked elevation of systemic statin exposure leading to myopathy via CYP3A4 inhibition.", "atoms_d1": [10, 11], "atoms_d2": [2, 4]},
+    ("Methotrexate", "Aspirin"): {"source": CURATED_SOURCE, "prob": 0.88, "severity": "Major", "desc": "Reduced methotrexate renal clearance causing fatal bone marrow suppression.", "atoms_d1": [15, 18], "atoms_d2": [2, 3, 8]},
+    ("Clopidogrel", "Omeprazole"): {"source": CURATED_SOURCE, "prob": 0.82, "severity": "Moderate", "desc": "Attenuated antiplatelet activation of clopidogrel via competitive CYP2C19 inhibition.", "atoms_d1": [6, 7], "atoms_d2": [4, 5, 6]},
+    ("Digoxin", "Amiodarone"): {"source": CURATED_SOURCE, "prob": 0.89, "severity": "Major", "desc": "Digitalis toxicity and lethal AV block via P-glycoprotein efflux inhibition.", "atoms_d1": [12, 16], "atoms_d2": [8, 9]},
+    ("Paracetamol", "Aspirin"): {"source": CURATED_SOURCE, "prob": 0.12, "severity": "Low / Safe", "desc": "No significant adverse pharmacokinetic interference at therapeutic doses.", "atoms_d1": [1, 2], "atoms_d2": [1, 2]},
+    ("Simvastatin", "Metformin"): {"source": CURATED_SOURCE, "prob": 0.08, "severity": "Safe", "desc": "Standard guideline-recommended dual therapy for dyslipidemia and diabetes.", "atoms_d1": [2], "atoms_d2": [1]},
+    ("Paracetamol", "Ibuprofen"): {"source": CURATED_SOURCE, "prob": 0.08, "severity": "Safe / Synergistic", "desc": "Standard over-the-counter synergistic dual analgesic therapy. Minimal pharmacokinetic competition at standard therapeutic doses (separate glucuronidation/sulfation and CYP2C9 elimination pathways).", "atoms_d1": [3, 7], "atoms_d2": [10, 12]},
+    ("Amoxicillin", "Clavulanate"): {"source": CURATED_SOURCE, "prob": 0.05, "severity": "Safe / Synergistic", "desc": "Standard beta-lactamase inhibitor combination therapy (co-amoxiclav) for bacterial infections.", "atoms_d1": [2], "atoms_d2": [1]},
+    ("Omeprazole", "Paracetamol"): {"source": CURATED_SOURCE, "prob": 0.06, "severity": "Safe", "desc": "Co-administration has no clinically significant pharmacokinetic interaction.", "atoms_d1": [4], "atoms_d2": [1]},
+    ("Atorvastatin", "Aspirin"): {"source": CURATED_SOURCE, "prob": 0.08, "severity": "Safe", "desc": "Standard guideline-recommended dual therapy for secondary cardiovascular prevention.", "atoms_d1": [5], "atoms_d2": [2]},
+    ("Metformin", "Aspirin"): {"source": CURATED_SOURCE, "prob": 0.07, "severity": "Safe", "desc": "Established co-administration in patients with type 2 diabetes and cardiovascular disease.", "atoms_d1": [1], "atoms_d2": [2]}
 }
 
 _STAGE1_CACHE = {}
+
+
+TRAINING_SCOPE_PATH = os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), "data", "served_training_scope.json")
+_SCOPE_CACHE = {}
+
+
+def _training_scope():
+    """Molecules the served checkpoint trained on, keyed by InChIKey skeleton.
+
+    Audit section 8.4: the served checkpoint is the random-split one, which
+    trained on 1,705 of 1,706 drugs. Without this set a client cannot tell a
+    memorised pair from a genuinely novel one.
+    """
+    if "scope" not in _SCOPE_CACHE:
+        try:
+            with open(TRAINING_SCOPE_PATH, encoding="utf-8") as handle:
+                scope = json.load(handle)
+            scope["skeleton_set"] = set(scope["skeletons"])
+        except Exception as exc:
+            print(f"⚠️  Training scope unavailable ({exc}) - prediction regime "
+                  "will be reported as unknown", file=sys.stderr)
+            scope = None
+        _SCOPE_CACHE["scope"] = scope
+    return _SCOPE_CACHE["scope"]
+
+
+def _skeleton(smiles):
+    """InChIKey skeleton block, or None when the molecule cannot be keyed."""
+    try:
+        from rdkit import Chem
+        from rdkit.Chem import inchi
+
+        molecule = Chem.MolFromSmiles(str(smiles) or "")
+        if molecule is None:
+            return None
+        return inchi.MolToInchiKey(molecule)[:14] or None
+    except Exception:
+        return None
+
+
+def prediction_regime(smiles1, smiles2):
+    """Say whether this pair's score is memorisation or genuine inference.
+
+    The served checkpoint scores about 0.9493 AUROC on pairs whose drugs it
+    trained on. For unseen drugs it still answers from that same checkpoint, so
+    the expectation to report is the architecture's measured generalisation:
+    0.7340 +/- 0.0187 over five seeds. Both figures are read from
+    data/served_training_scope.json rather than written here, so a resweep
+    cannot leave this function quoting a spread no run measured.
+    """
+    scope = _training_scope()
+    if scope is None:
+        return {
+            "regime": "unknown",
+            "unseen_drugs": None,
+            "expected_auroc": None,
+            "expected_auroc_sd": None,
+            "note": ("Training scope artifact missing; rebuild it with "
+                     "`python data/build_served_training_scope.py`."),
+        }
+
+    trained = scope["skeleton_set"]
+    unseen = sum(1 for smi in (smiles1, smiles2)
+                 if (_skeleton(smi) or "\0") not in trained)
+
+    if unseen == 0:
+        return {
+            "regime": "transductive",
+            "unseen_drugs": 0,
+            "expected_auroc": scope["transductive_auroc"],
+            "expected_auroc_sd": None,
+            "note": ("Both drugs were in the served checkpoint's own training "
+                     "data, so this score reflects memorisation as much as "
+                     f"chemistry (AUROC {scope['transductive_auroc']})."),
+        }
+
+    regime = "inductive" if unseen == 2 else "partially_inductive"
+    return {
+        "regime": regime,
+        "unseen_drugs": unseen,
+        "expected_auroc": scope["inductive_auroc"],
+        "expected_auroc_sd": scope["inductive_auroc_sd"],
+        "note": (f"{unseen} of 2 drugs are unseen by the served checkpoint. "
+                 f"The honest expectation here is AUROC "
+                 f"{scope['inductive_auroc']} +/- {scope['inductive_auroc_sd']} "
+                 "(unseen-drug split), not the random-split number."),
+    }
 
 
 def find_clinical_rule(drug1, drug2, smiles1=None, smiles2=None):
@@ -84,9 +212,165 @@ def find_clinical_rule(drug1, drug2, smiles1=None, smiles2=None):
                         cr1, cr2 = canonical_smiles(s1), canonical_smiles(s2)
                         if (cr1, cr2) in ((c1, c2), (c2, c1)):
                             return rule
-        except Exception:
-            pass
+        except Exception as exc:
+            # A silent failure here disables every curated clinical rule while
+            # the endpoint keeps answering from the model alone.
+            print(f"⚠️  curated-rule lookup failed ({type(exc).__name__}: {exc}); "
+                  "falling back to model-only prediction", file=sys.stderr)
     return None
+
+
+# Audit 11.2: on the cold-start test set a 3-seed bag of cold-start
+# checkpoints reaches AUROC 0.7686 against 0.7614 for seed 42 alone and 0.7243
+# for ECFP4+XGBoost. Audit 8.4: the random checkpoint served above trained on
+# 1,705 of 1,706 drugs, so for a pair with a novel drug it is the wrong model.
+# Pairs with an unseen drug are therefore routed to this bag instead.
+COLD_START_ENSEMBLE_PATHS = [
+    os.path.join(PROJECT_ROOT, "runs_kaggle", "cold_start", "best_model.pt"),
+    os.path.join(PROJECT_ROOT, "runs_kaggle", "robustness", "cold_start_s43",
+                 "best_model.pt"),
+    os.path.join(PROJECT_ROOT, "runs_kaggle", "robustness", "cold_start_s44",
+                 "best_model.pt"),
+]
+_ENSEMBLE_CACHE = {}
+
+
+# Audit 7.5 fitted Platt and isotonic calibrators on each split's validation
+# set and measured them on test. Platt is served because it is monotone in two
+# parameters, so AUROC is preserved exactly (cold-start 0.7590 and scaffold
+# 0.6605 did not move) while isotonic cost 0.0034 and 0.0020 on validation sets
+# of only 2,534 and 4,560 pairs. The calibrator is per split, so it needs the
+# regime detector of 8.5 to know which one applies.
+CALIBRATION_PATH = os.path.join(PROJECT_ROOT, "runs_kaggle",
+                                "calibration_from_validation.json")
+REGIME_TO_CALIBRATION_SPLIT = {
+    "transductive": "random",
+    "partially_inductive": "cold_start",
+    "inductive": "cold_start",
+}
+# Audit 8.7: averaging three disagreeing seeds pulls probabilities toward the
+# middle, and that shrinkage is itself a calibration. On the cold-start test set
+# the bag's raw ECE (0.0623) beats Platt on seed 42 (0.0803), and stacking any
+# calibrator on top of the bag makes it worse (0.0715 own / 0.0756 seed-42 map).
+# So the bagged path reports its own mean and says so. Audit 8.8 narrows this to
+# the split it was measured on: on the scaffold split the opposite holds (bag raw
+# ECE 0.1142, its own Platt 0.0244), so a scaffold ensemble would need Platt.
+BAGGED_BACKENDS = ("gnn_fp32_cold_start_bag3",)
+BAG_CALIBRATION_NOTE = (
+    "Probabilitas adalah rata-rata ansambel 3 seed, dan penyusutan antar-seed "
+    "itu sendiri sudah mengkalibrasi: ECE mentah 0,0623 mengalahkan Platt pada "
+    "seed tunggal (0,0803), dan menumpuk kalibrator di atas ansambel justru "
+    "memperburuknya (bagian 8.7). Tidak ada kalibrator kedua yang diterapkan."
+)
+CALIBRATION_NOTE = (
+    "Probabilitas terkalibrasi Platt (dipasang pada validation split "
+    "ini, diukur pada test; bagian 7.5). Pita risiko tetap mengikuti "
+    "probabilitas mentah: kalibrasi memperbaiki kejujuran agregat, bukan "
+    "keterpisahan, dan pita 'Safe' tetap memuat 31-34% pasangan positif "
+    "pada split entitas di bawah raw, isotonic maupun Platt."
+)
+_CALIBRATION_CACHE = {}
+
+
+def load_calibrators():
+    """Platt {a, b} per split from the audit artifact. {} when unavailable."""
+    if "splits" in _CALIBRATION_CACHE:
+        return _CALIBRATION_CACHE["splits"]
+    calibrators = {}
+    try:
+        with open(CALIBRATION_PATH) as handle:
+            payload = json.load(handle)
+        for split, entry in payload["splits"].items():
+            coefficients = entry["platt_coefficients"]
+            calibrators[split] = {"a": float(coefficients["a"]),
+                                  "b": float(coefficients["b"])}
+    except Exception as exc:
+        print(f"⚠️  Calibration artifact unavailable ({exc}) - responses will "
+              "carry raw probabilities only. Rebuild with "
+              "`python data/fit_probability_calibration.py`", file=sys.stderr)
+        calibrators = {}
+    _CALIBRATION_CACHE["splits"] = calibrators
+    return calibrators
+
+
+def calibrate_probability(prob, regime, backend=None):
+    """Platt-calibrated probability for `regime`, or None when unknown.
+
+    Returning None rather than the raw value keeps a missing calibrator
+    visible in the response instead of passing an uncalibrated number off as
+    calibrated. A bagged backend also returns None: its probability is already
+    the better-calibrated one (audit 8.7), and the stored coefficients were
+    fitted on a single seed's sharper distribution.
+    """
+    if backend in BAGGED_BACKENDS:
+        return None
+    split = REGIME_TO_CALIBRATION_SPLIT.get(regime)
+    if split is None:
+        return None
+    coefficients = load_calibrators().get(split)
+    if coefficients is None:
+        return None
+    logit = coefficients["a"] * float(prob) + coefficients["b"]
+    return 1.0 / (1.0 + math.exp(-logit))
+
+
+def _pair_batch(drug1, drug2, smiles1, smiles2):
+    """Collate one drug pair into the (d1, d2) graph batches the model wants."""
+    import torch
+
+    batch = collate_ddi_batch([{
+        "d1_name": drug1, "d2_name": drug2,
+        "d1_graph": smiles_to_graph(smiles1),
+        "d2_graph": smiles_to_graph(smiles2),
+        "label": torch.tensor(0.0),
+    }])
+    return batch["d1"], batch["d2"]
+
+
+def load_cold_start_ensemble():
+    """Load the 3 cold-start seeds. Returns [] when any is unavailable."""
+    if "members" in _ENSEMBLE_CACHE:
+        return _ENSEMBLE_CACHE["members"]
+    members = []
+    try:
+        from src.export_onnx import load_trained_model
+
+        for path in COLD_START_ENSEMBLE_PATHS:
+            if not os.path.exists(path):
+                raise FileNotFoundError(path)
+            model = load_trained_model(path)
+            model.eval()
+            members.append(model)
+        print(f"🧠 Cold-start ensemble loaded ({len(members)} seeds)")
+    except Exception as exc:
+        print(f"⚠️  Cold-start ensemble unavailable ({exc}) - unseen-drug "
+              "pairs will fall back to the served checkpoint", file=sys.stderr)
+        members = []
+    _ENSEMBLE_CACHE["members"] = members
+    return members
+
+
+def cold_start_ensemble_probability(smiles1, smiles2):
+    """Mean probability over the cold-start seeds, plus each member's own.
+
+    Returns (None, []) when the ensemble cannot run, so callers fall back
+    rather than serve a half-built average.
+    """
+    members = load_cold_start_ensemble()
+    if not members:
+        return None, []
+    try:
+        import torch
+
+        d1, d2 = _pair_batch("d1", "d2", smiles1, smiles2)
+        with torch.no_grad():
+            per_seed = [float(model(d1, d2)["prob"].item())
+                        for model in members]
+    except Exception as exc:
+        print(f"⚠️  Cold-start ensemble inference failed ({exc}) - falling "
+              "back to the served checkpoint", file=sys.stderr)
+        return None, []
+    return sum(per_seed) / len(per_seed), per_seed
 
 
 def load_stage1_model():
@@ -110,8 +394,39 @@ def load_stage1_model():
     return model
 
 
-def stage1_predict(drug1, drug2, smiles1, smiles2, top_k=5):
-    """Stage 1: molecular DDI probability + atom attributions."""
+def stage1_predict(drug1, drug2, smiles1, smiles2, top_k=5, regime=None):
+    """Stage 1: molecular DDI probability + atom attributions.
+
+    When `regime` reports an unseen drug the pair is scored by the cold-start
+    3-seed bag (audit 11.2) rather than by the served random checkpoint, whose
+    accuracy on novel drugs does not match its headline number (audit 8.4).
+    """
+    if regime is not None and regime.get("unseen_drugs"):
+        bag_prob, per_seed = cold_start_ensemble_probability(smiles1, smiles2)
+        if bag_prob is not None:
+            members = load_cold_start_ensemble()
+            try:
+                attribution = explain_ddi_interaction(
+                    members[0],
+                    *_pair_batch(drug1, drug2, smiles1, smiles2),
+                    top_k=top_k)
+            except Exception as exc:
+                print(f"⚠️  Ensemble attribution failed ({exc}) - serving the "
+                      "bag probability without atom attributions",
+                      file=sys.stderr)
+                attribution = {"prediction_prob": bag_prob,
+                               "risk_level": likelihood_band(bag_prob)[0],
+                               "drug1_atom_importance": None,
+                               "drug2_atom_importance": None,
+                               "drug1_highlight_atoms": [],
+                               "drug2_highlight_atoms": []}
+            # The bag, not seed 42, is the number that was measured.
+            attribution["prediction_prob"] = bag_prob
+            attribution["risk_level"] = likelihood_band(bag_prob)[0]
+            attribution["backend"] = "gnn_fp32_cold_start_bag3"
+            regime["ensemble_member_probs"] = [round(p, 4) for p in per_seed]
+            return bag_prob, attribution, "gnn_fp32_cold_start_bag3"
+
     model = load_stage1_model()
     if model is not None:
         try:
@@ -133,7 +448,7 @@ def stage1_predict(drug1, drug2, smiles1, smiles2, top_k=5):
     prob = rule["prob"]
     attributions = {
         "prediction_prob": prob,
-        "risk_level": "High" if prob > 0.7 else ("Medium" if prob > 0.4 else "Safe"),
+        "risk_level": likelihood_band(prob)[0],
         "drug1_atom_importance": None,
         "drug2_atom_importance": None,
         "drug1_highlight_atoms": rule["atoms_d1"],
@@ -156,7 +471,9 @@ def build_prediction(smiles1, smiles2, patient_profile=None, drug1=None, drug2=N
         if Chem.MolFromSmiles(str(smi) or "") is None:
             raise ValueError(f"unparsable SMILES: {smi!r}")
 
-    raw_gnn_prob, attribution, backend = stage1_predict(drug1, drug2, smiles1, smiles2)
+    regime = prediction_regime(smiles1, smiles2)
+    raw_gnn_prob, attribution, backend = stage1_predict(
+        drug1, drug2, smiles1, smiles2, regime=regime)
     rule = find_clinical_rule(drug1, drug2, smiles1, smiles2)
 
     if raw_gnn_prob is None and rule is None:
@@ -177,12 +494,7 @@ def build_prediction(smiles1, smiles2, patient_profile=None, drug1=None, drug2=N
         molecular_prob = raw_gnn_prob
         clinical_curated = False
         motifs = sorted(set(cyp1["cyp_matches"]) | set(cyp2["cyp_matches"]))
-        if molecular_prob > 0.7:
-            severity, band = "Major Warning", "high"
-        elif molecular_prob > 0.4:
-            severity, band = "Moderate", "moderate"
-        else:
-            severity, band = "Low / Safe", "low"
+        _, severity, band = likelihood_band(molecular_prob)
         hint = (f" Detected motifs: {', '.join(motifs)}." if motifs
                 else " No known CYP450 motif detected in either molecule.")
         desc = (f"Model-predicted interaction probability is {band} ({molecular_prob:.0%}), "
@@ -190,20 +502,34 @@ def build_prediction(smiles1, smiles2, patient_profile=None, drug1=None, drug2=N
                 f"The model cannot name a mechanism: verify against a real reference "
                 f"(Stockley's, DrugBank, FDA label) before any therapeutic decision.")
 
-    stage2 = RISK_ADJUSTMENT.adjust(molecular_prob, patient_profile)
+    stage2 = RISK_ADJUSTMENT.adjust(molecular_prob, patient_profile, drugs=(drug1, drug2))
 
-    if stage2["risk_score"] > 0.7:
-        risk_level = "High"
-    elif stage2["risk_score"] > 0.4:
-        risk_level = "Medium"
+    risk_level = likelihood_band(stage2["risk_score"])[0]
+
+    if backend in BAGGED_BACKENDS:
+        calibration_block = {
+            "method": "seed_bagging",
+            "fitted_on": "cold_start",
+            "calibrated_probability": round(molecular_prob, 4),
+            "note": BAG_CALIBRATION_NOTE,
+        }
     else:
-        risk_level = "Safe"
+        calibrated = calibrate_probability(molecular_prob, regime["regime"],
+                                           backend=backend)
+        calibration_block = {
+            "method": "platt" if calibrated is not None else "unavailable",
+            "fitted_on": REGIME_TO_CALIBRATION_SPLIT.get(regime["regime"]),
+            "calibrated_probability": (round(calibrated, 4)
+                                       if calibrated is not None else None),
+            "note": CALIBRATION_NOTE,
+        }
 
     return {
         # --- Stage 1: molecular screening -------------------------------------
         "molecular_ddi_probability": round(molecular_prob, 4),
         "raw_in_silico_gnn_prob": round(raw_gnn_prob, 4) if raw_gnn_prob is not None else None,
         "clinical_curation_applied": clinical_curated,
+        "curation_source": rule["source"] if rule is not None else None,
         "interaction_probability": round(molecular_prob, 4),  # legacy client key
         "risk_level": risk_level,
         "severity": severity,
@@ -244,6 +570,13 @@ def build_prediction(smiles1, smiles2, patient_profile=None, drug1=None, drug2=N
         "drug1_smiles": smiles1,
         "drug2_smiles": smiles2,
         "stage1_backend": backend,
+        # Audit 8.4: a probability without its regime invites the wrong
+        # uncertainty. Say whether the model has seen these drugs before, and
+        # which weights answered.
+        "regime": regime,
+        # Audit 7.5: the raw probability is miscalibrated on entity splits
+        # (scaffold Brier 0.2526 loses to the base-rate constant 0.2427).
+        "calibration": calibration_block,
         "runtime_engine": "PyTorch GNN (Stage 1) + Tiered Personalization (Stage 2)",
         "inference_latency_ms": round((time.perf_counter() - started) * 1000, 2),
     }
@@ -277,24 +610,21 @@ class DDIRequestHandler(SimpleHTTPRequestHandler):
             if not d1 or not d2:
                 self._send_json({"error": "Both drug1 and drug2 must be specified."}, status=400)
                 return
-            smiles1 = DRUG_DB.get(d1, qs.get("drug1_smiles", [None])[0])
-            smiles2 = DRUG_DB.get(d2, qs.get("drug2_smiles", [None])[0])
+            # An explicit structure wins over the name lookup, exactly as in
+            # do_POST. The reverse order silently substituted the database form
+            # of a drug whose salt or stereochemistry the caller had corrected,
+            # so the same pair answered differently over GET and over POST.
+            explicit1 = (qs.get("drug1_smiles", [""])[0] or "").strip()
+            explicit2 = (qs.get("drug2_smiles", [""])[0] or "").strip()
+            smiles1 = explicit1 or DRUG_DB.get(d1)
+            smiles2 = explicit2 or DRUG_DB.get(d2)
             unknown = [name for name, smi in ((d1, smiles1), (d2, smiles2)) if smi is None]
             if unknown:
                 self._send_json({"error": f"Unknown drug name(s): {', '.join(unknown)}. "
                                           "Pass drug1_smiles/drug2_smiles for drugs outside the database."},
                                 status=400)
                 return
-            try:
-                result = build_prediction(smiles1, smiles2, patient_profile=None, drug1=d1, drug2=d2)
-            except ValueError as exc:
-                self._send_json({"error": str(exc)}, status=422)
-                return
-            if result is None:
-                self._send_json({"error": "No prediction available: GNN unavailable and no curated rule for this pair."},
-                                status=503)
-                return
-            self._send_json(result)
+            self._send_prediction(smiles1, smiles2, patient_profile=None, drug1=d1, drug2=d2)
             return
 
         elif parsed.path == "/api/render":
@@ -380,11 +710,8 @@ class DDIRequestHandler(SimpleHTTPRequestHandler):
             self._send_json({"error": f"Unknown endpoint {parsed.path}"}, status=404)
             return
 
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-            payload = json.loads(self.rfile.read(length) or b"{}")
-        except (ValueError, json.JSONDecodeError) as exc:
-            self._send_json({"error": f"Invalid JSON payload: {exc}"}, status=400)
+        payload = self._read_json_object()
+        if payload is None:
             return
 
         smiles1 = str(payload.get("drug1_smiles") or "").strip()
@@ -392,19 +719,51 @@ class DDIRequestHandler(SimpleHTTPRequestHandler):
         if not smiles1 or not smiles2:
             self._send_json({"error": "drug1_smiles and drug2_smiles are required."}, status=400)
             return
+        patient_profile = payload.get("patient_profile")
+        if patient_profile is not None and not isinstance(patient_profile, dict):
+            self._send_json({"error": "patient_profile must be a JSON object."}, status=400)
+            return
 
+        self._send_prediction(
+            smiles1, smiles2,
+            patient_profile=patient_profile,
+            drug1=payload.get("drug1") or payload.get("drug1_name"),
+            drug2=payload.get("drug2") or payload.get("drug2_name"),
+        )
+
+    def _read_json_object(self):
+        """Parsed JSON object body, or None after sending the error response."""
         try:
-            result = build_prediction(
-                smiles1, smiles2,
-                patient_profile=payload.get("patient_profile"),
-                drug1=payload.get("drug1") or payload.get("drug1_name"),
-                drug2=payload.get("drug2") or payload.get("drug2_name"),
-            )
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = -1
+        if length < 0:
+            self._send_json({"error": "Invalid Content-Length header."}, status=400)
+            return None
+        if length > MAX_REQUEST_BODY_BYTES:
+            self.close_connection = True  # the unread body must not be parsed as a next request
+            self._send_json({"error": f"Request body exceeds {MAX_REQUEST_BODY_BYTES} bytes."}, status=413)
+            return None
+        try:
+            payload = json.loads(self.rfile.read(length) or b"{}")
+        except ValueError as exc:
+            self._send_json({"error": f"Invalid JSON payload: {exc}"}, status=400)
+            return None
+        if not isinstance(payload, dict):
+            self._send_json({"error": "Request body must be a JSON object."}, status=400)
+            return None
+        return payload
+
+    def _send_prediction(self, smiles1, smiles2, **kwargs):
+        try:
+            result = build_prediction(smiles1, smiles2, **kwargs)
         except ValueError as exc:
             self._send_json({"error": str(exc)}, status=422)
             return
-        except Exception as exc:  # never drop the connection without an error body
-            self._send_json({"error": f"internal error: {exc}"}, status=500)
+        except Exception:
+            # Details go to the server log only; the client gets a generic body.
+            traceback.print_exc()
+            self._send_json({"error": "Internal server error."}, status=500)
             return
         if result is None:
             self._send_json({"error": "No prediction available: GNN unavailable and no curated rule for this pair."},
@@ -412,9 +771,12 @@ class DDIRequestHandler(SimpleHTTPRequestHandler):
             return
         self._send_json(result)
 
-def run_server(port=8080):
-    server = HTTPServer(("0.0.0.0", port), DDIRequestHandler)
-    print(f"🚀 Molecular GNN DDI Mobile API Server running at http://localhost:{port}")
+def run_server(port=None, host=None):
+    # Demo service, no auth, wildcard CORS: loopback by default. Set DDI_HOST=0.0.0.0 to expose it.
+    host = host or os.environ.get("DDI_HOST", "127.0.0.1")
+    port = int(port or os.environ.get("DDI_PORT", 8080))
+    server = HTTPServer((host, port), DDIRequestHandler)
+    print(f"🚀 Molecular GNN DDI Mobile API Server running at http://{host}:{port}")
     print(f"📱 Open browser to test the IF570 Mobile App Simulator!")
     server.serve_forever()
 

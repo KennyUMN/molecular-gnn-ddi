@@ -1,0 +1,230 @@
+{
+  "cold_start": {
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "train_rows": [
+      261359
+    ],
+    "val_rows": [
+      2534
+    ],
+    "test_rows": [
+      3333
+    ],
+    "epochs_run": {
+      "42": 23,
+      "43": 12,
+      "44": 19,
+      "45": 16,
+      "46": 23
+    },
+    "per_seed_auroc": {
+      "42": 0.7625,
+      "43": 0.7103,
+      "44": 0.7347,
+      "45": 0.7296,
+      "46": 0.7329
+    },
+    "auroc": {
+      "mean": 0.734,
+      "sd": 0.0187,
+      "n": 5,
+      "ci95_half_width": 0.0232
+    },
+    "auprc": {
+      "mean": 0.7247,
+      "sd": 0.0235,
+      "n": 5,
+      "ci95_half_width": 0.0292
+    },
+    "accuracy": {
+      "mean": 0.667,
+      "sd": 0.018,
+      "n": 5,
+      "ci95_half_width": 0.0224
+    },
+    "f1": {
+      "mean": 0.6609,
+      "sd": 0.0187,
+      "n": 5,
+      "ci95_half_width": 0.0232
+    },
+    "precision": {
+      "mean": 0.6772,
+      "sd": 0.0277,
+      "n": 5,
+      "ci95_half_width": 0.0344
+    },
+    "recall": {
+      "mean": 0.6473,
+      "sd": 0.0384,
+      "n": 5,
+      "ci95_half_width": 0.0476
+    },
+    "vs_ecfp4_xgb": {
+      "baseline_auroc": {
+        "mean": 0.7234,
+        "sd": 0.0027,
+        "n": 5,
+        "ci95_half_width": 0.0033
+      },
+      "welch": {
+        "t": 1.255,
+        "dof": 4.16,
+        "difference": 0.0106
+      },
+      "significant_at_0.05": false,
+      "t_critical_0.05": 2.776
+    }
+  },
+  "random": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "train_rows": [
+      305766
+    ],
+    "val_rows": [
+      38291
+    ],
+    "test_rows": [
+      38488
+    ],
+    "epochs_run": {
+      "42": 60,
+      "43": 60,
+      "44": 60
+    },
+    "per_seed_auroc": {
+      "42": 0.9632,
+      "43": 0.9644,
+      "44": 0.9642
+    },
+    "auroc": {
+      "mean": 0.964,
+      "sd": 0.0007,
+      "n": 3,
+      "ci95_half_width": 0.0017
+    },
+    "auprc": {
+      "mean": 0.9632,
+      "sd": 0.0008,
+      "n": 3,
+      "ci95_half_width": 0.0021
+    },
+    "accuracy": {
+      "mean": 0.8961,
+      "sd": 0.0012,
+      "n": 3,
+      "ci95_half_width": 0.0029
+    },
+    "f1": {
+      "mean": 0.8991,
+      "sd": 0.0011,
+      "n": 3,
+      "ci95_half_width": 0.0028
+    },
+    "precision": {
+      "mean": 0.8728,
+      "sd": 0.0043,
+      "n": 3,
+      "ci95_half_width": 0.0107
+    },
+    "recall": {
+      "mean": 0.9269,
+      "sd": 0.0053,
+      "n": 3,
+      "ci95_half_width": 0.0132
+    }
+  },
+  "scaffold": {
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "train_rows": [
+      200384
+    ],
+    "val_rows": [
+      4587
+    ],
+    "test_rows": [
+      10923
+    ],
+    "epochs_run": {
+      "42": 17,
+      "43": 12,
+      "44": 14,
+      "45": 16,
+      "46": 15
+    },
+    "per_seed_auroc": {
+      "42": 0.6417,
+      "43": 0.6837,
+      "44": 0.6942,
+      "45": 0.6361,
+      "46": 0.6907
+    },
+    "auroc": {
+      "mean": 0.6693,
+      "sd": 0.0281,
+      "n": 5,
+      "ci95_half_width": 0.0348
+    },
+    "auprc": {
+      "mean": 0.6027,
+      "sd": 0.0295,
+      "n": 5,
+      "ci95_half_width": 0.0366
+    },
+    "accuracy": {
+      "mean": 0.6545,
+      "sd": 0.0214,
+      "n": 5,
+      "ci95_half_width": 0.0266
+    },
+    "f1": {
+      "mean": 0.4403,
+      "sd": 0.0673,
+      "n": 5,
+      "ci95_half_width": 0.0835
+    },
+    "precision": {
+      "mean": 0.6724,
+      "sd": 0.0279,
+      "n": 5,
+      "ci95_half_width": 0.0347
+    },
+    "recall": {
+      "mean": 0.3306,
+      "sd": 0.0723,
+      "n": 5,
+      "ci95_half_width": 0.0897
+    },
+    "vs_ecfp4_xgb": {
+      "baseline_auroc": {
+        "mean": 0.6566,
+        "sd": 0.0071,
+        "n": 5,
+        "ci95_half_width": 0.0089
+      },
+      "welch": {
+        "t": 0.979,
+        "dof": 4.52,
+        "difference": 0.0127
+      },
+      "significant_at_0.05": false,
+      "t_critical_0.05": 2.776
+    }
+  }
+}

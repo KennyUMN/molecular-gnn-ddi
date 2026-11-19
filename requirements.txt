@@ -1,12 +1,18 @@
 torch>=2.2.0
 rdkit>=2023.9.5
-numpy>=1.24.0
+numpy>=1.24.0,<2.0
+ml_dtypes<0.6
 pandas>=2.0.0
-scikit-learn>=1.3.0
+scikit-learn==1.2.2  # pinned by PyTDC 1.0.0
 xgboost>=2.0.0
 matplotlib>=3.8.0
+# scipy: bootstrap CIs and Fisher tests in data/validate_*.py
+scipy>=1.11.0
 onnx>=1.15.0
 onnxruntime>=1.17.0
 onnxscript>=0.7.0
-PyTDC>=2.0.0
-# build-time: PyTDC needs pkg_resources, dropped by setuptools>=84 -> pip install 'setuptools<81'
+# PyTDC 2.x does not exist on PyPI; 1.0.0 is the version in the dev venv.
+PyTDC==1.0.0
+# PyTDC imports pkg_resources, which setuptools>=81 no longer ships.
+setuptools<81
+pytest>=8.0

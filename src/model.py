@@ -7,11 +7,12 @@ import torch.nn.functional as F
 # Implements out-of-place message passing for 100% autograd compatibility
 # ---------------------------------------------------------------------------
 class GATv2Layer(nn.Module):
-    def __init__(self, in_dim, out_dim, heads=4, dropout=0.1):
+    def __init__(self, in_dim, out_dim, heads=4, dropout=0.1, edge_dim=None):
         super().__init__()
         self.heads = heads
         self.out_dim = out_dim
         self.head_dim = out_dim // heads
+        self.edge_dim = edge_dim
 
         self.lin_src = nn.Linear(in_dim, out_dim, bias=False)
         self.lin_dst = nn.Linear(in_dim, out_dim, bias=False)
@@ -23,17 +24,27 @@ class GATv2Layer(nn.Module):
         nn.init.xavier_uniform_(self.lin_dst.weight)
         nn.init.xavier_uniform_(self.att)
 
-    def forward(self, x, edge_index):
+        # edge_dim=None reproduces the original attention exactly: no parameters
+        # are created and edge_attr is ignored even when the batch carries it.
+        if edge_dim is not None:
+            self.lin_edge = nn.Linear(edge_dim, out_dim, bias=False)
+            nn.init.xavier_uniform_(self.lin_edge.weight)
+
+    def forward(self, x, edge_index, edge_attr=None):
         # x: [num_nodes, in_dim]
         # edge_index: [2, num_edges]
+        # edge_attr: [num_edges, edge_dim], used only when edge_dim is set
         N = x.size(0)
         h_src = self.lin_src(x).view(N, self.heads, self.head_dim)
         h_dst = self.lin_dst(x).view(N, self.heads, self.head_dim)
 
         src_nodes, dst_nodes = edge_index[0], edge_index[1]
 
-        # Dynamic attention score: a^T * LeakyReLU(W_src * x_i + W_dst * x_j)
-        score = self.leaky_relu(h_src[src_nodes] + h_dst[dst_nodes])
+        # Dynamic attention score: a^T * LeakyReLU(W_src * x_i + W_dst * x_j [+ W_e * e_ij])
+        pre_act = h_src[src_nodes] + h_dst[dst_nodes]
+        if self.edge_dim is not None and edge_attr is not None:
+            pre_act = pre_act + self.lin_edge(edge_attr).view(-1, self.heads, self.head_dim)
+        score = self.leaky_relu(pre_act)
         alpha = torch.clamp((score * self.att).sum(dim=-1), -10.0, 10.0) # [E, heads]
         exp_alpha = torch.exp(alpha)
 
@@ -136,10 +147,15 @@ class BiDirectionalCrossAttention(nn.Module):
 # Complete Dual-Branch Molecular GNN with Cross-Attention Architecture
 # ---------------------------------------------------------------------------
 class MolecularGNN_DDI(nn.Module):
-    def __init__(self, in_atom_features=24, hidden_dim=64, num_gnn_layers=3, num_substructures=4, dropout=0.15):
+    def __init__(self, in_atom_features=24, hidden_dim=64, num_gnn_layers=3, num_substructures=4, dropout=0.15,
+                 edge_dim=None):
         super().__init__()
         self.hidden_dim = hidden_dim
         self.num_substructures = num_substructures
+        # edge_dim=None (default) keeps the shipped architecture and state_dict
+        # byte-identical; set it to BOND_FEATURE_DIM to feed bond descriptors
+        # into attention.
+        self.edge_dim = edge_dim
 
         # 1. Atom Embedding Projection
         self.atom_proj = nn.Sequential(
@@ -150,7 +166,7 @@ class MolecularGNN_DDI(nn.Module):
 
         # 2. Dual-Branch Shared GATv2 Backbone
         self.gnn_layers = nn.ModuleList([
-            GATv2Layer(hidden_dim, hidden_dim, heads=4, dropout=dropout)
+            GATv2Layer(hidden_dim, hidden_dim, heads=4, dropout=dropout, edge_dim=edge_dim)
             for _ in range(num_gnn_layers)
         ])
         self.layer_norms = nn.ModuleList([
@@ -176,19 +192,22 @@ class MolecularGNN_DDI(nn.Module):
             nn.Linear(hidden_dim, 1)
         )
 
-    def encode_molecular_graph(self, x, edge_index):
+    def encode_molecular_graph(self, x, edge_index, edge_attr=None):
         h = self.atom_proj(x)
         for gnn, ln in zip(self.gnn_layers, self.layer_norms):
             h_res = h
-            h = gnn(h, edge_index)
+            h = gnn(h, edge_index, edge_attr)
             h = ln(h + h_res)
             h = F.leaky_relu(h, 0.2)
         return h
 
     def forward(self, g1, g2):
         # 1. Encode both graphs via shared GATv2
-        h1 = self.encode_molecular_graph(g1['x'], g1['edge_index'])
-        h2 = self.encode_molecular_graph(g2['x'], g2['edge_index'])
+        # edge_attr is only consulted when the model was built with edge_dim.
+        e1 = g1.get('edge_attr') if self.edge_dim is not None else None
+        e2 = g2.get('edge_attr') if self.edge_dim is not None else None
+        h1 = self.encode_molecular_graph(g1['x'], g1['edge_index'], e1)
+        h2 = self.encode_molecular_graph(g2['x'], g2['edge_index'], e2)
 
         # 2. Extract K substructure tokens per drug: [B, K, D]
         #    Derived from the batch tensor rather than trusting a caller-supplied

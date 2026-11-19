@@ -1,0 +1,62 @@
+{
+  "unique_drugs": 1706,
+  "drugs_without_any_motif": 569,
+  "drugs_without_any_motif_pct": 33.35,
+  "never_matching_motifs": [
+    "CYP1A2_flavone"
+  ],
+  "motif_prevalence": {
+    "CYP3A4_imidazole": {
+      "drugs": 117,
+      "prevalence_pct": 6.86
+    },
+    "CYP3A4_triazole": {
+      "drugs": 29,
+      "prevalence_pct": 1.7
+    },
+    "CYP3A4_benzofuran": {
+      "drugs": 5,
+      "prevalence_pct": 0.29
+    },
+    "CYP3A4_tertiary_amine": {
+      "drugs": 508,
+      "prevalence_pct": 29.78
+    },
+    "CYP2C9_benzoic_acid": {
+      "drugs": 63,
+      "prevalence_pct": 3.69
+    },
+    "CYP2C9_carboxylate": {
+      "drugs": 292,
+      "prevalence_pct": 17.12
+    },
+    "CYP2C9_coumarin": {
+      "drugs": 7,
+      "prevalence_pct": 0.41
+    },
+    "CYP1A2_polyaromatic": {
+      "drugs": 28,
+      "prevalence_pct": 1.64
+    },
+    "CYP1A2_flavone": {
+      "drugs": 0,
+      "prevalence_pct": 0.0
+    },
+    "CYP2D6_basic_amine_5_7A": {
+      "drugs": 793,
+      "prevalence_pct": 46.48
+    }
+  },
+  "label_association": {
+    "random": {
+      "n_test_pairs": 38488,
+      "shared_cyp_family_auroc": 0.5744,
+      "motif_count_auroc": 0.5643
+    },
+    "cold_start": {
+      "n_test_pairs": 3333,
+      "shared_cyp_family_auroc": 0.5944,
+      "motif_count_auroc": 0.5828
+    }
+  }
+}

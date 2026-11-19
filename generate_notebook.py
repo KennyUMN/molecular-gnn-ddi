@@ -8,18 +8,29 @@ notebook = {
    "source": [
     "# 🧬 PharmaGNN: Interpretable Molecular Graph Neural Network for Drug-Drug Interaction (DDI)\n",
     "### Final Project IF542 Deep Learning — Universitas Multimedia Nusantara (UMN)\n",
-    "**Course Coordinator:** David Agustriawan, Ph.D. & Ajie Kusuma Wardhana, S.Kom., M.Eng.  \n",
-    "**Authors:** Kenny Valent Winalda Sembiring & Team  \n",
+    "**Course Coordinator:** Dr. David Agustriawan, S.Kom., M.Sc., Ph.D.  \n",
+    "**Authors:** Amanda Aliyah (00000135964), Aisha Reissani Sopyan (00000136172), Kenny Valent Winalda Sembiring (00000136177), Vaurolla Az Zahra (00000139045)  \n",
+    "\n",
+    "---\n",
+    "> ### ⚠️ Scope of this notebook (audit note, 2026-11-16)\n",
+    "> **This is a 30-pair architecture demo, not the training run that produced the reported metrics.**\n",
+    ">\n",
+    "> * It trains on 30 hand-curated pairs drawn from a 20-drug `CURATED_DRUGS` dictionary, split with `train_test_split` into roughly 21 train / 4 val / 5 test rows. A 4-row validation set cannot support any metric.\n",
+    "> * It uses a plain random split. The scaffold-disjoint and inductive cold-start regimes, the hash-bucket splitter, and the structural-twin merge all live in `src/dataset.py` and are **absent here**.\n",
+    "> * It re-declares its own copies of `smiles_to_graph`, `GATv2Layer`, `SubstructurePooler`, `BiDirectionalCrossAttention` and `MolecularGNN_DDI`. Those copies are frozen snapshots and do **not** receive fixes made to `src/`.\n",
+    "> * The 815.4 KB / 0.21 ms figures quoted below come from the real Kaggle runs recorded in `runs_kaggle/`, not from anything this notebook produces.\n",
+    ">\n",
+    "> For the reproducible pipeline run `python kaggle_train.py --split {random,cold_start,scaffold}`; for the graded walkthrough open `PharmaGNN_DDI_Master_Pipeline.ipynb`. See `AUDIT_REPORT.md` section 12.\n",
     "\n",
     "---\n",
     "## 📌 Project Architecture Overview\n",
-    "This notebook implements an end-to-end deep learning pipeline for adverse **Drug-Drug Interaction (DDI)** screening:\n",
+    "The full pipeline (in `src/`, exercised by `kaggle_train.py`) covers the following. This notebook demonstrates items 1-5 on the 30-pair toy set only:\n",
     "1. **Cheminformatics Pipeline:** Directly parses chemical **SMILES strings** into attributed molecular graphs via **RDKit**.\n",
     "2. **Dual-Branch GATv2 Backbone:** Employs dynamic Graph Attention Network v2 layers with out-of-place message passing for non-monotonic atomic feature learning.\n",
     "3. **Substructure Pharmacophore Clustering:** Projects atom graphs into $K=4$ functional substructure tokens.\n",
     "4. **Bi-Directional Cross-Attention:** Computes pairwise inter-molecular substructure attention between Drug A and Drug B.\n",
     "5. **Explainable AI (XAI):** Identifies and highlights toxic chemical sub-structures on 2D molecular drawings.\n",
-    "6. **Edge & Mobile Export:** Exports the trained model to **ONNX Runtime Mobile** (<60 KB, <15 ms inference)."
+    "6. **Edge & Mobile Export:** `src/export_onnx.py` exports to **ONNX Runtime Mobile** — 815.4 KB FP32 and 502.7 KB INT8, ~0.21 ms per pair on CPU single thread, measured on the `runs_kaggle/` checkpoints. This notebook only saves a PyTorch `state_dict`."
    ]
   },
   {
@@ -428,7 +439,8 @@ notebook = {
    "cell_type": "markdown",
    "metadata": {},
    "source": [
-    "## 8. Export Model to ONNX for Mobile Deployment (IF570)"
+    "## 8. Save Demo Weights\n",
+    "This cell saves a PyTorch `state_dict` only — it does **not** export ONNX. ONNX export lives in `src/export_onnx.py` and runs as the last step of `kaggle_train.py`."
    ]
   },
   {

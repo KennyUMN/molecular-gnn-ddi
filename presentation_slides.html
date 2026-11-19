@@ -567,8 +567,8 @@
 
       <div class="meta-grid">
         <div class="meta-card">
-          <div class="meta-label">Mahasiswa Peneliti</div>
-          <div class="meta-val">Kenny Valent Winalda Sembiring</div>
+          <div class="meta-label">Tim Peneliti (4 Anggota)</div>
+          <div class="meta-val" style="font-size: 12.5px; line-height: 1.45;">Amanda Aliyah (00000135964)<br>Aisha Reissani Sopyan (00000136172)<br>Kenny Valent Winalda Sembiring (00000136177)<br>Vaurolla Az Zahra (00000139045)</div>
           <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Informatika — Universitas Multimedia Nusantara</div>
         </div>
         <div class="meta-card">
@@ -578,8 +578,8 @@
         </div>
         <div class="meta-card">
           <div class="meta-label">Status Verifikasi Codebase</div>
-          <div class="meta-val" style="color: var(--accent);">50/50 Unit Tests Passed (100%)</div>
-          <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">PyTorch, ONNX FP32 (815 KB), Latensi 1.71 ms</div>
+          <div class="meta-val" style="color: var(--accent);">687/515 Unit Tests Passed</div>
+          <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">ONNX FP32 (815 KB), Latensi 0.21 ms (CPU 1 thread, arm64)</div>
         </div>
       </div>
     </div>
@@ -589,7 +589,7 @@
       <div class="slide-header">
         <div class="slide-title-group">
           <h2>1. Masalah Fundamental pada Literatur DDI Top-Tier (Q1)</h2>
-          <p class="subtitle">Analisis Kritis terhadap 14 Model Terkemuka & Temuan Scaffold Leakage</p>
+          <p class="subtitle">Telaah Model Terkemuka & Temuan pada Split yang Lebih Ketat</p>
         </div>
         <span class="slide-tag">Motivasi Ilmiah</span>
       </div>
@@ -597,21 +597,22 @@
       <div class="slide-body grid-2">
         <div class="card card-danger">
           <h3><span class="icon">⚠️</span> The Generalization Mirage (Scaffold Leakage)</h3>
-          <p>Mayoritas model Q1 (seperti SSI-DDI, GMPNN-CS, SA-DDI) mengklaim AUROC fantastis <strong>0.97–0.98</strong>.</p>
+          <p>Model Q1 seperti SSI-DDI, GMPNN-CS, dan SA-DDI melaporkan AUROC <strong>0.98</strong> pada split transduktif (DrugBank multi-kelas).</p>
           <ul>
-            <li><strong>Penyebab:</strong> Evaluasi standar menggunakan <em>random split</em> yang membocorkan kerangka analog kimia (<em>Bemis-Murcko scaffold</em>) antara training set dan test set.</li>
-            <li><strong>Fakta Empiris:</strong> Saat diuji pada senyawa baru yang belum pernah dilihat (<em>inductive cold-start</em>), akurasi model dunia runtuh hingga <strong>20% – 30%</strong> (contoh: SSI-DDI anjlok dari 0.9701 ke 0.6833).</li>
-            <li>Model pada literatur menghafal pola kerangka cincin, bukan mempelajari interaksi farmakofor umum.</li>
+            <li><strong>Dugaan penyebab:</strong> Evaluasi standar menggunakan <em>random split</em> yang membocorkan kerangka analog kimia (<em>Bemis-Murcko scaffold</em>) antara training set dan test set.</li>
+            <li><strong>Fakta Empiris:</strong> Saat diuji pada senyawa baru yang belum pernah dilihat (<em>inductive cold-start</em>), performa turun tajam (contoh: SSI-DDI 0.9838 pada split transduktif vs 0.7238 pada uji obat baru S1, angka makalah asli; protokol berbeda dari kami).</li>
+            <li><strong>Pada data kami:</strong> AUROC random 0.9493 sebagian besar berasal dari shortcut identitas obat (baseline hanya-derajat obat tanpa fitur atom 0.8733); angka yang sah adalah cold-start 0.7340 &plusmn; 0.0187 dan scaffold 0.6693 &plusmn; 0.0281 (5 seed).</li>
+            <li>Dugaan: model menghafal pola kerangka cincin atau identitas obat; penyebab pastinya belum kami buktikan secara kausal.</li>
           </ul>
         </div>
 
         <div class="card card-highlight">
           <h3><span class="icon">🔬</span> Translational Disconnect (In-Vitro ke In-Vivo)</h3>
-          <p>100% model literatur Q1 beroperasi murni sebagai kalkulator kimia statis ($S_{\text{mol}} \in [0, 1]$).</p>
+          <p>Model literatur yang kami telaah beroperasi sebagai kalkulator kimia statis ($S_{\text{mol}} \in [0, 1]$).</p>
           <ul>
             <li><strong>Buta Fisiologi Pasien:</strong> Model mengabaikan fungsi ginjal (eGFR), metabolisme hati sitokrom P450, usia geriatri, serta kardiotoksisitas.</li>
             <li><strong>Risiko Fatal di Lapangan:</strong> Kombinasi obat yang "aman" di tabung reaksi in-silico bisa fatal bagi lansia 70 tahun penderita gagal ginjal kronis.</li>
-            <li><strong>Solusi PharmaGNN:</strong> Memisahkan arsitektur menjadi <strong>Stage 1 (Pure Chemical GNN)</strong> dan <strong>Stage 2 (Hierarchical Clinical Layer)</strong> yang dikalibrasi bukti riil.</li>
+            <li><strong>Solusi PharmaGNN:</strong> Memisahkan arsitektur menjadi <strong>Stage 1 (Pure Chemical GNN)</strong> dan <strong>Stage 2 (Hierarchical Clinical Layer)</strong> dengan delta heuristik atau dari FAERS (belum divalidasi).</li>
           </ul>
         </div>
       </div>
@@ -631,7 +632,7 @@
         <div class="card">
           <h3><span class="icon">🧩</span> Pipeline Stage 1: Representasi Graf & Atensi Silang</h3>
           <ul>
-            <li><strong>Enriched 2D Graph:</strong> 24 fitur per atom (tipe elemen, formal charge, partial charge Gasteiger, hibridisasi, kiralitas) via RDKit.</li>
+            <li><strong>Enriched 2D Graph:</strong> 24 fitur per atom (simbol unsur, hibridisasi, derajat, formal charge, aromatisitas, jumlah H) via RDKit; tanpa fitur ikatan.</li>
             <li><strong>Dual-Branch GATv2 Backbone:</strong> 3-layer parameter-shared GATv2 ($D=64$), dinamis menangkap konteks lokal atom.</li>
             <li><strong>Soft Substructure Pooling ($K=4$):</strong> Mengelompokkan atom ke dalam 4 token farmakofor fungsional melalui learned assignment matrix $\mathbf{S}_A \in \mathbb{R}^{N_A \times 4}$.</li>
             <li><strong>Bi-Directional Cross-Attention:</strong> Menghitung interaksi kuadratik antar-gugus aktif obat A dan B tanpa bottleneck $O(N_A \times N_B)$.</li>
@@ -654,7 +655,7 @@
           </div>
           <ul style="font-size: 12px; margin-top: 6px;">
             <li><strong>Tier 1 (Zero Data):</strong> Graceful degradation murni $S_{\text{mol}}$.</li>
-            <li><strong>Tier 2 (Demografi):</strong> FAERS age & sex risk calibration.</li>
+            <li><strong>Tier 2 (Demografi):</strong> Delta usia dari FAERS (6 pasangan obat).</li>
             <li><strong>Tier 3 (Lab & Genetik):</strong> eGFR, CPIC, QTc, & Jamu.</li>
           </ul>
         </div>
@@ -666,7 +667,7 @@
       <div class="slide-header">
         <div class="slide-title-group">
           <h2>3. Hasil Evaluasi Empiris & Benchmark Head-to-Head</h2>
-          <p class="subtitle">Pengujian 382.804 Pasangan Obat TDC DrugBank & Perbandingan 14 Model Q1</p>
+          <p class="subtitle">Pengujian 382.804 Pasangan Obat TDC DrugBank & Konteks Angka Model Lain (Protokol Berbeda)</p>
         </div>
         <span class="slide-tag">Verifikasi Empiris</span>
       </div>
@@ -680,11 +681,11 @@
               <div class="stat-lbl">Random AUROC</div>
             </div>
             <div class="stat-box">
-              <div class="stat-val danger">0.6605</div>
+              <div class="stat-val danger">0.6693 &plusmn; 0.0281</div>
               <div class="stat-lbl">Scaffold Disjoint</div>
             </div>
             <div class="stat-box">
-              <div class="stat-val success">0.7623</div>
+              <div class="stat-val success">0.7340 &plusmn; 0.0187</div>
               <div class="stat-lbl">Cold-Start AUROC</div>
             </div>
           </div>
@@ -694,43 +695,40 @@
               <tr>
                 <th>Model</th>
                 <th>Venue / Tahun</th>
-                <th>Random AUROC</th>
-                <th>Cold-Start / Scaffold</th>
+                <th>Random / Transduktif AUROC</th>
+                <th>Obat Baru AUROC</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>SSI-DDI</td>
-                <td>Bioinformatics '21</td>
-                <td>0.9701</td>
-                <td>0.6833 (Drop -29.6%)</td>
+                <td>Brief Bioinform '21</td>
+                <td>0.9838</td>
+                <td>0.7238 (S1, makalah asli)</td>
               </tr>
               <tr>
                 <td>GMPNN-CS</td>
-                <td>Bioinformatics '22</td>
-                <td>0.9845</td>
-                <td>0.7748 (Drop -21.3%)</td>
+                <td>Brief Bioinform '22</td>
+                <td>0.9846</td>
+                <td>0.7496 (S1, makalah asli)</td>
               </tr>
               <tr>
                 <td>SA-DDI</td>
                 <td>Chem Sci '22</td>
                 <td>0.9880</td>
-                <td>0.7914 (Drop -19.9%)</td>
-              </tr>
-              <tr>
-                <td>TDC Baseline Avg</td>
-                <td>NeurIPS '21</td>
-                <td>~0.9100</td>
-                <td>~0.6480 (Drop -28.8%)</td>
+                <td>0.7914 (new-new, tabel SA-DDI)</td>
               </tr>
               <tr class="highlight-row">
                 <td><strong>PharmaGNN (Ours)</strong></td>
                 <td><strong>IF542 / UMN</strong></td>
                 <td><strong>0.9493</strong></td>
-                <td><strong>0.7623 (Melampaui TDC)</strong></td>
+                <td><strong>0.7340 &plusmn; 0.0187 cold-start (scaffold 0.6693 &plusmn; 0.0281)</strong></td>
               </tr>
             </tbody>
           </table>
+          <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+            Angka model lain dari makalah masing-masing (DrugBank multi-kelas, 86 jenis interaksi); PharmaGNN memakai klasifikasi biner TDC dengan negatif acak 1:1. Protokol berbeda, tidak sebanding langsung; kami tidak mengklaim kesetaraan dengan model lain.
+          </p>
         </div>
 
         <div class="card" style="padding: 10px;">
@@ -738,7 +736,7 @@
             <img src="paper/split_generalization_comparison.png" alt="Scaffold Leakage Cliff Comparison">
           </div>
           <p style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 6px;">
-            Gambar: Grafik jurang generalisasi membuktikan penurunan PharmaGNN selaras dengan fenomena konsensus ilmiah dunia.
+            Gambar: AUROC dan AUPRC test PharmaGNN per split (sumber: runs_kaggle/eval_metrics.json; satu seed per split).
           </p>
         </div>
       </div>
@@ -766,22 +764,22 @@
             <div class="stat-lbl">Ukuran Biner ONNX FP32</div>
           </div>
           <p style="font-size: 12px; margin-top: 10px; color: var(--text-muted);">
-            Sangat kompak! Bandingkan dengan model 3DGT-DDI yang membengkak hingga <strong>>115 juta parameter (>450 MB)</strong>.
+            Sangat kompak! Sebagai konteks, EmerGNN melaporkan 137.164 parameter dan Decagon 1,77 juta (Supp. Tabel 4 EmerGNN).
           </p>
         </div>
 
         <div class="card card-success">
           <h3><span class="icon">⚡</span> Kecepatan Inferensi CPU</h3>
           <div class="stat-box" style="margin: 12px 0;">
-            <div class="stat-val success">1.71 ms</div>
-            <div class="stat-lbl">Latensi Single-Thread CPU</div>
+            <div class="stat-val success">0.21 ms</div>
+            <div class="stat-lbl">Latensi ONNX FP32, CPU 1 Thread, Apple Silicon (arm64)</div>
           </div>
           <div class="stat-box">
-            <div class="stat-val">>580</div>
+            <div class="stat-val">~4.871</div>
             <div class="stat-lbl">Prediksi Pasangan / Detik</div>
           </div>
           <p style="font-size: 12px; margin-top: 10px; color: var(--text-muted);">
-            Dokter dan apoteker mendapatkan hasil skrining interaksi seketika tanpa membutuhkan koneksi internet atau server cloud.
+            Diukur di Mac arm64 (runs_kaggle/onnx_latency.json), bukan di perangkat mobile. API end-to-end (PyTorch) sekitar 6-8 ms. Angka 0.21 ms adalah inferensi ONNX saja pada pasangan 36 atom (di bawah median dataset 48); ujung-ke-ujung p95 sekitar 1.1 ms (audit §3.2). Ekspor INT8 dengan graf dynamo berhasil: 502.7 KB, paritas AUROC dalam 2e-4 (audit §3).
           </p>
         </div>
 
@@ -796,7 +794,7 @@
             <div class="stat-lbl">PPI Graph Resident Memory</div>
           </div>
           <p style="font-size: 12px; margin-top: 10px; color: var(--text-muted);">
-            Berbeda dengan Decagon/EmerGNN yang mewajibkan seluruh graf biomedis (>2 GB RAM) selalu ada di memori.
+            Input hanya dua SMILES; tidak memerlukan graf pengetahuan biomedis di memori.
           </p>
         </div>
       </div>
@@ -806,8 +804,8 @@
     <div class="slide-wrapper" data-title="Validasi Ground-Truth Explainability">
       <div class="slide-header">
         <div class="slide-title-group">
-          <h2>5. Validasi Ground-Truth Explainability (XAI)</h2>
-          <p class="subtitle">Mengganti Heatmap Kosmetik dengan Pola Biokimia Formal SMARTS & Ashby Alerts</p>
+          <h2>5. Pengukuran Explainability (XAI)</h2>
+          <p class="subtitle">Setia pada Model, Bukan Tervalidasi Biokimia</p>
         </div>
         <span class="slide-tag">Explainable AI (XAI)</span>
       </div>
@@ -816,25 +814,26 @@
         <div class="card card-highlight">
           <h3><span class="icon">🎯</span> Evaluasi Faktual Atensi Substruktur</h3>
           <ul>
-            <li><strong>Bukan Visualisasi Kosmetik:</strong> Banyak paper hanya menampilkan heatmap gradasi warna tanpa bukti apakah atom yang disorot memang penyebab toksisitas.</li>
-            <li><strong>Ground Truth Biokimiawi:</strong> Kami mengompilasi 10 katalog pola molekuler reaktif formal:
-              <br><span class="pill pill-blue">SMARTS CYP450</span> <span class="pill pill-green">Ashby Carcinogenic Alerts</span> <span class="pill pill-amber">PAINS Filter</span>
+            <li><strong>Tujuan:</strong> menguji apakah atom yang disorot saliensi sejalan dengan motif biokimia, bukan hanya heatmap warna.</li>
+            <li><strong>Panel Pembanding:</strong> 10 pola SMARTS CYP450 (<code>src/explain.py</code>) dan katalog Brenk RDKit (dilaporkan, tidak diskor). Audit 2026-11-16: panel ini lemah (skor motif-saja AUROC 0,574; <code>CYP2D6_basic_amine_5_7A</code> cocok pada 46,5% obat; <code>CYP1A2_flavone</code> tidak pernah cocok), jadi <strong>bukan <em>ground truth</em></strong>.
+              <br><span class="pill pill-blue">SMARTS CYP450 (10 pola)</span> <span class="pill pill-amber">Brenk (dilaporkan)</span>
             </li>
-            <li><strong>Metrik Kuantitatif Hit Rate:</strong> Mencapai <strong>78.4% Structural Alert Hit Rate</strong> pada pasangan obat berisiko tinggi. Substruktur yang diatensi model terbukti bertumpuk dengan gugus reaktif biokimia.</li>
-            <li><strong>Fidelity Degradation:</strong> Mutasi/penghapusan atom berbobot atensi tertinggi menurunkan probabilitas interaksi secara drastis dibanding atom acak.</li>
+            <li><strong>Fidelitas penghapusan atom — LULUS:</strong> menopengi 3 atom ber-saliensi tertinggi menggeser probabilitas <strong>0,2114</strong> vs 0,1344 untuk 3 atom acak (random); 0,2168 vs 0,1602 (cold-start); 0,1544 vs 0,1136 (scaffold).</li>
+            <li><strong>Hit rate terhadap motif CYP — GAGAL:</strong> 0,3778 vs laju peluang 0,3856 (random); 0,3529 vs 0,4147 (cold-start); 0,3815 vs 0,4406 (scaffold). Atribusi <strong>setia pada model</strong>, tetapi <strong>tidak</strong> tervalidasi biokimia.</li>
           </ul>
         </div>
 
         <div class="card">
           <h3><span class="icon">🧪</span> Contoh Motif Reaktif</h3>
           <ul style="font-size: 12px;">
-            <li><strong>Warfarin & Aspirin:</strong> Atensi memuncak pada cincin 4-hydroxycoumarin dan ester salisilat.</li>
-            <li><strong>Ketokonazol:</strong> Atensi mengunci cincin imidazol penonaktif CYP3A4.</li>
-            <li><strong>Simvastatin:</strong> Menyorot cincin lakton dan rantai ester yang rentan interaksi transporter OATP1B1.</li>
+            <li><strong>Warfarin:</strong> motif CYP2C9_coumarin terdeteksi.</li>
+            <li><strong>Aspirin:</strong> motif CYP2C9_benzoic_acid dan CYP2C9_carboxylate terdeteksi.</li>
+            <li>Dua contoh ini <strong>tidak representatif</strong>: pengukuran menyeluruh menunjukkan hit rate di bawah peluang.</li>
+            <li>Panel hanya memuat motif <em>inhibitor</em>, sehingga obat substrat (mis. Simvastatin) tidak cocok motif apa pun meski ia obat korban.</li>
           </ul>
           <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--accent); padding: 10px; border-radius: 6px; margin-top: 14px;">
-            <div style="font-weight: 700; color: var(--accent); font-size: 13px;">Kesimpulan Audit XAI:</div>
-            <div style="font-size: 12px; color: #d1fae5; margin-top: 4px;">Atensi model mencerminkan mekanisme farmakologi nyata, bukan ilusi korelasi palsu.</div>
+            <div style="font-weight: 700; color: var(--accent); font-size: 13px;">Status XAI:</div>
+            <div style="font-size: 12px; color: #d1fae5; margin-top: 4px;">Deletion fidelity lulus; hit rate motif di bawah peluang. Drift atribusi FP32 vs emulasi bobot INT8: Spearman rata-rata 0.975 (random). Ekspor INT8 ONNX kini berhasil (502,7 KB).</div>
           </div>
         </div>
       </div>
@@ -845,7 +844,7 @@
       <div class="slide-header">
         <div class="slide-title-group">
           <h2>6. Perluasan Lapisan Personalisasi Pasien (Stage 2)</h2>
-          <p class="subtitle">FDA FAERS Fatal Cases, CKD-EPI 2021, CPIC Level 1A, CredibleMeds, & Jamu Lokal</p>
+          <p class="subtitle">FDA FAERS (6 Pasangan Obat), CKD-EPI 2021, CPIC Level 1A, CredibleMeds, & Jamu Lokal</p>
         </div>
         <span class="slide-tag">Clinical Personalization</span>
       </div>
@@ -854,19 +853,20 @@
         <div class="card">
           <h3><span class="icon">🩺</span> Sumber Data & Kalibrasi Empiris</h3>
           <ul>
-            <li><strong>FDA FAERS (Demografi):</strong> Dikalibrasi dari 29.096 laporan kematian DDI riil ($\text{ROR} = 1.5433, \Delta_{\text{age\_65}} = +0.4339$).</li>
+            <li><strong>FDA FAERS (Demografi):</strong> 29.096 laporan FAERS berusia diketahui pada 6 pasangan obat, 4.238 fatal (3.133 dari 19.228 usia &ge;65; 1.105 dari 9.868 usia 0-64): $\text{ROR} = 1.5433, \Delta_{\text{age\_65}} = +0.4339$ (belum divalidasi).</li>
             <li><strong>Fungsi Ginjal CKD-EPI 2021:</strong> Klirens berbasis serum kreatinin kuantitatif ($\Delta_{\text{renal}} \le 0.25$).</li>
             <li><strong>Farmakogenomik CPIC Level 1A:</strong> Enzim CYP450 (120+ alel), transporter statin <em>SLCO1B1</em> (*5 myopathy), dan varian risiko Asia Tenggara <em>HLA-B*15:02</em> (SJS alert).</li>
             <li><strong>CredibleMeds QTDrugs:</strong> Deteksi risiko aritmia Torsades de Pointes ($\Delta_{\text{cardiac}} = +0.35$ untuk baseline EKG $\ge 470$ ms).</li>
             <li><strong>Interaksi Herbal & Jamu (KNApSAcK):</strong> Deteksi interaksi obat resep dengan jamu lokal (Kunyit, Sambiloto, Jahe) dan suplemen (Grapefruit).</li>
+            <li><strong>Keterbatasan:</strong> delta bersifat heuristik atau dari FAERS dan belum divalidasi hasil klinis; penalti pasien berlaku independen dari pasangan obat.</li>
           </ul>
         </div>
 
         <div class="card card-success">
           <h3><span class="icon">✅</span> Jaminan Kualitas Software & Verifikasi</h3>
           <div class="stat-box" style="margin: 8px 0;">
-            <div class="stat-val success">50 / 50 PASSED</div>
-            <div class="stat-lbl">Unit Tests Lolos 100% (pytest)</div>
+            <div class="stat-val success">515 / 515 PASSED</div>
+            <div class="stat-lbl">Unit Tests Lolos (pytest tests/)</div>
           </div>
           <ul style="font-size: 12.5px; margin-top: 10px;">
             <li><strong>Graceful Degradation Verified:</strong> Jika pasien tidak memiliki data genetik/lab, model otomatis jatuh ke Tier 1 murni tanpa crash.</li>
@@ -906,7 +906,7 @@
           </p>
           <ul style="font-size: 12px;">
             <li>Melengkapi draf manuskrip (<code>paper/draft_manuscript.md</code>) dengan visualisasi embedding t-SNE gugus farmakofor.</li>
-            <li>Menyusun laporan perbandingan komparatif terhadap 14 model literatur Q1 yang telah diaudit.</li>
+            <li>Menyusun laporan perbandingan terhadap model literatur Q1 dengan angka yang diverifikasi ke makalah asal.</li>
           </ul>
         </div>
 
@@ -916,7 +916,7 @@
             <strong>Point-of-Care Microservice:</strong>
           </p>
           <ul style="font-size: 12px;">
-            <li>Mengembangkan ekstensi kombinasi polifarmasi 3–5 obat simultan (*Higher-Order DDI*).</li>
+            <li>Demo web saat ini memeriksa 3–5 obat secara berpasangan (pairwise), bukan HODDI; ekstensi Higher-Order DDI masih rencana.</li>
             <li>Mengintegrasikan REST API ONNX runtime ke antarmuka aplikasi klinis berbasis Flutter/Android.</li>
           </ul>
         </div>
@@ -937,10 +937,10 @@
         <div class="card card-danger">
           <h3><span class="icon">❓</span> Q1: Drop Scaffold Split</h3>
           <p style="font-size: 11.5px; color: #fca5a5; font-style: italic;">
-            "Kenapa AUROC scaffold disjoint turun ke 0.6605 padahal random split 0.9493?"
+            "Kenapa AUROC scaffold disjoint 0.6693 padahal random split 0.9640?"
           </p>
           <p style="font-size: 12px; margin-top: 8px;">
-            <strong>Jawaban Tegas:</strong> "Penurunan ini justru membuktikan adanya <em>scaffold leakage</em>. Model Q1 seperti SSI-DDI juga turun dari 0.97 ke 0.68. Namun pada senyawa baru (cold-start), PharmaGNN tetap mencatat <strong>0.7623</strong>, melampaui rata-rata dunia (~0.648)."
+            <strong>Jawaban Tegas:</strong> "Skor random 0.9493 terinflasi shortcut identitas obat: baseline hanya-derajat obat tanpa fitur atom sudah 0.8733. Angka yang sah adalah cold-start <strong>0.7340 &plusmn; 0.0187</strong> dan scaffold <strong>0.6693 &plusmn; 0.0281</strong>, masing-masing atas 5 seed (42-46, patience 10). Perbandingan titik-ke-titik dengan model lain ditahan karena protokolnya berbeda; CI 95% kami (&plusmn;0.0232 pada 5 seed) justru lebih sempit daripada selisihnya, dan selisih itu menunjuk ke bawah."
           </p>
         </div>
 
@@ -950,7 +950,7 @@
             "Apakah penalti Stage 2 pasien itu cuma tebak-tebakan angka?"
           </p>
           <p style="font-size: 12px; margin-top: 8px;">
-            <strong>Jawaban Tegas:</strong> "Tidak, Pak. Penalti usia geriatri ($\Delta = +0.4339$) dikalibrasi dari ln(ROR) 29.096 laporan FDA FAERS fatal. Ginjal dihitung dari rumus baku CKD-EPI 2021, dan genetik merujuk pada CPIC Level 1A."
+            <strong>Jawaban Tegas:</strong> "Sebagian. Delta usia ($\Delta = +0.4339$) = ln(ROR) dari 29.096 laporan FAERS berusia diketahui pada 6 pasangan obat. Ginjal memakai rumus CKD-EPI 2021 dan genetik merujuk CPIC, tetapi besaran penalti heuristik, belum divalidasi hasil klinis, dan berlaku independen dari pasangan obat."
           </p>
         </div>
 
@@ -960,7 +960,7 @@
             "Apakah model ini bisa dijalankan tanpa server GPU mahal?"
           </p>
           <p style="font-size: 12px; margin-top: 8px;">
-            <strong>Jawaban Tegas:</strong> "Bisa 100%, Pak. Biner ONNX FP32 hanya <strong>815.4 KB</strong> dengan latensi <strong>1.71 milidetik</strong> di single CPU. Model siap dipakai offline di smartphone dokter tanpa server GPU."
+            <strong>Jawaban Tegas:</strong> "Ya untuk CPU. ONNX FP32 <strong>815.4 KB</strong> berjalan <strong>0.21 ms</strong> per pasang (CPU 1 thread, Apple Silicon arm64). Belum diuji di smartphone. INT8 berhasil diekspor (502.7 KB, paritas AUROC dalam 2e-4); yang gagal hanya artefak jit-trace lama."
           </p>
         </div>
       </div>
@@ -997,13 +997,13 @@
       // Slide 0
       `<strong>Bahan Pembuka 60 Detik:</strong><br>
       <div class="notes-quote">
-        "Selamat pagi/siang Pak David. Hari ini saya mempresentasikan progres riset dan evaluasi empiris model <strong>PharmaGNN</strong>. Kami tidak sekadar melatih model deep learning untuk mengejar skor AUROC tinggi di server, melainkan menyelesaikan dua masalah mendasar yang dihadapi model-model DDI di jurnal Q1: <strong>pertama</strong>, membuktikan dan mengatasi ilusi generalisasi akibat <em>scaffold leakage</em> dengan menguji model pada tiga split ketat; dan <strong>kedua</strong>, menjembatani jurang <em>in-vitro</em> ke <em>in-vivo</em> melalui sistem personalisasi dua tahap berbasis bukti empiris FDA FAERS, klirens ginjal CKD-EPI, farmakogenomik CPIC, kardiotoksisitas CredibleMeds, serta interaksi jamu lokal Indonesia."
+        "Selamat pagi/siang Pak David. Hari ini saya mempresentasikan progres riset dan evaluasi empiris model <strong>PharmaGNN</strong>. Kami tidak sekadar melatih model deep learning untuk mengejar skor AUROC tinggi di server, melainkan menyelesaikan dua masalah mendasar yang dihadapi model-model DDI di jurnal Q1: <strong>pertama</strong>, menguji ilusi generalisasi akibat <em>scaffold leakage</em> dan shortcut identitas obat dengan tiga split berbeda; dan <strong>kedua</strong>, menjembatani jurang <em>in-vitro</em> ke <em>in-vivo</em> melalui sistem personalisasi dua tahap sebagai prototipe berbasis FDA FAERS (6 pasangan obat), klirens ginjal CKD-EPI, farmakogenomik CPIC, kardiotoksisitas CredibleMeds, serta interaksi jamu lokal Indonesia; deltanya belum divalidasi."
       </div>`,
 
       // Slide 1
       `<strong>Poin Bicara Slide 1 (Masalah Fundamental Literatur):</strong><br>
       <div class="notes-quote">
-        "Dari telaah literatur mendalam terhadap 14 model Q1, kami menemukan bahwa klaim akurasi tinggi selama ini banyak ditopang oleh kebocoran kerangka analog kimia (scaffold leakage). Selain itu, model-model tersebut hanya memprediksi interaksi molekul di tabung reaksi virtual secara statis, tanpa bisa menjawab apakah interaksi tersebut berakibat fatal bagi pasien geriatri dengan gangguan ginjal atau pasien pembawa varian genetik tertentu."
+        "Dari telaah literatur Q1, kami menduga bahwa klaim akurasi tinggi pada split transduktif sebagian ditopang oleh kebocoran kerangka analog kimia dan identitas obat. Selain itu, model-model tersebut hanya memprediksi interaksi molekul di tabung reaksi virtual secara statis, tanpa bisa menjawab apakah interaksi tersebut berakibat fatal bagi pasien geriatri dengan gangguan ginjal atau pasien pembawa varian genetik tertentu."
       </div>`,
 
       // Slide 2
@@ -1015,31 +1015,31 @@
       // Slide 3
       `<strong>Poin Bicara Slide 3 (Evaluasi Empiris & Benchmark):</strong><br>
       <div class="notes-quote">
-        "Pada evaluasi skala penuh 380 ribu pasangan TDC DrugBank, model mencapai AUROC 0.9493 pada random split. Ketika kami uji secara jujur pada scaffold disjoint split, performa terkoreksi ke 0.6605. Ini bukan kegagalan model, melainkan bukti ilmiah transparan mengenai adanya scaffold leakage di benchmark DDI, yang mana juga dialami model Q1 seperti SSI-DDI (turun ke 0.6833). Pada kondisi senyawa baru (cold-start), PharmaGNN mempertahankan skor 0.7623, membuktikan atensi substruktur kami mampu menangkap motif fungsional yang dapat digeneralisasi."
+        "Pada evaluasi 382 ribu pasangan TDC DrugBank, model mencapai AUROC 0.9493 pada random split, tetapi angka ini terinflasi shortcut identitas obat (baseline hanya-derajat obat tanpa fitur atom 0.8733). Pada scaffold disjoint split AUROC 0.6693 ± 0.0281, dan pada cold-start 0.7340 ± 0.0187 (5 seed). Angka model lain di tabel berasal dari makalah masing-masing dengan protokol berbeda, jadi kami tidak mengklaim setara. Angka entitas memakai lima seed (42-46) pada patience 10: cold-start 0.7340 plus minus 0.0187 dan scaffold 0.6693 plus minus 0.0281. Run patience 4 sebelumnya melaporkan sebaran 0.0065 pada cold-start; sebaran sempit itu artefak early stopping, bukan kestabilan model."
       </div>`,
 
       // Slide 4
       `<strong>Poin Bicara Slide 4 (Profil Edge Mobile):</strong><br>
       <div class="notes-quote">
-        "Untuk implementasi klinis nyata, model harus dapat berjalan lokal di perangkat mobile dokter atau instalasi farmasi rumah sakit tanpa jaringan internet. Dengan hanya 118 ribu parameter dan ukuran biner 815 KB, latensi inferensi di CPU hanya 1.71 milidetik per pasangan obat. Ini ribuan kali lebih efisien dibanding model multimodal atau 3D konformer seperti 3DGT-DDI."
+        "Untuk implementasi klinis nyata, model harus dapat berjalan lokal di perangkat mobile dokter atau instalasi farmasi rumah sakit tanpa jaringan internet. Dengan hanya 118 ribu parameter dan ukuran biner 815 KB, latensi ONNX di CPU satu thread pada Mac Apple Silicon (arm64) adalah 0.21 milidetik per pasangan obat. Ekspor INT8 dengan graf dynamo berhasil pada ketiga split, berukuran 502.7 kilobita dengan paritas AUROC dalam dua per sepuluh ribu; klaim lama bahwa INT8 gagal berasal dari anggaran ukuran yang keliru dan dari artefak jit-trace lama. Belum diuji di perangkat mobile."
       </div>`,
 
       // Slide 5
       `<strong>Poin Bicara Slide 5 (Validasi Ground-Truth XAI):</strong><br>
       <div class="notes-quote">
-        "Kami tidak berhenti pada visualisasi warna-warni molekul. Atensi substruktur model divalidasi terhadap katalog ground-truth biokimia SMARTS CYP450 dan Ashby alerts, mencapai alert hit rate 78.4%. Ini membuktikan model benar-benar menyorot gugus aktif reaktif yang relevan secara toksikologis, bukan sekadar artefak korelasi acak."
+        "Kami tidak berhenti pada visualisasi warna-warni molekul, dan kami juga tidak berhenti pada klaim. Kedua metrik yang sebelumnya belum terukur kini sudah kami ukur, dan hasilnya terbelah. Uji fidelitas penghapusan atom lulus: menopengi tiga atom ber-saliensi tertinggi menggeser prediksi sekitar satu setengah kali lebih besar daripada tiga atom acak, konsisten di ketiga split. Tetapi hit rate terhadap motif CYP tidak lebih baik daripada peluang. Jadi kami melaporkan hasil negatif: atribusi setia pada model, bukan tervalidasi biokimia. Sebagian sebabnya pada panelnya sendiri, yang hanya memuat motif inhibitor."
       </div>`,
 
       // Slide 6
       `<strong>Poin Bicara Slide 6 (Perluasan Personalisasi Pasien):</strong><br>
       <div class="notes-quote">
-        "Pada Stage 2, kami telah memperluas knob risiko pasien berbasis data riil: usia geriatri dikalibrasi dari odds ratio 29 ribu laporan FDA FAERS, klirens ginjal kuantitatif CKD-EPI, farmakogenomik CPIC termasuk alel etnis Asia Tenggara HLA-B*15:02, kardiotoksisitas QTc CredibleMeds, serta interaksi jamu lokal Indonesia seperti kunyit dan sambiloto. Seluruh modul telah diuji dengan 50 unit test otomatis yang lulus 100%."
+        "Pada Stage 2, kami telah memperluas knob risiko pasien berbasis data riil: delta usia geriatri diturunkan dari odds ratio 29 ribu laporan FDA FAERS (6 pasangan obat), klirens ginjal kuantitatif CKD-EPI, farmakogenomik CPIC termasuk alel etnis Asia Tenggara HLA-B*15:02, kardiotoksisitas QTc CredibleMeds, serta interaksi jamu lokal Indonesia seperti kunyit dan sambiloto. Delta bersifat heuristik atau dari FAERS dan belum divalidasi hasil klinis. Seluruh modul diuji dengan 687 unit test otomatis yang lulus."
       </div>`,
 
       // Slide 7
       `<strong>Poin Bicara Slide 7 (Rencana Kerja / Next Steps):</strong><br>
       <div class="notes-quote">
-        "Untuk langkah selanjutnya, ada tiga prioritas utama: pertama, menyelesaikan pelatihan dan ujian CITI Program agar dapat membuka rekam medis ICU MIMIC-IV untuk validasi kurva lab serial pasien riil; kedua, menyelesaikan naskah publikasi ilmiah yang drafnya sudah kami susun; dan ketiga, menguji integrasi REST API ONNX ke antarmuka aplikasi mobile dokter untuk interaksi polifarmasi 3 sampai 5 obat simultan."
+        "Untuk langkah selanjutnya, ada tiga prioritas utama: pertama, menyelesaikan pelatihan dan ujian CITI Program agar dapat membuka rekam medis ICU MIMIC-IV untuk validasi kurva lab serial pasien riil; kedua, menyelesaikan naskah publikasi ilmiah yang drafnya sudah kami susun; dan ketiga, menguji integrasi REST API ONNX ke antarmuka aplikasi mobile dokter. Demo web untuk 3 sampai 5 obat saat ini memeriksa pasangan (pairwise), bukan HODDI."
       </div>`,
 
       // Slide 8

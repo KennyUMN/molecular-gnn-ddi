@@ -1,0 +1,24 @@
+{
+  "source_checkpoint": "runs_kaggle/random/best_model.pt",
+  "why": "Audit 8.9: the previous models/*.onnx pair descended from models/best_model.pt, a checkpoint no report measured that scores 0.5728 AUROC on the random test set. Re-exported from the measured served checkpoint.",
+  "export_result": {
+    "fp32": true,
+    "int8": true,
+    "int8_path": "/Users/kennyvws/projects/molecular-gnn-ddi/models/molecular_gnn_ddi_int8.onnx",
+    "int8_drift": 0.015236228704452515
+  },
+  "artifacts": {
+    "fp32": {
+      "path": "models/molecular_gnn_ddi.onnx",
+      "exists": true,
+      "size_kb": 847.1,
+      "ort_loads": true
+    },
+    "int8": {
+      "path": "models/molecular_gnn_ddi_int8.onnx",
+      "exists": true,
+      "size_kb": 523.0,
+      "ort_loads": true
+    }
+  }
+}

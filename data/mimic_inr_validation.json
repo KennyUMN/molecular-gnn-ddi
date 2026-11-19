@@ -1,0 +1,1775 @@
+{
+ "retrieved": "2026-11-10",
+ "design": "within-patient INR change after starting drug X on stable warfarin vs any new drug",
+ "rules": {
+  "warfarin_run_in_h": 72,
+  "pre_h": 48,
+  "post_h": 168,
+  "min_events": 30,
+  "yardstick_min_auroc": 0.55,
+  "alpha": 0.05
+ },
+ "n_events": 27233,
+ "n_partners": 143,
+ "reference_mean_ln_inr_ratio": 0.2646,
+ "yardstick": {
+  "auroc_known_vs_excess": 0.5058,
+  "mannwhitney_p": 0.45534,
+  "n_known": 50,
+  "n_unknown": 93,
+  "passed": false
+ },
+ "partners": [
+  {
+   "partner": "ketorolac",
+   "n_events": 67,
+   "excess_ln_inr": 0.1562,
+   "ci95": [
+    0.049,
+    0.2635
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9912
+  },
+  {
+   "partner": "alprazolam",
+   "n_events": 35,
+   "excess_ln_inr": 0.127,
+   "ci95": [
+    -0.0425,
+    0.2965
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.8472
+  },
+  {
+   "partner": "clobetasol propionate",
+   "n_events": 31,
+   "excess_ln_inr": 0.1265,
+   "ci95": [
+    0.0136,
+    0.2393
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9848
+  },
+  {
+   "partner": "diltiazem",
+   "n_events": 138,
+   "excess_ln_inr": 0.118,
+   "ci95": [
+    0.0512,
+    0.1847
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9569
+  },
+  {
+   "partner": "naloxone",
+   "n_events": 34,
+   "excess_ln_inr": 0.1167,
+   "ci95": [
+    -0.0472,
+    0.2806
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.1718
+  },
+  {
+   "partner": "phenylephrine",
+   "n_events": 80,
+   "excess_ln_inr": 0.1136,
+   "ci95": [
+    0.0228,
+    0.2044
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.1613
+  },
+  {
+   "partner": "dexmedetomidine",
+   "n_events": 76,
+   "excess_ln_inr": 0.1126,
+   "ci95": [
+    -0.0121,
+    0.2373
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.8258
+  },
+  {
+   "partner": "methylprednisolone",
+   "n_events": 97,
+   "excess_ln_inr": 0.1068,
+   "ci95": [
+    0.037,
+    0.1766
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9833
+  },
+  {
+   "partner": "succinylcholine",
+   "n_events": 33,
+   "excess_ln_inr": 0.1052,
+   "ci95": [
+    -0.0229,
+    0.2333
+   ],
+   "drugbank_known": false,
+   "group": "seen_pair",
+   "model_score": 0.6599
+  },
+  {
+   "partner": "dexamethasone",
+   "n_events": 46,
+   "excess_ln_inr": 0.0955,
+   "ci95": [
+    -0.0055,
+    0.1965
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9847
+  },
+  {
+   "partner": "dopamine",
+   "n_events": 43,
+   "excess_ln_inr": 0.0933,
+   "ci95": [
+    -0.0158,
+    0.2025
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.4987
+  },
+  {
+   "partner": "fluconazole",
+   "n_events": 131,
+   "excess_ln_inr": 0.0913,
+   "ci95": [
+    0.0215,
+    0.161
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9473
+  },
+  {
+   "partner": "sevelamer",
+   "n_events": 154,
+   "excess_ln_inr": 0.0877,
+   "ci95": [
+    0.0187,
+    0.1568
+   ],
+   "drugbank_known": false,
+   "group": "unseen_drug",
+   "model_score": 0.657
+  },
+  {
+   "partner": "propofol",
+   "n_events": 92,
+   "excess_ln_inr": 0.0839,
+   "ci95": [
+    -0.0062,
+    0.1739
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.9033
+  },
+  {
+   "partner": "sucralfate",
+   "n_events": 39,
+   "excess_ln_inr": 0.0818,
+   "ci95": [
+    -0.0354,
+    0.1989
+   ],
+   "drugbank_known": true,
+   "group": "val_drug",
+   "model_score": 0.6524
+  },
+  {
+   "partner": "metoclopramide",
+   "n_events": 150,
+   "excess_ln_inr": 0.0804,
+   "ci95": [
+    0.0195,
+    0.1413
+   ],
+   "drugbank_known": false,
+   "group": "unseen_drug",
+   "model_score": 0.1698
+  },
+  {
+   "partner": "ipratropium bromide",
+   "n_events": 292,
+   "excess_ln_inr": 0.0778,
+   "ci95": [
+    0.0342,
+    0.1214
+   ],
+   "drugbank_known": false,
+   "group": "val_drug",
+   "model_score": 0.2545
+  },
+  {
+   "partner": "morphine",
+   "n_events": 226,
+   "excess_ln_inr": 0.0775,
+   "ci95": [
+    0.0257,
+    0.1293
+   ],
+   "drugbank_known": false,
+   "group": "seen_pair",
+   "model_score": 0.5913
+  },
+  {
+   "partner": "olanzapine",
+   "n_events": 177,
+   "excess_ln_inr": 0.0723,
+   "ci95": [
+    0.0126,
+    0.132
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.4415
+  },
+  {
+   "partner": "rocuronium",
+   "n_events": 36,
+   "excess_ln_inr": 0.0695,
+   "ci95": [
+    -0.0589,
+    0.1978
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.3533
+  },
+  {
+   "partner": "hydromorphone",
+   "n_events": 295,
+   "excess_ln_inr": 0.0674,
+   "ci95": [
+    0.0262,
+    0.1086
+   ],
+   "drugbank_known": false,
+   "group": "val_drug",
+   "model_score": 0.299
+  },
+  {
+   "partner": "metronidazole",
+   "n_events": 284,
+   "excess_ln_inr": 0.0618,
+   "ci95": [
+    0.016,
+    0.1077
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.5372
+  },
+  {
+   "partner": "midazolam",
+   "n_events": 96,
+   "excess_ln_inr": 0.0599,
+   "ci95": [
+    -0.0332,
+    0.1529
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.6367
+  },
+  {
+   "partner": "norepinephrine",
+   "n_events": 119,
+   "excess_ln_inr": 0.0557,
+   "ci95": [
+    -0.021,
+    0.1324
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.1278
+  },
+  {
+   "partner": "citalopram",
+   "n_events": 43,
+   "excess_ln_inr": 0.0548,
+   "ci95": [
+    -0.0663,
+    0.1759
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.8571
+  },
+  {
+   "partner": "amiodarone",
+   "n_events": 250,
+   "excess_ln_inr": 0.054,
+   "ci95": [
+    0.0076,
+    0.1004
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9759
+  },
+  {
+   "partner": "tramadol",
+   "n_events": 416,
+   "excess_ln_inr": 0.0539,
+   "ci95": [
+    0.0154,
+    0.0925
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.8892
+  },
+  {
+   "partner": "clopidogrel",
+   "n_events": 61,
+   "excess_ln_inr": 0.0531,
+   "ci95": [
+    -0.0443,
+    0.1505
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.8811
+  },
+  {
+   "partner": "labetalol",
+   "n_events": 59,
+   "excess_ln_inr": 0.0519,
+   "ci95": [
+    -0.0394,
+    0.1432
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.8711
+  },
+  {
+   "partner": "sodium bicarbonate",
+   "n_events": 147,
+   "excess_ln_inr": 0.0474,
+   "ci95": [
+    -0.016,
+    0.1109
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.5843
+  },
+  {
+   "partner": "cefepime",
+   "n_events": 331,
+   "excess_ln_inr": 0.0469,
+   "ci95": [
+    0.004,
+    0.0897
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.889
+  },
+  {
+   "partner": "prochlorperazine",
+   "n_events": 115,
+   "excess_ln_inr": 0.045,
+   "ci95": [
+    -0.0213,
+    0.1113
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.6761
+  },
+  {
+   "partner": "sildenafil",
+   "n_events": 46,
+   "excess_ln_inr": 0.0434,
+   "ci95": [
+    -0.068,
+    0.1548
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.8685
+  },
+  {
+   "partner": "quetiapine",
+   "n_events": 231,
+   "excess_ln_inr": 0.0425,
+   "ci95": [
+    -0.0071,
+    0.0921
+   ],
+   "drugbank_known": false,
+   "group": "seen_pair",
+   "model_score": 0.7975
+  },
+  {
+   "partner": "fentanyl",
+   "n_events": 132,
+   "excess_ln_inr": 0.0413,
+   "ci95": [
+    -0.0332,
+    0.1157
+   ],
+   "drugbank_known": false,
+   "group": "unseen_drug",
+   "model_score": 0.5741
+  },
+  {
+   "partner": "clonidine",
+   "n_events": 48,
+   "excess_ln_inr": 0.0399,
+   "ci95": [
+    -0.0562,
+    0.136
+   ],
+   "drugbank_known": false,
+   "group": "unseen_drug",
+   "model_score": 0.6315
+  },
+  {
+   "partner": "haloperidol",
+   "n_events": 183,
+   "excess_ln_inr": 0.0395,
+   "ci95": [
+    -0.0201,
+    0.0992
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.8903
+  },
+  {
+   "partner": "piperacillin",
+   "n_events": 168,
+   "excess_ln_inr": 0.0395,
+   "ci95": [
+    -0.0203,
+    0.0994
+   ],
+   "drugbank_known": true,
+   "group": "val_drug",
+   "model_score": 0.9837
+  },
+  {
+   "partner": "vancomycin",
+   "n_events": 521,
+   "excess_ln_inr": 0.0388,
+   "ci95": [
+    0.0068,
+    0.0709
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.7631
+  },
+  {
+   "partner": "digoxin",
+   "n_events": 187,
+   "excess_ln_inr": 0.0386,
+   "ci95": [
+    -0.0156,
+    0.0928
+   ],
+   "drugbank_known": false,
+   "group": "seen_pair",
+   "model_score": 0.9136
+  },
+  {
+   "partner": "tazobactam",
+   "n_events": 169,
+   "excess_ln_inr": 0.0385,
+   "ci95": [
+    -0.0211,
+    0.098
+   ],
+   "drugbank_known": true,
+   "group": "val_drug",
+   "model_score": 0.8457
+  },
+  {
+   "partner": "chlorothiazide",
+   "n_events": 147,
+   "excess_ln_inr": 0.036,
+   "ci95": [
+    -0.0262,
+    0.0981
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.9737
+  },
+  {
+   "partner": "nitroglycerin",
+   "n_events": 121,
+   "excess_ln_inr": 0.0343,
+   "ci95": [
+    -0.0332,
+    0.1018
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.608
+  },
+  {
+   "partner": "erythromycin",
+   "n_events": 55,
+   "excess_ln_inr": 0.0321,
+   "ci95": [
+    -0.0615,
+    0.1257
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9227
+  },
+  {
+   "partner": "ondansetron",
+   "n_events": 631,
+   "excess_ln_inr": 0.0317,
+   "ci95": [
+    0.0028,
+    0.0606
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.7531
+  },
+  {
+   "partner": "levalbuterol",
+   "n_events": 30,
+   "excess_ln_inr": 0.0296,
+   "ci95": [
+    -0.0964,
+    0.1555
+   ],
+   "drugbank_known": false,
+   "group": "seen_pair",
+   "model_score": 0.3304
+  },
+  {
+   "partner": "ibuprofen",
+   "n_events": 144,
+   "excess_ln_inr": 0.0291,
+   "ci95": [
+    -0.0289,
+    0.0871
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.8964
+  },
+  {
+   "partner": "oxycodone",
+   "n_events": 446,
+   "excess_ln_inr": 0.0279,
+   "ci95": [
+    -0.0071,
+    0.0629
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.4939
+  },
+  {
+   "partner": "cefazolin",
+   "n_events": 104,
+   "excess_ln_inr": 0.0263,
+   "ci95": [
+    -0.052,
+    0.1046
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9513
+  },
+  {
+   "partner": "famotidine",
+   "n_events": 126,
+   "excess_ln_inr": 0.0252,
+   "ci95": [
+    -0.0517,
+    0.1021
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.6336
+  },
+  {
+   "partner": "captopril",
+   "n_events": 103,
+   "excess_ln_inr": 0.0243,
+   "ci95": [
+    -0.0363,
+    0.0848
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.9557
+  },
+  {
+   "partner": "midodrine",
+   "n_events": 129,
+   "excess_ln_inr": 0.0237,
+   "ci95": [
+    -0.0459,
+    0.0934
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.561
+  },
+  {
+   "partner": "lorazepam",
+   "n_events": 536,
+   "excess_ln_inr": 0.0225,
+   "ci95": [
+    -0.0103,
+    0.0553
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.3975
+  },
+  {
+   "partner": "nystatin",
+   "n_events": 277,
+   "excess_ln_inr": 0.0197,
+   "ci95": [
+    -0.0226,
+    0.062
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.7742
+  },
+  {
+   "partner": "loratadine",
+   "n_events": 36,
+   "excess_ln_inr": 0.018,
+   "ci95": [
+    -0.0931,
+    0.129
+   ],
+   "drugbank_known": false,
+   "group": "seen_pair",
+   "model_score": 0.6226
+  },
+  {
+   "partner": "isosorbide dinitrate",
+   "n_events": 100,
+   "excess_ln_inr": 0.0172,
+   "ci95": [
+    -0.0551,
+    0.0895
+   ],
+   "drugbank_known": false,
+   "group": "val_drug",
+   "model_score": 0.4863
+  },
+  {
+   "partner": "calcium gluconate",
+   "n_events": 245,
+   "excess_ln_inr": 0.0156,
+   "ci95": [
+    -0.0405,
+    0.0716
+   ],
+   "drugbank_known": false,
+   "group": "seen_pair",
+   "model_score": 0.484
+  },
+  {
+   "partner": "diphenoxylate",
+   "n_events": 36,
+   "excess_ln_inr": 0.0153,
+   "ci95": [
+    -0.0948,
+    0.1254
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.5344
+  },
+  {
+   "partner": "carvedilol",
+   "n_events": 168,
+   "excess_ln_inr": 0.0151,
+   "ci95": [
+    -0.0368,
+    0.067
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.8723
+  },
+  {
+   "partner": "oxymetazoline",
+   "n_events": 126,
+   "excess_ln_inr": 0.0147,
+   "ci95": [
+    -0.0369,
+    0.0663
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.4795
+  },
+  {
+   "partner": "cyclobenzaprine",
+   "n_events": 71,
+   "excess_ln_inr": 0.0134,
+   "ci95": [
+    -0.0546,
+    0.0813
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.8661
+  },
+  {
+   "partner": "codeine",
+   "n_events": 51,
+   "excess_ln_inr": 0.0126,
+   "ci95": [
+    -0.084,
+    0.1093
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.6879
+  },
+  {
+   "partner": "trimethoprim",
+   "n_events": 231,
+   "excess_ln_inr": 0.0125,
+   "ci95": [
+    -0.0358,
+    0.0608
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9108
+  },
+  {
+   "partner": "calcium acetate",
+   "n_events": 43,
+   "excess_ln_inr": 0.0087,
+   "ci95": [
+    -0.115,
+    0.1324
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.5724
+  },
+  {
+   "partner": "lansoprazole",
+   "n_events": 210,
+   "excess_ln_inr": 0.0087,
+   "ci95": [
+    -0.0412,
+    0.0587
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.6583
+  },
+  {
+   "partner": "colchicine",
+   "n_events": 113,
+   "excess_ln_inr": 0.0083,
+   "ci95": [
+    -0.0482,
+    0.0649
+   ],
+   "drugbank_known": false,
+   "group": "seen_pair",
+   "model_score": 0.8027
+  },
+  {
+   "partner": "hydroxyzine",
+   "n_events": 77,
+   "excess_ln_inr": 0.0076,
+   "ci95": [
+    -0.0649,
+    0.0801
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.6342
+  },
+  {
+   "partner": "ceftriaxone",
+   "n_events": 351,
+   "excess_ln_inr": 0.0072,
+   "ci95": [
+    -0.0305,
+    0.045
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.8967
+  },
+  {
+   "partner": "daptomycin",
+   "n_events": 72,
+   "excess_ln_inr": 0.006,
+   "ci95": [
+    -0.0631,
+    0.0751
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.654
+  },
+  {
+   "partner": "diazepam",
+   "n_events": 46,
+   "excess_ln_inr": 0.0036,
+   "ci95": [
+    -0.0897,
+    0.0969
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.522
+  },
+  {
+   "partner": "ampicillin",
+   "n_events": 98,
+   "excess_ln_inr": 0.0032,
+   "ci95": [
+    -0.065,
+    0.0715
+   ],
+   "drugbank_known": true,
+   "group": "val_drug",
+   "model_score": 0.9619
+  },
+  {
+   "partner": "clotrimazole",
+   "n_events": 53,
+   "excess_ln_inr": 0.003,
+   "ci95": [
+    -0.1042,
+    0.1101
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9742
+  },
+  {
+   "partner": "zolpidem",
+   "n_events": 108,
+   "excess_ln_inr": 0.0026,
+   "ci95": [
+    -0.0571,
+    0.0622
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.5785
+  },
+  {
+   "partner": "mirtazapine",
+   "n_events": 124,
+   "excess_ln_inr": 0.0004,
+   "ci95": [
+    -0.0569,
+    0.0577
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.6521
+  },
+  {
+   "partner": "sulbactam",
+   "n_events": 60,
+   "excess_ln_inr": -0.0009,
+   "ci95": [
+    -0.0814,
+    0.0796
+   ],
+   "drugbank_known": true,
+   "group": "unseen_drug",
+   "model_score": 0.8937
+  },
+  {
+   "partner": "acetazolamide",
+   "n_events": 213,
+   "excess_ln_inr": -0.0034,
+   "ci95": [
+    -0.0508,
+    0.0439
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.7103
+  },
+  {
+   "partner": "bisacodyl",
+   "n_events": 1023,
+   "excess_ln_inr": -0.0039,
+   "ci95": [
+    -0.0262,
+    0.0184
+   ],
+   "drugbank_known": false,
+   "group": "val_drug",
+   "model_score": 0.7757
+  },
+  {
+   "partner": "pantoprazole",
+   "n_events": 298,
+   "excess_ln_inr": -0.0048,
+   "ci95": [
+    -0.0493,
+    0.0397
+   ],
+   "drugbank_known": true,
+   "group": "val_drug",
+   "model_score": 0.682
+  },
+  {
+   "partner": "dextromethorphan",
+   "n_events": 132,
+   "excess_ln_inr": -0.0068,
+   "ci95": [
+    -0.07,
+    0.0564
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.7074
+  },
+  {
+   "partner": "sertraline",
+   "n_events": 31,
+   "excess_ln_inr": -0.0073,
+   "ci95": [
+    -0.1576,
+    0.143
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9216
+  },
+  {
+   "partner": "glipizide",
+   "n_events": 68,
+   "excess_ln_inr": -0.0085,
+   "ci95": [
+    -0.0932,
+    0.0761
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9038
+  },
+  {
+   "partner": "nitrofurantoin",
+   "n_events": 36,
+   "excess_ln_inr": -0.0087,
+   "ci95": [
+    -0.1343,
+    0.1169
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.1174
+  },
+  {
+   "partner": "atorvastatin",
+   "n_events": 163,
+   "excess_ln_inr": -0.0088,
+   "ci95": [
+    -0.0658,
+    0.0482
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.8978
+  },
+  {
+   "partner": "fluticasone propionate",
+   "n_events": 142,
+   "excess_ln_inr": -0.0088,
+   "ci95": [
+    -0.0667,
+    0.049
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9849
+  },
+  {
+   "partner": "diphenhydramine",
+   "n_events": 374,
+   "excess_ln_inr": -0.0098,
+   "ci95": [
+    -0.0456,
+    0.0259
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.7799
+  },
+  {
+   "partner": "loperamide",
+   "n_events": 213,
+   "excess_ln_inr": -0.0105,
+   "ci95": [
+    -0.0525,
+    0.0316
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.3956
+  },
+  {
+   "partner": "furosemide",
+   "n_events": 436,
+   "excess_ln_inr": -0.0107,
+   "ci95": [
+    -0.0456,
+    0.0241
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.9406
+  },
+  {
+   "partner": "gabapentin",
+   "n_events": 198,
+   "excess_ln_inr": -0.0107,
+   "ci95": [
+    -0.0571,
+    0.0358
+   ],
+   "drugbank_known": false,
+   "group": "val_drug",
+   "model_score": 0.7737
+  },
+  {
+   "partner": "epinephrine",
+   "n_events": 85,
+   "excess_ln_inr": -0.0113,
+   "ci95": [
+    -0.0852,
+    0.0627
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.1334
+  },
+  {
+   "partner": "mupirocin",
+   "n_events": 36,
+   "excess_ln_inr": -0.0123,
+   "ci95": [
+    -0.1284,
+    0.1038
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.6671
+  },
+  {
+   "partner": "lidocaine",
+   "n_events": 1005,
+   "excess_ln_inr": -0.0143,
+   "ci95": [
+    -0.0363,
+    0.0076
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.6482
+  },
+  {
+   "partner": "miconazole",
+   "n_events": 337,
+   "excess_ln_inr": -0.0151,
+   "ci95": [
+    -0.0532,
+    0.0231
+   ],
+   "drugbank_known": true,
+   "group": "val_drug",
+   "model_score": 0.5854
+  },
+  {
+   "partner": "triamcinolone",
+   "n_events": 62,
+   "excess_ln_inr": -0.0158,
+   "ci95": [
+    -0.1128,
+    0.0811
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9875
+  },
+  {
+   "partner": "hydralazine",
+   "n_events": 259,
+   "excess_ln_inr": -0.0163,
+   "ci95": [
+    -0.066,
+    0.0334
+   ],
+   "drugbank_known": false,
+   "group": "seen_pair",
+   "model_score": 0.9255
+  },
+  {
+   "partner": "ranitidine",
+   "n_events": 103,
+   "excess_ln_inr": -0.0164,
+   "ci95": [
+    -0.0931,
+    0.0603
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.7808
+  },
+  {
+   "partner": "aspirin",
+   "n_events": 200,
+   "excess_ln_inr": -0.0169,
+   "ci95": [
+    -0.0616,
+    0.0278
+   ],
+   "drugbank_known": true,
+   "group": "unseen_drug",
+   "model_score": 0.8369
+  },
+  {
+   "partner": "trazodone",
+   "n_events": 502,
+   "excess_ln_inr": -0.0171,
+   "ci95": [
+    -0.0471,
+    0.013
+   ],
+   "drugbank_known": true,
+   "group": "val_drug",
+   "model_score": 0.6881
+  },
+  {
+   "partner": "allopurinol",
+   "n_events": 44,
+   "excess_ln_inr": -0.0173,
+   "ci95": [
+    -0.1082,
+    0.0735
+   ],
+   "drugbank_known": true,
+   "group": "val_drug",
+   "model_score": 0.5503
+  },
+  {
+   "partner": "calcium carbonate",
+   "n_events": 429,
+   "excess_ln_inr": -0.0178,
+   "ci95": [
+    -0.0485,
+    0.013
+   ],
+   "drugbank_known": false,
+   "group": "unseen_drug",
+   "model_score": 0.4732
+  },
+  {
+   "partner": "dobutamine",
+   "n_events": 48,
+   "excess_ln_inr": -0.019,
+   "ci95": [
+    -0.1506,
+    0.1126
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.4021
+  },
+  {
+   "partner": "tobramycin",
+   "n_events": 30,
+   "excess_ln_inr": -0.0196,
+   "ci95": [
+    -0.1161,
+    0.0769
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.9037
+  },
+  {
+   "partner": "ciprofloxacin",
+   "n_events": 394,
+   "excess_ln_inr": -0.021,
+   "ci95": [
+    -0.0544,
+    0.0125
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.8054
+  },
+  {
+   "partner": "metolazone",
+   "n_events": 425,
+   "excess_ln_inr": -0.0223,
+   "ci95": [
+    -0.0548,
+    0.0103
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.9494
+  },
+  {
+   "partner": "prednisone",
+   "n_events": 178,
+   "excess_ln_inr": -0.025,
+   "ci95": [
+    -0.0746,
+    0.0247
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9771
+  },
+  {
+   "partner": "magnesium sulfate",
+   "n_events": 642,
+   "excess_ln_inr": -0.0275,
+   "ci95": [
+    -0.0559,
+    0.0008
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.5635
+  },
+  {
+   "partner": "meropenem",
+   "n_events": 142,
+   "excess_ln_inr": -0.0299,
+   "ci95": [
+    -0.085,
+    0.0252
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.9133
+  },
+  {
+   "partner": "phenazopyridine",
+   "n_events": 47,
+   "excess_ln_inr": -0.0314,
+   "ci95": [
+    -0.1176,
+    0.0549
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.4075
+  },
+  {
+   "partner": "levofloxacin",
+   "n_events": 171,
+   "excess_ln_inr": -0.0338,
+   "ci95": [
+    -0.0804,
+    0.0128
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.8767
+  },
+  {
+   "partner": "tamsulosin",
+   "n_events": 208,
+   "excess_ln_inr": -0.0348,
+   "ci95": [
+    -0.0779,
+    0.0083
+   ],
+   "drugbank_known": false,
+   "group": "seen_pair",
+   "model_score": 0.7456
+  },
+  {
+   "partner": "azithromycin",
+   "n_events": 72,
+   "excess_ln_inr": -0.0383,
+   "ci95": [
+    -0.1237,
+    0.0472
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.7729
+  },
+  {
+   "partner": "finasteride",
+   "n_events": 38,
+   "excess_ln_inr": -0.0403,
+   "ci95": [
+    -0.151,
+    0.0703
+   ],
+   "drugbank_known": false,
+   "group": "unseen_drug",
+   "model_score": 0.655
+  },
+  {
+   "partner": "hydrochlorothiazide",
+   "n_events": 64,
+   "excess_ln_inr": -0.0407,
+   "ci95": [
+    -0.1106,
+    0.0291
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.9695
+  },
+  {
+   "partner": "capsaicin",
+   "n_events": 55,
+   "excess_ln_inr": -0.041,
+   "ci95": [
+    -0.1187,
+    0.0368
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.7895
+  },
+  {
+   "partner": "amlodipine",
+   "n_events": 224,
+   "excess_ln_inr": -0.0414,
+   "ci95": [
+    -0.0901,
+    0.0074
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.8662
+  },
+  {
+   "partner": "ramelteon",
+   "n_events": 399,
+   "excess_ln_inr": -0.0424,
+   "ci95": [
+    -0.0745,
+    -0.0102
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.7639
+  },
+  {
+   "partner": "linezolid",
+   "n_events": 81,
+   "excess_ln_inr": -0.0473,
+   "ci95": [
+    -0.1276,
+    0.0331
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.5857
+  },
+  {
+   "partner": "lisinopril",
+   "n_events": 474,
+   "excess_ln_inr": -0.0489,
+   "ci95": [
+    -0.0768,
+    -0.0211
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.8713
+  },
+  {
+   "partner": "doxycycline",
+   "n_events": 103,
+   "excess_ln_inr": -0.0496,
+   "ci95": [
+    -0.1109,
+    0.0117
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9348
+  },
+  {
+   "partner": "butalbital",
+   "n_events": 36,
+   "excess_ln_inr": -0.0497,
+   "ci95": [
+    -0.1415,
+    0.0422
+   ],
+   "drugbank_known": false,
+   "group": "val_drug",
+   "model_score": 0.9722
+  },
+  {
+   "partner": "folic acid",
+   "n_events": 109,
+   "excess_ln_inr": -0.0519,
+   "ci95": [
+    -0.1136,
+    0.0098
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.9365
+  },
+  {
+   "partner": "isosorbide mononitrate",
+   "n_events": 97,
+   "excess_ln_inr": -0.0529,
+   "ci95": [
+    -0.1073,
+    0.0016
+   ],
+   "drugbank_known": false,
+   "group": "unseen_drug",
+   "model_score": 0.5322
+  },
+  {
+   "partner": "omeprazole",
+   "n_events": 188,
+   "excess_ln_inr": -0.0539,
+   "ci95": [
+    -0.1012,
+    -0.0067
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.7718
+  },
+  {
+   "partner": "cosyntropin",
+   "n_events": 54,
+   "excess_ln_inr": -0.0556,
+   "ci95": [
+    -0.1375,
+    0.0263
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.4568
+  },
+  {
+   "partner": "potassium chloride",
+   "n_events": 659,
+   "excess_ln_inr": -0.0567,
+   "ci95": [
+    -0.0821,
+    -0.0313
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.0732
+  },
+  {
+   "partner": "clonazepam",
+   "n_events": 44,
+   "excess_ln_inr": -0.0594,
+   "ci95": [
+    -0.1628,
+    0.044
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.4321
+  },
+  {
+   "partner": "metformin",
+   "n_events": 152,
+   "excess_ln_inr": -0.0636,
+   "ci95": [
+    -0.1122,
+    -0.0151
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.7723
+  },
+  {
+   "partner": "tiotropium",
+   "n_events": 62,
+   "excess_ln_inr": -0.065,
+   "ci95": [
+    -0.1495,
+    0.0195
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.6117
+  },
+  {
+   "partner": "magnesium oxide",
+   "n_events": 679,
+   "excess_ln_inr": -0.066,
+   "ci95": [
+    -0.089,
+    -0.043
+   ],
+   "drugbank_known": false,
+   "group": "seen_pair",
+   "model_score": 0.6262
+  },
+  {
+   "partner": "clindamycin",
+   "n_events": 57,
+   "excess_ln_inr": -0.067,
+   "ci95": [
+    -0.1412,
+    0.0072
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.6565
+  },
+  {
+   "partner": "ceftazidime",
+   "n_events": 111,
+   "excess_ln_inr": -0.0686,
+   "ci95": [
+    -0.1387,
+    0.0015
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.8258
+  },
+  {
+   "partner": "salmeterol",
+   "n_events": 77,
+   "excess_ln_inr": -0.0719,
+   "ci95": [
+    -0.146,
+    0.0022
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.6659
+  },
+  {
+   "partner": "spironolactone",
+   "n_events": 263,
+   "excess_ln_inr": -0.08,
+   "ci95": [
+    -0.1132,
+    -0.0468
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.8471
+  },
+  {
+   "partner": "fexofenadine",
+   "n_events": 45,
+   "excess_ln_inr": -0.0803,
+   "ci95": [
+    -0.1728,
+    0.0123
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.57
+  },
+  {
+   "partner": "zinc sulfate",
+   "n_events": 58,
+   "excess_ln_inr": -0.0824,
+   "ci95": [
+    -0.1612,
+    -0.0036
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.5635
+  },
+  {
+   "partner": "valsartan",
+   "n_events": 73,
+   "excess_ln_inr": -0.0841,
+   "ci95": [
+    -0.1625,
+    -0.0056
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9192
+  },
+  {
+   "partner": "sodium chloride",
+   "n_events": 65,
+   "excess_ln_inr": -0.0876,
+   "ci95": [
+    -0.1474,
+    -0.0277
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.002
+  },
+  {
+   "partner": "simvastatin",
+   "n_events": 42,
+   "excess_ln_inr": -0.0907,
+   "ci95": [
+    -0.1943,
+    0.013
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9258
+  },
+  {
+   "partner": "cephalexin",
+   "n_events": 161,
+   "excess_ln_inr": -0.0908,
+   "ci95": [
+    -0.1419,
+    -0.0398
+   ],
+   "drugbank_known": true,
+   "group": "unseen_drug",
+   "model_score": 0.8379
+  },
+  {
+   "partner": "losartan",
+   "n_events": 109,
+   "excess_ln_inr": -0.0957,
+   "ci95": [
+    -0.1548,
+    -0.0366
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9654
+  },
+  {
+   "partner": "bumetanide",
+   "n_events": 158,
+   "excess_ln_inr": -0.1013,
+   "ci95": [
+    -0.1476,
+    -0.0551
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.9477
+  },
+  {
+   "partner": "amoxicillin",
+   "n_events": 170,
+   "excess_ln_inr": -0.1048,
+   "ci95": [
+    -0.1504,
+    -0.0591
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.962
+  },
+  {
+   "partner": "clavulanic acid",
+   "n_events": 137,
+   "excess_ln_inr": -0.1082,
+   "ci95": [
+    -0.1612,
+    -0.0552
+   ],
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "model_score": 0.7646
+  },
+  {
+   "partner": "cefpodoxime",
+   "n_events": 93,
+   "excess_ln_inr": -0.1271,
+   "ci95": [
+    -0.1828,
+    -0.0715
+   ],
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "model_score": 0.9172
+  }
+ ],
+ "controls": {
+  "fluconazole": {
+   "n_events": 131,
+   "excess_ln_inr": 0.0913,
+   "ci95": [
+    0.0215,
+    0.161
+   ]
+  },
+  "amiodarone": {
+   "n_events": 250,
+   "excess_ln_inr": 0.054,
+   "ci95": [
+    0.0076,
+    0.1004
+   ]
+  },
+  "metronidazole": {
+   "n_events": 284,
+   "excess_ln_inr": 0.0618,
+   "ci95": [
+    0.016,
+    0.1077
+   ]
+  },
+  "trimethoprim": {
+   "n_events": 231,
+   "excess_ln_inr": 0.0125,
+   "ci95": [
+    -0.0358,
+    0.0608
+   ]
+  }
+ },
+ "model_all": "not computed: yardstick failed (pre-specified stop)"
+}

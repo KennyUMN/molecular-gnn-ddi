@@ -1,0 +1,12 @@
+{
+  "cold_start": {
+    "test_pairs": 3333,
+    "in_random_train_or_val": 2994,
+    "fraction": 0.8983
+  },
+  "scaffold": {
+    "test_pairs": 10923,
+    "in_random_train_or_val": 9784,
+    "fraction": 0.8957
+  }
+}

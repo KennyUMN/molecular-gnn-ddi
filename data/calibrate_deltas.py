@@ -5,9 +5,11 @@ Two sources:
      gene carry `functionTerm` (Normal/Decreased/No/Increased function, CPIC
      sourced). api.pharmgkb.org is being retired 2026-07-20, api.clinpgx.org is
      the live hostname.
-  2. Demographic delta: openFDA FAERS. For reports co-mentioning known
-     interacting pairs, the reporting odds ratio of a serious outcome
-     (hospitalisation/death) in age >= 65 vs age 0-64 gives delta_age = ln(ROR).
+  2. Demographic delta: openFDA FAERS. For reports co-mentioning six known
+     interacting pairs, the reporting odds ratio of a FATAL outcome
+     (seriousnessdeath:1) in age >= 65 vs age 0-64 gives delta_age = ln(ROR).
+     The serious-outcome endpoint is also stored (its ln ROR has the opposite
+     sign) but src/personalization.py uses the fatal one. Crude, unadjusted ROR.
 
 The phenotype bucket from an allele-function pair is NOT taken from a database
 (CPIC diplotype tables are per-guideline PDFs): it is the transparent rule set in
@@ -15,6 +17,8 @@ src/personalization.py, asserted against the poor-metabolizer examples in
 MASTER_PROJECT_SPECIFICATION.md 3.3.
 
 Output: data/delta_calibration.json, consumed by src/personalization.py.
+Keys this script does not generate (crediblemeds_qtc, herbal_interactions,
+hla_b_cpic, slco1b1_cpcic) are carried over from the existing file on rerun.
 """
 import json
 import math
@@ -133,20 +137,29 @@ def pull_faers_age_ror():
     return out
 
 
-def main():
-    out = {
-        "retrieved": time.strftime("%Y-%m-%d"),
-        "sources": {
+def main(path=None):
+    path = path or os.path.join(os.path.dirname(__file__), "delta_calibration.json")
+    try:
+        with open(path) as f:
+            out = json.load(f)  # keep hand-curated tables (herbal, CredibleMeds, ...) on rerun
+    except (OSError, ValueError):
+        out = {}
+    assert out.get("herbal_interactions", {}).get("herbals"), \
+        "herbal table missing: restore data/herbal_interactions.json into delta_calibration.json"
+    out["retrieved"] = time.strftime("%Y-%m-%d")
+    out["sources"] = {
+        **out.get("sources", {}),
+        **{
             "pgx_allele_function": "https://api.clinpgx.org/v1/data/haplotype?gene.symbol=GENE (functionTerm, CPIC sourced)",
             "faers_age": "https://api.fda.gov/drug/event.json counts (pairs: %s)" % ", ".join("+".join(p) for p in PAIRS),
         },
     }
     print("PGx allele functions (ClinPGx):")
-    out["pgx_allele_function"] = pull_allele_functions()
+    # merge: HLA-B / SLCO1B1 alleles are hand-curated and not pulled by this script
+    out["pgx_allele_function"] = {**out.get("pgx_allele_function", {}), **pull_allele_functions()}
     print("FAERS age stratum (openFDA, pooled known pairs):")
     out["faers_age"] = pull_faers_age_ror()
 
-    path = os.path.join(os.path.dirname(__file__), "delta_calibration.json")
     with open(path, "w") as f:
         json.dump(out, f, indent=1, sort_keys=True)
     print(f"Wrote {path}")

@@ -1,0 +1,96 @@
+{
+  "cold_start": {
+    "per_seed": {
+      "42": {
+        "auroc": 0.7242,
+        "auprc": 0.704,
+        "accuracy": 0.6601,
+        "f1": 0.6291,
+        "precision": 0.6954,
+        "recall": 0.5744
+      },
+      "43": {
+        "auroc": 0.7217,
+        "auprc": 0.7001,
+        "accuracy": 0.6547,
+        "f1": 0.619,
+        "precision": 0.6936,
+        "recall": 0.5589
+      },
+      "44": {
+        "auroc": 0.724,
+        "auprc": 0.6982,
+        "accuracy": 0.6574,
+        "f1": 0.6231,
+        "precision": 0.6957,
+        "recall": 0.5643
+      },
+      "45": {
+        "auroc": 0.7201,
+        "auprc": 0.704,
+        "accuracy": 0.6547,
+        "f1": 0.622,
+        "precision": 0.6902,
+        "recall": 0.566
+      },
+      "46": {
+        "auroc": 0.7271,
+        "auprc": 0.7033,
+        "accuracy": 0.661,
+        "f1": 0.6317,
+        "precision": 0.6946,
+        "recall": 0.5792
+      }
+    },
+    "n_test": 3333,
+    "auroc_mean": 0.7234,
+    "auroc_sd": 0.0027
+  },
+  "scaffold": {
+    "per_seed": {
+      "42": {
+        "auroc": 0.6669,
+        "auprc": 0.5964,
+        "accuracy": 0.6367,
+        "f1": 0.3938,
+        "precision": 0.6464,
+        "recall": 0.2832
+      },
+      "43": {
+        "auroc": 0.6516,
+        "auprc": 0.5872,
+        "accuracy": 0.6364,
+        "f1": 0.3895,
+        "precision": 0.6484,
+        "recall": 0.2783
+      },
+      "44": {
+        "auroc": 0.6604,
+        "auprc": 0.5971,
+        "accuracy": 0.6448,
+        "f1": 0.4076,
+        "precision": 0.6682,
+        "recall": 0.2933
+      },
+      "45": {
+        "auroc": 0.6491,
+        "auprc": 0.5826,
+        "accuracy": 0.6368,
+        "f1": 0.3946,
+        "precision": 0.6462,
+        "recall": 0.2841
+      },
+      "46": {
+        "auroc": 0.655,
+        "auprc": 0.5885,
+        "accuracy": 0.6365,
+        "f1": 0.392,
+        "precision": 0.6468,
+        "recall": 0.2812
+      }
+    },
+    "n_test": 10923,
+    "auroc_mean": 0.6566,
+    "auroc_sd": 0.0071
+  }
+}
