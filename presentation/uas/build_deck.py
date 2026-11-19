@@ -45,7 +45,7 @@ def main():
             {
                 "id": s["id"], "ch": s["ch"], "tag": s["tag"], "t": s.get("t", 0),
                 "html": s["html"], "src": s.get("src", ""), "say": s.get("say", ""),
-                "ask": s.get("ask", []),
+                "ask": s.get("ask", []), "steps": s.get("steps", 0),
             }
             for s in deck
         ],
@@ -66,6 +66,9 @@ def main():
 <script>window.__D = {json.dumps(payload, ensure_ascii=False)};</script>
 <script>
 {read('figures.js')}
+</script>
+<script>
+{read('trace.js')}
 </script>
 <script>
 {read('deck.js')}
