@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PharmaGNN — prediksi interaksi obat dari struktur molekul</title>
+<style>
+:root {
+  --bg: #0E1316;
+  --bg2: #141B20;
+  --card: #192227;
+  --ink: #E8EDF0;
+  --ink2: #AFBBC2;
+  --mute: #7E8B93;
+  --line: #27333A;
+  --line2: #36454E;
+  --acc: #37B6A4;
+  --warn: #E0813C;
+  --bad: #D9544D;
+  --good: #5FBF77;
+  --alt: #6E8FE0;
+  --hi: #EBC75F;
+  --disp: "Bahnschrift", "DIN Condensed", "Oswald", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --W: 1600px;
+  --H: 900px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+#route {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+#route path {
+  fill: none;
+  stroke: var(--line2);
+  stroke-width: 3;
+  stroke-dasharray: 10 14;
+  opacity: .5;
+}
+
+#parcel { fill: var(--acc); }
+
+.chap {
+  position: absolute;
+  font-family: var(--disp);
+  font-size: 260px;
+  line-height: .8;
+  letter-spacing: -.02em;
+  color: #fff;
+  opacity: .035;
+  white-space: nowrap;
+  pointer-events: none;
+  text-transform: uppercase;
+}
+
+/* ---- slide card ---- */
+.st {
+  position: absolute;
+  width: var(--W);
+  height: var(--H);
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 74px 86px 92px;
+  opacity: .22;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: opacity .45s ease, border-color .45s ease;
+  overflow: hidden;
+}
+
+.st.act {
+  opacity: 1;
+  border-color: var(--line2);
+}
+
+.plate {
+  position: absolute;
+  top: 26px;
+  left: 86px;
+  right: 86px;
+  font-size: 19px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--mute);
+  display: flex;
+  gap: 18px;
+}
+
+.plate b { color: var(--ink2); font-weight: 500; }
+.plate .sp { margin-left: auto; color: var(--line2); }
+
+.src {
+  position: absolute;
+  bottom: 24px;
+  left: 86px;
+  right: 86px;
+  font-size: 17px;
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+h1 {
+  font-family: var(--disp);
+  font-size: 104px;
+  line-height: .95;
+  margin: 0 0 26px;
+  letter-spacing: -.01em;
+  font-weight: 600;
+}
+
+h2 {
+  font-family: var(--disp);
+  font-size: 60px;
+  line-height: 1.02;
+  margin: 0 0 28px;
+  letter-spacing: -.005em;
+  font-weight: 600;
+}
+
+h3 {
+  font-family: var(--disp);
+  font-size: 32px;
+  margin: 0 0 14px;
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+p, li { font-size: 26px; line-height: 1.5; color: var(--ink2); margin: 0 0 16px; }
+ul { margin: 0 0 18px; padding-left: 30px; }
+li::marker { color: var(--acc); }
+strong { color: var(--ink); font-weight: 600; }
+em { color: var(--hi); font-style: normal; }
+code { font-size: .92em; color: var(--acc); }
+
+.lead { font-size: 34px; line-height: 1.42; color: var(--ink2); max-width: 1180px; }
+.small { font-size: 21px; line-height: 1.45; color: var(--mute); }
+
+.cols { display: flex; gap: 34px; align-items: flex-start; }
+.cols > * { flex: 1 1 0; min-width: 0; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 24px 26px;
+}
+
+.card.hl { border-color: var(--acc); }
+.card.bad { border-color: var(--bad); }
+
+.chip {
+  display: inline-block;
+  font-size: 18px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 6px 13px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  color: var(--ink2);
+  margin: 0 8px 8px 0;
+}
+
+.chip.on { border-color: var(--acc); color: var(--acc); }
+.chip.no { border-color: var(--bad); color: var(--bad); }
+
+.big {
+  font-family: var(--disp);
+  font-size: 150px;
+  line-height: .88;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+
+.big.s { font-size: 104px; }
+.unit { font-size: 24px; color: var(--mute); letter-spacing: .1em; text-transform: uppercase; }
+
+table.t { width: 100%; border-collapse: collapse; font-size: 25px; }
+table.t th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 19px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--mute);
+  padding: 0 14px 12px 0;
+  border-bottom: 1px solid var(--line2);
+}
+table.t td { padding: 13px 14px 13px 0; border-bottom: 1px solid var(--line); color: var(--ink2); }
+table.t tr.me td { color: var(--ink); }
+table.t td.n { font-variant-numeric: tabular-nums; }
+
+.bar { height: 13px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--acc); }
+.bar > i.warn { background: var(--warn); }
+.bar > i.bad { background: var(--bad); }
+.bar > i.mute { background: var(--line2); }
+
+[data-f] { opacity: 0; transition: opacity .3s ease, transform .3s ease; transform: translateY(6px); }
+[data-f].in { opacity: 1; transform: none; }
+
+/* ---- hud ---- */
+#hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 22px;
+  font-size: 15px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--mute);
+  background: linear-gradient(to top, rgba(14,19,22,.95), rgba(14,19,22,0));
+  pointer-events: none;
+}
+
+#hud .ttl { color: var(--ink2); }
+#hud .rt { margin-left: auto; }
+#prog { position: fixed; left: 0; bottom: 44px; height: 2px; background: var(--acc); width: 0; }
+
+/* ---- overview ---- */
+body.ov .st { cursor: pointer; pointer-events: auto; }
+body.ov .st.act { outline: 2px solid var(--acc); outline-offset: 6px; }
+
+/* ---- model stack figure ---- */
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.blk {
+  display: grid;
+  grid-template-columns: 310px 190px 1fr;
+  align-items: center;
+  gap: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line2);
+  border-radius: 5px;
+  padding: 15px 20px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.blk:hover, .blk.sel { border-color: var(--acc); border-left-color: var(--acc); background: #1C262B; }
+.blk .nm { font-size: 23px; color: var(--ink); }
+.blk .sh { font-size: 20px; color: var(--acc); font-variant-numeric: tabular-nums; }
+.blk .pc { text-align: right; font-size: 20px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.blkinfo { font-size: 23px; line-height: 1.45; color: var(--ink2); }
+
+/* ---- molecule demo ---- */
+.mol { background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+.mol svg { display: block; width: 100%; height: auto; }
+.molname { font-size: 24px; color: var(--ink); padding: 14px 20px 0; }
+.heat { display: flex; gap: 10px; margin-top: 14px; }
+.heat button {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 19px;
+  padding: 10px 0;
+  color: var(--ink2);
+  background: var(--card);
+  border: 1px solid var(--line2);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.heat button.on { border-color: var(--acc); color: var(--acc); }
+
+.cross { border-collapse: collapse; font-size: 21px; }
+.cross td, .cross th { padding: 9px 13px; text-align: center; color: var(--ink2); font-weight: 400; }
+.cross th { font-size: 17px; color: var(--mute); text-transform: uppercase; letter-spacing: .08em; }
+.cross td.c { border-radius: 3px; font-variant-numeric: tabular-nums; }
+
+/* ---- presenter & script pages ---- */
+body.pv, body.doc { overflow: auto; }
+.pv-wrap { max-width: 1100px; margin: 0 auto; padding: 34px 28px 80px; }
+.pv-head { display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 22px; }
+.pv-head h1 { font-size: 46px; margin: 0; }
+.pv-say { font-size: 27px; line-height: 1.6; color: var(--ink); }
+.pv-say .k { color: var(--acc); }
+.pv-meta { font-size: 19px; color: var(--mute); text-transform: uppercase; letter-spacing: .1em; }
+.pv-next { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 22px; color: var(--mute); }
+.doc-wrap { max-width: 980px; margin: 0 auto; padding: 40px 28px 120px; }
+.doc-wrap h2 { font-size: 40px; margin: 40px 0 14px; }
+.doc-wrap p { font-size: 22px; }
+
+</style>
+</head>
+<body>
+<script>window.__D = {"meta": {"title": "PharmaGNN — prediksi interaksi obat dari struktur molekul", "short": "PharmaGNN · IF542", "sub": "Amanda · Aisha · Kenny · Vaurolla — Dr. David Agustriawan"}, "demo": {"checkpoint": "runs_kaggle/cold_start/best_model.pt", "pair": ["Warfarin", "Aspirin"], "smiles": ["CC(=O)CC(C1=CC=CC=C1)C2=C(O)C3=CC=CC=C3OC2=O", "CC(=O)OC1=CC=CC=C1C(=O)O"], "prob": 0.8369, "logit": 1.6354, "params": {"blocks": [["atom_proj", "Proyeksi atom 24 -> 64", 1600], ["gnn", "3x GATv2Layer (64 -> 64, 4 head) + LayerNorm", 25152], ["pool", "Substructure pooling K=4", 260], ["cross", "Cross-attention dua arah", 16768], ["head", "MLP fusi 512 -> 128 -> 64 -> 1", 74241]], "total": 118021}, "cross": [[0.2801, 0.2951, 0.2678, 0.157], [0.242, 0.2698, 0.2566, 0.2317], [0.2463, 0.2693, 0.2616, 0.2228], [0.3131, 0.3028, 0.268, 0.1161]], "molecules": [{"name": "Warfarin", "smiles": "CC(=O)CC(C1=CC=CC=C1)C2=C(O)C3=CC=CC=C3OC2=O", "atoms": [{"el": "C", "x": -4.262, "y": 3.176, "ar": false}, {"el": "C", "x": -3.464, "y": 1.906, "ar": false}, {"el": "O", "x": -4.166, "y": 0.58, "ar": false}, {"el": "C", "x": -1.966, "y": 1.962, "ar": false}, {"el": "C", "x": -1.168, "y": 0.691, "ar": false}, {"el": "C", "x": -1.869, "y": -0.635, "ar": true}, {"el": "C", "x": -3.368, "y": -0.69, "ar": true}, {"el": "C", "x": -4.069, "y": -2.016, "ar": true}, {"el": "C", "x": -3.271, "y": -3.287, "ar": true}, {"el": "C", "x": -1.773, "y": -3.231, "ar": true}, {"el": "C", "x": -1.071, "y": -1.905, "ar": true}, {"el": "C", "x": 0.331, "y": 0.747, "ar": true}, {"el": "C", "x": 1.129, "y": -0.523, "ar": true}, {"el": "O", "x": 0.428, "y": -1.849, "ar": false}, {"el": "C", "x": 2.628, "y": -0.468, "ar": true}, {"el": "C", "x": 3.426, "y": -1.738, "ar": true}, {"el": "C", "x": 4.925, "y": -1.682, "ar": true}, {"el": "C", "x": 5.626, "y": -0.356, "ar": true}, {"el": "C", "x": 4.828, "y": 0.914, "ar": true}, {"el": "C", "x": 3.329, "y": 0.858, "ar": true}, {"el": "O", "x": 2.531, "y": 2.129, "ar": true}, {"el": "C", "x": 1.032, "y": 2.073, "ar": true}, {"el": "O", "x": 0.235, "y": 3.343, "ar": false}], "bonds": [[0, 1, "SINGLE"], [1, 2, "DOUBLE"], [1, 3, "SINGLE"], [3, 4, "SINGLE"], [4, 5, "SINGLE"], [5, 6, "AROMATIC"], [6, 7, "AROMATIC"], [7, 8, "AROMATIC"], [8, 9, "AROMATIC"], [9, 10, "AROMATIC"], [4, 11, "SINGLE"], [11, 12, "AROMATIC"], [12, 13, "SINGLE"], [12, 14, "AROMATIC"], [14, 15, "AROMATIC"], [15, 16, "AROMATIC"], [16, 17, "AROMATIC"], [17, 18, "AROMATIC"], [18, 19, "AROMATIC"], [19, 20, "AROMATIC"], [20, 21, "AROMATIC"], [21, 22, "DOUBLE"], [10, 5, "AROMATIC"], [21, 11, "AROMATIC"], [19, 14, "AROMATIC"]], "assign": [[0.009, 0.038, 0.403, 0.55], [0.155, 0.027, 0.716, 0.102], [0.016, 0.026, 0.322, 0.635], [0.011, 0.036, 0.452, 0.501], [0.001, 0.286, 0.693, 0.019], [0.005, 0.05, 0.914, 0.032], [0.001, 0.08, 0.901, 0.019], [0.005, 0.041, 0.927, 0.027], [0.004, 0.042, 0.922, 0.032], [0.005, 0.041, 0.927, 0.027], [0.001, 0.08, 0.901, 0.019], [0.03, 0.002, 0.469, 0.499], [0.015, 0.084, 0.844, 0.056], [0.031, 0.001, 0.044, 0.925], [0.017, 0.005, 0.624, 0.355], [0.002, 0.059, 0.898, 0.041], [0.005, 0.042, 0.921, 0.032], [0.003, 0.051, 0.918, 0.028], [0.004, 0.007, 0.881, 0.107], [0.017, 0.047, 0.84, 0.096], [0.071, 0.0, 0.087, 0.842], [0.021, 0.08, 0.844, 0.056], [0.144, 0.0, 0.073, 0.783]]}, {"name": "Aspirin", "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O", "atoms": [{"el": "C", "x": -3.812, "y": -1.287, "ar": false}, {"el": "C", "x": -2.699, "y": -0.282, "ar": false}, {"el": "O", "x": -3.012, "y": 1.185, "ar": false}, {"el": "O", "x": -1.272, "y": -0.744, "ar": false}, {"el": "C", "x": -0.158, "y": 0.261, "ar": true}, {"el": "C", "x": -0.472, "y": 1.728, "ar": true}, {"el": "C", "x": 0.642, "y": 2.733, "ar": true}, {"el": "C", "x": 2.069, "y": 2.271, "ar": true}, {"el": "C", "x": 2.383, "y": 0.804, "ar": true}, {"el": "C", "x": 1.269, "y": -0.201, "ar": true}, {"el": "C", "x": 1.583, "y": -1.668, "ar": false}, {"el": "O", "x": 3.01, "y": -2.129, "ar": false}, {"el": "O", "x": 0.469, "y": -2.673, "ar": false}], "bonds": [[0, 1, "SINGLE"], [1, 2, "DOUBLE"], [1, 3, "SINGLE"], [3, 4, "SINGLE"], [4, 5, "AROMATIC"], [5, 6, "AROMATIC"], [6, 7, "AROMATIC"], [7, 8, "AROMATIC"], [8, 9, "AROMATIC"], [9, 10, "SINGLE"], [10, 11, "DOUBLE"], [10, 12, "SINGLE"], [9, 4, "AROMATIC"]], "assign": [[0.014, 0.013, 0.323, 0.649], [0.501, 0.007, 0.382, 0.111], [0.029, 0.01, 0.229, 0.733], [0.014, 0.003, 0.09, 0.894], [0.069, 0.027, 0.816, 0.089], [0.005, 0.005, 0.788, 0.202], [0.003, 0.056, 0.915, 0.026], [0.005, 0.043, 0.922, 0.03], [0.003, 0.039, 0.905, 0.053], [0.028, 0.005, 0.456, 0.511], [0.614, 0.007, 0.235, 0.144], [0.075, 0.01, 0.192, 0.723], [0.059, 0.01, 0.165, 0.766]]}]}, "numbers": {"splits": {"cold_start": {"auroc": 0.734, "auroc_sd": 0.0187, "auprc": 0.7247, "acc": 0.667, "f1": 0.6609, "n": 5, "seeds": [42, 43, 44, 45, 46], "per_seed": {"42": 0.7625, "43": 0.7103, "44": 0.7347, "45": 0.7296, "46": 0.7329}, "train_rows": 261359, "test_rows": 3333}, "scaffold": {"auroc": 0.6693, "auroc_sd": 0.0281, "auprc": 0.6027, "acc": 0.6545, "f1": 0.4403, "n": 5, "seeds": [42, 43, 44, 45, 46], "per_seed": {"42": 0.6417, "43": 0.6837, "44": 0.6942, "45": 0.6361, "46": 0.6907}, "train_rows": 200384, "test_rows": 10923}, "random": {"auroc": 0.964, "auroc_sd": 0.0007, "auprc": 0.9632, "acc": 0.8961, "f1": 0.8991, "n": 3, "seeds": [42, 43, 44], "per_seed": {"42": 0.9632, "43": 0.9644, "44": 0.9642}, "train_rows": 305766, "test_rows": 38488}}, "xgb": {"cold_start": {"auroc": 0.7234, "sd": 0.0027, "n_test": 3333}, "scaffold": {"auroc": 0.6566, "sd": 0.0071, "n_test": 10923}}, "welch": {"t": 1.255, "dof": 4.16, "difference": 0.0106}, "welch_crit": 2.776, "welch_scaffold": {"t": 0.979, "dof": 4.52, "difference": 0.0127}, "eda": {"pairs": 382804, "pos": 191402, "neg": 191402, "drugs": 1706, "heavy_atoms_median": 24.0, "element_share": {"C": 71.47, "O": 15.26, "N": 9.73, "S": 1.16, "halogen": 1.9}}, "onnx": {"random": 0.2053, "scaffold": 0.2092, "cold_start": 0.2061}, "threshold": {"random": {"checkpoint": "runs_kaggle/random/best_model.pt", "test_auroc": 0.9493, "fixed_f1": 0.8769, "tuned_threshold": 0.55, "tuned_f1": 0.8772}, "cold_start": {"checkpoint": "runs_kaggle/cold_start/best_model.pt", "test_auroc": 0.759, "fixed_f1": 0.6658, "tuned_threshold": 0.16, "tuned_f1": 0.7136}, "scaffold": {"checkpoint": "runs_kaggle/scaffold/best_model.pt", "test_auroc": 0.6605, "fixed_f1": 0.4691, "tuned_threshold": 0.18, "tuned_f1": 0.5632}}, "shortcut": {"matched_epoch": 40, "note": "Validation AUROC at a matched epoch, because both random sweeps stopped at their epoch cap with validation AUROC still rising. Degree-only AUROC is a whole-table figure from the rebuild stats, not a test-split figure, so the margins below compare a model's validation score against a shortcut's table-wide score.", "random_val_auroc": {"original_table": {"per_seed": {"42": 0.9566, "43": 0.9575, "44": 0.9567}, "mean": 0.957, "sd": 0.0005, "n": 3}, "structure_keyed_table": {"per_seed": {"42": 0.9278, "43": 0.9336, "44": 0.9365}, "mean": 0.9326, "sd": 0.0044, "n": 3}}, "degree_only_auroc": {"original_table": 0.8852, "structure_keyed_table": 0.6709}, "model_drop": 0.0244, "degree_baseline_drop": 0.2143, "margin_over_degree": {"original_table": 0.0718, "structure_keyed_table": 0.2617}, "margin_growth_factor": 3.64, "drop_ratio_baseline_over_model": 8.8}, "rebuild": {"positive_rows_in": 191402, "dropped_self_pairs": 13, "dropped_duplicate_structure_pairs": 5500, "dropped_unparsable_endpoint": 10, "positive_structure_edges": 185879, "source": "data/tdc_drugbank_ddi.csv", "output": "data/tdc_drugbank_ddi_structkeyed.csv", "seed": 42, "accessions_in": 1706, "structures_out": 1678, "structure_twin_groups": 26, "negative_structure_edges": 185879, "rows_in": 382804, "rows_out": 371758, "label_balance_out": {"0": 185879, "1": 185879}, "degree_only_auroc_in": 0.8851518191788884, "degree_only_auroc_out": 0.6708887177558651, "negative_sampling": "degree_matched", "identity_key": "canonical_smiles (stereo-insensitive)", "defects_in": {"self_pairs": 17, "duplicate_pairs": 6814, "contradictory_pairs": 580, "distinct_pairs": 375581, "unkeyable_rows": 259}, "defects_out": {"self_pairs": 0, "duplicate_pairs": 0, "contradictory_pairs": 0, "distinct_pairs": 371758, "unkeyable_rows": 0}}, "structkeyed": {"cold_start": {"auroc": 0.6967, "sd": 0.0162}, "random": {"auroc": 0.933, "sd": 0.0033}, "scaffold": {"auroc": 0.626, "sd": 0.0087}}, "deletion": {"random": {"top": 0.21138, "rand": 0.13437}, "cold_start": {"top": 0.21682, "rand": 0.16016}, "scaffold": {"top": 0.15436, "rand": 0.11357}}, "alert": {"random": {"hit": 0.3778, "chance": 0.3856}, "cold_start": {"hit": 0.3529, "chance": 0.4147}, "scaffold": {"hit": 0.3815, "chance": 0.4406}}, "calibration": {"random": {"ece": 0.0316, "mce": 0.1024}, "cold_start": {"ece": 0.141, "mce": 0.3027}, "scaffold": {"ece": 0.1537, "mce": 0.2381}}, "ensemble": {"scaffold": {"gnn": 0.6916, "xgb": 0.6597, "blend": 0.7069, "err_corr": 0.7018}, "cold_start": {"gnn": 0.7621, "xgb": 0.7272, "blend": 0.7711, "err_corr": 0.5807}}, "external": {"twosides": 0.5319, "faers": 0.4898, "mimic": 0.5058, "yardstick": 0.55}, "src": {"splits": "runs_kaggle/seed_variance.json", "shortcut": "runs_kaggle/shortcut_margin.json", "rebuild": "data/structure_keyed_rebuild_stats.json", "structkeyed": "runs_kaggle/seed_variance_structkeyed.json", "deletion": "data/attribution_deletion_stats.json", "alert": "data/attribution_alert_stats.json", "calibration": "runs_kaggle/calibration_audit.json", "ensemble": "runs_kaggle/fingerprint_ensemble.json", "twosides": "data/twosides_validation.json", "faers": "data/faers_validation.json", "mimic": "data/mimic_inr_validation.json", "xgb": "runs_kaggle/baseline_ecfp4_xgb_seeds.json", "eda": "data/eda_stats.json", "onnx": "runs_kaggle/onnx_latency.json", "threshold": "runs_kaggle/decision_threshold.json", "audit": "AUDIT_REPORT.md", "readme": "README.md"}}, "slides": [{"id": "judul", "ch": "MASALAH", "tag": "Judul", "t": 30, "html": "\n        <h1>Satu model.<br>Empat angka yang<br>semuanya benar.</h1>\n        <p class=\"lead\">PharmaGNN — prediksi interaksi obat–obat dari struktur molekul,\n        dengan graph neural network dan audit yang jujur soal batasnya.</p>\n        <div style=\"margin-top:34px\">\n          <span class=\"chip\">IF542 Deep Learning</span>\n          <span class=\"chip\">Amanda · Aisha · Kenny · Vaurolla</span>\n          <span class=\"chip\">Dr. David Agustriawan</span>\n        </div>", "src": "README.md", "say": "Selamat pagi Pak David. Kami berempat membangun PharmaGNN, model graph neural network yang memprediksi interaksi obat–obat langsung dari struktur molekulnya. [klik] Judulnya kami pilih begitu karena temuan paling penting dari proyek ini bukan satu angka akurasi, tapi fakta bahwa satu model yang sama bisa terlihat hebat atau biasa saja, tergantung bagaimana datanya dibagi.", "ask": []}, {"id": "masalah", "ch": "MASALAH", "tag": "Kenapa DDI", "t": 40, "html": "\n        <h2>Masalahnya: pasien minum lebih dari satu obat</h2>\n        <div class=\"cols\" style=\"margin-top:10px\">\n          <div>\n            <p>Interaksi obat–obat (<em>drug–drug interaction</em>) terjadi ketika satu obat\n            mengubah efek obat lain — lewat enzim CYP450, ikatan protein, atau jalur\n            farmakodinamik yang sama.</p>\n            <p>Uji klinis tidak mungkin menguji semua kombinasi:\n            1.706 obat berarti lebih dari satu juta pasangan.</p>\n          </div>\n          <div class=\"card\" data-f=\"1\">\n            <h3>Yang kami bangun</h3>\n            <p class=\"small\">Tahap 1 — GNN membaca dua struktur molekul (SMILES) dan\n            memberi satu probabilitas interaksi.</p>\n            <p class=\"small\">Tahap 2 — probabilitas itu disesuaikan dengan konteks pasien\n            (usia, ginjal, hati, genotipe CYP). <strong>Belum tervalidasi klinis.</strong></p>\n          </div>\n        </div>", "src": "data/eda_stats.json, README.md", "say": "Masalah klinisnya sederhana untuk dijelaskan dan sulit untuk diselesaikan. Dengan 1.706 obat di dataset kami, ada lebih dari satu juta kombinasi yang mungkin, dan tidak ada uji klinis yang bisa menguji semuanya. [klik] Jadi kami bangun dua tahap: tahap satu murni struktur molekul, tahap dua menambahkan konteks pasien. Saya tegaskan dari awal, tahap dua belum tervalidasi secara klinis — angkanya dari literatur, bukan dari pengujian kami.", "ask": []}, {"id": "hook", "ch": "MASALAH", "tag": "Angka tergantung split", "t": 55, "html": "\n        <h2>AUROC model yang sama, pada empat cara membagi data</h2>\n        <div class=\"cols\">\n          <div style=\"flex:1.25\"><div style=\"margin-bottom:22px\" data-f=\"1\">\n          <div style=\"display:flex;font-size:25px;color:var(--ink)\">\n            <span>Split acak (pasangan)</span><span style=\"margin-left:auto;font-variant-numeric:tabular-nums\">0.9640</span>\n          </div>\n          <div class=\"bar\" style=\"margin-top:8px\"><i style=\"width:92.8%;background:var(--acc)\"></i></div>\n        </div><div style=\"margin-bottom:22px\" data-f=\"2\">\n          <div style=\"display:flex;font-size:25px;color:var(--ink)\">\n            <span>Baseline derajat saja</span><span style=\"margin-left:auto;font-variant-numeric:tabular-nums\">0.8852</span>\n          </div>\n          <div class=\"bar\" style=\"margin-top:8px\"><i style=\"width:77.0%;background:var(--mute)\"></i></div>\n        </div><div style=\"margin-bottom:22px\" data-f=\"3\">\n          <div style=\"display:flex;font-size:25px;color:var(--ink)\">\n            <span>Cold-start (obat baru)</span><span style=\"margin-left:auto;font-variant-numeric:tabular-nums\">0.7340</span>\n          </div>\n          <div class=\"bar\" style=\"margin-top:8px\"><i style=\"width:46.8%;background:var(--warn)\"></i></div>\n        </div><div style=\"margin-bottom:22px\" data-f=\"4\">\n          <div style=\"display:flex;font-size:25px;color:var(--ink)\">\n            <span>Scaffold (kerangka baru)</span><span style=\"margin-left:auto;font-variant-numeric:tabular-nums\">0.6693</span>\n          </div>\n          <div class=\"bar\" style=\"margin-top:8px\"><i style=\"width:33.9%;background:var(--bad)\"></i></div>\n        </div></div>\n          <div class=\"card\" style=\"flex:.75\" data-f=\"5\">\n            <h3>Kenapa beda sejauh itu</h3>\n            <p class=\"small\">Pada split acak, obat yang sama muncul di latih dan uji. Model\n            cukup menghafal \"obat ini sering berinteraksi\" — baseline yang <em>hanya</em>\n            melihat derajat simpul sudah dapat\n            0.8852.</p>\n            <p class=\"small\">Pada cold-start, tidak ada satu pun obat uji yang pernah\n            dilihat. Di situlah struktur molekul benar-benar diuji.</p>\n            <p class=\"small\"><strong>Angka utama kami adalah cold-start, bukan split acak.</strong></p>\n          </div>\n        </div>", "src": "runs_kaggle/seed_variance.json, runs_kaggle/shortcut_margin.json", "say": "Ini inti presentasi kami. Model yang sama, bobot yang sama, cara melatih yang sama. [klik] Pada split acak AUROC-nya 0.9640 — terlihat sangat bagus. [klik] Tapi baseline yang hanya menghitung berapa banyak pasangan dimiliki sebuah obat, tanpa melihat strukturnya sama sekali, sudah dapat 0.8852. Artinya split acak mengukur popularitas obat, bukan kimia. [klik] Pada cold-start, di mana obat uji sama sekali belum pernah dilihat, kami dapat 0.7340. [klik] Pada scaffold 0.6693. [klik] Kami memilih melaporkan cold-start sebagai angka utama, karena itu yang menjawab pertanyaan sebenarnya: bagaimana kalau obatnya baru.", "ask": [["Kenapa tidak pakai angka 0.96 saja?", "Karena itu bukan pengukuran kemampuan kimia. Baseline derajat simpul sudah 0.8852 di split yang sama."]]}, {"id": "data", "ch": "DATA", "tag": "Sumber data", "t": 40, "html": "\n        <h2>TDC DrugBank DDI</h2>\n        <div class=\"grid4\" style=\"margin-bottom:26px\">\n          <div class=\"card\"><div class=\"big s\">382.804</div><div class=\"unit\">pasangan</div></div>\n          <div class=\"card\"><div class=\"big s\">1.706</div><div class=\"unit\">obat unik</div></div>\n          <div class=\"card\"><div class=\"big s\">1 : 1</div><div class=\"unit\">positif : negatif</div></div>\n          <div class=\"card\"><div class=\"big s\">24</div><div class=\"unit\">median atom berat</div></div>\n        </div>\n        <div class=\"cols\" data-f=\"1\">\n          <div class=\"card\">\n            <h3>Negatif itu sintetis</h3>\n            <p class=\"small\">DrugBank hanya mencatat interaksi yang <em>diketahui</em>.\n            191.402 pasangan negatif kami hasilkan dengan menyampel acak\n            pasangan yang tidak tercatat. Pasangan \"negatif\" bisa saja interaksi yang\n            belum ditemukan.</p>\n          </div>\n          <div class=\"card\">\n            <h3>Komposisi atom</h3>\n            <p class=\"small\">C 71.47% · O 15.26% · N 9.73% · S 1.16% ·\n            halogen 1.9%. Molekul obat kecil, jadi grafnya kecil:\n            median 24 atom berat.</p>\n          </div>\n        </div>", "src": "data/eda_stats.json", "say": "Datanya dari Therapeutics Data Commons, versi DrugBank: 382.804 pasangan dari 1.706 obat. [klik] Satu hal yang harus saya sampaikan jujur: pasangan negatifnya sintetis. DrugBank hanya mencatat interaksi yang sudah diketahui, jadi kami menyampel acak pasangan yang tidak tercatat sebagai negatif. Konsekuensinya, sebagian 'negatif' kami mungkin interaksi yang belum ditemukan, dan itu menaruh batas atas pada semua angka kami.", "ask": []}, {"id": "fitur", "ch": "DATA", "tag": "SMILES ke graf", "t": 45, "html": "\n        <h2>Dari SMILES ke graf, 24 fitur per atom</h2>\n        <div class=\"cols\">\n          <div>\n            <p><code>CC(=O)OC1=CC=CC=C1C(=O)O</code> &rarr; RDKit &rarr; graf: atom jadi simpul,\n            ikatan jadi sisi dua arah.</p>\n            <div class=\"card\" data-f=\"1\">\n              <h3>Vektor 24 dimensi</h3>\n              <p class=\"small\">14 — one-hot unsur (C, N, O, S, F, P, Cl, Br, I, B, Si, Na, K, lain)</p>\n              <p class=\"small\">6 — one-hot hibridisasi (SP, SP2, SP3, SP3D, SP3D2, lain)</p>\n              <p class=\"small\">4 — derajat/6, muatan formal, aromatik, jumlah H/4</p>\n            </div>\n          </div>\n          <div class=\"card\" data-f=\"2\">\n            <h3>Yang <em>tidak</em> kami pakai</h3>\n            <p class=\"small\">Fitur ikatan (jenis, konjugasi, cincin) ikut dihitung di dataset,\n            tapi model yang dilatih memakai <code>edge_dim=None</code> — jadi hanya topologi\n            ikatan yang masuk, bukan jenis ikatannya.</p>\n            <p class=\"small\">Stereokimia juga tidak dipakai: dua enantiomer terlihat sama bagi model.</p>\n          </div>\n        </div>", "src": "src/dataset.py, src/model.py", "say": "Setiap obat kami ubah dari string SMILES menjadi graf dengan RDKit. Atom jadi simpul, ikatan jadi sisi. [klik] Setiap atom diwakili 24 angka: unsurnya, hibridisasinya, derajatnya, muatan, aromatik, dan jumlah hidrogen. [klik] Dan ini penting untuk kejujuran: fitur ikatan sebenarnya dihitung, tapi model yang kami latih tidak memakainya. Jadi model tahu atom mana terhubung ke atom mana, tapi tidak tahu itu ikatan tunggal atau ganda. Stereokimia juga diabaikan.", "ask": []}, {"id": "split", "ch": "DATA", "tag": "Tiga split", "t": 45, "html": "\n        <h2>Tiga cara membagi data, tiga pertanyaan berbeda</h2>\n        <table class=\"t\">\n          <tr><th>Split</th><th>Dibagi menurut</th><th>Pertanyaan yang dijawab</th><th>Baris latih</th><th>Baris uji</th></tr>\n          <tr><td>acak</td><td>hash pasangan</td><td>obat yang sudah dikenal, pasangan baru</td>\n              <td class=\"n\">305.766</td><td class=\"n\">38.488</td></tr>\n          <tr data-f=\"1\"><td>scaffold</td><td>kerangka Bemis–Murcko</td><td>kerangka kimia yang belum pernah dilihat</td>\n              <td class=\"n\">200.384</td><td class=\"n\">10.923</td></tr>\n          <tr class=\"me\" data-f=\"2\"><td><strong>cold-start</strong></td><td>obat</td>\n              <td><strong>obat yang sama sekali baru</strong></td>\n              <td class=\"n\">261.359</td><td class=\"n\">3.333</td></tr>\n        </table>\n        <p class=\"small\" style=\"margin-top:26px\" data-f=\"3\">Split dibekukan dengan hash deterministik per obat\n        atau per kerangka, bukan dengan <code>random.shuffle</code> — jadi hasilnya sama di\n        mesin siapa pun dan tidak bisa bocor antar eksperimen.</p>", "src": "src/dataset.py, runs_kaggle/seed_variance.json", "say": "Kami melatih tiga kali dengan tiga pembagian data. [klik] Split scaffold membagi menurut kerangka cincin Bemis–Murcko, jadi model diuji pada bentuk kimia yang belum pernah dilihat. [klik] Cold-start membagi menurut obatnya: tidak ada satu pun obat uji yang muncul di data latih. Ini yang paling mirip situasi nyata obat baru. [klik] Semua split dibekukan dengan hash deterministik, bukan pengacakan, supaya siapa pun yang menjalankan ulang mendapat pembagian yang identik.", "ask": []}, {"id": "bocor", "ch": "DATA", "tag": "Kebocoran struktur", "t": 45, "html": "\n        <h2>Audit menemukan kebocoran yang halus</h2>\n        <div class=\"cols\">\n          <div>\n            <p>Cold-start membagi menurut <em>nama</em> obat. Tapi dua nama berbeda bisa\n            punya struktur identik — garam, ester, atau nama dagang.</p>\n            <ul>\n              <li>26 grup \"kembar struktur\" ditemukan</li>\n              <li>4 obat uji punya kembaran di data latih</li>\n              <li>Subset terkontaminasi: AUROC 0,8208 vs 0,7590 pada checkpoint yang sama</li>\n            </ul>\n          </div>\n          <div class=\"card bad\" data-f=\"1\">\n            <h3>Perbaikannya</h3>\n            <p class=\"small\">Dataset dibangun ulang dengan kunci struktur kanonik, bukan nama:\n            185.879 sisi positif unik dari\n            191.402 baris, dan\n            1.706 nama menyusut jadi\n            1.678 struktur.</p>\n            <p class=\"small\">Hasil cold-start pada tabel yang dibangun ulang:\n            <strong>0.6967 ± 0.0162</strong> — lebih rendah dari\n            0.7340, dan itu memang yang kami harapkan dari data yang lebih bersih.</p>\n          </div>\n        </div>", "src": "runs_kaggle/seed_variance_structkeyed.json, data/structure_keyed_rebuild_stats.json", "say": "Waktu mengaudit, kami menemukan masalah yang hampir lolos. Cold-start membagi menurut nama obat, tapi dua nama bisa menunjuk struktur yang sama — garam, ester, atau nama dagang. Ada 26 grup kembar struktur, dan empat obat uji punya kembarannya di data latih. Pada subset yang terkontaminasi itu AUROC-nya 0,82; pada data bersih 0,759. [klik] Kami bangun ulang dataset dengan kunci struktur kanonik dan melatih lagi lima seed. Hasilnya 0.6967, lebih rendah dari angka tabel utama. Turun itu bukan kegagalan; itu tanda angka lamanya sedikit terbantu kebocoran.", "ask": []}, {"id": "anatomi", "ch": "MODEL", "tag": "Anatomi PharmaGNN", "t": 70, "html": "\n        <h2>Anatomi PharmaGNN — 118.021 parameter</h2>\n        <div class=\"cols\">\n          <div style=\"flex:1.35\"><div class=\"stack\"><div class=\"blk\" data-info=\"Linear 24&rarr;64, LeakyReLU 0,2, dropout 0,15. Mengangkat 24 fitur kimia mentah ke ruang 64 dimensi yang bisa dipelajari.\">\n          <span class=\"nm\">Proyeksi atom 24 -> 64</span>\n          <span class=\"sh\">[N, 24] → [N, 64]</span>\n          <span class=\"pc\">1.600 par · 1.4%</span>\n        </div><div class=\"blk\" data-info=\"Tiga lapis GATv2 dengan 4 head. Setiap atom mengumpulkan pesan dari tetangganya dengan bobot <em>attention</em> yang dipelajari, bukan rata-rata. Tiap lapis pakai residual dan LayerNorm, jadi tiga lapis masih stabil dilatih.\">\n          <span class=\"nm\">3x GATv2Layer (64 -> 64, 4 head) + LayerNorm</span>\n          <span class=\"sh\">[N, 64] → [N, 64]</span>\n          <span class=\"pc\">25.152 par · 21.3%</span>\n        </div><div class=\"blk\" data-info=\"Satu Linear 64&rarr;4 plus softmax. Setiap atom dibagi lunak ke empat kelompok, lalu dirata-rata berbobot menjadi empat token per molekul. Hanya 260 parameter, tapi inilah yang membuat model punya 'bagian molekul', bukan satu vektor global.\">\n          <span class=\"nm\">Substructure pooling K=4</span>\n          <span class=\"sh\">[N, 64] → [4, 64]</span>\n          <span class=\"pc\">260 par · 0.2%</span>\n        </div><div class=\"blk\" data-info=\"MultiheadAttention 64 dimensi, 4 head, dipakai dua arah: token obat A melihat token obat B dan sebaliknya. Bobotnya dibagi, jadi dua arah memakai parameter yang sama.\">\n          <span class=\"nm\">Cross-attention dua arah</span>\n          <span class=\"sh\">[4, 64] → [4, 64]</span>\n          <span class=\"pc\">16.768 par · 14.2%</span>\n        </div><div class=\"blk\" data-info=\"Fusi simetris: gabungan [A&odot;B, |A&minus;B|] berdimensi 512, lalu MLP 512&rarr;128&rarr;64&rarr;1. Karena kedua operasi itu komutatif, f(A,B) = f(B,A) secara bitwise — urutan obat tidak mengubah hasil.\">\n          <span class=\"nm\">MLP fusi 512 -> 128 -> 64 -> 1</span>\n          <span class=\"sh\">[512] → [1]</span>\n          <span class=\"pc\">74.241 par · 62.9%</span>\n        </div></div></div>\n          <div class=\"card\" style=\"flex:.65\">\n            <h3>Klik tiap blok</h3>\n            <div class=\"blkinfo\"></div>\n          </div>\n        </div>\n        <p class=\"small\" style=\"margin-top:20px\">Dua obat melewati GATv2 yang sama (bobot dibagi),\n        baru bertemu di cross-attention. Jumlah parameter dihitung dari modul yang sama yang dilatih.</p>", "src": "src/model.py, checkpoint runs_kaggle/cold_start/best_model.pt", "say": "Ini anatomi modelnya, 118.021 parameter. Saya ingin menunjukkan di mana parameternya sebenarnya tinggal. [klik] Proyeksi atom hanya 1.600 parameter. Tiga lapis GATv2 sekitar 25 ribu. Pooling substruktur cuma 260 parameter — tapi justru blok kecil itu yang memberi model konsep 'bagian molekul'. Cross-attention 16 ribu. Dan kepala MLP-nya paling besar, 74 ribu, karena masukannya 512 dimensi. Dua obat melewati GATv2 yang sama — bobotnya dibagi — dan baru bertemu di cross-attention.", "ask": [["Kenapa parameternya kecil sekali?", "Dataset kami 382 ribu baris dengan graf kecil. Model lebih besar overfit cepat; kami sudah lihat itu di percobaan awal."]]}, {"id": "gatv2", "ch": "MODEL", "tag": "GATv2", "t": 50, "html": "\n        <h2>GATv2: setiap atom memilih tetangga mana yang penting</h2>\n        <div class=\"cols\">\n          <div>\n            <p>Convolution graf biasa merata-rata semua tetangga. GATv2 menghitung skor\n            <em>attention</em> untuk setiap sisi:</p>\n            <div class=\"card\">\n              <p class=\"small\" style=\"font-size:24px;color:var(--acc)\">\n              e<sub>ij</sub> = a<sup>T</sup> LeakyReLU(W<sub>src</sub>h<sub>j</sub> + W<sub>dst</sub>h<sub>i</sub>)</p>\n              <p class=\"small\">lalu dinormalkan per atom tujuan dengan softmax.</p>\n            </div>\n            <p class=\"small\" data-f=\"1\">Bedanya dengan GAT v1: non-linearitas diterapkan\n            <em>sebelum</em> vektor attention, bukan sesudah. GAT v1 tidak bisa menyatakan\n            \"atom i lebih peduli tetangga j daripada k\" secara bebas; GATv2 bisa.</p>\n          </div>\n          <div class=\"card\" data-f=\"2\">\n            <h3>Yang kami tambahkan</h3>\n            <p class=\"small\">Skor di-clamp ke [&minus;10, 10] sebelum eksponen, dan penyebut\n            softmax dijaga minimum 1e&minus;9. Tanpa itu, molekul dengan atom berderajat tinggi\n            membuat loss jadi NaN pada epoch awal.</p>\n            <p class=\"small\">Residual + LayerNorm per lapis, lalu LeakyReLU 0,2.</p>\n          </div>\n        </div>", "src": "src/model.py:9-80", "say": "Lapisan intinya GATv2. Bedanya dengan rata-rata tetangga: setiap sisi dapat skor attention, jadi atom karbonil bisa lebih memperhatikan oksigen daripada hidrogen di sebelahnya. [klik] Bedanya GATv2 dengan GAT versi satu: non-linearitasnya ditaruh sebelum vektor attention, sehingga rangking tetangga bisa berbeda per atom. [klik] Satu catatan implementasi yang kami pelajari dengan susah: tanpa clamp pada skor attention, loss-nya jadi NaN di epoch-epoch awal pada molekul dengan atom berderajat tinggi.", "ask": []}, {"id": "pool", "ch": "MODEL", "tag": "Pooling K=4", "t": 45, "html": "\n        <h2>Empat kelompok lunak per molekul</h2>\n        <div class=\"cols\">\n          <div>\n            <p>Setelah tiga lapis GATv2, setiap atom punya vektor 64 dimensi. Kami tidak\n            merata-rata seluruh molekul jadi satu vektor — itu membuang informasi \"bagian mana\".</p>\n            <p>Satu Linear 64&rarr;4 plus softmax memberi setiap atom bobot ke empat kelompok,\n            lalu tiap kelompok dirata-rata berbobot: <code>[4, 64]</code> per molekul.</p>\n          </div>\n          <div class=\"card\" data-f=\"1\">\n            <h3>Bukan farmakofor</h3>\n            <p class=\"small\">Kelompok ini dipelajari tanpa label kimia apa pun. Kami menyebutnya\n            <strong>kelompok lunak yang dipelajari</strong>, bukan farmakofor — dan nanti saya\n            tunjukkan audit yang menjelaskan kenapa kami hati-hati soal istilah itu.</p>\n          </div>\n        </div>", "src": "src/model.py:82-121", "say": "Setelah GATv2, setiap atom punya vektor 64 dimensi, dan kami perlu meringkas molekul. Rata-rata global membuang informasi bagian mana yang penting. Jadi kami pakai pooling substruktur: satu lapis linear plus softmax membagi setiap atom ke empat kelompok secara lunak. [klik] Saya sengaja menyebutnya kelompok lunak yang dipelajari, bukan farmakofor, karena tidak ada satu pun label kimia yang mengawasi kelompok ini. Nanti di bagian audit saya tunjukkan buktinya.", "ask": []}, {"id": "cross", "ch": "MODEL", "tag": "Cross-attention", "t": 55, "html": "\n        <h2>Dua obat saling melihat, lalu difusi simetris</h2>\n        <div class=\"cols\">\n          <div>\n            <p>Empat token obat A melihat empat token obat B, dan sebaliknya, dengan\n            MultiheadAttention yang sama.</p>\n            <p>Fusinya <code>[A&odot;B, |A&minus;B|]</code> &rarr; 512 dimensi. Kedua operasi itu\n            komutatif, jadi <em>f(A,B) = f(B,A)</em> secara bitwise: menukar urutan obat tidak\n            mengubah satu bit pun hasilnya. Tidak ada parameter tambahan untuk itu.</p>\n          </div>\n          <div data-f=\"1\">\n            <h3>Bobot nyata: Warfarin &rarr; Aspirin</h3>\n            <table class=\"cross\">\n              <tr><th></th><th>B1</th><th>B2</th><th>B3</th><th>B4</th></tr>\n              <tr><th>A1</th><td class=\"c\" data-v=\"0.2801\">0.280</td><td class=\"c\" data-v=\"0.2951\">0.295</td><td class=\"c\" data-v=\"0.2678\">0.268</td><td class=\"c\" data-v=\"0.157\">0.157</td></tr><tr><th>A2</th><td class=\"c\" data-v=\"0.242\">0.242</td><td class=\"c\" data-v=\"0.2698\">0.270</td><td class=\"c\" data-v=\"0.2566\">0.257</td><td class=\"c\" data-v=\"0.2317\">0.232</td></tr><tr><th>A3</th><td class=\"c\" data-v=\"0.2463\">0.246</td><td class=\"c\" data-v=\"0.2693\">0.269</td><td class=\"c\" data-v=\"0.2616\">0.262</td><td class=\"c\" data-v=\"0.2228\">0.223</td></tr><tr><th>A4</th><td class=\"c\" data-v=\"0.3131\">0.313</td><td class=\"c\" data-v=\"0.3028\">0.303</td><td class=\"c\" data-v=\"0.268\">0.268</td><td class=\"c\" data-v=\"0.1161\">0.116</td></tr>\n            </table>\n            <p class=\"small\" style=\"margin-top:14px\">Dari checkpoint cold-start, bukan ilustrasi.\n            Sebarannya cukup rata — model tidak mengunci satu pasangan kelompok.</p>\n          </div>\n        </div>", "src": "src/model.py:123-147, checkpoint runs_kaggle/cold_start/best_model.pt", "say": "Setelah tiap obat punya empat token, keduanya saling melihat lewat cross-attention dua arah. Fusinya pakai perkalian elemen dan selisih absolut, dan karena dua operasi itu komutatif, model kami simetris secara bitwise: Warfarin–Aspirin dan Aspirin–Warfarin memberi hasil identik. [klik] Tabel di kanan adalah bobot attention yang sebenarnya, diambil dari checkpoint cold-start untuk pasangan Warfarin dan Aspirin. Sebarannya cukup rata, antara 0,12 dan 0,31. Model tidak mengunci satu pasangan kelompok, dan itu konsisten dengan hasil audit interpretabilitas kami nanti.", "ask": []}, {"id": "demo", "ch": "MODEL", "tag": "Demo bobot nyata", "t": 55, "html": "\n        <h2>Checkpoint cold-start pada Warfarin + Aspirin</h2>\n        <div class=\"cols\">\n          <div class=\"mol\"><div class=\"molname\">Warfarin · 23 atom berat</div>\n            <div data-slot=\"0\" style=\"padding:8px 16px 16px\"></div></div>\n          <div class=\"mol\"><div class=\"molname\">Aspirin · 13 atom berat</div>\n            <div data-slot=\"1\" style=\"padding:8px 16px 16px\"></div></div>\n          <div style=\"flex:.8\">\n            <div class=\"card\">\n              <div class=\"big s\">0.837</div>\n              <div class=\"unit\">probabilitas interaksi</div>\n              <p class=\"small\" style=\"margin-top:14px\">logit 1.635. Pasangan ini\n              memang interaksi yang diketahui (risiko pendarahan) dan ditahan dari latihan.</p>\n            </div>\n            <div class=\"heat\">\n              <button>K1</button><button>K2</button><button>K3</button><button>K4</button>\n            </div>\n            <p class=\"small\">Warna = bobot atom ke kelompok terpilih, dinormalkan\n              per molekul agar kontrasnya terlihat.</p>\n          </div>\n        </div>", "src": "checkpoint runs_kaggle/cold_start/best_model.pt, presentation/uas/extract_demo.py", "say": "Ini bukan ilustrasi. Kami menjalankan checkpoint cold-start pada pasangan Warfarin–Aspirin, yang ditahan dari seluruh pelatihan, dan menggambar bobot aslinya. Probabilitasnya 0.837, dan pasangan ini memang interaksi yang diketahui. Tombol K1 sampai K4 mengganti kelompok mana yang diwarnai; atom yang lebih terang berarti bobotnya lebih besar ke kelompok itu. Perhatikan kelompoknya menyebar mengikuti gugus, tapi tidak rapi memisahkan cincin dari rantai. Checkpoint ini checkpoint cold-start — API yang kami demokan memakai checkpoint split acak, jadi ini bukan persis apa yang berjalan di app.", "ask": []}, {"id": "pipeline", "ch": "MODEL", "tag": "Pipeline", "t": 50, "html": "\n        <h2>Pipeline ujung ke ujung</h2>\n        <div class=\"grid4\" style=\"margin-bottom:24px\">\n          <div class=\"card\"><div class=\"unit\">1 · masukan</div><p class=\"small\">Dua nama obat\n          &rarr; SMILES dari basis data lokal</p></div>\n          <div class=\"card\"><div class=\"unit\">2 · graf</div><p class=\"small\">RDKit &rarr;\n          simpul 24 fitur, sisi dua arah</p></div>\n          <div class=\"card\"><div class=\"unit\">3 · tahap 1</div><p class=\"small\">GNN &rarr;\n          probabilitas struktural</p></div>\n          <div class=\"card\"><div class=\"unit\">4 · tahap 2</div><p class=\"small\">penyesuaian\n          konteks pasien &rarr; skor risiko</p></div>\n        </div>\n        <div class=\"cols\" data-f=\"1\">\n          <div class=\"card\">\n            <h3>Tahap 2 itu aturan, bukan model</h3>\n            <p class=\"small\">Risiko = &sigma;(logit(S) + &Delta;usia + &Delta;ginjal + &Delta;CYP\n            + &Delta;jantung + &Delta;herbal). Contoh: usia &ge; 65 menambah 0,4339 pada logit,\n            diturunkan dari ROR FAERS; CYP metabolizer lambat +0,45.</p>\n            <p class=\"small\"><strong>Belum ada validasi klinis untuk angka-angka ini.</strong></p>\n          </div>\n          <div class=\"card\">\n            <h3>Penyajian</h3>\n            <p class=\"small\">Model diekspor ke ONNX (0.2061 ms per pasangan,\n            satu thread). Paritas FP32 terhadap PyTorch 5,81e&minus;7. INT8 memperkecil berkas\n            tanpa mengubah AUROC.</p>\n          </div>\n        </div>", "src": "api/app.py, src/export_onnx.py, runs_kaggle/onnx_latency.json", "say": "Pipeline lengkapnya empat langkah: nama obat jadi SMILES, SMILES jadi graf, graf masuk GNN, lalu hasilnya disesuaikan konteks pasien. [klik] Yang harus saya tegaskan: tahap dua bukan model yang dilatih, tapi aturan penjumlahan pada skala logit. Angkanya dari literatur — misalnya usia di atas 65 menambah 0,43 yang kami turunkan dari rasio odds pelaporan FAERS. Kami belum memvalidasi kombinasi aturan ini secara klinis, jadi itu kami tulis sebagai batasan, bukan fitur. Untuk penyajian, modelnya diekspor ke ONNX dan butuh sekitar 0,2 milidetik per pasangan di satu thread CPU.", "ask": []}, {"id": "hasil", "ch": "HASIL", "tag": "Tabel hasil", "t": 50, "html": "\n        <h2>Hasil, rata-rata lintas seed</h2>\n        <table class=\"t\">\n          <tr><th>Split</th><th>AUROC</th><th>AUPRC</th><th>Akurasi</th><th>F1</th><th>Seed</th></tr>\n          <tr class=\"me\"><td>cold-start</td>\n          <td class=\"n\">0.7340 ± 0.0187</td>\n          <td class=\"n\">0.7247</td>\n          <td class=\"n\">66.70%</td>\n          <td class=\"n\">0.6609</td>\n          <td class=\"n\">5</td></tr>\n          <tr class=\"\"><td>scaffold</td>\n          <td class=\"n\">0.6693 ± 0.0281</td>\n          <td class=\"n\">0.6027</td>\n          <td class=\"n\">65.45%</td>\n          <td class=\"n\">0.4403</td>\n          <td class=\"n\">5</td></tr>\n          <tr class=\"\"><td>acak (bukan angka utama)</td>\n          <td class=\"n\">0.9640 ± 0.0007</td>\n          <td class=\"n\">0.9632</td>\n          <td class=\"n\">89.61%</td>\n          <td class=\"n\">0.8991</td>\n          <td class=\"n\">3</td></tr>\n        </table>\n        <div class=\"cols\" style=\"margin-top:28px\" data-f=\"1\">\n          <div class=\"card hl\">\n            <h3>Angka utama</h3>\n            <p class=\"small\">Cold-start <strong>0.7340 ± 0.0187</strong>\n            atas 5 seed, 3.333 baris uji.\n            Akurasi dan F1 dihitung pada ambang tetap 0,5.</p>\n          </div>\n          <div class=\"card\">\n            <h3>Kenapa F1 scaffold rendah</h3>\n            <p class=\"small\">0.4403 rata-rata lintas seed pada ambang 0,5 — modelnya\n            terlalu berhati-hati di split itu. Pada checkpoint yang sama, ambang\n            0.18 hasil setelan data validasi menaikkan\n            F1 dari 0.4691 ke\n            0.5632 tanpa melatih ulang apa pun.</p>\n          </div>\n        </div>", "src": "runs_kaggle/seed_variance.json, runs_kaggle/decision_threshold.json", "say": "Ini tabel hasilnya, semuanya rata-rata lintas seed dengan simpangan baku. Cold-start 0.7340, scaffold 0.6693, dan split acak 0.9640 yang kami cantumkan tapi tidak jadikan angka utama. [klik] Satu hal yang perlu dijelaskan: F1 scaffold hanya 0.4403, dan itu bukan karena modelnya tidak bisa membedakan, tapi karena ambang 0,5 terlalu tinggi untuk split itu. Dengan ambang hasil setelan di data validasi, F1-nya naik ke 0,56 tanpa melatih ulang.", "ask": []}, {"id": "seed", "ch": "HASIL", "tag": "Sebaran seed", "t": 40, "html": "\n        <h2>Satu seed bisa menipu</h2>\n        <div class=\"cols\">\n          <div><div style=\"margin-bottom:16px\"><div style=\"display:flex;font-size:23px\">\n          <span>seed 42</span><span style=\"margin-left:auto;font-variant-numeric:tabular-nums\">0.7625</span></div>\n          <div class=\"bar\" style=\"margin-top:6px\"><i style=\"width:75.0%\"></i></div></div><div style=\"margin-bottom:16px\"><div style=\"display:flex;font-size:23px\">\n          <span>seed 43</span><span style=\"margin-left:auto;font-variant-numeric:tabular-nums\">0.7103</span></div>\n          <div class=\"bar\" style=\"margin-top:6px\"><i style=\"width:40.2%\"></i></div></div><div style=\"margin-bottom:16px\"><div style=\"display:flex;font-size:23px\">\n          <span>seed 44</span><span style=\"margin-left:auto;font-variant-numeric:tabular-nums\">0.7347</span></div>\n          <div class=\"bar\" style=\"margin-top:6px\"><i style=\"width:56.5%\"></i></div></div><div style=\"margin-bottom:16px\"><div style=\"display:flex;font-size:23px\">\n          <span>seed 45</span><span style=\"margin-left:auto;font-variant-numeric:tabular-nums\">0.7296</span></div>\n          <div class=\"bar\" style=\"margin-top:6px\"><i style=\"width:53.1%\"></i></div></div><div style=\"margin-bottom:16px\"><div style=\"display:flex;font-size:23px\">\n          <span>seed 46</span><span style=\"margin-left:auto;font-variant-numeric:tabular-nums\">0.7329</span></div>\n          <div class=\"bar\" style=\"margin-top:6px\"><i style=\"width:55.3%\"></i></div></div></div>\n          <div class=\"card\" data-f=\"1\">\n            <h3>Rentang 0.0522</h3>\n            <p class=\"small\">Seed terbaik 0.7625, terburuk 0.7103.\n            Kalau kami hanya melaporkan seed 42, angkanya terlihat lebih baik\n            0.0285 dari rata-rata sebenarnya.</p>\n            <p class=\"small\">Karena itu setiap angka di deck ini rata-rata\n            5 seed dengan simpangan baku, dan selang kepercayaan 95% dihitung\n            dengan t-Student, bukan normal.</p>\n          </div>\n        </div>", "src": "runs_kaggle/seed_variance.json", "say": "Ini alasan kami melatih lima seed, bukan satu. Seed 42 memberi 0,7625, seed 43 memberi 0,7103. Rentangnya 0,05, dan itu lebih besar dari banyak selisih yang dilaporkan sebagai peningkatan di paper-paper kecil. [klik] Kalau kami hanya melaporkan seed terbaik, angka kami terlihat 0,03 lebih bagus dari kenyataannya. Jadi semua angka di slide ini rata-rata lima seed dengan simpangan baku.", "ask": []}, {"id": "baseline", "ch": "HASIL", "tag": "Lawan baseline", "t": 55, "html": "\n        <h2>Apakah GNN-nya menang dari fingerprint klasik?</h2>\n        <table class=\"t\">\n          <tr><th>Metode</th><th>Cold-start AUROC</th><th>Scaffold AUROC</th></tr>\n          <tr class=\"me\"><td>PharmaGNN (GATv2)</td><td class=\"n\">0.7340 ± 0.0187</td>\n              <td class=\"n\">0.6693 ± 0.0281</td></tr>\n          <tr><td>ECFP4 + XGBoost</td><td class=\"n\">0.7234 ± 0.0027</td>\n              <td class=\"n\">0.6566 ± 0.0071</td></tr>\n        </table>\n        <div class=\"cols\" style=\"margin-top:26px\" data-f=\"1\">\n          <div class=\"card bad\">\n            <h3>Jawaban jujurnya: belum</h3>\n            <p class=\"small\">Selisih cold-start 0.0106. Uji Welch\n            t = 1.255 dengan dof 4.16, sedangkan nilai kritis\n            2.776. <strong>Tidak signifikan.</strong></p>\n            <p class=\"small\">Scaffold: t = 0.979, juga tidak signifikan.</p>\n          </div>\n          <div class=\"card\" data-f=\"2\">\n            <h3>Tapi kesalahannya berbeda</h3>\n            <p class=\"small\">Korelasi galat absolut 0.58.\n            Gabungan 50:50 memberi 0.7711, lebih tinggi dari\n            GNN sendiri (0.7621) maupun XGBoost sendiri\n            (0.7272).</p>\n          </div>\n        </div>", "src": "runs_kaggle/baseline_ecfp4_xgb_seeds.json, runs_kaggle/seed_variance.json, runs_kaggle/fingerprint_ensemble.json", "say": "Pertanyaan yang pantas ditanyakan: apakah GNN-nya benar-benar perlu? Kami bandingkan dengan fingerprint ECFP4 plus XGBoost, lima seed juga. [klik] Jawaban jujurnya: selisihnya 0,0106, dan uji Welch memberi t sebesar 1,26 sedangkan nilai kritisnya 2,78. Jadi secara statistik kami belum bisa mengklaim menang. [klik] Yang menarik, kesalahan kedua model berbeda — korelasi galatnya cuma 0,51 — dan gabungan 50:50 mengalahkan keduanya. Jadi kontribusi GNN-nya nyata, hanya saja bukan sebagai pengganti fingerprint.", "ask": [["Jadi modelnya gagal?", "Tidak gagal, tapi juga belum terbukti lebih baik. Yang terbukti: informasinya komplementer, karena gabungannya mengalahkan keduanya di luar selang bootstrap."]]}, {"id": "shortcut", "ch": "AUDIT", "tag": "Jalan pintas", "t": 50, "html": "\n        <h2>Membuktikan model tidak sekadar menghitung derajat</h2>\n        <div class=\"cols\">\n          <div>\n            <p>Pada tabel asli, baseline yang hanya memakai derajat simpul mencapai\n            0.8852 di split acak. Itu jalan pintas.</p>\n            <p>Kami bangun ulang tabel dengan kunci struktur dan negatif yang dicocokkan derajatnya,\n            lalu melatih ulang pada epoch yang sama.</p>\n          </div>\n          <div class=\"card hl\" data-f=\"1\">\n            <table class=\"t\" style=\"font-size:22px\">\n              <tr><th></th><th>tabel asli</th><th>kunci struktur</th></tr>\n              <tr><td>model</td><td class=\"n\">0.9570</td>\n                  <td class=\"n\">0.9326</td></tr>\n              <tr><td>derajat saja</td><td class=\"n\">0.8852</td>\n                  <td class=\"n\">0.6709</td></tr>\n            </table>\n            <p class=\"small\" style=\"margin-top:16px\">Model turun 0.0244.\n            Baseline derajat turun 0.2143 — 8.8&times;\n            lebih besar. Jarak model di atas baseline tumbuh dari\n            0.0718 ke\n            0.2617.</p>\n          </div>\n        </div>", "src": "runs_kaggle/shortcut_margin.json", "say": "Kalau baseline derajat simpul bisa 0,885, pertanyaannya wajar: jangan-jangan model kami juga cuma menghitung derajat. Kami uji langsung. Tabel dibangun ulang dengan kunci struktur dan negatif yang dicocokkan derajatnya, supaya jalan pintas itu hilang. [klik] Hasilnya: model kami turun 0,024, sedangkan baseline derajat turun 0,214 — hampir sembilan kali lebih besar. Jarak model di atas baseline justru tumbuh dari 0,07 ke 0,26. Jadi model memang membaca struktur, bukan hanya popularitas obat.", "ask": []}, {"id": "kalibrasi", "ch": "AUDIT", "tag": "Kalibrasi", "t": 45, "html": "\n        <h2>Probabilitasnya tidak boleh dibaca apa adanya</h2>\n        <div class=\"grid3\" style=\"margin-bottom:24px\">\n          <div class=\"card\"><div class=\"unit\">ECE split acak</div><div class=\"big s\">0.0316</div></div>\n          <div class=\"card\"><div class=\"unit\">ECE cold-start</div><div class=\"big s\">0.1410</div></div>\n          <div class=\"card\"><div class=\"unit\">ECE scaffold</div><div class=\"big s\">0.1537</div></div>\n        </div>\n        <div class=\"cols\" data-f=\"1\">\n          <div class=\"card bad\">\n            <h3>Arti praktisnya</h3>\n            <p class=\"small\">Di split entitas, model terlalu yakin. Pasangan yang ditandai\n            \"aman\" (p &le; 0,4) ternyata tetap positif pada sekitar sepertiga kasus.\n            Karena itu keluaran API dibatasi per rezim, bukan ditampilkan sebagai\n            persentase mentah.</p>\n          </div>\n          <div class=\"card\">\n            <h3>Ambang bisa diperbaiki gratis</h3>\n            <p class=\"small\">Cold-start: ambang 0.16 dari data\n            validasi menaikkan F1 0.6658 &rarr;\n            0.7136. Scaffold: 0.4691 &rarr;\n            0.5632.</p>\n          </div>\n        </div>", "src": "runs_kaggle/calibration_audit.json, runs_kaggle/decision_threshold.json", "say": "AUROC mengukur urutan, bukan apakah angka 0,8 benar-benar berarti 80 persen. Kami ukur expected calibration error-nya. Di split acak 0,03, masih wajar. Tapi di cold-start 0,14 dan scaffold 0,15 — modelnya terlalu yakin. [klik] Akibat praktisnya serius: pasangan yang masuk pita 'aman' ternyata tetap positif pada sekitar sepertiga kasus. Karena itu di API kami batasi tampilannya per rezim, bukan menampilkan persentase mentah. Kabar baiknya, menyetel ambang dari data validasi menaikkan F1 cukup banyak tanpa biaya pelatihan sama sekali.", "ask": []}, {"id": "xai", "ch": "AUDIT", "tag": "Interpretabilitas", "t": 50, "html": "\n        <h2>Dua uji interpretabilitas: satu lulus, satu gagal</h2>\n        <div class=\"cols\">\n          <div class=\"card hl\">\n            <h3>Lulus — uji penghapusan</h3>\n            <p class=\"small\">Menghapus 3 atom dengan bobot tertinggi mengubah probabilitas\n            <strong>0.2168</strong>; menghapus 3 atom acak hanya\n            0.1602. Atom yang ditandai model memang berpengaruh.</p>\n          </div>\n          <div class=\"card bad\" data-f=\"1\">\n            <h3>Gagal — kecocokan motif CYP</h3>\n            <p class=\"small\">Atom teratas model jatuh pada motif substrat CYP sebanyak\n            <strong>0.3529</strong>, sedangkan tebak acak 0.4147.\n            Lebih buruk dari kebetulan.</p>\n          </div>\n        </div>\n        <p class=\"lead\" style=\"margin-top:30px\" data-f=\"2\">Kesimpulannya: bobot model <em>konsisten\n        dengan dirinya sendiri</em>, tapi tidak sejalan dengan pengetahuan farmakologi. Itu\n        sebabnya kami tidak menyebut empat kelompok itu farmakofor.</p>", "src": "data/attribution_deletion_stats.json, data/attribution_alert_stats.json", "say": "Kami uji interpretabilitasnya dua cara, dan hasilnya terbelah. [klik] Uji pertama lulus: kalau kami hapus tiga atom berbobot tertinggi, probabilitasnya berubah 0,217, jauh lebih besar daripada menghapus tiga atom acak. Jadi bobotnya bukan hiasan. [klik] Uji kedua gagal: atom teratas model jatuh pada motif substrat CYP lebih jarang daripada tebakan acak. [klik] Artinya model konsisten dengan dirinya sendiri, tapi penjelasannya tidak sejalan dengan pengetahuan farmakologi. Itu sebabnya saya tadi hati-hati tidak menyebut kelompok itu farmakofor.", "ask": []}, {"id": "eksternal", "ch": "AUDIT", "tag": "Validasi eksternal", "t": 50, "html": "\n        <h2>Diuji di luar DrugBank, dan tidak lulus</h2>\n        <table class=\"t\">\n          <tr><th>Sumber</th><th>Desain</th><th>AUROC</th><th>Lulus &ge; 0.55?</th></tr>\n          <tr><td>TwoSides</td><td>sinyal efek samping pasangan</td><td class=\"n\">0.5319</td><td>tidak</td></tr>\n          <tr data-f=\"1\"><td>FAERS</td><td>laporan spontan, interaksi ln OR</td><td class=\"n\">0.4898</td><td>tidak</td></tr>\n          <tr data-f=\"2\"><td>MIMIC-IV</td><td>perubahan INR dalam pasien warfarin</td><td class=\"n\">0.5058</td><td>tidak</td></tr>\n        </table>\n        <div class=\"cols\" style=\"margin-top:26px\" data-f=\"3\">\n          <div class=\"card\">\n            <h3>Kami tetap melaporkannya</h3>\n            <p class=\"small\">Tiga validasi dunia nyata, tiga kali di bawah ambang. Yang model\n            pelajari adalah <em>catatan interaksi DrugBank</em>, dan itu tidak otomatis sama\n            dengan bahaya yang terlihat di data pasien.</p>\n          </div>\n          <div class=\"card\">\n            <h3>Pipa validasinya sendiri sehat</h3>\n            <p class=\"small\">Kontrol positif berjalan: pada MIMIC, flukonazol menaikkan ln INR\n            sebesar 0,0913 seperti yang diharapkan secara farmakologis. Jadi kegagalan di atas\n            bukan karena pipa datanya rusak.</p>\n          </div>\n        </div>", "src": "data/twosides_validation.json, data/faers_validation.json, data/mimic_inr_validation.json", "say": "Bagian ini yang paling tidak nyaman disampaikan, dan justru karena itu kami taruh di slide. Kami uji model pada tiga sumber di luar DrugBank. [klik] TwoSides 0,53. [klik] FAERS 0,49. [klik] MIMIC-IV 0,51. Ambang yang kami tetapkan sebelum pengujian adalah 0,55, jadi ketiganya tidak lulus. [klik] Kesimpulan yang kami ambil: model mempelajari catatan interaksi DrugBank, dan catatan itu tidak sama dengan bahaya yang terukur di data pasien. Pipa validasinya sendiri kami pastikan sehat lewat kontrol positif flukonazol, yang memang menaikkan INR sesuai harapan.", "ask": []}, {"id": "batas", "ch": "AUDIT", "tag": "Batasan", "t": 45, "html": "\n        <h2>Batasan yang kami tulis sendiri</h2>\n        <div class=\"grid3\">\n          <div class=\"card bad\"><h3>Negatif sintetis</h3><p class=\"small\">Pasangan negatif\n          diambil acak dari yang tidak tercatat. Batas atas semua metrik.</p></div>\n          <div class=\"card bad\"><h3>Tahap 2 tanpa validasi</h3><p class=\"small\">Penyesuaian\n          konteks pasien diturunkan dari literatur, belum diuji pada data pasien.</p></div>\n          <div class=\"card bad\"><h3>Tidak lulus eksternal</h3><p class=\"small\">Tiga validasi\n          dunia nyata di bawah ambang 0,55.</p></div>\n          <div class=\"card\" data-f=\"1\"><h3>Tanpa fitur ikatan</h3><p class=\"small\">Model dilatih\n          dengan <code>edge_dim=None</code>; jenis ikatan dan stereokimia tidak masuk.</p></div>\n          <div class=\"card\" data-f=\"1\"><h3>Interaksi biner</h3><p class=\"small\">Kami tidak\n          memprediksi mekanisme atau keparahan, hanya ada atau tidak.</p></div>\n          <div class=\"card\" data-f=\"1\"><h3>Bukan alat klinis</h3><p class=\"small\">Tidak boleh\n          dipakai untuk keputusan peresepan. Ini proyek kuliah dengan audit, bukan perangkat medis.</p></div>\n        </div>", "src": "README.md, AUDIT_REPORT.md", "say": "Supaya tidak ada yang perlu menebak, ini daftar batasan yang kami tulis sendiri di README dan laporan audit. Negatif sintetis, tahap dua tanpa validasi, tiga validasi eksternal yang tidak lulus. [klik] Lalu model tanpa fitur ikatan, prediksi yang hanya biner, dan yang paling penting: ini bukan alat klinis dan tidak boleh dipakai untuk keputusan peresepan.", "ask": []}, {"id": "belajar", "ch": "TUTUP", "tag": "Yang kami pelajari", "t": 50, "html": "\n        <h2>Tiga hal yang kami bawa dari proyek ini</h2>\n        <div class=\"cols\">\n          <div class=\"card hl\">\n            <h3>1 · Split menentukan klaim</h3>\n            <p class=\"small\">Selisih 0.2300 AUROC antara split acak\n            dan cold-start berasal dari cara membagi data, bukan dari modelnya.</p>\n          </div>\n          <div class=\"card hl\" data-f=\"1\">\n            <h3>2 · Baseline wajib</h3>\n            <p class=\"small\">Baseline derajat simpul\n            0.8852 dan ECFP4+XGBoost\n            0.7234 mengubah seluruh tafsiran hasil kami.</p>\n          </div>\n          <div class=\"card hl\" data-f=\"2\">\n            <h3>3 · Audit lebih berharga dari angka</h3>\n            <p class=\"small\">Kebocoran kembar struktur, kalibrasi buruk, dan kegagalan validasi\n            eksternal semuanya muncul dari audit, bukan dari pelatihan.</p>\n          </div>\n        </div>\n        <p class=\"lead\" style=\"margin-top:34px\" data-f=\"3\">Langkah berikutnya yang paling berdampak\n        bukan arsitektur yang lebih besar, tapi label yang lebih baik: mekanisme interaksi dan\n        tingkat keparahan, bukan hanya ya atau tidak.</p>", "src": "runs_kaggle/seed_variance.json, runs_kaggle/shortcut_margin.json, runs_kaggle/baseline_ecfp4_xgb_seeds.json", "say": "Tiga hal yang kami bawa dari proyek ini. Pertama, cara membagi data menentukan klaim yang boleh kami buat; selisih 0,23 AUROC itu datang dari pembagian data, bukan dari model. [klik] Kedua, tanpa baseline kami akan salah menafsirkan hasil sendiri. [klik] Ketiga, dan ini yang paling terasa, audit memberi kami lebih banyak pemahaman daripada menaikkan angka. [klik] Kalau proyek ini dilanjutkan, prioritasnya bukan arsitektur yang lebih besar, tapi label yang lebih kaya: mekanisme dan keparahan interaksi, bukan sekadar ada atau tidak.", "ask": []}, {"id": "penutup", "ch": "TUTUP", "tag": "Penutup", "t": 30, "html": "\n        <h1>Terima kasih.</h1>\n        <div class=\"cols\" style=\"margin-top:20px\">\n          <div>\n            <p class=\"lead\">Semua angka di deck ini dibangun langsung dari berkas hasil di\n            repositori, dan setiap slide mencantumkan berkas sumbernya di bawah.</p>\n            <div style=\"margin-top:22px\">\n              <span class=\"chip on\">118.021 parameter</span>\n              <span class=\"chip on\">5 seed per split</span>\n              <span class=\"chip no\">3 validasi eksternal gagal</span>\n            </div>\n          </div>\n          <div class=\"card\">\n            <h3>Rujukan utama</h3>\n            <p class=\"small\">Brody, Alon, Yahav — <em>How Attentive are Graph Attention Networks?</em>\n            ICLR 2022 (GATv2)</p>\n            <p class=\"small\">Huang dkk. — <em>Therapeutics Data Commons</em>, NeurIPS 2021 (dataset)</p>\n            <p class=\"small\">Tatonetti dkk. — <em>Data-driven prediction of drug effects and\n            interactions</em>, Sci Transl Med 2012 (TwoSides)</p>\n            <p class=\"small\">RDKit 2023.09.6 · PyTorch 2.10 · ONNX opset 18</p>\n          </div>\n        </div>", "src": "README.md, AUDIT_REPORT.md, runs_kaggle/", "say": "Terima kasih Pak. Semua angka yang saya sebut tadi dibangun langsung dari berkas hasil di repositori lewat satu skrip, dan tiap slide mencantumkan nama berkasnya di bagian bawah, jadi semuanya bisa ditelusuri. Kami siap menerima pertanyaan.", "ask": [["Apa kontribusi barunya?", "Bukan arsitekturnya. Kontribusi kami adalah protokol evaluasinya: tiga split, baseline derajat dan fingerprint, lima seed, audit kalibrasi dan interpretabilitas, serta tiga validasi eksternal yang kami laporkan meski gagal."], ["Kenapa tidak pakai model pretrained seperti MolBERT?", "Waktu dan sumber daya Kaggle. Itu kami tulis sebagai pekerjaan lanjutan."]]}]};</script>
+<script>
+/* Interactive figures for the PharmaGNN deck: the parameter stack, the real
+ * molecule soft-group heatmap, and the cross-attention grid. Registered as
+ * per-slide hooks on window.__D.hooks, called by deck.js on enter/step. */
+(function () {
+  "use strict";
+  var D = window.__D;
+  var demo = D.demo;
+  var EL_COLOR = { C: "#AFBBC2", N: "#6E8FE0", O: "#D9544D", S: "#EBC75F", F: "#5FBF77", Cl: "#5FBF77", Br: "#E0813C", I: "#B07FD9", P: "#E0813C" };
+
+  function mix(t) {
+    // teal ramp over the deck background, for assignment weights in [0,1]
+    var a = [25, 34, 39], b = [55, 182, 164];
+    return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(",") + ")";
+  }
+
+  /* ---- parameter stack ---- */
+  D.hooks = D.hooks || {};
+  D.hooks.anatomi = {
+    enter: function (root) {
+      if (root.dataset.wired) return;
+      root.dataset.wired = "1";
+      var info = root.querySelector(".blkinfo");
+      var blocks = Array.prototype.slice.call(root.querySelectorAll(".blk"));
+      blocks.forEach(function (b) {
+        b.addEventListener("click", function () {
+          blocks.forEach(function (o) { o.classList.toggle("sel", o === b); });
+          info.innerHTML = b.dataset.info;
+        });
+      });
+      if (blocks.length) { blocks[0].classList.add("sel"); info.innerHTML = blocks[0].dataset.info; }
+    }
+  };
+
+  /* ---- molecule heatmap ---- */
+  function molSvg(mol, group) {
+    var lo = 0, hi = 1;
+    if (group != null) {
+      var ws = mol.assign.map(function (a) { return a[group]; });
+      lo = Math.min.apply(null, ws); hi = Math.max.apply(null, ws);
+      if (hi - lo < 1e-6) { hi = lo + 1e-6; }
+    }
+    var pad = 1.1, xs = mol.atoms.map(function (a) { return a.x; }), ys = mol.atoms.map(function (a) { return a.y; });
+    var x0 = Math.min.apply(null, xs) - pad, x1 = Math.max.apply(null, xs) + pad;
+    var y0 = Math.min.apply(null, ys) - pad, y1 = Math.max.apply(null, ys) + pad;
+    var w = x1 - x0, h = y1 - y0;
+    var P = mol.atoms.map(function (a) { return { x: a.x - x0, y: y1 - a.y }; });
+    var out = ['<svg viewBox="0 0 ' + w.toFixed(2) + " " + h.toFixed(2) + '" preserveAspectRatio="xMidYMid meet">'];
+    mol.bonds.forEach(function (b) {
+      var p = P[b[0]], q = P[b[1]];
+      var dbl = b[2] === "DOUBLE" || b[2] === "AROMATIC";
+      out.push('<line x1="' + p.x.toFixed(3) + '" y1="' + p.y.toFixed(3) + '" x2="' + q.x.toFixed(3) +
+        '" y2="' + q.y.toFixed(3) + '" stroke="#36454E" stroke-width="' + (dbl ? .13 : .08) + '" />');
+    });
+    mol.atoms.forEach(function (a, i) {
+      var t = group == null ? 0 : (mol.assign[i][group] - lo) / (hi - lo);
+      var r = group == null ? .22 : .18 + .22 * t;
+      out.push('<circle cx="' + P[i].x.toFixed(3) + '" cy="' + P[i].y.toFixed(3) + '" r="' + r.toFixed(3) +
+        '" fill="' + (group == null ? "#192227" : mix(t)) + '" stroke="' +
+        (EL_COLOR[a.el] || "#AFBBC2") + '" stroke-width="0.055" />');
+      if (a.el !== "C") {
+        out.push('<text x="' + P[i].x.toFixed(3) + '" y="' + (P[i].y + .12).toFixed(3) +
+          '" font-size="0.3" text-anchor="middle" fill="' + (EL_COLOR[a.el] || "#E8EDF0") + '">' + a.el + "</text>");
+      }
+    });
+    out.push("</svg>");
+    return out.join("");
+  }
+
+  D.hooks.demo = {
+    enter: function (root) {
+      if (root.dataset.wired) return;
+      root.dataset.wired = "1";
+      var group = 0;
+      var slots = Array.prototype.slice.call(root.querySelectorAll(".mol [data-slot]"));
+      var btns = Array.prototype.slice.call(root.querySelectorAll(".heat button"));
+      function draw() {
+        slots.forEach(function (slot, i) { slot.innerHTML = molSvg(demo.molecules[i], group); });
+        btns.forEach(function (b, i) { b.classList.toggle("on", i === group); });
+      }
+      btns.forEach(function (b, i) {
+        b.addEventListener("click", function () { group = i; draw(); });
+      });
+      draw();
+    }
+  };
+
+  /* ---- cross-attention grid colouring ---- */
+  D.hooks.cross = {
+    enter: function (root) {
+      Array.prototype.slice.call(root.querySelectorAll(".cross td.c")).forEach(function (td) {
+        var v = parseFloat(td.dataset.v);
+        td.style.background = mix(Math.min(1, (v - 0.1) / 0.25));
+        td.style.color = v > 0.28 ? "#0E1316" : "#AFBBC2";
+      });
+    }
+  };
+})();
+
+</script>
+<script>
+/* PharmaGNN UAS deck engine.
+ *
+ * Slides live on a 2D "world" plane, one serpentine row per chapter. The camera
+ * pans and zooms between them; a dashed route line and a moving dot show where
+ * the talk is in that plane. Data comes from window.__D, emitted by build_deck.py.
+ *
+ * Keys: left/right or space = step, O = overview, S = presenter window,
+ * F = fullscreen, Home/End = first/last.
+ * URL flags: ?presenter (speaker notes), ?script (printable script), ?ov (overview).
+ */
+(function () {
+  "use strict";
+
+  var D = window.__D;
+  var S = D.slides;
+  var W = 1600, H = 900, GX = 420, GY = 700, ROW_PAD = 300;
+  var qs = new URLSearchParams(location.search);
+
+  /* ---------------- layout ---------------- */
+  var chapters = [];
+  S.forEach(function (s) {
+    if (!chapters.length || chapters[chapters.length - 1].name !== s.ch) {
+      chapters.push({ name: s.ch, from: S.indexOf(s), count: 0 });
+    }
+    chapters[chapters.length - 1].count++;
+  });
+
+  var pos = [];
+  (function layout() {
+    var ri = 0, i = 0;
+    chapters.forEach(function (ch) {
+      var y = ri * (H + GY) + ROW_PAD;
+      for (var c = 0; c < ch.count; c++) {
+        var col = ri % 2 === 0 ? c : ch.count - 1 - c;
+        pos[i] = { x: col * (W + GX), y: y, row: ri };
+        i++;
+      }
+      ch.y = y;
+      ch.row = ri;
+      ri++;
+    });
+  })();
+
+  function esc(t) {
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  /* ---------------- presenter page ---------------- */
+  function sayHtml(say) {
+    return esc(say || "").replace(/\[klik\]/g, '<span class="k">[klik]</span>');
+  }
+
+  if (qs.has("script")) {
+    document.body.className = "doc";
+    var total = S.reduce(function (a, s) { return a + (s.t || 0); }, 0);
+    var out = ['<div class="doc-wrap"><h1>' + esc(D.meta.title) + " — naskah</h1>",
+      '<p class="small">' + esc(D.meta.sub) + " · " + S.length + " slide · rencana " +
+      Math.round(total / 60) + " menit</p>"];
+    S.forEach(function (s, i) {
+      out.push("<h2>" + (i + 1) + ". " + esc(s.tag) + ' <span class="pv-meta">' +
+        esc(s.ch) + " · " + (s.t || 0) + "s</span></h2>");
+      out.push('<p class="pv-say">' + sayHtml(s.say) + "</p>");
+    });
+    out.push("</div>");
+    document.body.innerHTML = out.join("");
+    return;
+  }
+
+  if (qs.has("presenter")) {
+    document.body.className = "pv";
+    document.body.innerHTML = '<div class="pv-wrap" id="pv"></div>';
+    var pv = document.getElementById("pv");
+    var startedAt = Date.now();
+    var cur = 0;
+    function elapsed() {
+      var s = Math.floor((Date.now() - startedAt) / 1000);
+      return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    }
+    function planned(i) {
+      var acc = 0;
+      for (var j = 0; j <= i; j++) acc += S[j].t || 0;
+      return Math.floor(acc / 60) + ":" + String(acc % 60).padStart(2, "0");
+    }
+    function draw() {
+      var s = S[cur], nx = S[cur + 1];
+      pv.innerHTML = '<div class="pv-head"><h1>' + (cur + 1) + ". " + esc(s.tag) +
+        '</h1><span class="pv-meta">' + esc(s.ch) + "</span>" +
+        '<span class="pv-meta" style="margin-left:auto">' + elapsed() + " / " + planned(cur) +
+        "</span></div>" +
+        '<div class="pv-say">' + sayHtml(s.say) + "</div>" +
+        (s.ask && s.ask.length ? '<div class="pv-next"><b>Tanya-jawab yang mungkin</b><br>' +
+          s.ask.map(function (qa) {
+            return "<br><em>" + esc(qa[0]) + "</em><br>" + esc(qa[1]);
+          }).join("") + "</div>" : "") +
+        '<div class="pv-next">Berikutnya: ' + (nx ? esc(nx.tag) : "selesai") + "</div>";
+    }
+    window.addEventListener("message", function (ev) {
+      if (ev.data && typeof ev.data.pos === "number") { cur = ev.data.pos; draw(); }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === " ") { if (window.opener) window.opener.postMessage({ nav: 1 }, "*"); }
+      if (e.key === "ArrowLeft") { if (window.opener) window.opener.postMessage({ nav: -1 }, "*"); }
+    });
+    setInterval(draw, 1000);
+    draw();
+    if (window.opener) window.opener.postMessage({ ready: 1 }, "*");
+    return;
+  }
+
+  /* ---------------- stage ---------------- */
+  var stage = document.createElement("div");
+  stage.id = "stage";
+  var world = document.createElement("div");
+  world.id = "world";
+  stage.appendChild(world);
+  document.body.appendChild(stage);
+
+  var hud = document.createElement("div");
+  hud.id = "hud";
+  hud.innerHTML = '<span class="ttl"></span><span class="ch"></span>' +
+    '<span class="rt">&larr; &rarr; melangkah · O peta · S pembicara · F layar penuh</span>';
+  document.body.appendChild(hud);
+  var prog = document.createElement("div");
+  prog.id = "prog";
+  document.body.appendChild(prog);
+
+  var maxX = 0, maxY = 0;
+  pos.forEach(function (p) { maxX = Math.max(maxX, p.x + W); maxY = Math.max(maxY, p.y + H); });
+
+  var svgNS = "http://www.w3.org/2000/svg";
+  var route = document.createElementNS(svgNS, "svg");
+  route.id = "route";
+  route.setAttribute("width", maxX + 400);
+  route.setAttribute("height", maxY + 400);
+  var routePath = document.createElementNS(svgNS, "path");
+  var dd = [];
+  pos.forEach(function (p, i) {
+    var cx = p.x + W / 2, cy = p.y + H / 2;
+    if (i === 0) { dd.push("M" + cx + " " + cy); return; }
+    var q = pos[i - 1];
+    if (q.row !== p.row) {
+      var mx = (q.x + p.x) / 2 + W / 2;
+      dd.push("C" + (q.x + W / 2) + " " + (q.y + H + GY / 2) + " " + mx + " " + (p.y - GY / 2) + " " + cx + " " + cy);
+    } else {
+      dd.push("L" + cx + " " + cy);
+    }
+  });
+  routePath.setAttribute("d", dd.join(" "));
+  route.appendChild(routePath);
+  var parcel = document.createElementNS(svgNS, "circle");
+  parcel.id = "parcel";
+  parcel.setAttribute("r", 11);
+  route.appendChild(parcel);
+  world.appendChild(route);
+
+  chapters.forEach(function (ch) {
+    var el = document.createElement("div");
+    el.className = "chap";
+    el.textContent = ch.name;
+    el.style.left = "0px";
+    el.style.top = (ch.y - ROW_PAD + 20) + "px";
+    world.appendChild(el);
+  });
+
+  var nodes = S.map(function (s, i) {
+    var el = document.createElement("div");
+    el.className = "st";
+    el.style.left = pos[i].x + "px";
+    el.style.top = pos[i].y + "px";
+    el.innerHTML = '<div class="plate"><b>' + String(i + 1).padStart(2, "0") + "</b><span>" +
+      esc(s.ch) + "</span><span>/</span><span>" + esc(s.tag) + '</span><span class="sp">' +
+      esc(D.meta.short) + "</span></div>" + s.html +
+      (s.src ? '<div class="src">sumber: ' + esc(s.src) + "</div>" : "");
+    el.addEventListener("click", function () {
+      if (document.body.classList.contains("ov")) { document.body.classList.remove("ov"); goTo(i, 0); }
+    });
+    world.appendChild(el);
+    return el;
+  });
+
+  /* ---------------- camera ---------------- */
+  var cam = { x: 0, y: 0, z: 1 };
+  var anim = null;
+
+  function apply() {
+    world.style.transform = "translate(" + cam.x + "px," + cam.y + "px) scale(" + cam.z + ")";
+  }
+
+  function camFor(i, zoom) {
+    var p = pos[i];
+    var vw = innerWidth, vh = innerHeight - 44;
+    var z = zoom || Math.min(vw / (W + 150), vh / (H + 120));
+    return { x: vw / 2 - (p.x + W / 2) * z, y: vh / 2 - (p.y + H / 2) * z, z: z };
+  }
+
+  function camOverview() {
+    var vw = innerWidth, vh = innerHeight - 44;
+    var z = Math.min(vw / (maxX + 200), vh / (maxY + 200));
+    return { x: (vw - maxX * z) / 2, y: (vh - maxY * z) / 2, z: z };
+  }
+
+  function flyTo(target, ms) {
+    if (anim) cancelAnimationFrame(anim);
+    var from = { x: cam.x, y: cam.y, z: cam.z };
+    var t0 = performance.now();
+    var dur = ms == null ? 760 : ms;
+    function tick(now) {
+      var u = Math.min(1, (now - t0) / dur);
+      var e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      cam.x = from.x + (target.x - from.x) * e;
+      cam.y = from.y + (target.y - from.y) * e;
+      cam.z = from.z + (target.z - from.z) * e;
+      apply();
+      if (u < 1) anim = requestAnimationFrame(tick);
+    }
+    anim = requestAnimationFrame(tick);
+  }
+
+  /* ---------------- navigation ---------------- */
+  var idx = 0, step = 0, pvWin = null;
+
+  function frags(i) {
+    return Array.prototype.slice.call(nodes[i].querySelectorAll("[data-f]"))
+      .sort(function (a, b) { return (+a.dataset.f) - (+b.dataset.f); });
+  }
+
+  function showFrags(i, k) {
+    frags(i).forEach(function (el) { el.classList.toggle("in", (+el.dataset.f) <= k); });
+  }
+
+  function maxStep(i) {
+    return frags(i).reduce(function (m, el) { return Math.max(m, +el.dataset.f); }, 0);
+  }
+
+  function markParcel(i) {
+    var p = pos[i];
+    parcel.setAttribute("cx", p.x + W / 2);
+    parcel.setAttribute("cy", p.y + H / 2);
+  }
+
+  function goTo(i, k) {
+    i = Math.max(0, Math.min(S.length - 1, i));
+    var prev = idx;
+    if (S[prev] && S[prev].leave && prev !== i) hooks(prev, "leave");
+    idx = i;
+    step = k == null ? 0 : k;
+    nodes.forEach(function (el, j) { el.classList.toggle("act", j === i); });
+    showFrags(i, step);
+    markParcel(i);
+    flyTo(camFor(i));
+    hud.querySelector(".ttl").textContent = (i + 1) + "/" + S.length + "  " + S[i].tag;
+    hud.querySelector(".ch").textContent = S[i].ch;
+    prog.style.width = ((i + 1) / S.length * 100) + "%";
+    hooks(i, "enter");
+    if (pvWin && !pvWin.closed) pvWin.postMessage({ pos: i }, "*");
+    history.replaceState(null, "", "#" + (i + 1));
+  }
+
+  function hooks(i, name) {
+    var fn = D.hooks && D.hooks[S[i].id] && D.hooks[S[i].id][name];
+    if (fn) { try { fn(nodes[i], step); } catch (e) { console.error(e); } }
+  }
+
+  function next() {
+    if (step < maxStep(idx)) { step++; showFrags(idx, step); hooks(idx, "step"); return; }
+    if (idx < S.length - 1) goTo(idx + 1, 0);
+  }
+
+  function prev() {
+    if (step > 0) { step--; showFrags(idx, step); hooks(idx, "step"); return; }
+    if (idx > 0) goTo(idx - 1, maxStep(idx - 1));
+  }
+
+  function overview(on) {
+    document.body.classList.toggle("ov", on);
+    if (on) { nodes.forEach(function (el) { el.classList.add("act"); }); flyTo(camOverview(), 620); }
+    else { goTo(idx, step); }
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+    else if (e.key === "Home") goTo(0, 0);
+    else if (e.key === "End") goTo(S.length - 1, 0);
+    else if (e.key === "o" || e.key === "O") overview(!document.body.classList.contains("ov"));
+    else if (e.key === "f" || e.key === "F") {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+    } else if (e.key === "s" || e.key === "S") {
+      pvWin = window.open(location.pathname + "?presenter", "pharmagnn-presenter", "width=900,height=700");
+    }
+  });
+
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.nav === 1) next();
+    if (ev.data && ev.data.nav === -1) prev();
+    if (ev.data && ev.data.ready && pvWin) pvWin.postMessage({ pos: idx }, "*");
+  });
+
+  var wheelLock = 0;
+  stage.addEventListener("wheel", function (e) {
+    var now = Date.now();
+    if (now - wheelLock < 520) return;
+    if (Math.abs(e.deltaY) < 18 && Math.abs(e.deltaX) < 18) return;
+    wheelLock = now;
+    if (e.deltaY > 0 || e.deltaX > 0) next(); else prev();
+  }, { passive: true });
+
+  var touchX = null;
+  stage.addEventListener("touchstart", function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (touchX == null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 60) { dx < 0 ? next() : prev(); }
+    touchX = null;
+  }, { passive: true });
+
+  window.addEventListener("resize", function () {
+    if (document.body.classList.contains("ov")) flyTo(camOverview(), 0); else flyTo(camFor(idx), 0);
+  });
+
+  var start = Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1);
+  cam = camFor(start);
+  apply();
+  goTo(start, 0);
+  if (qs.has("ov")) overview(true);
+  window.deck = { goTo: goTo, next: next, prev: prev, slides: S, overview: overview };
+})();
+
+</script>
+</body>
+</html>
