@@ -444,7 +444,8 @@ def build(N, demo):
               <div class="big s">{demo['prob']:.3f}</div>
               <div class="unit">probabilitas interaksi</div>
               <p class="small" style="margin-top:14px">logit {demo['logit']:.3f}. Pasangan ini
-              memang interaksi yang diketahui (risiko pendarahan) dan ditahan dari latihan.</p>
+              memang interaksi yang diketahui (risiko pendarahan) dan barisnya dibuang dari
+              semua split, walau kedua obatnya masih muncul di pasangan lain.</p>
             </div>
             <div class="heat">
               <button>K1</button><button>K2</button><button>K3</button><button>K4</button>
@@ -455,7 +456,7 @@ def build(N, demo):
         </div>""",
         src=f"checkpoint {demo['checkpoint']}, presentation/uas/extract_demo.py",
         say="Ini bukan ilustrasi. Kami menjalankan checkpoint cold-start pada pasangan "
-            "Warfarin–Aspirin, yang ditahan dari seluruh pelatihan, dan menggambar bobot "
+            "Warfarin–Aspirin, yang barisnya dibuang dari semua split, dan menggambar bobot "
             f"aslinya. Probabilitasnya {demo['prob']:.3f}, dan pasangan ini memang interaksi "
             "yang diketahui. Tombol K1 sampai K4 mengganti kelompok mana yang diwarnai; "
             "atom yang lebih terang berarti bobotnya lebih besar ke kelompok itu. "

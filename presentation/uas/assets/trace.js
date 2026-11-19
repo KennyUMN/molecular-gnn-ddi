@@ -242,9 +242,11 @@
       '<div class="cap">logit ' + logit.toFixed(2) + " -> sigmoid -> peluang interaksi</div>" +
       '<div class="gauge"><u style="width:' + (prob * 100).toFixed(1) + '%"></u></div>' +
       "</div></div>" +
-      '<div class="note">Pasangan ini (' + demo.pair.join(" + ") + ') memang berinteraksi di ' +
-      'DrugBank dan tidak pernah ikut latihan: dua obatnya ditahan dari semua split. ' +
-      'Satu pasangan benar bukan bukti performa — angka yang dipakai tetap AUROC cold-start.</div>';
+      '<div class="note">Pasangan ini (' + demo.pair.join(" + ") + ') memang berlabel interaksi ' +
+      'di DrugBank, dan barisnya dibuang dari semua split, jadi label pasangan ini tidak pernah ' +
+      'dilatih. Tapi kedua obatnya tetap muncul di pasangan lain pada sisi latih — ini bukan ' +
+      'prediksi cold-start. Satu pasangan benar juga bukan bukti performa; angkanya tetap AUROC ' +
+      'cold-start.</div>';
   }
 
   function stageRule(st) {
