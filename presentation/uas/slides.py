@@ -55,7 +55,7 @@ def build(N, demo):
         src=f"{src['readme']}",
         say="Selamat pagi Pak David. Kami berempat membangun PharmaGNN, model "
             "graph neural network yang memprediksi interaksi obat–obat langsung dari "
-            "struktur molekulnya. [klik] Judulnya kami pilih begitu karena temuan paling "
+            "struktur molekulnya. Judulnya kami pilih begitu karena temuan paling "
             "penting dari proyek ini bukan satu angka akurasi, tapi fakta bahwa satu model "
             "yang sama bisa terlihat hebat atau biasa saja, tergantung bagaimana datanya dibagi.",
     )
@@ -317,7 +317,7 @@ def build(N, demo):
         baru bertemu di cross-attention. Jumlah parameter dihitung dari modul yang sama yang dilatih.</p>""",
         src=f"src/model.py, checkpoint {demo['checkpoint']}",
         say=f"Ini anatomi modelnya, {thousands(total)} parameter. Saya ingin menunjukkan di mana "
-            "parameternya sebenarnya tinggal. [klik] Proyeksi atom hanya 1.600 parameter. Tiga lapis "
+            "parameternya sebenarnya tinggal. Proyeksi atom hanya 1.600 parameter. Tiga lapis "
             "GATv2 sekitar 25 ribu. Pooling substruktur cuma 260 parameter — tapi justru blok kecil "
             "itu yang memberi model konsep 'bagian molekul'. Cross-attention 16 ribu. Dan kepala "
             "MLP-nya paling besar, 74 ribu, karena masukannya 512 dimensi. "
@@ -462,6 +462,46 @@ def build(N, demo):
             "Perhatikan kelompoknya menyebar mengikuti gugus, tapi tidak rapi memisahkan "
             "cincin dari rantai. Checkpoint ini checkpoint cold-start — API yang kami "
             "demokan memakai checkpoint split acak, jadi ini bukan persis apa yang berjalan di app.",
+    )
+
+    add(
+        id="jejak", ch="MODEL", tag="Jejak satu pasangan", t=150,
+        html=f"""
+        <h2>Satu pasangan, sembilan tahap, angka asli</h2>
+        <div class="rail"></div>
+        <div class="stg">
+          <div class="stghead">
+            <h3></h3>
+            <div class="shapes"></div>
+            <div class="molswap"></div>
+          </div>
+          <div class="stgbody"></div>
+        </div>""",
+        steps=9,
+        src=f"checkpoint {demo['checkpoint']}, presentation/uas/extract_demo.py",
+        say=f"Sekarang kita ikuti satu pasangan dari awal sampai akhir. {demo['pair'][0]} dan "
+            f"{demo['pair'][1]}, dan semua angka di slide ini keluar dari checkpoint cold-start, "
+            "bukan ilustrasi. Setiap tahap diverifikasi ulang terhadap forward pass model saat "
+            "kami memanggangnya. Tahap satu: string SMILES dibaca RDKit jadi graf. "
+            "[klik] Tahap dua: tiap atom jadi 24 angka — elemen, hibridisasi, derajat, muatan, "
+            "aromatik, jumlah hidrogen. Klik atom mana pun untuk melihat barisnya. "
+            "[klik] Tahap tiga: satu lapis linear menaikkan 24 angka itu ke 64 dimensi. "
+            "[klik] Tahap empat, bagian intinya: GATv2. Panah adalah pesan yang masuk ke atom "
+            "terpilih, dan tebalnya mengikuti bobot attention sebenarnya. Tiga lapis, jadi satu "
+            "atom akhirnya melihat sampai tiga ikatan jauhnya. [klik] Tahap lima: dua puluh tiga "
+            "atom diringkas jadi empat kelompok lunak. [klik] Tahap enam: dua obat baru saling "
+            "melihat di sini, dua arah. [klik] Tahap tujuh: digabung simetris jadi 512 angka. "
+            "[klik] Tahap delapan: MLP menurunkannya ke satu logit, lalu sigmoid. "
+            f"[klik] Tahap sembilan: tahap dua kami, yang aturan — bukan model.",
+        ask=[
+            ["Kenapa bobot attention harus dihitung ulang?",
+             "Lapisnya hanya mengembalikan vektor simpul yang sudah dijumlahkan. Kami hitung "
+             "ulang dari bobot lapis itu sendiri, lalu memastikan hasil rekonstruksinya sama "
+             "dengan keluaran lapis aslinya (torch.allclose) sebelum angkanya dipakai."],
+            ["Kelompok K1–K4 itu gugus kimia?",
+             "Bukan. Itu kelompok yang dipelajari model. Uji kecocokan dengan alert CYP gagal "
+             "(0,378 vs peluang acak 0,386), jadi kami tidak menyebutnya farmakofor."],
+        ],
     )
 
     add(
@@ -723,7 +763,7 @@ def build(N, demo):
             "lulus: kalau kami hapus tiga atom berbobot tertinggi, probabilitasnya berubah 0,217, "
             "jauh lebih besar daripada menghapus tiga atom acak. Jadi bobotnya bukan hiasan. "
             "[klik] Uji kedua gagal: atom teratas model jatuh pada motif substrat CYP lebih jarang "
-            "daripada tebakan acak. [klik] Artinya model konsisten dengan dirinya sendiri, tapi "
+            "daripada tebakan acak. Artinya model konsisten dengan dirinya sendiri, tapi "
             "penjelasannya tidak sejalan dengan pengetahuan farmakologi. Itu sebabnya saya tadi "
             "hati-hati tidak menyebut kelompok itu farmakofor.",
     )
@@ -757,7 +797,7 @@ def build(N, demo):
         say="Bagian ini yang paling tidak nyaman disampaikan, dan justru karena itu kami taruh di "
             "slide. Kami uji model pada tiga sumber di luar DrugBank. [klik] TwoSides 0,53. "
             "[klik] FAERS 0,49. [klik] MIMIC-IV 0,51. Ambang yang kami tetapkan sebelum pengujian "
-            "adalah 0,55, jadi ketiganya tidak lulus. [klik] Kesimpulan yang kami ambil: model "
+            "adalah 0,55, jadi ketiganya tidak lulus. Kesimpulan yang kami ambil: model "
             "mempelajari catatan interaksi DrugBank, dan catatan itu tidak sama dengan bahaya yang "
             "terukur di data pasien. Pipa validasinya sendiri kami pastikan sehat lewat kontrol "
             "positif flukonazol, yang memang menaikkan INR sesuai harapan.",

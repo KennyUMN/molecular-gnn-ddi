@@ -31,40 +31,86 @@
     }
   };
 
-  /* ---- molecule heatmap ---- */
-  function molSvg(mol, group) {
+  /* ---- molecule heatmap ----
+   * group: index of a soft group, or null for a flat skeleton.
+   * opts.heat: per-atom value in [0,1] that overrides the group colouring.
+   * opts.sel: atom index to ring. opts.pick: emit clickable hit circles.
+   * opts.arrows: [{from, to, w, label}] drawn as incoming messages. */
+  function molLayout(mol, pad) {
+    var xs = mol.atoms.map(function (a) { return a.x; });
+    var ys = mol.atoms.map(function (a) { return a.y; });
+    var x0 = Math.min.apply(null, xs) - pad, x1 = Math.max.apply(null, xs) + pad;
+    var y0 = Math.min.apply(null, ys) - pad, y1 = Math.max.apply(null, ys) + pad;
+    return {
+      w: x1 - x0, h: y1 - y0,
+      P: mol.atoms.map(function (a) { return { x: a.x - x0, y: y1 - a.y }; })
+    };
+  }
+
+  function molSvg(mol, group, opts) {
+    opts = opts || {};
+    var heat = opts.heat || null;
     var lo = 0, hi = 1;
-    if (group != null) {
+    if (heat == null && group != null) {
       var ws = mol.assign.map(function (a) { return a[group]; });
       lo = Math.min.apply(null, ws); hi = Math.max.apply(null, ws);
       if (hi - lo < 1e-6) { hi = lo + 1e-6; }
     }
-    var pad = 1.1, xs = mol.atoms.map(function (a) { return a.x; }), ys = mol.atoms.map(function (a) { return a.y; });
-    var x0 = Math.min.apply(null, xs) - pad, x1 = Math.max.apply(null, xs) + pad;
-    var y0 = Math.min.apply(null, ys) - pad, y1 = Math.max.apply(null, ys) + pad;
-    var w = x1 - x0, h = y1 - y0;
-    var P = mol.atoms.map(function (a) { return { x: a.x - x0, y: y1 - a.y }; });
-    var out = ['<svg viewBox="0 0 ' + w.toFixed(2) + " " + h.toFixed(2) + '" preserveAspectRatio="xMidYMid meet">'];
+    var L = molLayout(mol, 1.1), P = L.P;
+    var out = ['<svg viewBox="0 0 ' + L.w.toFixed(2) + " " + L.h.toFixed(2) +
+      '" preserveAspectRatio="xMidYMid meet">'];
     mol.bonds.forEach(function (b) {
       var p = P[b[0]], q = P[b[1]];
       var dbl = b[2] === "DOUBLE" || b[2] === "AROMATIC";
       out.push('<line x1="' + p.x.toFixed(3) + '" y1="' + p.y.toFixed(3) + '" x2="' + q.x.toFixed(3) +
         '" y2="' + q.y.toFixed(3) + '" stroke="#36454E" stroke-width="' + (dbl ? .13 : .08) + '" />');
     });
+    (opts.arrows || []).forEach(function (ar) {
+      var p = P[ar.from], q = P[ar.to];
+      var dx = q.x - p.x, dy = q.y - p.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ux = dx / len, uy = dy / len;
+      var sx = p.x + ux * 0.3, sy = p.y + uy * 0.3;
+      var ex = q.x - ux * 0.42, ey = q.y - uy * 0.42;
+      var wdt = 0.05 + 0.26 * ar.w;
+      out.push('<line x1="' + sx.toFixed(3) + '" y1="' + sy.toFixed(3) + '" x2="' + ex.toFixed(3) +
+        '" y2="' + ey.toFixed(3) + '" stroke="#37B6A4" stroke-opacity="0.9" stroke-width="' +
+        wdt.toFixed(3) + '" stroke-linecap="round" />');
+      out.push('<polygon points="' + [
+        [ex, ey], [ex - ux * .22 - uy * .11, ey - uy * .22 + ux * .11],
+        [ex - ux * .22 + uy * .11, ey - uy * .22 - ux * .11]
+      ].map(function (pt) { return pt[0].toFixed(3) + "," + pt[1].toFixed(3); }).join(" ") +
+        '" fill="#37B6A4" />');
+      if (ar.label) {
+        out.push('<text x="' + ((sx + ex) / 2).toFixed(3) + '" y="' + ((sy + ey) / 2 - .12).toFixed(3) +
+          '" font-size="0.26" text-anchor="middle" fill="#8FE3D6">' + ar.label + "</text>");
+      }
+    });
     mol.atoms.forEach(function (a, i) {
-      var t = group == null ? 0 : (mol.assign[i][group] - lo) / (hi - lo);
-      var r = group == null ? .22 : .18 + .22 * t;
+      var t = heat ? heat[i] : (group == null ? 0 : (mol.assign[i][group] - lo) / (hi - lo));
+      var flat = heat == null && group == null;
+      var r = flat ? .22 : .18 + .22 * t;
       out.push('<circle cx="' + P[i].x.toFixed(3) + '" cy="' + P[i].y.toFixed(3) + '" r="' + r.toFixed(3) +
-        '" fill="' + (group == null ? "#192227" : mix(t)) + '" stroke="' +
+        '" fill="' + (flat ? "#192227" : mix(t)) + '" stroke="' +
         (EL_COLOR[a.el] || "#AFBBC2") + '" stroke-width="0.055" />');
       if (a.el !== "C") {
         out.push('<text x="' + P[i].x.toFixed(3) + '" y="' + (P[i].y + .12).toFixed(3) +
           '" font-size="0.3" text-anchor="middle" fill="' + (EL_COLOR[a.el] || "#E8EDF0") + '">' + a.el + "</text>");
       }
+      if (opts.sel === i) {
+        out.push('<circle cx="' + P[i].x.toFixed(3) + '" cy="' + P[i].y.toFixed(3) +
+          '" r="0.46" fill="none" stroke="#F2D16B" stroke-width="0.07" />');
+      }
+      if (opts.pick) {
+        out.push('<circle class="pk" data-i="' + i + '" cx="' + P[i].x.toFixed(3) + '" cy="' +
+          P[i].y.toFixed(3) + '" r="0.42" fill="transparent" />');
+      }
     });
     out.push("</svg>");
     return out.join("");
   }
+
+  // shared with trace.js, which draws the same molecules in its walkthrough
+  D.fig = { molSvg: molSvg, mix: mix, EL_COLOR: EL_COLOR };
 
   D.hooks.demo = {
     enter: function (root) {

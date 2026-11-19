@@ -165,6 +165,7 @@
   var nodes = S.map(function (s, i) {
     var el = document.createElement("div");
     el.className = "st";
+    el.id = "s-" + s.id;
     el.style.left = pos[i].x + "px";
     el.style.top = pos[i].y + "px";
     el.innerHTML = '<div class="plate"><b>' + String(i + 1).padStart(2, "0") + "</b><span>" +
@@ -229,6 +230,9 @@
   }
 
   function maxStep(i) {
+    // A slide may declare its own step count when the steps drive a JS figure
+    // instead of revealing [data-f] markup.
+    if (S[i].steps) { return S[i].steps - 1; }
     return frags(i).reduce(function (m, el) { return Math.max(m, +el.dataset.f); }, 0);
   }
 
@@ -241,7 +245,10 @@
   function goTo(i, k) {
     i = Math.max(0, Math.min(S.length - 1, i));
     var prev = idx;
-    if (S[prev] && S[prev].leave && prev !== i) hooks(prev, "leave");
+    // The hook table, not the slide payload, is where leave handlers live.
+    if (prev !== i && D.hooks && D.hooks[S[prev].id] && D.hooks[S[prev].id].leave) {
+      hooks(prev, "leave");
+    }
     idx = i;
     step = k == null ? 0 : k;
     nodes.forEach(function (el, j) { el.classList.toggle("act", j === i); });
