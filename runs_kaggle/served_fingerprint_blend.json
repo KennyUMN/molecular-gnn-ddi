@@ -1,0 +1,81 @@
+{
+  "cold_start": {
+    "n_test": 3333,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "base_rate": 0.502,
+    "brier_of_base_rate_constant": 0.25,
+    "gnn_bag": {
+      "auroc": 0.7722,
+      "auprc": 0.7593,
+      "brier": 0.1995,
+      "ece_10bin": 0.0623,
+      "mean_probability": 0.4798
+    },
+    "xgb_bag": {
+      "auroc": 0.7263,
+      "auprc": 0.7037,
+      "brier": 0.2172,
+      "ece_10bin": 0.0747,
+      "mean_probability": 0.4343
+    },
+    "blend_50_50": {
+      "auroc": 0.778,
+      "auprc": 0.7587,
+      "brier": 0.194,
+      "ece_10bin": 0.0491,
+      "mean_probability": 0.4571
+    },
+    "absolute_error_correlation": 0.5562,
+    "probability_correlation": 0.6392,
+    "blend_vs_gnn_bootstrap": {
+      "mean": 0.0058,
+      "ci95_low": -0.0006,
+      "ci95_high": 0.0122,
+      "excludes_zero": false,
+      "resamples": 2000,
+      "metric": "auroc",
+      "lower_is_better": false
+    },
+    "blend_vs_xgb_bootstrap": {
+      "mean": 0.0518,
+      "ci95_low": 0.0423,
+      "ci95_high": 0.0613,
+      "excludes_zero": true,
+      "resamples": 2000,
+      "metric": "auroc",
+      "lower_is_better": false
+    },
+    "blend_vs_gnn_brier_bootstrap": {
+      "mean": -0.0054,
+      "ci95_low": -0.009,
+      "ci95_high": -0.0019,
+      "excludes_zero": true,
+      "resamples": 2000,
+      "metric": "brier",
+      "lower_is_better": true
+    },
+    "blend_vs_gnn_ece_bootstrap": {
+      "mean": -0.0146,
+      "ci95_low": -0.0323,
+      "ci95_high": 0.001,
+      "excludes_zero": false,
+      "resamples": 2000,
+      "metric": "ece_10bin",
+      "lower_is_better": true
+    },
+    "per_seed_gnn_auroc": {
+      "42": 0.759,
+      "43": 0.7523,
+      "44": 0.7463
+    },
+    "per_seed_xgb_auroc": {
+      "42": 0.7242,
+      "43": 0.7217,
+      "44": 0.724
+    }
+  }
+}

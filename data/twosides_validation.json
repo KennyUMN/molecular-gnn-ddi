@@ -1,0 +1,110 @@
+{
+ "retrieved": "2026-11-10",
+ "source": "https://tatonettilab-resources.s3.amazonaws.com/nsides/TWOSIDES.csv.gz",
+ "rules": {
+  "min_pair_reports": 50,
+  "min_event_cases": 5,
+  "min_prr": 2.0,
+  "z": 3.29,
+  "yardstick_min_auroc": 0.55
+ },
+ "yardstick_all_pairs": {
+  "n_pairs": 43363,
+  "n_signal": 42901,
+  "auroc_model": 0.5319,
+  "auprc_model": 0.9908,
+  "auroc_drugbank_known": 0.5396,
+  "auroc_volume": 0.8915,
+  "spearman_model_vs_n_strong": 0.0693,
+  "signal_rate_by_score_quintile": [
+   0.989,
+   0.987,
+   0.99,
+   0.988,
+   0.992
+  ]
+ },
+ "primary_unseen_drug": {
+  "n_pairs": 7662,
+  "n_signal": 7556,
+  "auroc_model": 0.5018,
+  "auprc_model": 0.987,
+  "auroc_drugbank_known": 0.5357,
+  "auroc_volume": 0.8841,
+  "spearman_model_vs_n_strong": 0.0121,
+  "signal_rate_by_score_quintile": [
+   0.987,
+   0.988,
+   0.985,
+   0.982,
+   0.989
+  ]
+ },
+ "by_group": {
+  "unseen_drug": {
+   "n_pairs": 7662,
+   "n_signal": 7556,
+   "auroc_model": 0.5018,
+   "auprc_model": 0.987,
+   "auroc_drugbank_known": 0.5357,
+   "auroc_volume": 0.8841,
+   "spearman_model_vs_n_strong": 0.0121,
+   "signal_rate_by_score_quintile": [
+    0.987,
+    0.988,
+    0.985,
+    0.982,
+    0.989
+   ]
+  },
+  "seen_drugs_new_pair": {
+   "n_pairs": 16459,
+   "n_signal": 16272,
+   "auroc_model": 0.4886,
+   "auprc_model": 0.9882,
+   "auroc_drugbank_known": 0.5,
+   "auroc_volume": 0.8933,
+   "spearman_model_vs_n_strong": 0.0342,
+   "signal_rate_by_score_quintile": [
+    0.991,
+    0.987,
+    0.989,
+    0.989,
+    0.988
+   ]
+  },
+  "seen_pair": {
+   "n_pairs": 13979,
+   "n_signal": 13855,
+   "auroc_model": 0.5704,
+   "auprc_model": 0.9931,
+   "auroc_drugbank_known": 0.5397,
+   "auroc_volume": 0.8982,
+   "spearman_model_vs_n_strong": 0.085,
+   "signal_rate_by_score_quintile": [
+    0.987,
+    0.991,
+    0.99,
+    0.994,
+    0.993
+   ]
+  },
+  "val_drug": {
+   "n_pairs": 5263,
+   "n_signal": 5218,
+   "auroc_model": 0.5476,
+   "auprc_model": 0.9927,
+   "auroc_drugbank_known": 0.5477,
+   "auroc_volume": 0.8815,
+   "spearman_model_vs_n_strong": 0.0544,
+   "signal_rate_by_score_quintile": [
+    0.991,
+    0.99,
+    0.989,
+    0.993,
+    0.994
+   ]
+  }
+ },
+ "yardstick_informative": false
+}

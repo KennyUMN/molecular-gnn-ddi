@@ -1,0 +1,154 @@
+{
+ "retrieved": "2026-11-10",
+ "source": "openFDA drug/event (FAERS)",
+ "n_reports_total": 21054159,
+ "n_deaths_total": 1906602,
+ "n_faers_drugs": 379,
+ "n_censored_pairs_excluded": 921,
+ "rules": {
+  "min_both_reports": 100,
+  "min_both_deaths": 3,
+  "signal": "interaction ln OR 95% CI lower bound > 0",
+  "yardstick_min_auroc": 0.55
+ },
+ "yardstick_all_pairs": {
+  "n_pairs": 28834,
+  "n_signal": 7006,
+  "auroc_model": 0.4898,
+  "auprc_model": 0.2403,
+  "auroc_drugbank_known": 0.4887,
+  "auroc_volume_pair": 0.5764,
+  "auroc_volume_drugs": 0.5344,
+  "spearman_model_vs_est": -0.0158,
+  "signal_rate_by_score_quintile": [
+   0.244,
+   0.252,
+   0.251,
+   0.249,
+   0.22
+  ]
+ },
+ "primary_unseen_drug": {
+  "n_pairs": 4838,
+  "n_signal": 1233,
+  "auroc_model": 0.4714,
+  "auprc_model": 0.2583,
+  "auroc_drugbank_known": 0.4922,
+  "auroc_volume_pair": 0.6041,
+  "auroc_volume_drugs": 0.5441,
+  "spearman_model_vs_est": -0.006,
+  "signal_rate_by_score_quintile": [
+   0.302,
+   0.244,
+   0.247,
+   0.248,
+   0.233
+  ]
+ },
+ "by_group": {
+  "unseen_drug": {
+   "n_pairs": 4838,
+   "n_signal": 1233,
+   "auroc_model": 0.4714,
+   "auprc_model": 0.2583,
+   "auroc_drugbank_known": 0.4922,
+   "auroc_volume_pair": 0.6041,
+   "auroc_volume_drugs": 0.5441,
+   "spearman_model_vs_est": -0.006,
+   "signal_rate_by_score_quintile": [
+    0.302,
+    0.244,
+    0.247,
+    0.248,
+    0.233
+   ]
+  },
+  "seen_drugs_new_pair": {
+   "n_pairs": 12038,
+   "n_signal": 3010,
+   "auroc_model": 0.5156,
+   "auprc_model": 0.2549,
+   "auroc_drugbank_known": 0.5,
+   "auroc_volume_pair": 0.5798,
+   "auroc_volume_drugs": 0.5338,
+   "spearman_model_vs_est": 0.0362,
+   "signal_rate_by_score_quintile": [
+    0.23,
+    0.245,
+    0.258,
+    0.26,
+    0.257
+   ]
+  },
+  "seen_pair": {
+   "n_pairs": 8581,
+   "n_signal": 1981,
+   "auroc_model": 0.4913,
+   "auprc_model": 0.2361,
+   "auroc_drugbank_known": 0.4914,
+   "auroc_volume_pair": 0.5668,
+   "auroc_volume_drugs": 0.5362,
+   "spearman_model_vs_est": -0.0285,
+   "signal_rate_by_score_quintile": [
+    0.243,
+    0.248,
+    0.214,
+    0.207,
+    0.243
+   ]
+  },
+  "val_drug": {
+   "n_pairs": 3377,
+   "n_signal": 782,
+   "auroc_model": 0.4749,
+   "auprc_model": 0.2142,
+   "auroc_drugbank_known": 0.4923,
+   "auroc_volume_pair": 0.5556,
+   "auroc_volume_drugs": 0.5221,
+   "spearman_model_vs_est": -0.0763,
+   "signal_rate_by_score_quintile": [
+    0.254,
+    0.234,
+    0.233,
+    0.237,
+    0.2
+   ]
+  }
+ },
+ "positive_controls": {
+  "warfarin+aspirin": {
+   "model_score": 0.8369,
+   "n_both": 13398,
+   "signal": false,
+   "ln_or_interaction": -0.0515,
+   "ci95": [
+    -0.1068,
+    0.0038
+   ]
+  },
+  "warfarin+acetaminophen": "not evaluable (unmatched name or < min co-reports)",
+  "warfarin+ibuprofen": {
+   "model_score": 0.8964,
+   "n_both": 1747,
+   "signal": true,
+   "ln_or_interaction": 0.5753,
+   "ci95": [
+    0.4446,
+    0.706
+   ]
+  },
+  "simvastatin+amiodarone": "not evaluable (unmatched name or < min co-reports)",
+  "clopidogrel+omeprazole": {
+   "model_score": 0.8591,
+   "n_both": 12726,
+   "signal": true,
+   "ln_or_interaction": 0.1155,
+   "ci95": [
+    0.0588,
+    0.1722
+   ]
+  },
+  "digoxin+amiodarone": "not evaluable (unmatched name or < min co-reports)"
+ },
+ "yardstick_informative": false
+}

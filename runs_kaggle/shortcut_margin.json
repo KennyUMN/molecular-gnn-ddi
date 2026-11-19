@@ -1,0 +1,38 @@
+{
+  "matched_epoch": 40,
+  "note": "Validation AUROC at a matched epoch, because both random sweeps stopped at their epoch cap with validation AUROC still rising. Degree-only AUROC is a whole-table figure from the rebuild stats, not a test-split figure, so the margins below compare a model's validation score against a shortcut's table-wide score.",
+  "random_val_auroc": {
+    "original_table": {
+      "per_seed": {
+        "42": 0.9566,
+        "43": 0.9575,
+        "44": 0.9567
+      },
+      "mean": 0.957,
+      "sd": 0.0005,
+      "n": 3
+    },
+    "structure_keyed_table": {
+      "per_seed": {
+        "42": 0.9278,
+        "43": 0.9336,
+        "44": 0.9365
+      },
+      "mean": 0.9326,
+      "sd": 0.0044,
+      "n": 3
+    }
+  },
+  "degree_only_auroc": {
+    "original_table": 0.8852,
+    "structure_keyed_table": 0.6709
+  },
+  "model_drop": 0.0244,
+  "degree_baseline_drop": 0.2143,
+  "margin_over_degree": {
+    "original_table": 0.0718,
+    "structure_keyed_table": 0.2617
+  },
+  "margin_growth_factor": 3.64,
+  "drop_ratio_baseline_over_model": 8.8
+}

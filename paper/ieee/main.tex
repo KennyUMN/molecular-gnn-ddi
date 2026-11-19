@@ -1,0 +1,885 @@
+%% PharmaGNN --- IEEE conference draft (target: Scopus-indexed IEEE conference,
+%% e.g. ICACSIS / ICITEE / IEEE CONMEDIA). 6--8 pages, two columns.
+%%
+%% ALL RESULT NUMBERS LIVE IN numbers.tex. Do not write a result number into
+%% this file; add or edit a macro there instead.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\input{numbers}
+
+\newcommand{\pgnn}{PharmaGNN}
+
+\begin{document}
+
+\title{Empirical Evaluation of a Substructure Cross-Attention Graph Neural
+Network for Drug--Drug Interaction Prediction: Generalization Under
+Scaffold-Disjoint and Cold-Start Splits, Attribution Stability, and Edge
+Quantization Trade-offs}
+
+\author{%
+\IEEEauthorblockN{Amanda Aliyah, Aisha Reissani Sopyan, Kenny Valent Winalda
+Sembiring, Vaurolla Az Zahra}
+\IEEEauthorblockA{\textit{Department of Informatics, Faculty of Engineering and
+Informatics}\\
+\textit{Universitas Multimedia Nusantara}\\
+Tangerang, Indonesia}
+}
+
+\maketitle
+
+\begin{abstract}
+Graph neural networks (GNNs) report drug--drug interaction (DDI) AUROC as high
+as \litSaddiRandom{} on public benchmarks, but those numbers are obtained almost exclusively
+under transductive random splits, in which molecules sharing a ring scaffold
+appear on both sides of the partition. This paper reports an empirical
+evaluation of \pgnn{}, a compact two-stage system: a weight-shared dual-branch
+GATv2 encoder with $K{=}\nSubstructures$ substructure tokens per molecule,
+bi-directional cross-attention, and a symmetric fusion head that makes the
+molecular score exactly order-invariant, $f(A,B)\equiv f(B,A)$; followed by a
+three-tier patient-context layer that shifts the molecular logit using
+demographic, renal and pharmacogenomic information when it is available. On the
+\dsName{} benchmark with \negRatio{} sampled negatives, the same
+\paramCount{}-parameter model reaches AUROC \aurocRandom{} under a random split,
+\aurocScaffold{} under a Bemis--Murcko scaffold-disjoint split
+($\Delta=\gapRandomScaffold{}$), and \aurocColdStart{} under an inductive
+cold-start split over unseen drugs ($\Delta=\gapRandomColdStart{}$); over
+\nSeeds{} seeds trained to patience \patienceLong{} the cold-start and scaffold
+means are $\aurocColdStartMeanLong{}\pm\aurocColdStartSdLong{}$ and
+$\aurocScaffoldMeanLong{}\pm\aurocScaffoldSdLong{}$, and the cold-start
+95\% interval ($\pm\aurocColdStartCiLong{}$, $n=\seedCountLong{}$) is narrower than the
+distance to the published cold-start figures we might be compared against, so the
+honest reading is that this model sits \emph{below} them rather than level with
+them; what still blocks a point comparison is the difference in protocol, not
+statistical power. An ECFP4+XGBoost control reaches
+\baseAurocRandom{} on the same random split, so most of the random-split margin
+is not evidence of chemical generalization; on the corrected cold-start split the
+control reaches \baseAurocColdStart{}, within \coldStartControlGapSd{} between-seed
+standard deviations of the GNN, so we cannot claim the architecture beats
+fingerprints on unseen drugs. The exported FP32 ONNX graph is
+\onnxSizeKiB{}~KiB and runs in \latencyRandom{}~ms per pair on one CPU thread,
+while dynamic INT8 quantization yields a \intEightSizeKB{}~KiB graph whose
+AUROC stays within $2\times10^{-4}$ of FP32 on all three splits; under INT8 weight
+emulation, atom-attribution rankings stay stable on average (Spearman
+$\rho=\rhoMeanRandom{}$--$\rhoMeanScaffold{}$) but individual pairs fall as low
+as $\rho=\rhoMinColdStart{}$. We make no state-of-the-art claim: the cold-start
+result sits below published cold-start figures, and every number here is
+provisional.
+\end{abstract}
+
+\begin{IEEEkeywords}
+graph attention network, drug--drug interaction, scaffold-disjoint split,
+inductive cold start, model attribution, edge inference, quantization, clinical
+decision support
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Patients with multiple chronic conditions routinely receive several drugs at
+once. Pharmacokinetic or pharmacodynamic interference between two of those drugs
+--- a drug--drug interaction (DDI) --- ranges from loss of therapeutic effect to
+fatal toxicity. Two canonical examples motivate the present work: warfarin with
+aspirin, where additive antihaemostatic effect and CYP2C9 competition raise the
+risk of major gastrointestinal bleeding; and simvastatin with amiodarone, where
+strong CYP3A4 inhibition elevates statin exposure and can precipitate
+rhabdomyolysis.
+
+Deep learning on molecular graphs is an attractive screening aid because the
+number of candidate pairs grows quadratically in the number of approved
+compounds. Decagon~\cite{zitnik2018decagon}, SSI-DDI~\cite{nyamabo2021ssiddi},
+GMPNN-CS~\cite{nyamabo2022gmpnncs}, SA-DDI~\cite{yang2022saddi} and
+EmerGNN~\cite{zhang2023emergnn} all report high accuracy. Yet three properties
+that matter for a screening tool are rarely measured together.
+
+First, \emph{evaluation optimism}. DDI datasets are edge lists over a small drug
+vocabulary, so a random split over pairs leaves almost every test drug --- and
+almost every ring scaffold --- present in training. A model can then score well
+by recognizing drug identity rather than chemistry.
+
+Second, \emph{attribution without a reference}. Saliency maps and attention
+heatmaps are usually presented as qualitative figures, with no test of whether
+the highlighted atoms correspond to documented biochemical motifs, and no test
+of whether the ranking survives the numerical changes that deployment
+introduces.
+
+Third, \emph{deployment distance}. Architectures that need a biomedical
+knowledge graph~\cite{zitnik2018decagon,lin2020kgnn} or 3D
+conformers~\cite{he20223dgtddi} cannot run on a clinic workstation without that
+infrastructure, and the corresponding papers report neither parameter counts nor
+inference latency.
+
+A fourth gap is clinical rather than computational: a molecular score is a
+population-level quantity, while the hazard of a given combination depends on
+renal function, liver function and metabolizing-enzyme genotype.
+
+This paper is an empirical evaluation, not a claim of a new best score. Its
+contributions are:
+
+\begin{enumerate}
+\item A compact (\paramCount{}-parameter) substructure cross-attention
+architecture whose pair score is \emph{analytically} order-invariant, so
+$f(A,B)$ and $f(B,A)$ agree bitwise rather than approximately.
+\item A measurement of the same model and the same hyperparameters across three
+partitioning regimes --- random, Bemis--Murcko scaffold-disjoint, and inductive
+cold-start --- together with an ECFP4+XGBoost control that quantifies how much
+of the random-split score is attainable without a GNN.
+\item An edge-feasibility and quantization study: FP32 ONNX size, single-thread
+latency, PyTorch/ONNX parity, dynamic INT8 size and accuracy parity, and the
+stability of atom attributions under INT8 weight emulation.
+\item A three-tier patient-personalization layer with explicit provenance for
+every logit shift, including one shift calibrated from a crude, unadjusted
+interaction odds ratio computed on MIMIC-IV~\cite{johnson2023mimiciv}, reported
+as a calibration source and not as a clinical validation.
+\end{enumerate}
+
+\section{Related Work}
+
+\textbf{Knowledge-graph methods.} Decagon~\cite{zitnik2018decagon} casts
+polypharmacy side-effect prediction as multi-relational link prediction over a
+protein--protein interaction network; KGNN~\cite{lin2020kgnn} and
+EmerGNN~\cite{zhang2023emergnn} propagate along biomedical knowledge-graph
+paths. These methods depend on a drug being present in the graph, and neither
+the Decagon nor the KGNN paper evaluates drugs absent from it.
+
+\textbf{Substructure-aware graph methods.} SSI-DDI~\cite{nyamabo2021ssiddi} and
+GMPNN-CS~\cite{nyamabo2022gmpnncs} model interactions between local
+substructures rather than whole-molecule fingerprints;
+SA-DDI~\cite{yang2022saddi} learns size-adaptive substructures and reports both
+a structure split and a new--new drug-pair split;
+3DGT-DDI~\cite{he20223dgtddi} combines 3D conformers with a text encoder, which
+requires conformer generation at inference time. \pgnn{} belongs to this family,
+with two differences: the pair representation is symmetric by construction, and
+the parameter budget is fixed at a size that exports under
+\onnxBudgetMiB{}~MiB.
+
+\textbf{Sequence and co-attention baselines.} CASTER~\cite{huang2020caster}
+mines frequent substrings of 1D SMILES, and MHCADDI~\cite{deac2019mhcaddi} uses
+multi-hop co-attention. Query--key co-attention is directional, so
+$f(A,B)\neq f(B,A)$ unless symmetry is imposed afterwards.
+
+Table~\ref{tab:related} lists figures \emph{as reported in each original paper}
+next to ours. Datasets, label spaces and split protocols differ by row: SA-DDI
+and GMPNN-CS evaluate 86-class DrugBank DDI, whereas we evaluate a binary task
+with \negRatio{} sampled negatives. The columns are therefore not a ranking, and
+we did not re-run any competing model. ``n/r'' means the paper reports no such
+number.
+
+\begin{table}[t]
+\caption{Figures reported by prior work and by \pgnn{}. Protocols differ per
+row; this is not a ranking.}
+\label{tab:related}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Model & Repr. & Params & Random & Cold/scaff. \\
+\midrule
+Decagon~\cite{zitnik2018decagon}  & PPI graph    & n/r & \litDecagonAuroc{} & not tested \\
+SSI-DDI~\cite{nyamabo2021ssiddi}  & 2D graph     & n/r & \litSsiddiRandom{} & \litSsiddiNewNew{}$^{\dagger}$ \\
+GMPNN-CS~\cite{nyamabo2022gmpnncs}& 2D+bond      & n/r & \litGmpnnRandom{} & \litGmpnnNewNew{}$^{\dagger}$ \\
+SA-DDI~\cite{yang2022saddi}       & 2D directed  & n/r & \litSaddiRandom{} & \litSaddiNewNew{}$^{\dagger}$ \\
+3DGT-DDI~\cite{he20223dgtddi}     & 3D+text      & n/r & \litThreeDgtRandom{} & not tested \\
+EmerGNN~\cite{zhang2023emergnn}   & KG paths     & \litEmergnnParams{} & n/r & \litEmergnnTwosidesSTwo{}$^{\ddagger}$ \\
+TDC~\cite{huang2021tdc}           & benchmark    & n/a & random only & n/r \\
+\midrule
+\pgnn{} (ours) & 2D enriched & \paramCount{} & \aurocRandom{} &
+\aurocColdStart{} / \aurocScaffold{} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\footnotesize
+$^{\dagger}$New--new drug-pair cold start under SA-DDI's 86-class protocol, as
+re-run in~\cite{yang2022saddi}. $^{\ddagger}$TWOSIDES S2 setting.
+\end{table}
+
+\section{Methods}
+
+\subsection{Data, Negatives and Splits}
+
+We use the DrugBank DDI task distributed by Therapeutics Data
+Commons~\cite{huang2021tdc,wishart2018drugbank}: \nPositivePairs{} interacting
+pairs over \nDrugs{} drugs. Negatives are sampled uniformly from non-listed drug
+pairs at a \negRatio{} ratio, giving \nRowsBalanced{} rows;
+\nRowsUnparseable{} rows are dropped because \nUnparseableDrugs{} SMILES string
+fails RDKit~\cite{rdkit} parsing, leaving \nRowsUsable{} usable rows. The drugs
+are predominantly small molecules (mean heavy-atom count \heavyAtomMean{},
+s.d.\ \heavyAtomStd{}; mean molecular weight \molWeightMean{}~Da;
+\pctMwBelowFiveHundred{}\% below 500~Da).
+
+Each molecule becomes an undirected graph $\mathcal{G}=(\mathcal{V},
+\mathcal{E})$ with an \atomFeatDim{}-dimensional atom feature vector: element
+one-hot (14), hybridization one-hot (6), total degree normalized by 6, formal
+charge, aromaticity flag, and total hydrogen count normalized by 4. Bonds enter
+only through \texttt{edge\_index}, duplicated in both directions; the GATv2
+layer used here does not read edge attributes, so bond feature vectors are not
+computed.
+
+Three partitioning regimes are built from the same rows:
+
+\begin{itemize}
+\item \textbf{Random (transductive).} An 80/10/10 split over pairs, assigned by
+a frozen MD5 bucketing of the pair key, so the assignment is deterministic and
+seed-independent.
+\item \textbf{Scaffold-disjoint.} Bemis--Murcko ring
+scaffolds~\cite{bemis1996scaffold} are computed with RDKit and assigned whole to
+one partition. A pair whose two drugs fall in different partitions is a
+\emph{straddler} and is dropped: \straddlersScaffold{} rows
+(\straddlersScaffoldPct{}\% of all rows).
+\item \textbf{Inductive cold start.} Drugs, not pairs, are split, so every test
+pair contains only drugs unseen in training. This drops
+\straddlersColdStart{} straddling rows (\straddlersColdStartPct{}\%).
+\end{itemize}
+
+Splitting drugs by identifier is not sufficient for a cold-start claim. Four
+test drugs in our first cold-start partition were distinct DrugBank entries
+whose canonical SMILES are identical to those of a training drug, so
+\coldStartTwinPairs{} of \coldStartTestRowsPreFix{} test pairs contained a
+structure the model had already trained on, and AUROC on exactly that
+contaminated subset was \aurocColdStartTwinSubset{} against
+\aurocColdStart{} on the clean remainder. We therefore merge drugs that share a
+canonical structure into one unit before partitioning, assigning each such group
+to the most training-ward partition any of its members received. All sizes and
+cold-start figures in this paper are measured after that merge; structural
+overlap between partitions is then zero.
+
+Fig.~\ref{fig:leak} illustrates why the random split is permissive: with
+\nDrugs{} drugs and a mean of \pairsPerDrugMean{} pairs per drug, nearly every
+test drug and ring system is also in training.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../scaffold_leakage_diagram.png}
+\caption{Scaffold overlap between partitions. Under a random split over pairs,
+drugs and ring scaffolds recur on both sides; the scaffold-disjoint split
+removes that overlap at the cost of discarding straddling pairs.}
+\label{fig:leak}
+\end{figure}
+
+\subsection{Stage 1: Dual-Branch Substructure Cross-Attention GNN}
+
+Atom features are projected to $\mathbb{R}^{\hiddenDim{}}$ and refined by
+\nGnnLayers{} GATv2 layers~\cite{brody2022gatv2,velickovic2018gat} with
+\nAttnHeads{} heads, a residual connection and layer normalization. The same
+encoder weights process both molecules (a Siamese backbone):
+\begin{equation}
+\alpha_{ij}=\frac{\exp\!\left(\mathbf{a}^{\!\top}\sigma_{L}\!\left(
+\mathbf{W}_{s}\mathbf{h}_i+\mathbf{W}_{d}\mathbf{h}_j\right)\right)}
+{\sum_{k\in\mathcal{N}_i}\exp\!\left(\mathbf{a}^{\!\top}\sigma_{L}\!\left(
+\mathbf{W}_{s}\mathbf{h}_i+\mathbf{W}_{d}\mathbf{h}_k\right)\right)},
+\end{equation}
+with $\sigma_L$ the LeakyReLU nonlinearity.
+
+Atoms are then pooled into $K=\nSubstructures{}$ soft pharmacophore tokens by a
+learned assignment, which keeps the pair interaction at $O(K^2)$ instead of
+$O(N_AN_B)$ over atoms:
+\begin{equation}
+w_{i,k}=\mathrm{softmax}\!\left(\mathbf{W}_{a}\mathbf{h}_i\right)_k,\qquad
+\mathbf{T}_k=\frac{\sum_{i}w_{i,k}\,\mathbf{h}_i}{\sum_{i}w_{i,k}+\epsilon}.
+\end{equation}
+
+The token sets $\mathbf{T}_A,\mathbf{T}_B\in\mathbb{R}^{K\times
+\hiddenDim{}}$ exchange information through bi-directional multi-head
+cross-attention,
+$\mathbf{U}_A=\mathrm{MHA}(\mathbf{T}_A,\mathbf{T}_B,\mathbf{T}_B)$ and
+$\mathbf{U}_B=\mathrm{MHA}(\mathbf{T}_B,\mathbf{T}_A,\mathbf{T}_A)$, and are
+fused symmetrically:
+\begin{equation}
+\begin{split}
+\mathbf{z}=\big[\,&\mathrm{vec}(\mathbf{U}_A)\odot\mathrm{vec}(\mathbf{U}_B)\;\big\|\\
+&\left|\mathrm{vec}(\mathbf{U}_A)-\mathrm{vec}(\mathbf{U}_B)\right|\,\big]
+\in\mathbb{R}^{2K\hiddenDim{}}.
+\end{split}
+\label{eq:fusion}
+\end{equation}
+Swapping the inputs swaps $\mathbf{U}_A$ and $\mathbf{U}_B$; both the Hadamard
+product and the absolute difference are commutative, so
+$S_{\mathrm{mol}}=\sigma(\mathrm{MLP}(\mathbf{z}))$ satisfies $f(A,B)\equiv
+f(B,A)$ exactly and without a symmetry-augmentation penalty. Equation
+(\ref{eq:fusion}) adds no parameters.
+
+\subsection{Stage 2: Three-Tier Patient Personalization}
+
+Stage 2 adjusts the molecular score in logit space, degrading gracefully as
+patient data become available:
+\begin{equation}
+\begin{split}
+\mathrm{Risk}=\sigma\big(&\mathrm{logit}(S_{\mathrm{mol}})
++\Delta_{\mathrm{demo}}+\Delta_{\mathrm{renal}}\\
+&+\Delta_{\mathrm{pgx}}+\Delta_{\mathrm{card}}
++\Delta_{\mathrm{herb}}\big).
+\end{split}
+\end{equation}
+Tier~1 is the zero-knowledge fallback: all shifts are zero and the output
+equals $S_{\mathrm{mol}}$. Tier~2 applies demographic shifts: age
+$\ge 65$ contributes $+\deltaAge{}$, the natural log of the FAERS fatal-outcome
+reporting odds ratio ($\mathrm{ROR}=\faersRor{}$) computed over
+\faersReports{} reports with a known age, of which \faersFatal{} record a fatal
+outcome, for \faersPairs{} known interacting pairs~\cite{openfda}; pregnancy
+contributes $+\deltaPregnant{}$; hepatic impairment contributes
+$+\deltaHepatic{}$ (Section~\ref{sec:mimic}). Tier~3 adds quantitative
+physiology and genotype: reduced renal clearance from the 2021 CKD-EPI
+eGFR~\cite{inker2021ckdepi},
+\begin{equation}
+\Delta_{\mathrm{renal}}=\min\!\left(\deltaRenalMax{},\;\max\!\left(0,\;
+\left(1-\frac{\mathrm{eGFR}}{\egfrReference{}}\right)\times\deltaRenalMax{}
+\right)\right),
+\end{equation}
+a poor-metabolizer CYP450 diplotype contributing $+\deltaPgx{}$ using allele
+function terms from CPIC/PharmGKB~\cite{relling2011cpic,whirlcarrillo2012pharmgkb},
+a QTc shift of $+\deltaCardiacKnown{}$ (known risk) or
+$+\deltaCardiacPossible{}$ (possible risk) when a drug of the pair appears on
+the CredibleMeds QTdrugs list~\cite{crediblemeds}, and a default herb--drug
+shift of $+\deltaHerbal{}$.
+
+Only $\Delta_{\mathrm{age}}$, $\Delta_{\mathrm{hepatic}}$ and the allele
+function table are derived from data; the remaining weights are hand-set
+constants. Except for the QTc shift, the shifts do not depend on which pair is
+being scored. Stage 2 has no outcome validation of its own
+(Section~\ref{sec:limits}).
+
+\subsection{MIMIC-IV Interaction-OR Calibration}
+\label{sec:mimic}
+
+One Stage~2 shift is calibrated from MIMIC-IV
+v\mimicVersion{}~\cite{johnson2023mimiciv,johnson2024mimicivphysionet,goldberger2000physionet},
+retrieved \mimicRetrieved{} under credentialed access. The design was fixed
+before any MIMIC number was inspected. For each of \mimicPairs{} known
+interacting pairs, an admission is \emph{exposed} when both drugs of the pair
+appear in its prescriptions, and belongs to the \emph{comparator} group when
+exactly one of the two appears and the admission is exposed to no pair. The
+outcome is in-hospital death. For a patient stratum $s$ (hepatic impairment,
+pregnancy, age $\ge 65$, eGFR $<60$), the calibrated shift is the interaction
+contrast
+\begin{equation}
+\begin{split}
+\Delta_s=\;&\ln\mathrm{OR}(s\!\rightarrow\!\text{death}\mid\text{exposed})\\
+-\;&\ln\mathrm{OR}(s\!\rightarrow\!\text{death}\mid\text{comparator}),
+\end{split}
+\end{equation}
+with Woolf standard errors and 95\% confidence intervals. The crude
+within-cohort odds ratio is not used, because in an ICU cohort it would mostly
+measure illness severity. A stratum is adopted only when every cell of both
+$2\times2$ tables holds at least \mimicSmallCell{} admissions and the lower
+confidence bound is above zero.
+
+Across \mimicExposedAdmissions{} exposed and \mimicComparatorAdmissions{}
+comparator admissions, only the hepatic stratum met that rule
+(Table~\ref{tab:mimic}). This is a crude, unadjusted, single-centre
+calibration: there is no covariate adjustment, co-prescription within an
+admission ignores dosing-window overlap, and drug names are matched by
+substring, so for example \textit{omeprazole} also matches
+\textit{esomeprazole}. It is a source for one constant, not a validation of the
+system.
+
+\section{Experimental Setup}
+
+Training ran on Kaggle (\gpuDesc{}) with PyTorch~\torchVersion{}~\cite{paszke2019pytorch}:
+AdamW, learning rate $\learningRate{}$, weight decay $\weightDecay{}$, batch
+size \batchSize{}, hidden width \hiddenDim{}, \nGnnLayers{} GATv2 layers,
+dropout \dropoutRate{}, \texttt{ReduceLROnPlateau} on validation AUROC and
+early stopping with patience \earlyStopPatience{}. Model selection uses the best
+validation AUROC checkpoint. Headline runs use seed 42; the scaffold and
+cold-start regimes were repeated with seeds \seedList{}. Epochs actually run
+were \epochsRandom{} (random; the epoch cap, still improving),
+\epochsScaffold{} (scaffold) and \epochsColdStart{} (cold start), reaching best
+validation AUROC \bestValRandom{}, \bestValScaffold{} and \bestValColdStart{}
+respectively. Split sizes are in Table~\ref{tab:splits}.
+
+\begin{table}[t]
+\caption{Rows per partition after dropping unparseable and straddling pairs.}
+\label{tab:splits}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Regime & Train & Val. & Test & Dropped \\
+\midrule
+Random        & \trainRandom{}    & \valRandom{}    & \testRandom{}    & \nRowsUnparseable{} \\
+Scaffold      & \trainScaffold{}  & \valScaffold{}  & \testScaffold{}  & \straddlersScaffold{} \\
+Cold start    & \trainColdStart{} & \valColdStart{} & \testColdStart{} & \straddlersColdStart{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As a non-deep control on the identical splits, we train XGBoost~\cite{chen2016xgboost}
+on \baseBits{}-bit ECFP4 Morgan fingerprints~\cite{rogers2010ecfp} fused
+symmetrically as $[f_A\odot f_B\,\|\,|f_A-f_B|]$, so the control obeys the same
+order-invariance as \pgnn{}.
+
+For deployment we export ONNX opset \onnxOpset{} and measure single-thread CPU
+latency over \latencyRuns{} runs on real aspirin and warfarin graphs with ONNX
+Runtime~\cite{onnxruntime} on an Apple Silicon development machine. Attribution
+uses vanilla gradient saliency (one backward pass on atom features), matched
+against \nCypPatterns{} CYP450 SMARTS patterns and the RDKit Brenk
+catalog~\cite{brenk2008alerts}. Attribution stability under quantization is
+measured by Spearman $\rho$ and top-\jaccardTopK{} Jaccard overlap between FP32
+attributions and attributions from INT8-emulated weights, over
+\driftPairsPerSplit{} test pairs (\driftVectorsPerSplit{} attribution vectors)
+per regime.
+
+\section{Results}
+
+\subsection{Generalization Across Partitioning Regimes}
+
+Table~\ref{tab:main} gives the seed-42 results. AUROC falls from
+\aurocRandom{} under the random split to \aurocColdStart{} under cold start
+($\Delta=\gapRandomColdStart{}$) and \aurocScaffold{} under the
+scaffold-disjoint split ($\Delta=\gapRandomScaffold{}$). F1 falls further, from
+\fOneRandom{} to \fOneScaffold{}, driven by recall collapsing to
+\recScaffold{}: on unfamiliar scaffolds the model becomes conservative.
+Fig.~\ref{fig:curves} shows the corresponding training trajectories and
+Fig.~\ref{fig:gap} the cross-regime comparison.
+
+\begin{table}[t]
+\caption{\pgnn{} versus the ECFP4+XGBoost control on identical splits
+(seed 42).}
+\label{tab:main}
+\centering
+\footnotesize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Regime & Model & AUROC & AUPRC & F1 & Acc. \\
+\midrule
+Random
+ & \pgnn{}  & \aurocRandom{} & \auprcRandom{} & \fOneRandom{} & \accRandom{} \\
+ & ECFP4+XGB & \baseAurocRandom{} & \baseAuprcRandom{} & \baseFOneRandom{} & \baseAccRandom{} \\
+\midrule
+Cold start
+ & \pgnn{}  & \aurocColdStart{} & \auprcColdStart{} & \fOneColdStart{} & \accColdStart{} \\
+ & ECFP4+XGB & \baseAurocColdStart{} & \baseAuprcColdStart{} & \baseFOneColdStart{} & \baseAccColdStart{} \\
+\midrule
+Scaffold
+ & \pgnn{}  & \aurocScaffold{} & \auprcScaffold{} & \fOneScaffold{} & \accScaffold{} \\
+ & ECFP4+XGB & \baseAurocScaffold{} & \baseAuprcScaffold{} & \baseFOneScaffold{} & \baseAccScaffold{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The control is informative, and it is the most deflating result in this paper.
+ECFP4+XGBoost reaches \baseAurocRandom{} on the random split, so the GNN's
+advantage there is the gap between \aurocRandom{} and \baseAurocRandom{}; on the
+scaffold split the two are nearly indistinguishable (\aurocScaffold{} versus
+\baseAurocScaffold{}). The cold-start regime is where the GNN's margin looked
+largest, but that margin does not survive being placed next to the GNN's own
+seed variance. We tested this symmetrically: the control was refitted with
+\seedCountLong{} seeds of its own (XGBoost \texttt{random\_state}), so that
+both sides of the comparison carry a measured spread rather than one side
+carrying all of it. The control reaches
+$\baselineColdStartMeanFive{}\pm\baselineColdStartSdFive{}$ on cold start and
+$\baselineScaffoldMeanFive{}\pm\baselineScaffoldSdFive{}$ on scaffold, against
+the GNN's $\aurocColdStartMeanLong{}\pm\aurocColdStartSdLong{}$ and
+$\aurocScaffoldMeanLong{}\pm\aurocScaffoldSdLong{}$. A Welch two-sample test ---
+Welch rather than Student, because the two have no reason to share a variance,
+and two-sample rather than one-sample now that the control has seeds --- gives
+$t=\welchColdStart{}$ for cold start and $t=\welchScaffold{}$ for scaffold
+against a two-sided critical value of \welchCritical{}. Neither difference
+(+0.0106 and +0.0127) is significant, and neither is close: the larger
+statistic is less than half the critical value. The measurement also confirms
+where the uncertainty lives --- the control's standard deviation is
+$4\times$ to $7\times$ smaller than the GNN's, so essentially all of it comes
+from retraining the network. For unseen drugs --- the clinically relevant
+regime --- we therefore cannot claim that substructure cross-attention beats a
+1024-bit Morgan fingerprint with gradient boosting. The clear margin exists only
+on the random split, which is also the split whose score is largely reproducible
+from node degree alone.
+% TODO cek: MASTER_PROJECT_SPECIFICATION.md Sec. 1.2 and paper/draft_manuscript.md
+% Sec. 5A call this control a "structure-free" / drug-identity-only baseline, but
+% baseline_fingerprint.py and runs_kaggle/robustness/logs/baseline.log show it is
+% ECFP4 Morgan 1024-bit + XGBoost, i.e. structure-based. Text follows the code.
+% A genuine identity-only (drug-ID lookup) control has not been run.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../empirical_training_curves.png}
+\caption{Validation loss (left) and validation AUROC (right) for the three
+partitioning regimes. The random run was still improving when it reached the
+epoch cap.}
+\label{fig:curves}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../split_generalization_comparison.png}
+\caption{Test AUROC under the random split against the scaffold-disjoint and
+cold-start splits. Figures for other models are quoted from their own papers
+under their own protocols and are not directly comparable.}
+\label{fig:gap}
+\end{figure}
+
+\subsection{Seed Variance and Schedule Length}
+
+Table~\ref{tab:seeds} reports means over \nSeeds{} seeds (\seedList{}) under
+the \patienceShort{}-epoch early-stopping patience used for the headline runs.
+Under that schedule the cold-start regime appears stable
+($\mathrm{AUROC}=\aurocColdStartMean{}\pm\aurocColdStartSd{}$) while the
+scaffold regime varies more ($\aurocScaffoldMean{}\pm\aurocScaffoldSd{}$, and F1
+$\fOneScaffoldMean{}\pm\fOneScaffoldSd{}$). These are sample standard deviations
+over three runs, not confidence intervals.
+
+That apparent cold-start stability does not survive a longer schedule, and we
+report the discrepancy rather than the more favourable number. The standard
+error of a validation AUROC on the cold-start partition (\valColdStart{} rows,
+Hanley--McNeil) is 0.0103, so epoch-to-epoch swings of $\pm0.02$ are
+indistinguishable from noise, yet a patience of \patienceShort{} treats them as
+a failure to improve and halts every seed in a similarly unconverged state.
+Repeating three seeds with patience \patienceLong{} on the corrected splits gave
+cold-start $\aurocColdStartMeanThree{}\pm\aurocColdStartSdThree{}$
+(\aurocColdStartRangeThree{}; stopping epochs \stopEpochsColdThree{}) and
+scaffold $\aurocScaffoldMeanThree{}\pm\aurocScaffoldSdThree{}$
+(\aurocScaffoldRangeThree{}) --- a cold-start standard deviation $5.6\times$
+wider than reported above, with the scaffold spread apparently reproducing.
+Extending to \seedCountLong{} seeds changes both halves of that reading and is
+the figure we report: cold-start
+$\aurocColdStartMeanLong{}\pm\aurocColdStartSdLong{}$
+(\aurocColdStartRangeLong{}; stopping epochs \stopEpochsColdLong{}) and scaffold
+$\aurocScaffoldMeanLong{}\pm\aurocScaffoldSdLong{}$
+(\aurocScaffoldRangeLong{}). The cold-start spread \emph{halves}, because at
+$n=3$ it was dominated by one seed landing at 0.6986 while the other two sat
+above 0.761; the scaffold spread \emph{widens} $1.7\times$, so the apparent
+reproduction at $n=3$ was also an artefact of the sample size. The resulting
+95\% $t$-interval for cold start ($\pm\aurocColdStartCiLong{}$,
+$n=\seedCountLong{}$) is narrower than the distance to the published GMPNN-CS
+(0.0408) and SA-DDI (0.0574) cold-start figures. A point comparison is therefore
+no longer blocked by statistical power, and the direction it points is
+downward --- but the protocols differ (multi-class labels, Jaccard-ECFP4 cold
+splits), so what we claim is the absence of any basis for parity, not a ranking.
+Single-seed cold-start results remain unreadable as architectural evidence. A single longer random-split run
+(\epochsRandomSixty{} epochs) reaches AUROC \aurocRandomSixty{}, confirming that
+the headline random number is capped by the schedule rather than converged ---
+which makes the random-versus-scaffold gap, if anything, wider.
+
+\begin{table}[t]
+\caption{Mean $\pm$ sample s.d.\ over \nSeeds{} seeds (\seedList{}). The
+patience-\patienceLong{} rows on the corrected splits are the figures we
+report; the patience-\patienceShort{} rows are shown only to document that
+their narrow spread is an early-stopping artefact.}
+\label{tab:seeds}
+\centering
+\footnotesize
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Patience & Regime & AUROC & AUPRC \\
+\midrule
+\patienceLong{} & Cold start & $\aurocColdStartMeanLong{}\pm\aurocColdStartSdLong{}$ &
+             $\auprcColdStartMeanLong{}\pm\auprcColdStartSdLong{}$ \\
+\patienceLong{} & Scaffold   & $\aurocScaffoldMeanLong{}\pm\aurocScaffoldSdLong{}$ &
+             $\auprcScaffoldMeanLong{}\pm\auprcScaffoldSdLong{}$ \\
+\midrule
+\patienceShort{} & Cold start & $\aurocColdStartMean{}\pm\aurocColdStartSd{}$ &
+             $\auprcColdStartMean{}\pm\auprcColdStartSd{}$ \\
+\patienceShort{} & Scaffold   & $\aurocScaffoldMean{}\pm\aurocScaffoldSd{}$ &
+             $\auprcScaffoldMean{}\pm\auprcScaffoldSd{}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Probability Calibration}
+
+Discrimination and calibration degrade together. The Brier score rises from
+\brierRandom{} (random) to \brierColdStart{} (cold start) and
+\brierScaffold{} (scaffold), and expected calibration error over
+\eceBins{} bins rises from \eceRandom{} to \eceColdStart{} and
+\eceScaffold{}. On the scaffold split the variance-explained statistic
+$R^2=1-\mathrm{Brier}/\mathrm{Var}(y)$ is \rsqScaffold{}, i.e.\ slightly worse
+than predicting the base rate. Raw \pgnn{} probabilities should therefore not be
+read as calibrated risks outside the random regime.
+
+\subsection{Edge Export, Latency and Quantization}
+
+The FP32 ONNX graph is \onnxSizeKiB{}~KiB, under the \onnxBudgetMiB{}~MiB
+budget, and runs at \latencyRandom{}~ms per pair on one CPU thread
+($\approx\throughputRandom{}$ pairs/s); the scaffold and cold-start exports
+measure \latencyScaffold{}~ms and \latencyColdStart{}~ms
+(Table~\ref{tab:edge}). ONNX output agrees with PyTorch to
+$\parityRandom{}$, $\parityScaffold{}$ and $\parityColdStart{}$ maximum
+absolute difference. End-to-end latency through the Python API, which includes
+RDKit parsing, is \apiLatencyRange{}~ms. No mobile device was tested.
+
+Dynamic INT8 quantization was initially recorded as failing in all three runs,
+with a \texttt{MatMulInteger} shape-inference error attributed to the dynamic
+atom-count axis. Re-examination showed two separate causes, neither of them a
+property of the architecture. The acceptance gate compared the quantized file
+against a 60~KB size budget that lies below the model's own weight payload, so
+no successful quantization could ever have passed it; and the artefact that
+raises the shape-inference error is an older JIT-traced graph, not the graph the
+current exporter produces. With the budget corrected to the 1~MB figure the
+deployment specification actually states, all three runs quantize to
+\intEightSizeKB{}~KiB and load successfully. Re-scoring the quantized graphs on
+the corrected splits gives AUROC \intEightAurocRandom{} (random),
+\intEightAurocScaffold{} (scaffold) and \intEightAurocColdStart{} (cold start),
+within $2\times10^{-4}$ of FP32, with a maximum per-pair probability drift of
+\intEightMaxDrift{} and at most \intEightFlipRate{}\% of labels changing at a
+0.5 threshold. We nonetheless report the PyTorch weight-emulation attribution
+study as originally conducted, since it speaks to attribution stability rather
+than to runtime. Under that emulation,
+mean attribution rank agreement is high ($\rho=\rhoMeanRandom{}$,
+\rhoMeanScaffold{}, \rhoMeanColdStart{}, all above the
+\rhoThreshold{} threshold we set in advance), and mean top-\jaccardTopK{}
+Jaccard overlap is \jaccardRandom{}--\jaccardScaffold{}. The minima matter more
+than the means: individual pairs reach $\rho=\rhoMinColdStart{}$ (cold start)
+and \rhoMinScaffold{} (scaffold). Averages hide per-molecule attribution flips.
+The emulation study also speaks only to attribution ranking, not to the runtime
+behaviour of the quantized graph; the AUROC parity reported above is the
+evidence for the latter.
+
+\begin{table}[t]
+\caption{Edge-deployment measurements. INT8 export succeeds at
+\intEightSizeKB{}~KiB with AUROC parity to FP32; no mobile device was tested.}
+\label{tab:edge}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Random & Scaffold & Cold start \\
+\midrule
+ONNX FP32 size (KiB)      & \onnxSizeKiB{} & \onnxSizeKiB{} & \onnxSizeKiB{} \\
+Latency (ms/pair, 1 thread) & \latencyRandom{} & \latencyScaffold{} & \latencyColdStart{} \\
+Max $|$PyTorch$-$ONNX$|$  & $\parityRandom{}$ & $\parityScaffold{}$ & $\parityColdStart{}$ \\
+Mean Spearman $\rho$ (INT8 em.) & \rhoMeanRandom{} & \rhoMeanScaffold{} & \rhoMeanColdStart{} \\
+Min Spearman $\rho$       & \rhoMinRandom{} & \rhoMinScaffold{} & \rhoMinColdStart{} \\
+Top-\jaccardTopK{} Jaccard & \jaccardRandom{} & \jaccardScaffold{} & \jaccardColdStart{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{MIMIC-IV Calibration Outcome}
+
+Table~\ref{tab:mimic} reports the four strata. Only hepatic impairment was
+adopted: $\Delta=\mimicHepaticDelta{}$, 95\% CI
+$[\mimicHepaticCiLo{},\mimicHepaticCiHi{}]$, over
+\mimicHepaticN{} exposed admissions in that stratum. Pregnancy had too few
+exposed admissions (\mimicPregnantN{}) to satisfy the small-cell rule. The age
+and eGFR cross-checks came out \emph{negative}
+($\mimicAgeDelta{}$ and $\mimicEgfrDelta{}$), with confidence intervals
+excluding zero on the negative side. We did not adopt them and we do not read
+them as evidence that age or renal impairment lowers interaction risk; the
+likelier explanation is an ICU-cohort effect, where the comparator group is
+already severely ill and older patients who reach the ICU are selected
+differently. The age shift therefore stays with the FAERS estimate and the renal
+shift with the specification formula.
+
+\begin{table}[t]
+\caption{MIMIC-IV v\mimicVersion{} interaction-OR calibration (aggregates
+only). Adoption requires every cell $\ge\mimicSmallCell{}$ and a CI lower bound
+above zero.}
+\label{tab:mimic}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrcc@{}}
+\toprule
+Stratum & $n$ exp. & $\Delta$ (ln OR diff.) & 95\% CI & Adopt. \\
+\midrule
+Hepatic      & \mimicHepaticN{}  & \mimicHepaticDelta{} & $[\mimicHepaticCiLo{},\mimicHepaticCiHi{}]$ & yes \\
+Age $\ge 65$ & \mimicAgeN{}      & \mimicAgeDelta{}     & $[\mimicAgeCiLo{},\mimicAgeCiHi{}]$ & no \\
+eGFR $<60$   & \mimicEgfrN{}     & \mimicEgfrDelta{}    & $[\mimicEgfrCiLo{},\mimicEgfrCiHi{}]$ & no \\
+Pregnancy    & \mimicPregnantN{} & \multicolumn{2}{c}{insufficient $n$} & no \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% TODO cek: MASTER_PROJECT_SPECIFICATION.md Sec. 3.3 Tier 2 still lists the
+% hepatic shift as the specification placeholder +0.12, while
+% src/personalization.py adopts the MIMIC-IV estimate (0.2662) whenever
+% data/delta_calibration.json is present. The paper uses the code value.
+% TODO cek: data/delta_calibration.json -> mimic_iv.adopted_strata lists both
+% "hepatic" and "pregnant", but the pregnancy estimate carries
+% status = insufficient_n and adopted = false, and the code keys off the
+% per-stratum "adopted" flag. The paper reports pregnancy as NOT adopted.
+
+\subsection{Attribution Against Chemical Motifs and a Clinical Pair}
+
+On the held-out clinical panel, the top-attributed atoms of the
+\panelPair{} pair fall on motifs that are documented CYP2C9 substrate
+features: the coumarin core of warfarin, and the carboxylate and benzoic-acid
+groups of aspirin. The same pair illustrates Stage~2: the molecular score is
+$S_{\mathrm{mol}}=\panelStageOne{}$, Tier~2 raises it to \panelTierTwo{} for a
+patient aged \panelAge{}, and Tier~3 raises it to \panelTierThree{} for the same
+patient with eGFR \panelEgfr{}~mL/min/1.73~m$^2$ and a \panelGenotype{}
+poor-metabolizer genotype. This is a qualitative agreement check on one pair.
+
+Two quantitative evaluations separate faithfulness to the model from
+biochemical correctness, and they disagree. Deletion fidelity passes: masking
+the three highest-attributed atoms drops the predicted probability by
+\delTopRandom{} (random), \delTopColdStart{} (cold start) and \delTopScaffold{}
+(scaffold), against \delRandRandom{}, \delRandColdStart{} and
+\delRandScaffold{} for three atoms chosen at random, with the attributed atoms
+winning on \delWinRateLow{}--\delWinRateHigh{}\% of molecules. The attributions
+therefore do identify atoms the model relies on. The SMARTS alert hit rate
+fails: the share of the top-5 attributed atoms lying inside a CYP450 motif is
+\hitRandom{}, \hitColdStart{} and \hitScaffold{} against each molecule's own
+chance rate of \chanceRandom{}, \chanceColdStart{} and \chanceScaffold{} --- at
+or below chance on every split. Part of the explanation is that the panel is a
+weak predictor in its own right (motif presence alone gives AUROC
+\motifAurocRandom{} and \motifAurocColdStart{}, and one motif fires on
+\motifPrevalentShare{}\% of all drugs), and it contains inhibitor patterns only,
+so a pure substrate matches nothing. We therefore claim that the attributions
+are faithful to the model and explicitly do \emph{not} claim that they are
+biochemically validated; the SMARTS panel is a comparator here, not ground
+truth.
+
+\section{Discussion}
+
+The central observation is the size of the gap. The same weights, the same
+hyperparameters and the same data give AUROC \aurocRandom{} or
+\aurocScaffold{} depending only on how the partition is drawn. A reader shown
+only the random-split number would overestimate the model's usefulness on new
+chemistry by roughly \gapRandomScaffoldAbs{} AUROC. The ECFP4+XGBoost control
+sharpens the point: on the scaffold split a tree ensemble over fingerprints is
+essentially as good as the GNN, and on the corrected cold-start split the GNN's
+lead over it (\coldStartControlGap{} AUROC) is smaller than the GNN's own
+between-seed spread. Under both entity-disjoint regimes the architecture is not
+demonstrably doing anything fingerprints cannot.
+
+The cold-start result (\aurocColdStart{} for the scored checkpoint,
+\seedCountLong{}-seed mean \aurocColdStartMeanLong{}$\pm$\aurocColdStartSdLong{}) sits
+numerically below the new--new cold-start figures reported by
+GMPNN-CS (\litGmpnnNewNew{}) and SA-DDI (\litSaddiNewNew{}) in SA-DDI's
+re-run table~\cite{yang2022saddi}. Those were obtained on an 86-class DrugBank
+task with a different negative construction, so the numbers are not comparable
+and we claim neither parity nor superiority. What is comparable is the
+\emph{shape}: SA-DDI's own table shows drops of \litSaddiDropPct{}\% and
+\litGmpnnDropPct{}\% from random to cold start, so the generalization cliff we
+measure is a property of the task, not of our implementation.
+
+The efficiency result is modest and worth stating plainly. \paramCount{}
+parameters and \onnxSizeKiB{}~KiB make the model small enough for a clinic
+workstation without a knowledge graph or conformer generation, and
+\latencyRandom{}~ms per pair means a \regimenDrugs{}-drug regimen
+(\regimenPairs{} pairs) is scored in about \regimenLatencyMs{}~ms. But EmerGNN's supplement reports \litEmergnnParams{}
+parameters~\cite{zhang2023emergnn}, so \pgnn{} is only about
+\paramsVsEmergnnPct{}\% smaller than a published model; no other paper reports a parameter count or a latency, so no
+efficiency ranking is possible. The quantization result carries a different
+lesson for practitioners: the obstacle was not the dynamic node axis but the
+acceptance gate and a stale exported graph, and a size budget set below a
+model's own weight payload will reject every correct quantization it is given.
+
+Stage~2 should be read as an interface, not as a validated clinical instrument.
+Its value in this paper is that every shift has a stated provenance --- one
+FAERS log-ROR, one MIMIC-IV interaction contrast, one published eGFR equation,
+one allele function table, and several hand-set constants that are labelled as
+such.
+
+\section{Limitations}
+\label{sec:limits}
+
+\begin{itemize}
+\item \textbf{Synthetic negatives at a \baseRatePct{}\% base rate.} Negatives
+are uniformly sampled non-listed pairs, not confirmed non-interactions, at
+exactly \nPositivePairs{}:\nPositivePairs{}. Real DrugBank DDI prevalence is far
+lower, so AUPRC and F1 reported here are measured at a non-clinical base rate
+and would fall substantially at realistic prevalence. AUROC is the more
+transferable of our metrics.
+\item \textbf{The scaffold split discards \straddlersScaffoldPct{}\% of rows.}
+\straddlersScaffold{} straddling rows are dropped, so the scaffold model trains
+on \trainScaffold{} rows against \trainRandom{} for the random model. The
+cross-regime comparison is therefore not matched on training volume, and part of
+the gap may be data volume rather than scaffold novelty.
+\item \textbf{Thresholds are not calibrated.} The \decisionThreshold{} decision
+threshold and the \riskThresholdHigh{}/\riskThresholdLow{} risk bands are
+hard-coded rather than derived from a validation set, and Section~V-C shows the
+probabilities are miscalibrated outside the random regime.
+\item \textbf{Hand-curated overrides in the API.} The prototype API contains a
+\texttt{KNOWN\_RULES} table of \knownRulesCount{} pairs that overrides the model
+output (for example paracetamol with ibuprofen, \knownRulesExampleRaw{} raw
+becomes \knownRulesExampleOverride{}). Those values are author-curated without a
+per-rule citation and are not model output; they are excluded from every number
+in this paper.
+\item \textbf{Stage~2 is not clinically validated.} There is no outcome metric
+for the adjusted risk. Apart from the QTc shift, the shifts apply to any drug
+pair, and the MIMIC-IV calibration is crude, unadjusted and single-centre. It is
+a calibration source, not a validation.
+\item \textbf{Single-seed headline, and a seed spread that depends on the
+stopping rule.} Headline numbers use seed~42, only the scaffold and cold-start
+regimes were repeated over \nSeeds{} seeds, and the random run stopped at its
+epoch cap while still improving. The reported spreads are sample standard
+deviations, not confidence intervals, and they are not schedule-invariant: at
+patience \patienceLong{} the cold-start standard deviation widens to
+\aurocColdStartSdLong{}, whose 95\% $t$-interval exceeds the distance to every
+published cold-start figure we cite. Three seeds were too few for this split;
+\seedCountLong{} are what we report.
+\item \textbf{No mobile measurement.} INT8 export succeeds at
+\intEightSizeKB{}~KiB with AUROC parity to FP32, but the attribution study
+emulates INT8 weights in PyTorch rather than measuring the quantized graph, no
+INT8 latency was measured, and all latency figures come from a development
+laptop CPU, not from a phone.
+\item \textbf{Explainability is model-faithful but not biochemically
+validated.} Deletion fidelity passes (masking the top-3 atoms moves the
+probability more than masking three random atoms on every split), but the
+SMARTS alert hit rate does not exceed each molecule's own chance rate, and the
+SMARTS panel itself separates interacting from non-interacting pairs only
+weakly. The panel is a comparator, not ground truth.
+\end{itemize}
+
+\section{Conclusion and Future Work}
+
+Evaluating one compact substructure cross-attention GNN under three
+partitioning regimes shows that the headline DDI numbers common in the
+literature are highly sensitive to how the split is drawn: AUROC
+\aurocRandom{} under a random split, \aurocColdStart{} on unseen drugs, and
+\aurocScaffold{} on disjoint Bemis--Murcko scaffolds. Under both
+entity-disjoint regimes an ECFP4+XGBoost control is statistically
+indistinguishable from the model. The model exports to a
+\onnxSizeKiB{}~KiB FP32 ONNX graph at \latencyRandom{}~ms per pair on one CPU
+thread and to a \intEightSizeKB{}~KiB dynamic INT8 graph that holds AUROC to
+within $2\times10^{-4}$ of FP32, and attribution rankings are stable under
+INT8 weight emulation on average but not for every molecule. A three-tier
+patient-personalization layer provides a documented interface for clinical
+context and is explicitly unvalidated.
+
+Future work has five items, none of them implemented here: quantitative CYP450
+binding features from ChEMBL and BindingDB injected into the Stage~1 fusion
+head; a Stage~1 architecture that is demonstrably better than a fingerprint
+baseline on entity-disjoint splits, which this one is not; mapping binary
+predictions to phenotype-level effects with TwoSides;
+higher-order (3--5 drug) interactions with HODDI, which the current pairwise
+client only approximates pair by pair; and a covariate-adjusted MIMIC-IV
+analysis with dosing-window overlap, which would be the first step toward
+actually validating Stage~2.
+
+\section*{Data and Code Availability}
+
+Code is available at \url{https://github.com/KennyUMN/molecular-gnn-ddi}. The
+DDI pairs come from the public TDC DrugBank DDI task~\cite{huang2021tdc} and can
+be rebuilt with \texttt{data/build\_tdc\_dataset.py}; the 68~MB derived CSV,
+model checkpoints and ONNX binaries are not in the repository and are
+regenerated by the training and export scripts. Every metric in this paper is
+read from the committed run artefacts under \texttt{runs\_kaggle/}, and every
+number in the text is defined once in \texttt{paper/ieee/numbers.tex}.
+MIMIC-IV cannot be redistributed: it requires credentialed PhysioNet access, and
+the repository stores only the derived aggregates in
+\texttt{data/delta\_calibration.json}.
+
+\section*{Ethics Statement}
+
+This study uses no identifiable patient data collected by the authors. MIMIC-IV
+v\mimicVersion{} was accessed under a credentialed PhysioNet data use agreement
+after the required human-subjects research training; the dataset is
+de-identified by its providers. Following PhysioNet data-use rules, no
+row-level record is reported, counts below \mimicSmallCell{} are suppressed, and
+only aggregate odds ratios and confidence intervals appear in this paper or in
+the repository. FAERS, CredibleMeds, CPIC and PharmGKB are public resources.
+\pgnn{} is a research prototype for screening and education. It is not a medical
+device, it has not been clinically validated, its Stage~2 risk scores are
+heuristic adjustments rather than calibrated clinical probabilities, and it must
+not be used to make prescribing decisions.
+
+\section*{Acknowledgment}
+
+The authors thank Dr.\ David Agustriawan for supervising this work within the
+IF542 Deep Learning course at Universitas Multimedia Nusantara.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

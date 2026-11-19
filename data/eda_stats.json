@@ -1,0 +1,70 @@
+{
+  "n_rows": 382804,
+  "n_pos": 191402,
+  "n_neg": 191402,
+  "n_drugs": 1706,
+  "n_unparseable_drugs": 1,
+  "unparseable_drugs": [
+    "DB11630"
+  ],
+  "n_rows_usable": 382545,
+  "n_rows_dropped_unparseable": 259,
+  "heavy_atoms": {
+    "mean": 27.39,
+    "std": 23.59,
+    "median": 24.0,
+    "min": 1.0,
+    "max": 457.0
+  },
+  "mol_weight": {
+    "mean": 398.63,
+    "std": 346.62,
+    "median": 339.33,
+    "min": 6.94,
+    "max": 7177.25
+  },
+  "rings": {
+    "mean": 2.92,
+    "std": 2.25,
+    "median": 3.0,
+    "min": 0.0,
+    "max": 46.0
+  },
+  "logp": {
+    "mean": 2.06,
+    "std": 3.36,
+    "median": 2.52,
+    "min": -27.13,
+    "max": 17.85
+  },
+  "tpsa": {
+    "mean": 99.42,
+    "std": 140.76,
+    "median": 73.8,
+    "min": 0.0,
+    "max": 2404.82
+  },
+  "bonds_per_atom": {
+    "mean": 1.04,
+    "std": 0.14,
+    "median": 1.07,
+    "min": 0.0,
+    "max": 1.22
+  },
+  "pct_mw_below_500": 83.6,
+  "pct_lipinski_zero_violations": 75.4,
+  "element_share_pct": {
+    "C": 71.47,
+    "O": 15.26,
+    "N": 9.73,
+    "S": 1.16,
+    "halogen": 1.9
+  },
+  "pairs_per_drug": {
+    "mean": 448.77,
+    "std": 166.41,
+    "median": 411.0,
+    "min": 224.0,
+    "max": 1037.0
+  }
+}

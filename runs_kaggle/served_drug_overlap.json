@@ -1,0 +1,21 @@
+{
+  "random_train_val_drugs": 1705,
+  "cold_start": {
+    "clean_pairs": 339,
+    "both_drugs_known_to_random_model": 339,
+    "one_drug_known": 0,
+    "neither_drug_known": 0,
+    "fraction_both_known": 1.0,
+    "distinct_drugs_in_clean_subset": 155,
+    "of_which_known_to_random_model": 155
+  },
+  "scaffold": {
+    "clean_pairs": 1139,
+    "both_drugs_known_to_random_model": 1139,
+    "one_drug_known": 0,
+    "neither_drug_known": 0,
+    "fraction_both_known": 1.0,
+    "distinct_drugs_in_clean_subset": 306,
+    "of_which_known_to_random_model": 306
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "why": "the curated pairs are the demo's showpieces; nobody had measured how far the model is from the numbers they display",
+  "demo_drugs": 20,
+  "demo_pairs": 190,
+  "rules_in_table": 16,
+  "pairs_answered_by_a_rule": 14,
+  "pairs_answered_by_the_model": 176,
+  "share_answered_by_the_model": 0.9263157894736842,
+  "disagreement_threshold": 0.3,
+  "n_scored": 14,
+  "n_disagreements": 6,
+  "n_band_mismatches": 6,
+  "mean_absolute_gap": 0.3140177312919072,
+  "model_lower_than_curated": 2,
+  "rows": [
+    {
+      "pair": [
+        "Omeprazole",
+        "Paracetamol"
+      ],
+      "curated_prob": 0.06,
+      "curated_severity": "Safe",
+      "model_prob": 0.9425920248031616,
+      "model_band": "High",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": 0.8825920248031616,
+      "same_band": false
+    },
+    {
+      "pair": [
+        "Aspirin",
+        "Metformin"
+      ],
+      "curated_prob": 0.07,
+      "curated_severity": "Safe",
+      "model_prob": 0.7633861303329468,
+      "model_band": "High",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": 0.6933861303329467,
+      "same_band": false
+    },
+    {
+      "pair": [
+        "Ibuprofen",
+        "Paracetamol"
+      ],
+      "curated_prob": 0.08,
+      "curated_severity": "Safe / Synergistic",
+      "model_prob": 0.734366774559021,
+      "model_band": "High",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": 0.654366774559021,
+      "same_band": false
+    },
+    {
+      "pair": [
+        "Aspirin",
+        "Paracetamol"
+      ],
+      "curated_prob": 0.12,
+      "curated_severity": "Low / Safe",
+      "model_prob": 0.772330641746521,
+      "model_band": "High",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": 0.652330641746521,
+      "same_band": false
+    },
+    {
+      "pair": [
+        "Paracetamol",
+        "Warfarin"
+      ],
+      "curated_prob": 0.55,
+      "curated_severity": "Moderate",
+      "model_prob": 0.9709500074386597,
+      "model_band": "High",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": 0.4209500074386596,
+      "same_band": false
+    },
+    {
+      "pair": [
+        "Metformin",
+        "Simvastatin"
+      ],
+      "curated_prob": 0.08,
+      "curated_severity": "Safe",
+      "model_prob": 0.47303032875061035,
+      "model_band": "Medium",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": 0.39303032875061034,
+      "same_band": false
+    },
+    {
+      "pair": [
+        "Nitroglycerin",
+        "Sildenafil"
+      ],
+      "curated_prob": 0.99,
+      "curated_severity": "Fatal Contraindicated",
+      "model_prob": 0.7760348916053772,
+      "model_band": "High",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": -0.2139651083946228,
+      "same_band": true
+    },
+    {
+      "pair": [
+        "Aspirin",
+        "Methotrexate"
+      ],
+      "curated_prob": 0.88,
+      "curated_severity": "Major",
+      "model_prob": 0.9819997549057007,
+      "model_band": "High",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": 0.10199975490570068,
+      "same_band": true
+    },
+    {
+      "pair": [
+        "Amiodarone",
+        "Digoxin"
+      ],
+      "curated_prob": 0.89,
+      "curated_severity": "Major",
+      "model_prob": 0.9899531006813049,
+      "model_band": "High",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": 0.09995310068130492,
+      "same_band": true
+    },
+    {
+      "pair": [
+        "Clopidogrel",
+        "Omeprazole"
+      ],
+      "curated_prob": 0.82,
+      "curated_severity": "Moderate",
+      "model_prob": 0.8987958431243896,
+      "model_band": "High",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": 0.0787958431243897,
+      "same_band": true
+    },
+    {
+      "pair": [
+        "Ibuprofen",
+        "Warfarin"
+      ],
+      "curated_prob": 0.91,
+      "curated_severity": "Major",
+      "model_prob": 0.9716562628746033,
+      "model_band": "High",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": 0.06165626287460324,
+      "same_band": true
+    },
+    {
+      "pair": [
+        "Fluconazole",
+        "Simvastatin"
+      ],
+      "curated_prob": 0.93,
+      "curated_severity": "Major",
+      "model_prob": 0.9903301000595093,
+      "model_band": "High",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": 0.06033010005950923,
+      "same_band": true
+    },
+    {
+      "pair": [
+        "Aspirin",
+        "Warfarin"
+      ],
+      "curated_prob": 0.94,
+      "curated_severity": "Contraindicated",
+      "model_prob": 0.8851028084754944,
+      "model_band": "High",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": -0.05489719152450556,
+      "same_band": true
+    },
+    {
+      "pair": [
+        "Amiodarone",
+        "Simvastatin"
+      ],
+      "curated_prob": 0.96,
+      "curated_severity": "Major",
+      "model_prob": 0.9879949688911438,
+      "model_band": "High",
+      "regime": "transductive",
+      "backend": "gnn_fp32",
+      "gap_model_minus_curated": 0.027994968891143834,
+      "same_band": true
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+[10:00:35] SMILES Parse Error: syntax error while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:35] SMILES Parse Error: check for mistakes around position 76:
+[10:00:35] C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C
+[10:00:35] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:35] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:35] SMILES Parse Error: check for mistakes around position 32:
+[10:00:35] C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2
+[10:00:35] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:35] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:35] SMILES Parse Error: check for mistakes around position 49:
+[10:00:35] )\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2
+[10:00:35] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:35] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:35] SMILES Parse Error: check for mistakes around position 66:
+[10:00:35] )=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(
+[10:00:35] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:35] SMILES Parse Error: Failed parsing SMILES 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1' for input: 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1'
+📐 Split regime [random] -> Train 305766 | Val 38291 | Test 38488 | held-out clinical pairs in test: 2
+
+---------------------------------------------------------------------------
+🧪 NON-DL BASELINE (ECFP4 Morgan 1024-bit + XGBoost):
+   • AUROC      0.8864
+   • AUPRC      0.8735
+   • ACCURACY   0.8070
+   • F1         0.8118
+---------------------------------------------------------------------------
+random {'auroc': 0.8864, 'auprc': 0.8735, 'accuracy': 0.807, 'f1': 0.8118, 'precision': 0.7907, 'recall': 0.834}
+   ↳ 117498 straddling pairs dropped (strict entity-disjoint split; includes unparsable rows, exact count in split_dataset.stats)
+📐 Split regime [cold_start] -> Train 258988 | Val 2607 | Test 3493 | dropped: 117455 straddlers, 2 clinical hold-out rows
+
+---------------------------------------------------------------------------
+🧪 NON-DL BASELINE (ECFP4 Morgan 1024-bit + XGBoost):
+   • AUROC      0.7320
+   • AUPRC      0.7141
+   • ACCURACY   0.6613
+   • F1         0.6323
+---------------------------------------------------------------------------
+cold_start {'auroc': 0.732, 'auprc': 0.7141, 'accuracy': 0.6613, 'f1': 0.6323, 'precision': 0.6999, 'recall': 0.5765}
+[10:33:03] SMILES Parse Error: syntax error while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:33:03] SMILES Parse Error: check for mistakes around position 76:
+[10:33:03] C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C
+[10:33:03] ~~~~~~~~~~~~~~~~~~~~^
+[10:33:03] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:33:03] SMILES Parse Error: check for mistakes around position 32:
+[10:33:03] C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2
+[10:33:03] ~~~~~~~~~~~~~~~~~~~~^
+[10:33:03] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:33:03] SMILES Parse Error: check for mistakes around position 49:
+[10:33:03] )\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2
+[10:33:03] ~~~~~~~~~~~~~~~~~~~~^
+[10:33:03] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:33:03] SMILES Parse Error: check for mistakes around position 66:
+[10:33:03] )=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(
+[10:33:03] ~~~~~~~~~~~~~~~~~~~~^
+[10:33:03] SMILES Parse Error: Failed parsing SMILES 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1' for input: 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1'
+   ↳ 166725 straddling pairs dropped (strict entity-disjoint split; includes unparsable rows, exact count in split_dataset.stats)
+📐 Split regime [scaffold] -> Train 200384 | Val 4587 | Test 10923 | dropped: 166649 straddlers, 2 clinical hold-out rows
+
+---------------------------------------------------------------------------
+🧪 NON-DL BASELINE (ECFP4 Morgan 1024-bit + XGBoost):
+   • AUROC      0.6590
+   • AUPRC      0.5951
+   • ACCURACY   0.6408
+   • F1         0.3873
+---------------------------------------------------------------------------
+scaffold {'auroc': 0.659, 'auprc': 0.5951, 'accuracy': 0.6408, 'f1': 0.3873, 'precision': 0.6695, 'recall': 0.2724}
+DONE

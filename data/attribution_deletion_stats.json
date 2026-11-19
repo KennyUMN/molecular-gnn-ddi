@@ -1,0 +1,32 @@
+{
+  "random": {
+    "split": "random",
+    "top_k": 3,
+    "molecules_scored": 199,
+    "mean_abs_prob_change_top_k": 0.21138,
+    "mean_abs_prob_change_random_k": 0.13437,
+    "mean_abs_prob_change_bottom_k": 0.12182,
+    "top_beats_random_ratio": 0.6533,
+    "top_beats_bottom_ratio": 0.6985
+  },
+  "cold_start": {
+    "split": "cold_start",
+    "top_k": 3,
+    "molecules_scored": 200,
+    "mean_abs_prob_change_top_k": 0.21682,
+    "mean_abs_prob_change_random_k": 0.16016,
+    "mean_abs_prob_change_bottom_k": 0.15031,
+    "top_beats_random_ratio": 0.59,
+    "top_beats_bottom_ratio": 0.575
+  },
+  "scaffold": {
+    "split": "scaffold",
+    "top_k": 3,
+    "molecules_scored": 186,
+    "mean_abs_prob_change_top_k": 0.15436,
+    "mean_abs_prob_change_random_k": 0.11357,
+    "mean_abs_prob_change_bottom_k": 0.11081,
+    "top_beats_random_ratio": 0.6774,
+    "top_beats_bottom_ratio": 0.672
+  }
+}

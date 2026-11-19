@@ -10,6 +10,9 @@ from torch.utils.data import Dataset
 # Common elements in FDA approved drug molecules
 ATOM_LIST = ['C', 'N', 'O', 'S', 'F', 'P', 'Cl', 'Br', 'I', 'B', 'Si', 'Na', 'K', 'Unknown']
 HYBRIDIZATION_LIST = ['SP', 'SP2', 'SP3', 'SP3D', 'SP3D2', 'Unknown']
+BOND_TYPE_LIST = ['SINGLE', 'DOUBLE', 'TRIPLE', 'AROMATIC', 'Unknown']
+# one-hot over BOND_TYPE_LIST, plus is_conjugated and is_in_ring
+BOND_FEATURE_DIM = len(BOND_TYPE_LIST) + 2
 
 def one_hot_encoding(value, choices):
     encoding = [0] * len(choices)
@@ -44,23 +47,35 @@ def smiles_to_graph_rdkit(smiles):
 
     x = torch.tensor(atom_features, dtype=torch.float)
 
-    # Connectivity (edge features are not used by GATv2Layer, so not computed)
+    # Connectivity plus BOND_FEATURE_DIM bond descriptors per directed edge.
+    # Models built with edge_dim=None ignore edge_attr entirely, so computing it
+    # here costs one pass over the bonds and changes no existing result.
     edge_indices = []
+    edge_features = []
     for bond in mol.GetBonds():
         i = bond.GetBeginAtomIdx()
         j = bond.GetEndAtomIdx()
-        # Undirected graph: add both directions
+        feat = (
+            one_hot_encoding(str(bond.GetBondType()), BOND_TYPE_LIST) +
+            [1.0 if bond.GetIsConjugated() else 0.0,
+             1.0 if bond.IsInRing() else 0.0]
+        )
+        # Undirected graph: add both directions, same features
         edge_indices.extend([[i, j], [j, i]])
+        edge_features.extend([feat, feat])
 
     if len(edge_indices) == 0:
         # Isolated single atom molecule
         edge_index = torch.empty((2, 0), dtype=torch.long)
+        edge_attr = torch.empty((0, BOND_FEATURE_DIM), dtype=torch.float)
     else:
         edge_index = torch.tensor(edge_indices, dtype=torch.long).t().contiguous()
+        edge_attr = torch.tensor(edge_features, dtype=torch.float)
 
     return {
         "x": x,
         "edge_index": edge_index,
+        "edge_attr": edge_attr,
         "num_nodes": x.size(0)
     }
 
@@ -119,6 +134,29 @@ def _entity_bucket_table(keys, val_buckets=(8,), test_buckets=(9,)):
         b = _hashed_bucket(key)
         table[key] = "test" if b in test_buckets else ("val" if b in val_buckets else "train")
     return table
+
+
+def _merge_structural_twins(table, records, order):
+    """Give every drug name that shares a canonical structure the same split.
+
+    Distinct accessions can map to one model input (the featurizer ignores
+    stereochemistry), so a name-only table can place the same molecule in
+    train and test. Each twin group takes its most train-ward member's split,
+    which never moves a train drug into an evaluation split.
+    """
+    names_by_structure = {}
+    for r in records:
+        for name, smiles in ((r["drug1_name"], r["drug1_smiles"]), (r["drug2_name"], r["drug2_smiles"])):
+            structure = canonical_smiles(smiles)
+            if structure is not None:
+                names_by_structure.setdefault(structure, set()).add(str(name).strip().lower())
+
+    merged = dict(table)
+    for names in names_by_structure.values():
+        if len(names) > 1:
+            shared = min((table[n] for n in names), key=order.__getitem__)
+            merged.update({n: shared for n in names})
+    return merged
 
 
 def normalize_drug_pair(name_a, name_b):
@@ -206,6 +244,9 @@ def murcko_scaffold(smiles):
         return MurckoScaffold.MurckoScaffoldSmiles(mol=mol) or "acyclic"
     except ImportError:
         return "no_rdkit"
+    except Exception:
+        # One molecule RDKit chokes on must not abort a 382k-row split build.
+        return "unparsable"
 
 
 def split_dataset(df, split_type="random", seed=42, require_holdout=False):
@@ -263,6 +304,8 @@ def split_dataset(df, split_type="random", seed=42, require_holdout=False):
 
         table = _entity_bucket_table(keys)
         order = {"test": 2, "val": 1, "train": 0}
+        if split_type == "cold_start":
+            table = _merge_structural_twins(table, records, order)
         bucket_of, dropped = {}, 0
         for pair, row_keys in zip(pair_buckets, key_of_row):
             ranks = {order[table[key]] for key in row_keys}
@@ -273,7 +316,8 @@ def split_dataset(df, split_type="random", seed=42, require_holdout=False):
                 dropped += 1
                 continue
             bucket_of[pair] = {0: 0, 1: 8, 2: 9}[ranks.pop()]  # hash scale used by `random`
-        print(f"   ↳ {dropped} straddling pairs dropped (strict entity-disjoint split)")
+        print(f"   ↳ {dropped} straddling pairs dropped (strict entity-disjoint split; "
+              f"includes unparsable rows, exact count in split_dataset.stats)")
 
     rows = {"train": [], "val": [], "test": []}
     held_out_seen, dropped_rows, holdout_excluded, dropped_unparsable = set(), 0, 0, 0
@@ -336,13 +380,24 @@ def ecfp4_matrix(df, n_bits=1024, radius=2):
     from rdkit import Chem
     from rdkit.Chem import rdFingerprintGenerator
     gen = rdFingerprintGenerator.GetMorganGenerator(radius=radius, fpSize=n_bits)
+    # Memoized like canonical_smiles: 380k rows name ~1.7k unique molecules, and
+    # a multi-seed baseline sweep featurizes the same split once per seed. Keyed
+    # by the generator settings so a different fingerprint size cannot read a
+    # cached vector of the wrong width.
+    memo = _ecfp_memo.setdefault((n_bits, radius), {})
 
     def fp(smiles):
+        cached = memo.get(smiles, _MISSING)
+        if cached is not _MISSING:
+            return cached
         mol = Chem.MolFromSmiles(smiles or "")
         if mol is None:
+            memo[smiles] = None
             return None
         bits = gen.GetFingerprint(mol).ToBitString()
-        return (np.frombuffer(bits.encode("ascii"), dtype=np.uint8) - ord("0")).astype(np.float32)
+        out = (np.frombuffer(bits.encode("ascii"), dtype=np.uint8) - ord("0")).astype(np.float32)
+        memo[smiles] = out
+        return out
 
     rows, ys = [], []
     for _, r in df.iterrows():
@@ -361,6 +416,9 @@ def ecfp4_matrix(df, n_bits=1024, radius=2):
     X = np.stack(rows) if rows else np.zeros((0, 2 * n_bits), dtype=np.float32)
     y = np.array(ys, dtype=np.float32) if ys else np.zeros(0, dtype=np.float32)
     return X, y
+
+
+_ecfp_memo = {}
 
 class DDIDataset(Dataset):
     def __init__(self, df, cache_graphs=True):
@@ -410,23 +468,27 @@ def collate_ddi_batch(batch):
     def batch_graphs(graph_list):
         batch_x = []
         batch_edge_index = []
+        batch_edge_attr = []
         batch_mapping = []
         node_offset = 0
 
         for b_idx, g in enumerate(graph_list):
             num_nodes = g["num_nodes"]
             batch_x.append(g["x"])
-            
+
             if g["edge_index"].size(1) > 0:
                 shifted_edge_index = g["edge_index"] + node_offset
                 batch_edge_index.append(shifted_edge_index)
-            
+                if g.get("edge_attr") is not None:
+                    batch_edge_attr.append(g["edge_attr"])
+
             batch_mapping.append(torch.full((num_nodes,), b_idx, dtype=torch.long))
             node_offset += num_nodes
 
         return {
             "x": torch.cat(batch_x, dim=0),
             "edge_index": torch.cat(batch_edge_index, dim=1) if batch_edge_index else torch.empty((2, 0), dtype=torch.long),
+            "edge_attr": torch.cat(batch_edge_attr, dim=0) if batch_edge_attr else torch.empty((0, BOND_FEATURE_DIM), dtype=torch.float),
             "batch": torch.cat(batch_mapping, dim=0),
             "num_graphs": len(graph_list)
         }

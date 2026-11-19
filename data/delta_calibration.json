@@ -196,6 +196,108 @@
    "Natural Medicines Comprehensive Database / Stockley's Herbal Medicines"
   ]
  },
+ "mimic_iv": {
+  "adopted_strata": [
+   "hepatic",
+   "pregnant"
+  ],
+  "adoption_rule": "all 8 cells >= 11 and 95% CI lower bound > 0; else spec placeholder",
+  "estimates": {
+   "age_65_plus": {
+    "adopted": false,
+    "cells_comparator": [
+     5971,
+     160721,
+     2560,
+     209553
+    ],
+    "cells_exposed": [
+     1011,
+     33132,
+     178,
+     14888
+    ],
+    "ci95": [
+     -0.3424,
+     -0.0081
+    ],
+    "ln_or_exposed": 0.937,
+    "ln_or_interaction": -0.1752,
+    "min_cell_ge_11": true,
+    "n_exposed_in_stratum": "34143",
+    "status": "ci_includes_zero_or_negative"
+   },
+   "egfr_lt_60": {
+    "adopted": false,
+    "cells_comparator": [
+     4199,
+     84009,
+     3677,
+     233375
+    ],
+    "cells_exposed": [
+     803,
+     21436,
+     384,
+     25206
+    ],
+    "ci95": [
+     -0.3857,
+     -0.1238
+    ],
+    "ln_or_exposed": 0.8997,
+    "ln_or_interaction": -0.2547,
+    "min_cell_ge_11": true,
+    "n_exposed_in_stratum": "22239",
+    "status": "ci_includes_zero_or_negative"
+   },
+   "hepatic": {
+    "adopted": true,
+    "cells_comparator": [
+     3726,
+     45363,
+     4805,
+     324911
+    ],
+    "cells_exposed": [
+     570,
+     5413,
+     619,
+     42607
+    ],
+    "ci95": [
+     0.141,
+     0.3914
+    ],
+    "ln_or_exposed": 1.9807,
+    "ln_or_interaction": 0.2662,
+    "min_cell_ge_11": true,
+    "n_exposed_in_stratum": "5983",
+    "status": "adopted"
+   },
+   "pregnant": {
+    "adopted": false,
+    "min_cell_ge_11": false,
+    "n_exposed_in_stratum": "73",
+    "status": "insufficient_n"
+   }
+  },
+  "limitations": "crude, unadjusted, single-centre (BIDMC); co-prescription ignores timing; substring drug match (omeprazole also matches esomeprazole); not a validation",
+  "method": "ln OR(stratum->death | pair co-prescribed) - ln OR(stratum->death | one drug only); Woolf SE",
+  "n_admissions_per_pair": {
+   "clopidogrel+omeprazole": "6894",
+   "digoxin+amiodarone": "1977",
+   "simvastatin+amiodarone": "2748",
+   "warfarin+acetaminophen": "37308",
+   "warfarin+aspirin": "24325",
+   "warfarin+ibuprofen": "1645"
+  },
+  "n_comparator_admissions": "378805",
+  "n_exposed_admissions": "49209",
+  "outcome": "in-hospital death (admissions.hospital_expire_flag)",
+  "retrieved": "2026-11-08",
+  "version": "3.1"
+ },
  "pgx_allele_function": {
   "CYP2C19": {
    "*1": "normal",
@@ -406,6 +508,7 @@
   "faers_age": "https://api.fda.gov/drug/event.json counts (pairs: warfarin+aspirin, warfarin+acetaminophen, warfarin+ibuprofen, simvastatin+amiodarone, clopidogrel+omeprazole, digoxin+amiodarone)",
   "herbal_interactions": "KNApSAcK Jamu Database & Supp.AI",
   "hla_b_cpic": "CPIC Guideline for Carbamazepine and HLA-B*15:02",
+  "mimic_iv": "https://physionet.org/content/mimiciv/3.1/ (credentialed)",
   "pgx_allele_function": "https://api.clinpgx.org/v1/data/haplotype?gene.symbol=GENE (functionTerm, CPIC sourced)",
   "slco1b1_cpcic": "CPIC Guideline for Statin-Associated Musculoskeletal Symptoms and SLCO1B1"
  }

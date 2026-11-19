@@ -3,6 +3,32 @@ import os
 import numpy as np
 from sklearn.metrics import roc_auc_score, average_precision_score, f1_score, accuracy_score, precision_score, recall_score
 
+# The Stage-1 score is the probability that a pair is a recorded interaction, not
+# a measure of clinical severity. These bands name that likelihood, and they live
+# here because api/app.py and src/explain.py both report them: two copies of the
+# same threshold is how one gets recalibrated and the other does not.
+#
+# The cut-offs are not calibrated against a validation set. On the unseen-drug
+# splits the "Safe" band still holds a 32-33% actual positive rate
+# (AUDIT_REPORT.md section 7.2), so treat the names as ordering, not as a
+# clinical go/no-go.
+HIGH_LIKELIHOOD_CUT = 0.7
+MODERATE_LIKELIHOOD_CUT = 0.4
+
+
+def likelihood_band(prob):
+    """Map a probability to its (risk_level, severity label, band word).
+
+    Both boundaries are exclusive, so a probability exactly at a cut-off falls
+    in the lower band.
+    """
+    if prob > HIGH_LIKELIHOOD_CUT:
+        return "High", "High interaction likelihood", "high"
+    if prob > MODERATE_LIKELIHOOD_CUT:
+        return "Medium", "Moderate interaction likelihood", "moderate"
+    return "Safe", "Low interaction likelihood", "low"
+
+
 def set_seed(seed=42):
     random.seed(seed)
     np.random.seed(seed)

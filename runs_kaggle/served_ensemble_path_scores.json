@@ -1,0 +1,21 @@
+{
+  "split": "cold_start",
+  "why": "audit 8.7: tests proved the right files were loaded, not that the served probability reproduces the measured bag",
+  "path": "api.app.cold_start_ensemble_probability, one pair per call",
+  "n_requested": 3333,
+  "n_scored": 3333,
+  "serving_failures": 0,
+  "bag_auroc": 0.7721613291180262,
+  "member_aurocs": [
+    0.7589724108628176,
+    0.7522969343002615,
+    0.7462832801618908
+  ],
+  "bag_beats_every_member": true,
+  "mean_member_std": 0.10759511219628579,
+  "batched_bag_auroc_published": 0.7722,
+  "gap_to_published": -3.8670881973845717e-05,
+  "agrees_with_published": true,
+  "agreement_tolerance": 0.002,
+  "subsample_warning": "a 600-pair sample of this same test set scored 0.7278 through this function and 0.7278 batched; entity-split AUROC is too sample-sensitive to compare on a subset"
+}

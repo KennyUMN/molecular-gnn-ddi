@@ -1,0 +1,16 @@
+# Deliverable builders only: PDF reports, slide decks, the master notebook and
+# the recorded demo. The model, the API and the test suite do not need these,
+# so install them with `pip install -r requirements-docs.txt` when rebuilding
+# documents.
+-r requirements.txt
+
+# reportlab: every generate_*_pdf.py and docs/progress_parts/generate_0*.py
+reportlab>=4.0.0
+# pymupdf (imported as `fitz`): PDF table-layout checks
+pymupdf>=1.24.0
+# python-pptx: build_openslide_presentation.py, verify_presentation.py
+python-pptx>=0.6.23
+# nbformat: build_master_notebook.py
+nbformat>=5.9.0
+# playwright: presentation/uts/record_demo.py (also needs `playwright install`)
+playwright>=1.40.0

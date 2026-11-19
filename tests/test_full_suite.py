@@ -42,11 +42,17 @@ class TestDatasetAndSplits(unittest.TestCase):
             self.assertIsNotNone(m2, f"Invalid SMILES for {row['drug2_name']}")
 
     def test_feature_dimensions(self):
-        """Node features must be 24-dim (bond features unused by GATv2Layer)."""
+        """Node features must be 24-dim; bond features are opt-in via edge_dim.
+
+        edge_attr is always computed but a model built with the default
+        edge_dim=None ignores it (see tests/test_bond_features.py).
+        """
+        from src.dataset import BOND_FEATURE_DIM
+
         g = smiles_to_graph(self.df.iloc[0]["drug1_smiles"])
         self.assertEqual(g["x"].shape[1], 24)
         self.assertEqual(g["edge_index"].shape[0], 2)
-        self.assertNotIn("edge_attr", g)
+        self.assertEqual(g["edge_attr"].shape, (g["edge_index"].shape[1], BOND_FEATURE_DIM))
 
     def test_three_way_splits_leakage_free(self):
         """random: holdout pairs forced into test. Entity splits: excluded entirely."""

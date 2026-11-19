@@ -1,0 +1,101 @@
+{
+  "why": "every published accuracy and F1 is a fixed 0.5 cut on a model audit 7.5 measured as miscalibrated on the entity splits",
+  "fixed_threshold": 0.5,
+  "threshold_grid": [
+    0.05,
+    0.95,
+    0.01
+  ],
+  "splits": {
+    "random": {
+      "checkpoint": "runs_kaggle/random/best_model.pt",
+      "n_val": 38291,
+      "n_test": 38488,
+      "test_auroc": 0.9492501168181033,
+      "positive_rate_test": 0.49898669123649597,
+      "positive_rate_val": 0.49873337149620056,
+      "fixed_half": {
+        "threshold": 0.5,
+        "accuracy": 0.871934109332779,
+        "f1": 0.8769134723436134,
+        "predicted_positive_rate": 0.5414674703803783
+      },
+      "validation_tuned": {
+        "threshold": 0.55,
+        "accuracy": 0.8744283932654334,
+        "f1": 0.8771573087969906,
+        "predicted_positive_rate": 0.5232280191228434
+      },
+      "test_oracle": {
+        "threshold": 0.54,
+        "accuracy": 0.8742725005196424,
+        "f1": 0.8774409239419496,
+        "predicted_positive_rate": 0.5268655165246311
+      },
+      "validation_f1_at_its_own_cut": 0.8774420920908139,
+      "f1_gain_from_tuning": 0.00024383645337722193,
+      "accuracy_gain_from_tuning": 0.002494283932654384,
+      "f1_left_on_the_table_by_the_oracle": 0.0002836151449590041
+    },
+    "cold_start": {
+      "checkpoint": "runs_kaggle/cold_start/best_model.pt",
+      "n_val": 2534,
+      "n_test": 3333,
+      "test_auroc": 0.7589724108628176,
+      "positive_rate_test": 0.501950204372406,
+      "positive_rate_val": 0.34530386328697205,
+      "fixed_half": {
+        "threshold": 0.5,
+        "accuracy": 0.6876687668766877,
+        "f1": 0.6658105939004815,
+        "predicted_positive_rate": 0.43264326432643263
+      },
+      "validation_tuned": {
+        "threshold": 0.16,
+        "accuracy": 0.666966696669667,
+        "f1": 0.7136222910216719,
+        "predicted_positive_rate": 0.660966096609661
+      },
+      "test_oracle": {
+        "threshold": 0.09,
+        "accuracy": 0.660966096609661,
+        "f1": 0.7254616132167153,
+        "predicted_positive_rate": 0.7329732973297329
+      },
+      "validation_f1_at_its_own_cut": 0.5847897968823808,
+      "f1_gain_from_tuning": 0.04781169712119038,
+      "accuracy_gain_from_tuning": -0.02070207020702064,
+      "f1_left_on_the_table_by_the_oracle": 0.011839322195043467
+    },
+    "scaffold": {
+      "checkpoint": "runs_kaggle/scaffold/best_model.pt",
+      "n_val": 4560,
+      "n_test": 10979,
+      "test_auroc": 0.66052902601849,
+      "positive_rate_test": 0.41470080614089966,
+      "positive_rate_val": 0.5675438642501831,
+      "fixed_half": {
+        "threshold": 0.5,
+        "accuracy": 0.6630840695873941,
+        "f1": 0.4690684656236544,
+        "predicted_positive_rate": 0.2198743054923035
+      },
+      "validation_tuned": {
+        "threshold": 0.18,
+        "accuracy": 0.6044266326623554,
+        "f1": 0.5632102987026049,
+        "predicted_positive_rate": 0.49093724382912834
+      },
+      "test_oracle": {
+        "threshold": 0.09,
+        "accuracy": 0.5609800528281265,
+        "f1": 0.5936604282583038,
+        "predicted_positive_rate": 0.6657254759085527
+      },
+      "validation_f1_at_its_own_cut": 0.7442724458204333,
+      "f1_gain_from_tuning": 0.09414183307895047,
+      "accuracy_gain_from_tuning": -0.058657436925038664,
+      "f1_left_on_the_table_by_the_oracle": 0.030450129555698924
+    }
+  }
+}

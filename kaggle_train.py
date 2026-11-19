@@ -10,6 +10,7 @@ import math
 import os
 import sys
 import time
+from collections import Counter
 
 import numpy as np
 import pandas as pd
@@ -23,6 +24,7 @@ from src.dataset import DDIDataset, collate_ddi_batch, split_dataset, smiles_to_
 from src.export_onnx import emulate_int8_weights, export_model_to_onnx
 from src.explain import attribution_drift_report, explain_ddi_interaction, match_cyp_substructures
 from src.model import MolecularGNN_DDI
+from src.dataset import BOND_FEATURE_DIM
 from src.personalization import PatientRiskAdjustment
 from src.utils import calculate_metrics, get_device, set_seed
 
@@ -85,6 +87,8 @@ def main():
     ap.add_argument("--patience", type=int, default=4)
     ap.add_argument("--max_steps", type=int, default=0, help="steps per epoch cap (smoke runs)")
     ap.add_argument("--drift_samples", type=int, default=200)
+    ap.add_argument("--edge_features", action="store_true",
+                    help="feed bond descriptors into GATv2 attention (audit rec. 7)")
     ap.add_argument("--out", default="runs/random")
     ap.add_argument("--seed", type=int, default=42,
                     help="training seed (hashed splits are seed-independent)")
@@ -116,7 +120,9 @@ def main():
     val_loader = make_loader(val_df, graph_cache, a.batch_size, False, a.workers)
     test_loader = make_loader(test_df, graph_cache, a.batch_size, False, a.workers)
 
-    model = MolecularGNN_DDI(in_atom_features=24, hidden_dim=a.hidden_dim, num_gnn_layers=a.layers)
+    edge_dim = BOND_FEATURE_DIM if a.edge_features else None
+    model = MolecularGNN_DDI(in_atom_features=24, hidden_dim=a.hidden_dim, num_gnn_layers=a.layers,
+                             edge_dim=edge_dim)
     # One GPU per run (two concurrent runs via CUDA_VISIBLE_DEVICES=0/1) instead
     # of nn.DataParallel: scatter() splits edge_index [2, E] along dim 0 and
     # breaks graph batches. DDP is the path if one run must span both GPUs.
@@ -139,6 +145,7 @@ def main():
             f"val_auroc={va['auroc']:.4f} val_auprc={va['auprc']:.4f} val_f1={va['f1']:.4f} "
             f"({time.time()-t:.0f}s, lr={optimizer.param_groups[0]['lr']:.2e})")
         history.append({"epoch": epoch, "train": tr, "val": va, "seconds": round(time.time() - t, 1)})
+        json.dump(history, open(os.path.join(a.out, "history.json"), "w"), indent=2)  # before early stop: keep the final epoch
         core = model
         torch.save(core.state_dict(), os.path.join(a.out, "latest.pt"))
         if va["auroc"] > best_auroc:
@@ -150,7 +157,6 @@ def main():
             if bad >= a.patience:
                 log(f"early stop at epoch {epoch} (no val improvement for {a.patience})")
                 break
-        json.dump(history, open(os.path.join(a.out, "history.json"), "w"), indent=2)
 
     core = model
     core.load_state_dict(torch.load(best_path, map_location=device))
@@ -160,8 +166,14 @@ def main():
 
     # --- Stage 1 export: FP32 always, INT8 attempted + verified or reported ---
     onnx_path = os.path.join(a.out, "molecular_gnn_ddi.onnx")
-    onnx_status = export_model_to_onnx(best_path, onnx_path, hidden_dim=a.hidden_dim, num_gnn_layers=a.layers,
-                                       quantize_int8=True, int8_output_path=os.path.join(a.out, "molecular_gnn_ddi_int8.onnx"))
+    if edge_dim is not None:
+        # export_model_to_onnx builds a default-architecture model to load the
+        # weights into, so it cannot carry an edge_dim checkpoint.
+        log("skipping ONNX export: --edge_features checkpoint has no exporter support yet")
+        onnx_status = {"fp32": False, "int8": False, "int8_reason": "edge_features variant not exportable"}
+    else:
+        onnx_status = export_model_to_onnx(best_path, onnx_path, hidden_dim=a.hidden_dim, num_gnn_layers=a.layers,
+                                           quantize_int8=True, int8_output_path=os.path.join(a.out, "molecular_gnn_ddi_int8.onnx"))
 
     # --- Attribution drift FP32 vs INT8 (weight-only emulation of the exported scheme) ---
     drift, clinical, n = None, {}, 0
@@ -185,13 +197,9 @@ def main():
 
     # TDC rows carry DrugBank accessions, not drug names: resolve the clinical
     # panel by canonical SMILES (a name lookup silently resolves to nothing).
-    from rdkit import Chem
-
-    def _canon(smi):
-        if not smi:
-            return None
-        mol = Chem.MolFromSmiles(smi)
-        return Chem.MolToSmiles(mol) if mol is not None else None
+    # Same non-isomeric canonicalisation as the split's hold-out identity check;
+    # an isomeric key here made the panel miss pairs the split had found.
+    from src.dataset import canonical_smiles as _canon
 
     db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "drugs_database.json")
     db_smiles = json.load(open(db_path)) if os.path.exists(db_path) else {}
@@ -200,12 +208,33 @@ def main():
         c = _canon(smi)
         if c is not None:
             canon_to_smiles.setdefault(c, smi)
+    # The hold-out removes the clinical PAIR's rows, not its drugs: each drug
+    # still appears in training through its other pairs. Record that exposure
+    # so the panel is never read as unseen-drug evidence.
+    canon_memo = {}
+
+    def _canon_cached(smiles):
+        if smiles not in canon_memo:
+            canon_memo[smiles] = _canon(smiles)
+        return canon_memo[smiles]
+
+    train_pair_count = Counter()
+    for s_a, s_b in train_df[["drug1_smiles", "drug2_smiles"]].itertuples(index=False):
+        c_a, c_b = _canon_cached(s_a), _canon_cached(s_b)
+        # A self-pair must count once, not twice.
+        for c in {c_a, c_b} - {None}:
+            train_pair_count[c] += 1
+
+    def _train_exposure(smiles):
+        return int(train_pair_count.get(_canon_cached(smiles), 0))
+
     adj = PatientRiskAdjustment()
     for n1, n2 in CLINICAL_PAIRS:
         s1 = canon_to_smiles.get(_canon(db_smiles.get(n1)))
         s2 = canon_to_smiles.get(_canon(db_smiles.get(n2)))
         if s1 is None or s2 is None:
-            log(f"clinical pair {n1}+{n2} absent from dataset (no SMILES match)")
+            log(f"WARNING: clinical pair {n1}+{n2} SKIPPED in clinical_panel "
+                f"(no SMILES match in dataset graph cache; drug1 found={s1 is not None}, drug2 found={s2 is not None})")
             continue
         b = collate_ddi_batch([{"d1_name": n1, "d2_name": n2, "d1_graph": graph_cache[s1],
                                 "d2_graph": graph_cache[s2], "label": torch.tensor(0.0)}])
@@ -219,11 +248,18 @@ def main():
                                   "tier2_risk": round(t2["risk_score"], 4),
                                   "tier3_risk": round(t3["risk_score"], 4),
                                   "cyp_motifs_drug1": sorted(match_cyp_substructures(s1)["cyp_matches"]),
-                                  "cyp_motifs_drug2": sorted(match_cyp_substructures(s2)["cyp_matches"])}
+                                  "cyp_motifs_drug2": sorted(match_cyp_substructures(s2)["cyp_matches"]),
+                                  "train_pairs_drug1": _train_exposure(s1),
+                                  "train_pairs_drug2": _train_exposure(s2)}
     log(f"clinical panel: {json.dumps(clinical)}")
+    for key, entry in clinical.items():
+        if entry["train_pairs_drug1"] and entry["train_pairs_drug2"]:
+            log(f"NOTE: {key} is a transductive prediction — both drugs appear in training "
+                f"({entry['train_pairs_drug1']} and {entry['train_pairs_drug2']} pairs). "
+                f"Only the pair's own rows were held out.")
 
     summary = {
-        "split": a.split, "epochs_run": len(history), "best_val_auroc": best_auroc, "test": test,
+        "split": a.split, "edge_features": bool(a.edge_features), "epochs_run": len(history), "best_val_auroc": best_auroc, "test": test,
         "params": n_params, "gpus": torch.cuda.device_count(), "batch_size": a.batch_size,
         "hidden_dim": a.hidden_dim, "lr": a.lr, "train_rows": len(train_df), "val_rows": len(val_df),
         "test_rows": len(test_df), "split_stats": split_dataset.stats, "onnx_export_ok": onnx_status["fp32"],

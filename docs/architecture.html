@@ -5525,7 +5525,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <ul>
           <li>GATv2 3 layer shared (4 head) -&gt; Substructure Pooling K=4</li>
           <li>Bi-directional cross-attention + fusi komutatif (A*B, |A-B|)</li>
-          <li>ONNX FP32 815 KB, parity vs PyTorch &lt; 1e-4; INT8 518 KB gagal dimuat ORT</li>
+          <li>ONNX FP32 815 KB, parity vs PyTorch &lt; 1e-4; INT8 dynamo 502,7 KB berhasil (paritas AUROC dalam 2e-4), artefak jit-trace lama yang gagal dimuat ORT</li>
         </ul>
       </div>
 
@@ -5537,7 +5537,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <ul>
           <li>Tier 1 fallback, Tier 2 demografi FAERS, Tier 3 PGx/renal/QTC/Jamu</li>
           <li>REST API + simulator IF570 di :8080, bobot dimuat lazy</li>
-          <li>Cold-start AUROC 0.7623; acuan tetap runs_kaggle/*/summary.json</li>
+          <li>Cold-start AUROC 0.7340 &plusmn; 0.0187 (3 seed); acuan tetap runs_kaggle/*/summary.json</li>
         </ul>
       </div>
     </div>

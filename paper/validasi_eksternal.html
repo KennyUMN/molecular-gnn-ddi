@@ -1,0 +1,165 @@
+<title>Validasi Eksternal PharmaGNN</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column, report-style; three experiment blocks with a status chip each */
+:root {
+  --bg: #f7f8fa; --surface: #ffffff; --fg: #1b2230; --muted: #5a6475; --line: #dde1e8;
+  --accent: #1f5f8b; --pass: #2e7d4f; --fail: #b4441c; --warn: #9a6a00;
+  --display: "Source Serif 4", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161d; --surface: #1a2029; --fg: #e3e7ee; --muted: #9aa4b4; --line: #2c3440;
+  --accent: #6fb3e0; --pass: #5cc489; --fail: #f08a63; --warn: #e0b54a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --fg: #e3e7ee; --muted: #9aa4b4; --line: #2c3440;
+  --accent: #6fb3e0; --pass: #5cc489; --fail: #f08a63; --warn: #e0b54a; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--body); }
+main { max-width: 760px; margin: 0 auto; padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: 2rem; font-weight: 650; }
+h2 { font-size: 1.35rem; font-weight: 650; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.1rem; font-weight: 650; }
+p { margin: 10px 0; max-width: 68ch; }
+.eyebrow { font: 500 0.75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--muted); font-size: 1.05rem; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin-top: 24px; }
+.summary p { margin: 6px 0; }
+.exp { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin-top: 16px; display: grid; gap: 8px; }
+.exp-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; justify-content: space-between; }
+.chip { font: 600 0.8rem var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
+.chip.fail { color: var(--fail); } .chip.warn { color: var(--warn); } .chip.pass { color: var(--pass); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 4px 0; }
+dt { color: var(--muted); font-size: .88rem; } dd { margin: 0; min-width: 0; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: .8rem; }
+td.num, th.num { text-align: right; }
+figure { margin: 16px 0 0; }
+figcaption { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+svg text { fill: var(--fg); font-family: var(--body); font-size: 12px; }
+svg .axis { stroke: var(--line); } svg .zero { stroke: var(--muted); stroke-dasharray: 3 3; }
+svg .ci { stroke: var(--accent); stroke-width: 2.5; } svg .pt { fill: var(--accent); }
+svg .ci.ns { stroke: var(--muted); } svg .pt.ns { fill: var(--muted); }
+svg .tick { fill: var(--muted); font-size: 12px; font-family: var(--mono); }
+ul, ol { padding-left: 20px; } li { margin: 4px 0; max-width: 66ch; }
+.foot { margin-top: 40px; color: var(--muted); font-size: .82rem; }
+code { font-family: var(--mono); font-size: .86em; }
+</style>
+
+<main>
+  <div class="eyebrow">PharmaGNN · IF542 Deep Learning · 10 November 2026</div>
+  <h1>Validasi Eksternal Prediksi Interaksi Obat</h1>
+  <p class="lede">Apakah pasangan obat yang diprediksi berinteraksi oleh model benar-benar menimbulkan efek pada pasien sungguhan? Kami menguji pertanyaan ini dengan tiga sumber data di luar DrugBank.</p>
+
+  <div class="summary">
+    <p><strong>Ringkasan.</strong> Ketiga percobaan dijalankan dengan aturan yang ditetapkan sebelum melihat hasil. Setiap percobaan punya <em>cek alat ukur</em>: interaksi yang sudah tercatat di DrugBank harus terlihat lebih kuat di data pasien daripada pasangan lain. Kalau cek ini gagal, berarti alat ukurnya belum bisa membedakan interaksi asli dari yang bukan. Dalam kondisi itu, skor model tidak dihitung.</p>
+    <p>Ketiga cek alat ukur gagal, sehingga <strong>belum ada angka kinerja model dari data pasien yang bisa dilaporkan</strong>. Namun percobaan MIMIC-IV menunjukkan bahwa data rumah sakit memang menangkap efek interaksi yang sudah dikenal: 3 dari 4 kontrol positif menaikkan INR secara bermakna.</p>
+  </div>
+
+  <h2>Tiga percobaan</h2>
+
+  <section class="exp">
+    <div class="exp-head"><h3>1. FAERS: laporan kematian</h3><span class="chip fail">Alat ukur tidak informatif</span></div>
+    <dl>
+      <dt>Data</dt><dd>openFDA FAERS, <span class="num">21.054.159</span> laporan efek samping, <span class="num">28.834</span> pasangan obat</dd>
+      <dt>Ukuran</dt><dd>Apakah kombinasi dua obat meningkatkan peluang kematian melebihi efek tiap obat sendiri</dd>
+      <dt>Cek alat ukur</dt><dd>Label DrugBank vs sinyal kematian: AUROC <span class="num">0,49</span> (perlu ≥ 0,55)</dd>
+    </dl>
+    <p>Kematian adalah outcome yang terlalu umum. Interaksi yang dikenal pun tidak lebih sering muncul dengan kematian, jadi data ini tidak bisa dipakai untuk menilai model.</p>
+  </section>
+
+  <section class="exp">
+    <div class="exp-head"><h3>2. TWOSIDES: efek samping spesifik</h3><span class="chip fail">Alat ukur tidak informatif</span></div>
+    <dl>
+      <dt>Data</dt><dd>TWOSIDES (Tatonetti dkk., 2012), pembanding dicocokkan per laporan, <span class="num">43.363</span> pasangan obat</dd>
+      <dt>Ukuran</dt><dd>Apakah pasangan obat punya efek samping yang muncul jauh lebih sering dari pembanding</dd>
+      <dt>Cek alat ukur</dt><dd><span class="num">98,9%</span> pasangan bersinyal; label DrugBank AUROC <span class="num">0,54</span></dd>
+    </dl>
+    <p>Hampir semua pasangan terdeteksi bersinyal, sehingga tidak ada yang bisa dibedakan. Sinyal ini lebih mengikuti jumlah laporan (AUROC <span class="num">0,89</span>) daripada interaksi yang sebenarnya.</p>
+  </section>
+
+  <section class="exp">
+    <div class="exp-head"><h3>3. MIMIC-IV 3.1: warfarin dan INR</h3><span class="chip warn">Kontrol positif lolos · cek DrugBank gagal</span></div>
+    <dl>
+      <dt>Data</dt><dd>MIMIC-IV 3.1 (PhysioNet), pasien rawat inap yang sudah stabil memakai warfarin ≥ 72 jam</dd>
+      <dt>Ukuran</dt><dd>Kenaikan INR tertinggi dalam 7 hari setelah obat baru X dimulai, dibandingkan INR terakhir sebelumnya, lalu dibandingkan dengan rata-rata semua obat baru</dd>
+      <dt>Jumlah</dt><dd><span class="num">27.233</span> kejadian; <span class="num">143</span> obat pasangan dengan ≥ 30 kejadian</dd>
+      <dt>Cek alat ukur</dt><dd>Label DrugBank vs kenaikan INR: AUROC <span class="num">0,51</span>, p = <span class="num">0,46</span> (perlu ≥ 0,55 dan p &lt; 0,05)</dd>
+    </dl>
+    <p>Ini satu-satunya percobaan dengan outcome laboratorium yang sesuai mekanismenya: warfarin yang diperkuat obat lain menaikkan INR. Obat penghambat metabolisme warfarin yang paling dikenal memang terdeteksi:</p>
+
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 640 210" width="100%" role="img" aria-label="Kenaikan INR tambahan untuk empat kontrol positif dengan interval kepercayaan 95 persen">
+          <!-- x scale: -5% at x=150, +20% at x=610 → 18.4 px per % -->
+          <line class="axis" x1="150" y1="170" x2="610" y2="170"/>
+          <line class="zero" x1="242" y1="20" x2="242" y2="170"/>
+          <text class="tick" x="150" y="188" text-anchor="middle">−5%</text>
+          <text class="tick" x="242" y="188" text-anchor="middle">0%</text>
+          <text class="tick" x="334" y="188" text-anchor="middle">+5%</text>
+          <text class="tick" x="426" y="188" text-anchor="middle">+10%</text>
+          <text class="tick" x="518" y="188" text-anchor="middle">+15%</text>
+          <text class="tick" x="610" y="188" text-anchor="end">+20%</text>
+          <text class="tick" x="380" y="206" text-anchor="middle">INR puncak tambahan vs rata-rata obat baru</text>
+
+          <text x="140" y="44" text-anchor="end">Flukonazol (n=131)</text>
+          <line class="ci" x1="283" y1="40" x2="564" y2="40"/><circle class="pt" cx="419" cy="40" r="5"/>
+          <text class="tick" x="572" y="44">+9,6%</text>
+
+          <text x="140" y="80" text-anchor="end">Metronidazol (n=284)</text>
+          <line class="ci" x1="271" y1="76" x2="452" y2="76"/><circle class="pt" cx="360" cy="76" r="5"/>
+          <text class="tick" x="460" y="80">+6,4%</text>
+
+          <text x="140" y="116" text-anchor="end">Amiodaron (n=250)</text>
+          <line class="ci" x1="257" y1="112" x2="437" y2="112"/><circle class="pt" cx="343" cy="112" r="5"/>
+          <text class="tick" x="445" y="116">+5,5%</text>
+
+          <text x="140" y="152" text-anchor="end">Trimetoprim (n=231)</text>
+          <line class="ci ns" x1="177" y1="148" x2="358" y2="148"/><circle class="pt ns" cx="265" cy="148" r="5"/>
+          <text class="tick" x="366" y="152">+1,3% (tidak bermakna)</text>
+        </svg>
+      </div>
+      <figcaption>Garis adalah interval kepercayaan 95%. Rata-rata pembanding: setelah obat baru apa pun dimulai, INR puncak naik ±30% dari nilai sebelumnya.</figcaption>
+    </figure>
+
+    <p>Masalahnya, label DrugBank terlalu luas. Dari <span class="num">18</span> obat yang menaikkan INR secara bermakna, hanya <span class="num">8</span> yang tercatat di DrugBank. Sisanya banyak berupa obat penanda pasien sakit berat, seperti fenilefrin, deksmedetomidin, dan suksinilkolin. Kenaikan INR pada kelompok ini kemungkinan besar disebabkan oleh keparahan penyakit, bukan interaksi obat.</p>
+  </section>
+
+  <h2>Perbandingan</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Percobaan</th><th>Outcome</th><th class="num">Unit</th><th class="num">Cek AUROC</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>FAERS</td><td>Kematian</td><td class="num">28.834 pasangan</td><td class="num">0,49</td><td>Tidak informatif</td></tr>
+        <tr><td>TWOSIDES</td><td>Efek samping spesifik</td><td class="num">43.363 pasangan</td><td class="num">0,54</td><td>Tidak informatif (jenuh)</td></tr>
+        <tr><td>MIMIC-IV</td><td>Kenaikan INR</td><td class="num">143 obat</td><td class="num">0,51</td><td>Kontrol positif 3/4 lolos</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Kenapa skor model tidak dilaporkan</h2>
+  <p>Aturan berhenti ditulis di skrip sebelum data INR dibaca. Kalau alat ukur tidak bisa membedakan interaksi yang sudah dikenal, angka AUROC model di atas data itu tidak bermakna, baik tinggi maupun rendah. Melaporkannya juga akan membuka peluang memilih hasil yang menguntungkan. Karena itu angka model tidak dihitung, dan hasilnya kami laporkan apa adanya.</p>
+
+  <h2>Keterbatasan</h2>
+  <ul>
+    <li>Studi observasional, bukan uji sebab-akibat. Keparahan penyakit adalah perancu utama.</li>
+    <li>Nama obat dicocokkan dengan teks resep, sehingga sediaan kombinasi dihitung ke tiap komponennya.</li>
+    <li>Pembanding mencakup kejadian obat itu sendiri, dan obat yang dimulai bersamaan berbagi outcome yang sama. Keduanya membuat interval kepercayaan sedikit terlalu sempit.</li>
+    <li>Hanya satu obat jangkar (warfarin), jadi hasil ini belum mewakili seluruh ruang interaksi.</li>
+  </ul>
+
+  <h2>Langkah berikutnya</h2>
+  <ol>
+    <li>Menyesuaikan dengan keparahan penyakit, misalnya membatasi ke pasien non-ICU atau mengontrol skor SOFA, lalu menjalankan ulang cek alat ukur.</li>
+    <li>Memakai kontrol positif yang mekanismenya spesifik sebagai cek alat ukur utama, ditetapkan sebelum data baru dibaca.</li>
+    <li>Menambah obat jangkar lain dengan outcome laboratorium yang jelas, misalnya digoksin dengan kadar digoksin, atau obat pemicu hiperkalemia dengan kalium.</li>
+  </ol>
+
+  <p class="foot">Sumber: <code>data/validate_faers.py</code>, <code>data/validate_twosides.py</code>, <code>data/validate_mimic_inr.py</code>; hasil di <code>data/*_validation.json</code>. Semua angka MIMIC adalah agregat dengan n ≥ 30 per obat, sesuai ketentuan data use agreement PhysioNet.</p>
+</main>

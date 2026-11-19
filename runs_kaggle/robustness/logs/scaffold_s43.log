@@ -1,0 +1,103 @@
+[10:14:01] device=cuda gpus=1 torch=2.10.0+cu128
+[10:14:01]   cuda:0 Tesla T4
+[10:14:03] dataset data/tdc_drugbank_ddi.csv: (382804, 7) labels={1: 191402, 0: 191402}
+[10:14:07] SMILES Parse Error: syntax error while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:14:07] SMILES Parse Error: check for mistakes around position 76:
+[10:14:07] C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C
+[10:14:07] ~~~~~~~~~~~~~~~~~~~~^
+[10:14:07] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:14:07] SMILES Parse Error: check for mistakes around position 32:
+[10:14:07] C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2
+[10:14:07] ~~~~~~~~~~~~~~~~~~~~^
+[10:14:07] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:14:07] SMILES Parse Error: check for mistakes around position 49:
+[10:14:07] )\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2
+[10:14:07] ~~~~~~~~~~~~~~~~~~~~^
+[10:14:07] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:14:07] SMILES Parse Error: check for mistakes around position 66:
+[10:14:07] )=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(
+[10:14:07] ~~~~~~~~~~~~~~~~~~~~^
+[10:14:07] SMILES Parse Error: Failed parsing SMILES 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1' for input: 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1'
+[10:14:11] SMILES Parse Error: syntax error while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:14:11] SMILES Parse Error: check for mistakes around position 76:
+[10:14:11] C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C
+[10:14:11] ~~~~~~~~~~~~~~~~~~~~^
+[10:14:11] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:14:11] SMILES Parse Error: check for mistakes around position 32:
+[10:14:11] C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2
+[10:14:11] ~~~~~~~~~~~~~~~~~~~~^
+[10:14:11] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:14:11] SMILES Parse Error: check for mistakes around position 49:
+[10:14:11] )\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2
+[10:14:11] ~~~~~~~~~~~~~~~~~~~~^
+[10:14:11] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:14:11] SMILES Parse Error: check for mistakes around position 66:
+[10:14:11] )=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(
+[10:14:11] ~~~~~~~~~~~~~~~~~~~~^
+[10:14:11] SMILES Parse Error: Failed parsing SMILES 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1' for input: 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1'
+   ↳ 166725 straddling pairs dropped (strict entity-disjoint split; includes unparsable rows, exact count in split_dataset.stats)
+📐 Split regime [scaffold] -> Train 200384 | Val 4587 | Test 10923 | dropped: 166649 straddlers, 2 clinical hold-out rows
+[10:14:48] split[scaffold] train=200384 val=4587 test=10923
+[10:14:51] SMILES Parse Error: syntax error while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:14:51] SMILES Parse Error: check for mistakes around position 76:
+[10:14:51] C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C
+[10:14:51] ~~~~~~~~~~~~~~~~~~~~^
+[10:14:51] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:14:51] SMILES Parse Error: check for mistakes around position 32:
+[10:14:51] C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2
+[10:14:51] ~~~~~~~~~~~~~~~~~~~~^
+[10:14:51] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:14:51] SMILES Parse Error: check for mistakes around position 49:
+[10:14:51] )\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2
+[10:14:51] ~~~~~~~~~~~~~~~~~~~~^
+[10:14:51] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:14:51] SMILES Parse Error: check for mistakes around position 66:
+[10:14:51] )=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(
+[10:14:51] ~~~~~~~~~~~~~~~~~~~~^
+[10:14:51] SMILES Parse Error: Failed parsing SMILES 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1' for input: 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1'
+[10:14:52] graph cache: 1705 unique drugs in 3.1s
+[10:15:13] params=118021
+[10:16:12] epoch 01 train_loss=0.6296 val_loss=0.6290 val_auroc=0.6958 val_auprc=0.7359 val_f1=0.7033 (57s, lr=1.00e-03)
+[10:16:12]   ↳ new best val AUROC 0.6958 -> runs/scaffold_s43/best_model.pt
+[10:17:09] epoch 02 train_loss=0.5733 val_loss=0.6476 val_auroc=0.6995 val_auprc=0.7462 val_f1=0.6694 (57s, lr=1.00e-03)
+[10:17:09]   ↳ new best val AUROC 0.6995 -> runs/scaffold_s43/best_model.pt
+[10:18:04] epoch 03 train_loss=0.5376 val_loss=0.6536 val_auroc=0.7101 val_auprc=0.7581 val_f1=0.6647 (55s, lr=1.00e-03)
+[10:18:04]   ↳ new best val AUROC 0.7101 -> runs/scaffold_s43/best_model.pt
+[10:19:01] epoch 04 train_loss=0.5106 val_loss=0.7179 val_auroc=0.6872 val_auprc=0.7345 val_f1=0.6372 (57s, lr=1.00e-03)
+[10:19:52] epoch 05 train_loss=0.4893 val_loss=0.7494 val_auroc=0.6805 val_auprc=0.7360 val_f1=0.6113 (51s, lr=5.00e-04)
+[10:20:44] epoch 06 train_loss=0.4633 val_loss=0.7362 val_auroc=0.6923 val_auprc=0.7446 val_f1=0.6331 (52s, lr=5.00e-04)
+[10:21:35] epoch 07 train_loss=0.4531 val_loss=0.7892 val_auroc=0.6791 val_auprc=0.7389 val_f1=0.6211 (51s, lr=2.50e-04)
+[10:21:35] early stop at epoch 7 (no val improvement for 4)
+[10:21:37] TEST[scaffold] auroc=0.6865 auprc=0.6353 acc=0.6723 f1=0.4900
+Loaded trained weights from runs/scaffold_s43/best_model.pt
+Exporting model to ONNX: runs/scaffold_s43/molecular_gnn_ddi.onnx...
+[torch.onnx] Obtain model graph for `ONNXExportWrapper([...]` with `torch.export.export(..., strict=False)`...
+[torch.onnx] Obtain model graph for `ONNXExportWrapper([...]` with `torch.export.export(..., strict=False)`... ✅
+[torch.onnx] Run decomposition...
+/usr/lib/python3.12/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+[torch.onnx] Run decomposition... ✅
+[torch.onnx] Translate the graph into ONNX...
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+[torch.onnx] Translate the graph into ONNX... ✅
+/usr/local/lib/python3.12/dist-packages/torch/onnx/_internal/exporter/_onnx_program.py:460: UserWarning: # The axis name: num_atoms_1 will not be used, since it shares the same shape constraints with another axis: num_atoms_1.
+  rename_mapping = _dynamic_shapes.create_rename_mapping(
+/usr/local/lib/python3.12/dist-packages/torch/onnx/_internal/exporter/_onnx_program.py:460: UserWarning: # The axis name: num_atoms_2 will not be used, since it shares the same shape constraints with another axis: num_atoms_2.
+  rename_mapping = _dynamic_shapes.create_rename_mapping(
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+✅ Model successfully exported to ONNX: runs/scaffold_s43/molecular_gnn_ddi.onnx (FP32 size: 822.8 KB)
+   ONNX parity vs PyTorch: max |delta| = 1.19e-07 -> PASS
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+❌ INT8 ONNX export FAILED (removed runs/scaffold_s43/molecular_gnn_ddi_int8.onnx): [ONNXRuntimeError] : 1 : FAIL : Load model from runs/scaffold_s43/molecular_gnn_ddi_int8.onnx failed:Node (node_linear_7_MatMul_quant) Op (MatMulInteger) [ShapeInferenceError] Incompatible dimensions for matrix multiplication
+[10:22:11] attribution drift n=400 mean_rho=0.9825 min_rho=-1.0000 mean_J5=0.9463
+[10:22:11] clinical panel: {"Warfarin+Aspirin": {"molecular_probability": 0.8745, "tier2_risk": 0.9149, "tier3_risk": 0.9516, "cyp_motifs_drug1": ["CYP2C9_coumarin"], "cyp_motifs_drug2": ["CYP2C9_benzoic_acid", "CYP2C9_carboxylate"]}, "Simvastatin+Amiodarone": {"molecular_probability": 0.7651, "tier2_risk": 0.8341, "tier3_risk": 0.9018, "cyp_motifs_drug1": [], "cyp_motifs_drug2": ["CYP2D6_basic_amine_5_7A", "CYP3A4_benzofuran", "CYP3A4_tertiary_amine"]}}
+[10:22:11] summary written to runs/scaffold_s43/summary.json
+[10:22:11] DONE

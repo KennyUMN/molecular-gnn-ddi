@@ -1,11 +1,25 @@
 import torch
 import numpy as np
 
+from src.utils import likelihood_band
+
 # ---------------------------------------------------------------------------
 # CYP450 / metabolic ground truth
 # Ashby alerts cover DNA-reactive genotoxicants, not enzyme-mediated DDI, so
-# the ground truth for the metabolic axis is a SMARTS panel of CYP inhibitor
-# motifs plus RDKit's Brenk unwanted-substructure catalog.
+# the metabolic axis is a SMARTS panel of CYP inhibitor motifs plus RDKit's
+# Brenk unwanted-substructure catalog.
+#
+# Specificity, measured on the shipped dataset by data/cyp_motif_prevalence.py
+# (1706 unique drugs, numbers in data/cyp_motif_stats.json): the broad motifs
+# fire on a large share of the library — CYP2D6_basic_amine_5_7A on 46.5%,
+# CYP3A4_tertiary_amine on 29.8%, CYP2C9_carboxylate on 17.1% — while
+# CYP1A2_flavone matches nothing at all. Motif-only scores reach AUROC 0.574
+# (random split) and 0.594 (cold-start) against the interaction label.
+#
+# Read these matches as a plausibility annotation on a prediction, not as
+# ground truth and not as evidence that a specific pair interacts. The panel
+# also covers only the inhibitor side: a substrate such as simvastatin matches
+# no motif even when it is the victim drug of the interaction.
 # ---------------------------------------------------------------------------
 CYP450_SMARTS = {
     # CYP3A4: azole N-heterocycles, benzofuran-type aromatics, tertiary amines
@@ -234,7 +248,7 @@ def explain_ddi_interaction(model, g1, g2, top_k=3):
 
     return {
         "prediction_prob": float(prob.item()),
-        "risk_level": "High" if prob.item() > 0.7 else ("Medium" if prob.item() > 0.4 else "Low"),
+        "risk_level": likelihood_band(prob.item())[0],
         "drug1_atom_importance": saliency_1.tolist(),
         "drug2_atom_importance": saliency_2.tolist(),
         "drug1_highlight_atoms": top_atoms_1,

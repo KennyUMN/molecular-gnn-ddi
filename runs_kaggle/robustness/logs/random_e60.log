@@ -1,0 +1,182 @@
+[10:00:32] device=cuda gpus=1 torch=2.10.0+cu128
+[10:00:32]   cuda:0 Tesla T4
+[10:00:34] dataset data/tdc_drugbank_ddi.csv: (382804, 7) labels={1: 191402, 0: 191402}
+[10:00:37] SMILES Parse Error: syntax error while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:37] SMILES Parse Error: check for mistakes around position 76:
+[10:00:37] C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C
+[10:00:37] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:37] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:37] SMILES Parse Error: check for mistakes around position 32:
+[10:00:37] C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2
+[10:00:37] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:37] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:37] SMILES Parse Error: check for mistakes around position 49:
+[10:00:37] )\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2
+[10:00:37] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:37] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:37] SMILES Parse Error: check for mistakes around position 66:
+[10:00:37] )=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(
+[10:00:37] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:37] SMILES Parse Error: Failed parsing SMILES 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1' for input: 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1'
+📐 Split regime [random] -> Train 305766 | Val 38291 | Test 38488 | held-out clinical pairs in test: 2
+[10:00:40] split[random] train=305766 val=38291 test=38488
+[10:00:42] SMILES Parse Error: syntax error while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:42] SMILES Parse Error: check for mistakes around position 76:
+[10:00:42] C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C
+[10:00:42] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:42] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:42] SMILES Parse Error: check for mistakes around position 32:
+[10:00:42] C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2
+[10:00:42] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:42] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:42] SMILES Parse Error: check for mistakes around position 49:
+[10:00:42] )\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2
+[10:00:42] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:42] SMILES Parse Error: extra open parentheses while parsing: OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1
+[10:00:42] SMILES Parse Error: check for mistakes around position 66:
+[10:00:42] )=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(
+[10:00:42] ~~~~~~~~~~~~~~~~~~~~^
+[10:00:42] SMILES Parse Error: Failed parsing SMILES 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1' for input: 'OC1=CC=CC(=C1)C-1=C2\CCC(=N2)\C(=C2/N\C(\C=C2)=C(/C2=N/C(/C=C2)=C(\C2=CC=C\-1N2)C1=CC(O)=CC=C1)C1=CC(O)=CC=C1)\C1=CC(O)=CC=C1'
+[10:00:43] graph cache: 1705 unique drugs in 2.5s
+[10:01:16] params=118021
+[10:02:44] epoch 01 train_loss=0.6081 val_loss=0.5527 val_auroc=0.7917 val_auprc=0.7713 val_f1=0.7087 (87s, lr=1.00e-03)
+[10:02:44]   ↳ new best val AUROC 0.7917 -> runs/random_e60/best_model.pt
+[10:04:11] epoch 02 train_loss=0.5511 val_loss=0.5050 val_auroc=0.8309 val_auprc=0.8169 val_f1=0.7486 (87s, lr=1.00e-03)
+[10:04:11]   ↳ new best val AUROC 0.8309 -> runs/random_e60/best_model.pt
+[10:05:37] epoch 03 train_loss=0.5163 val_loss=0.4651 val_auroc=0.8596 val_auprc=0.8470 val_f1=0.7830 (86s, lr=1.00e-03)
+[10:05:37]   ↳ new best val AUROC 0.8596 -> runs/random_e60/best_model.pt
+[10:07:02] epoch 04 train_loss=0.4905 val_loss=0.4510 val_auroc=0.8739 val_auprc=0.8638 val_f1=0.8002 (85s, lr=1.00e-03)
+[10:07:02]   ↳ new best val AUROC 0.8739 -> runs/random_e60/best_model.pt
+[10:08:27] epoch 05 train_loss=0.4736 val_loss=0.4318 val_auroc=0.8816 val_auprc=0.8712 val_f1=0.8067 (85s, lr=1.00e-03)
+[10:08:27]   ↳ new best val AUROC 0.8816 -> runs/random_e60/best_model.pt
+[10:09:52] epoch 06 train_loss=0.4601 val_loss=0.4076 val_auroc=0.8954 val_auprc=0.8881 val_f1=0.8173 (85s, lr=1.00e-03)
+[10:09:52]   ↳ new best val AUROC 0.8954 -> runs/random_e60/best_model.pt
+[10:11:17] epoch 07 train_loss=0.4481 val_loss=0.4009 val_auroc=0.8995 val_auprc=0.8921 val_f1=0.8201 (85s, lr=1.00e-03)
+[10:11:17]   ↳ new best val AUROC 0.8995 -> runs/random_e60/best_model.pt
+[10:12:41] epoch 08 train_loss=0.4379 val_loss=0.3903 val_auroc=0.9043 val_auprc=0.8984 val_f1=0.8253 (84s, lr=1.00e-03)
+[10:12:41]   ↳ new best val AUROC 0.9043 -> runs/random_e60/best_model.pt
+[10:14:00] epoch 09 train_loss=0.4287 val_loss=0.3883 val_auroc=0.9085 val_auprc=0.9030 val_f1=0.8338 (80s, lr=1.00e-03)
+[10:14:00]   ↳ new best val AUROC 0.9085 -> runs/random_e60/best_model.pt
+[10:15:13] epoch 10 train_loss=0.4215 val_loss=0.3690 val_auroc=0.9153 val_auprc=0.9110 val_f1=0.8384 (73s, lr=1.00e-03)
+[10:15:13]   ↳ new best val AUROC 0.9153 -> runs/random_e60/best_model.pt
+[10:16:45] epoch 11 train_loss=0.4137 val_loss=0.3633 val_auroc=0.9181 val_auprc=0.9142 val_f1=0.8415 (92s, lr=1.00e-03)
+[10:16:45]   ↳ new best val AUROC 0.9181 -> runs/random_e60/best_model.pt
+[10:18:17] epoch 12 train_loss=0.4079 val_loss=0.3588 val_auroc=0.9221 val_auprc=0.9187 val_f1=0.8474 (92s, lr=1.00e-03)
+[10:18:17]   ↳ new best val AUROC 0.9221 -> runs/random_e60/best_model.pt
+[10:19:44] epoch 13 train_loss=0.4017 val_loss=0.3636 val_auroc=0.9236 val_auprc=0.9204 val_f1=0.8471 (87s, lr=1.00e-03)
+[10:19:44]   ↳ new best val AUROC 0.9236 -> runs/random_e60/best_model.pt
+[10:21:07] epoch 14 train_loss=0.3960 val_loss=0.3461 val_auroc=0.9260 val_auprc=0.9227 val_f1=0.8499 (84s, lr=1.00e-03)
+[10:21:07]   ↳ new best val AUROC 0.9260 -> runs/random_e60/best_model.pt
+[10:22:20] epoch 15 train_loss=0.3912 val_loss=0.3476 val_auroc=0.9268 val_auprc=0.9241 val_f1=0.8509 (73s, lr=1.00e-03)
+[10:22:20]   ↳ new best val AUROC 0.9268 -> runs/random_e60/best_model.pt
+[10:23:35] epoch 16 train_loss=0.3867 val_loss=0.3306 val_auroc=0.9330 val_auprc=0.9308 val_f1=0.8590 (75s, lr=1.00e-03)
+[10:23:35]   ↳ new best val AUROC 0.9330 -> runs/random_e60/best_model.pt
+[10:24:58] epoch 17 train_loss=0.3817 val_loss=0.3305 val_auroc=0.9326 val_auprc=0.9301 val_f1=0.8565 (83s, lr=1.00e-03)
+[10:26:23] epoch 18 train_loss=0.3783 val_loss=0.3254 val_auroc=0.9359 val_auprc=0.9349 val_f1=0.8623 (85s, lr=1.00e-03)
+[10:26:23]   ↳ new best val AUROC 0.9359 -> runs/random_e60/best_model.pt
+[10:27:50] epoch 19 train_loss=0.3746 val_loss=0.3305 val_auroc=0.9342 val_auprc=0.9312 val_f1=0.8608 (88s, lr=1.00e-03)
+[10:29:24] epoch 20 train_loss=0.3713 val_loss=0.3205 val_auroc=0.9373 val_auprc=0.9345 val_f1=0.8634 (94s, lr=1.00e-03)
+[10:29:24]   ↳ new best val AUROC 0.9373 -> runs/random_e60/best_model.pt
+[10:30:59] epoch 21 train_loss=0.3669 val_loss=0.3196 val_auroc=0.9381 val_auprc=0.9362 val_f1=0.8641 (95s, lr=1.00e-03)
+[10:30:59]   ↳ new best val AUROC 0.9381 -> runs/random_e60/best_model.pt
+[10:32:27] epoch 22 train_loss=0.3638 val_loss=0.3189 val_auroc=0.9403 val_auprc=0.9384 val_f1=0.8667 (87s, lr=1.00e-03)
+[10:32:27]   ↳ new best val AUROC 0.9403 -> runs/random_e60/best_model.pt
+[10:33:37] epoch 23 train_loss=0.3605 val_loss=0.3122 val_auroc=0.9414 val_auprc=0.9399 val_f1=0.8678 (70s, lr=1.00e-03)
+[10:33:37]   ↳ new best val AUROC 0.9414 -> runs/random_e60/best_model.pt
+[10:34:55] epoch 24 train_loss=0.3580 val_loss=0.3118 val_auroc=0.9401 val_auprc=0.9385 val_f1=0.8647 (78s, lr=1.00e-03)
+[10:36:21] epoch 25 train_loss=0.3547 val_loss=0.3116 val_auroc=0.9437 val_auprc=0.9424 val_f1=0.8693 (86s, lr=1.00e-03)
+[10:36:21]   ↳ new best val AUROC 0.9437 -> runs/random_e60/best_model.pt
+[10:37:47] epoch 26 train_loss=0.3519 val_loss=0.3083 val_auroc=0.9428 val_auprc=0.9406 val_f1=0.8698 (86s, lr=1.00e-03)
+[10:39:12] epoch 27 train_loss=0.3509 val_loss=0.2999 val_auroc=0.9452 val_auprc=0.9439 val_f1=0.8728 (85s, lr=1.00e-03)
+[10:39:12]   ↳ new best val AUROC 0.9452 -> runs/random_e60/best_model.pt
+[10:40:34] epoch 28 train_loss=0.3475 val_loss=0.3035 val_auroc=0.9455 val_auprc=0.9443 val_f1=0.8741 (83s, lr=1.00e-03)
+[10:40:34]   ↳ new best val AUROC 0.9455 -> runs/random_e60/best_model.pt
+[10:41:41] epoch 29 train_loss=0.3451 val_loss=0.2952 val_auroc=0.9469 val_auprc=0.9458 val_f1=0.8750 (66s, lr=1.00e-03)
+[10:41:41]   ↳ new best val AUROC 0.9469 -> runs/random_e60/best_model.pt
+[10:42:41] epoch 30 train_loss=0.3440 val_loss=0.2918 val_auroc=0.9482 val_auprc=0.9478 val_f1=0.8770 (60s, lr=1.00e-03)
+[10:42:41]   ↳ new best val AUROC 0.9482 -> runs/random_e60/best_model.pt
+[10:43:37] epoch 31 train_loss=0.3418 val_loss=0.2928 val_auroc=0.9484 val_auprc=0.9476 val_f1=0.8757 (56s, lr=1.00e-03)
+[10:43:37]   ↳ new best val AUROC 0.9484 -> runs/random_e60/best_model.pt
+[10:44:23] epoch 32 train_loss=0.3392 val_loss=0.2999 val_auroc=0.9471 val_auprc=0.9457 val_f1=0.8738 (46s, lr=1.00e-03)
+[10:45:09] epoch 33 train_loss=0.3380 val_loss=0.2838 val_auroc=0.9510 val_auprc=0.9505 val_f1=0.8792 (47s, lr=1.00e-03)
+[10:45:09]   ↳ new best val AUROC 0.9510 -> runs/random_e60/best_model.pt
+[10:45:56] epoch 34 train_loss=0.3353 val_loss=0.2829 val_auroc=0.9513 val_auprc=0.9509 val_f1=0.8797 (47s, lr=1.00e-03)
+[10:45:56]   ↳ new best val AUROC 0.9513 -> runs/random_e60/best_model.pt
+[10:46:43] epoch 35 train_loss=0.3342 val_loss=0.2816 val_auroc=0.9523 val_auprc=0.9525 val_f1=0.8800 (46s, lr=1.00e-03)
+[10:46:43]   ↳ new best val AUROC 0.9523 -> runs/random_e60/best_model.pt
+[10:47:30] epoch 36 train_loss=0.3324 val_loss=0.2896 val_auroc=0.9530 val_auprc=0.9525 val_f1=0.8806 (47s, lr=1.00e-03)
+[10:47:30]   ↳ new best val AUROC 0.9530 -> runs/random_e60/best_model.pt
+[10:48:16] epoch 37 train_loss=0.3311 val_loss=0.2884 val_auroc=0.9534 val_auprc=0.9525 val_f1=0.8794 (46s, lr=1.00e-03)
+[10:48:16]   ↳ new best val AUROC 0.9534 -> runs/random_e60/best_model.pt
+[10:49:03] epoch 38 train_loss=0.3288 val_loss=0.2804 val_auroc=0.9539 val_auprc=0.9532 val_f1=0.8829 (47s, lr=1.00e-03)
+[10:49:03]   ↳ new best val AUROC 0.9539 -> runs/random_e60/best_model.pt
+[10:49:50] epoch 39 train_loss=0.3269 val_loss=0.2834 val_auroc=0.9525 val_auprc=0.9518 val_f1=0.8820 (47s, lr=1.00e-03)
+[10:50:36] epoch 40 train_loss=0.3259 val_loss=0.2845 val_auroc=0.9542 val_auprc=0.9536 val_f1=0.8809 (47s, lr=1.00e-03)
+[10:50:36]   ↳ new best val AUROC 0.9542 -> runs/random_e60/best_model.pt
+[10:51:23] epoch 41 train_loss=0.3241 val_loss=0.2742 val_auroc=0.9553 val_auprc=0.9545 val_f1=0.8840 (46s, lr=1.00e-03)
+[10:51:23]   ↳ new best val AUROC 0.9553 -> runs/random_e60/best_model.pt
+[10:52:09] epoch 42 train_loss=0.3231 val_loss=0.2746 val_auroc=0.9545 val_auprc=0.9539 val_f1=0.8839 (47s, lr=1.00e-03)
+[10:52:56] epoch 43 train_loss=0.3222 val_loss=0.2856 val_auroc=0.9519 val_auprc=0.9504 val_f1=0.8799 (47s, lr=5.00e-04)
+[10:53:42] epoch 44 train_loss=0.3076 val_loss=0.2673 val_auroc=0.9580 val_auprc=0.9576 val_f1=0.8888 (46s, lr=5.00e-04)
+[10:53:42]   ↳ new best val AUROC 0.9580 -> runs/random_e60/best_model.pt
+[10:54:29] epoch 45 train_loss=0.3047 val_loss=0.2632 val_auroc=0.9595 val_auprc=0.9588 val_f1=0.8904 (47s, lr=5.00e-04)
+[10:54:29]   ↳ new best val AUROC 0.9595 -> runs/random_e60/best_model.pt
+[10:55:15] epoch 46 train_loss=0.3040 val_loss=0.2644 val_auroc=0.9585 val_auprc=0.9579 val_f1=0.8893 (46s, lr=5.00e-04)
+[10:56:02] epoch 47 train_loss=0.3027 val_loss=0.2665 val_auroc=0.9598 val_auprc=0.9596 val_f1=0.8894 (47s, lr=5.00e-04)
+[10:56:02]   ↳ new best val AUROC 0.9598 -> runs/random_e60/best_model.pt
+[10:56:48] epoch 48 train_loss=0.3005 val_loss=0.2631 val_auroc=0.9601 val_auprc=0.9593 val_f1=0.8914 (46s, lr=5.00e-04)
+[10:56:48]   ↳ new best val AUROC 0.9601 -> runs/random_e60/best_model.pt
+[10:57:35] epoch 49 train_loss=0.3006 val_loss=0.2582 val_auroc=0.9602 val_auprc=0.9596 val_f1=0.8913 (47s, lr=5.00e-04)
+[10:57:35]   ↳ new best val AUROC 0.9602 -> runs/random_e60/best_model.pt
+[10:58:21] epoch 50 train_loss=0.3003 val_loss=0.2568 val_auroc=0.9610 val_auprc=0.9608 val_f1=0.8919 (46s, lr=5.00e-04)
+[10:58:21]   ↳ new best val AUROC 0.9610 -> runs/random_e60/best_model.pt
+[10:59:07] epoch 51 train_loss=0.2995 val_loss=0.2579 val_auroc=0.9597 val_auprc=0.9592 val_f1=0.8919 (46s, lr=5.00e-04)
+[10:59:53] epoch 52 train_loss=0.2999 val_loss=0.2598 val_auroc=0.9611 val_auprc=0.9607 val_f1=0.8922 (46s, lr=5.00e-04)
+[10:59:53]   ↳ new best val AUROC 0.9611 -> runs/random_e60/best_model.pt
+[11:00:40] epoch 53 train_loss=0.2983 val_loss=0.2579 val_auroc=0.9614 val_auprc=0.9610 val_f1=0.8931 (47s, lr=5.00e-04)
+[11:00:40]   ↳ new best val AUROC 0.9614 -> runs/random_e60/best_model.pt
+[11:01:26] epoch 54 train_loss=0.2985 val_loss=0.2604 val_auroc=0.9610 val_auprc=0.9606 val_f1=0.8918 (46s, lr=5.00e-04)
+[11:02:12] epoch 55 train_loss=0.2967 val_loss=0.2595 val_auroc=0.9609 val_auprc=0.9604 val_f1=0.8914 (47s, lr=2.50e-04)
+[11:02:58] epoch 56 train_loss=0.2898 val_loss=0.2486 val_auroc=0.9634 val_auprc=0.9631 val_f1=0.8964 (46s, lr=2.50e-04)
+[11:02:58]   ↳ new best val AUROC 0.9634 -> runs/random_e60/best_model.pt
+[11:03:44] epoch 57 train_loss=0.2880 val_loss=0.2503 val_auroc=0.9635 val_auprc=0.9633 val_f1=0.8963 (46s, lr=2.50e-04)
+[11:03:44]   ↳ new best val AUROC 0.9635 -> runs/random_e60/best_model.pt
+[11:04:31] epoch 58 train_loss=0.2858 val_loss=0.2466 val_auroc=0.9640 val_auprc=0.9637 val_f1=0.8970 (46s, lr=2.50e-04)
+[11:04:31]   ↳ new best val AUROC 0.9640 -> runs/random_e60/best_model.pt
+[11:05:17] epoch 59 train_loss=0.2874 val_loss=0.2479 val_auroc=0.9638 val_auprc=0.9633 val_f1=0.8970 (46s, lr=2.50e-04)
+[11:06:03] epoch 60 train_loss=0.2860 val_loss=0.2442 val_auroc=0.9642 val_auprc=0.9639 val_f1=0.8972 (46s, lr=2.50e-04)
+[11:06:03]   ↳ new best val AUROC 0.9642 -> runs/random_e60/best_model.pt
+[11:06:07] TEST[random] auroc=0.9640 auprc=0.9632 acc=0.8953 f1=0.8977
+Loaded trained weights from runs/random_e60/best_model.pt
+Exporting model to ONNX: runs/random_e60/molecular_gnn_ddi.onnx...
+[torch.onnx] Obtain model graph for `ONNXExportWrapper([...]` with `torch.export.export(..., strict=False)`...
+[torch.onnx] Obtain model graph for `ONNXExportWrapper([...]` with `torch.export.export(..., strict=False)`... ✅
+[torch.onnx] Run decomposition...
+/usr/lib/python3.12/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+[torch.onnx] Run decomposition... ✅
+[torch.onnx] Translate the graph into ONNX...
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+[torch.onnx] Translate the graph into ONNX... ✅
+/usr/local/lib/python3.12/dist-packages/torch/onnx/_internal/exporter/_onnx_program.py:460: UserWarning: # The axis name: num_atoms_1 will not be used, since it shares the same shape constraints with another axis: num_atoms_1.
+  rename_mapping = _dynamic_shapes.create_rename_mapping(
+/usr/local/lib/python3.12/dist-packages/torch/onnx/_internal/exporter/_onnx_program.py:460: UserWarning: # The axis name: num_atoms_2 will not be used, since it shares the same shape constraints with another axis: num_atoms_2.
+  rename_mapping = _dynamic_shapes.create_rename_mapping(
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+✅ Model successfully exported to ONNX: runs/random_e60/molecular_gnn_ddi.onnx (FP32 size: 822.8 KB)
+   ONNX parity vs PyTorch: max |delta| = 9.31e-09 -> PASS
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+❌ INT8 ONNX export FAILED (removed runs/random_e60/molecular_gnn_ddi_int8.onnx): [ONNXRuntimeError] : 1 : FAIL : Load model from runs/random_e60/molecular_gnn_ddi_int8.onnx failed:Node (node_linear_7_MatMul_quant) Op (MatMulInteger) [ShapeInferenceError] Incompatible dimensions for matrix multiplication
+[11:06:27] attribution drift n=400 mean_rho=0.9668 min_rho=0.4466 mean_J5=0.8387
+[11:06:27] clinical panel: {"Warfarin+Aspirin": {"molecular_probability": 0.992, "tier2_risk": 0.9948, "tier3_risk": 0.9971, "cyp_motifs_drug1": ["CYP2C9_coumarin"], "cyp_motifs_drug2": ["CYP2C9_benzoic_acid", "CYP2C9_carboxylate"]}, "Simvastatin+Amiodarone": {"molecular_probability": 0.9986, "tier2_risk": 0.9991, "tier3_risk": 0.9995, "cyp_motifs_drug1": [], "cyp_motifs_drug2": ["CYP2D6_basic_amine_5_7A", "CYP3A4_benzofuran", "CYP3A4_tertiary_amine"]}}
+[11:06:27] summary written to runs/random_e60/summary.json
+[11:06:27] DONE
+DONE

@@ -1,0 +1,44 @@
+{
+  "model": "runs_kaggle/random/molecular_gnn_ddi.onnx",
+  "published_single_pair_ms": 0.1889,
+  "published_pair_atoms": 36,
+  "inference_ms": {
+    "n": 300,
+    "mean_ms": 0.2305,
+    "median_ms": 0.2184,
+    "p95_ms": 0.3153,
+    "max_ms": 0.8133
+  },
+  "featurization_ms": {
+    "n": 300,
+    "mean_ms": 1.2473,
+    "median_ms": 0.4278,
+    "p95_ms": 0.7973,
+    "max_ms": 232.2093
+  },
+  "end_to_end_ms": {
+    "n": 300,
+    "mean_ms": 1.4778,
+    "median_ms": 0.6506,
+    "p95_ms": 1.107,
+    "max_ms": 232.4633
+  },
+  "pair_atom_count": {
+    "min": 19,
+    "median": 48,
+    "p95": 86,
+    "max": 260
+  },
+  "slowest_pair": {
+    "atoms": 260,
+    "inference_ms": 0.8133
+  },
+  "spec_budget_ms": 15,
+  "featurization_note": "max_ms 232.2 is a one-off RDKit warm-up on the very first call (measured separately: index 0 = 219.4 ms, next worst 1.82 ms). Steady state over the remaining 299 pairs: mean 0.4093 ms, p95 0.6826 ms, max 1.8194 ms.",
+  "featurization_steady_state_ms": {
+    "n": 299,
+    "mean_ms": 0.4093,
+    "p95_ms": 0.6826,
+    "max_ms": 1.8194
+  }
+}

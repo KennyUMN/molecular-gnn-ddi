@@ -1,0 +1,33 @@
+{
+  "checkpoint": "models/best_model.pt",
+  "why": "Weights of models/molecular_gnn_ddi.onnx and its INT8 sibling match this file exactly (33/33 tensors) and no runs_kaggle checkpoint at all, so the shipped ONNX descends from a run that no report measures.",
+  "splits": {
+    "random": {
+      "auroc": 0.5728,
+      "auprc": 0.554,
+      "accuracy": 0.5302,
+      "f1": 0.6536,
+      "precision": 0.5171,
+      "recall": 0.888,
+      "n": 38488
+    },
+    "cold_start": {
+      "auroc": 0.5443,
+      "auprc": 0.5446,
+      "accuracy": 0.5104,
+      "f1": 0.6443,
+      "precision": 0.507,
+      "recall": 0.8834,
+      "n": 3333
+    },
+    "scaffold": {
+      "auroc": 0.5854,
+      "auprc": 0.4842,
+      "accuracy": 0.5236,
+      "f1": 0.5544,
+      "precision": 0.4529,
+      "recall": 0.7145,
+      "n": 10979
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "n_rows": 382804,
+  "exact_duplicate_rows": 0,
+  "distinct_id_pairs": 382804,
+  "id_pairs_appearing_more_than_once": 0,
+  "id_pairs_with_contradictory_labels": 0,
+  "contradiction_examples": [],
+  "self_pairs_same_id": 0,
+  "rows_with_unparsable_smiles": 259,
+  "distinct_structures": 1705,
+  "drug_ids": 1706,
+  "structure_twin_groups": 0,
+  "ids_inside_twin_groups": 0,
+  "twin_group_examples": [],
+  "distinct_structure_pairs": 382545,
+  "structure_pairs_appearing_more_than_once": 0,
+  "structure_pairs_with_contradictory_labels": 0,
+  "structure_self_pairs": 0,
+  "positive_rate": 0.5
+}

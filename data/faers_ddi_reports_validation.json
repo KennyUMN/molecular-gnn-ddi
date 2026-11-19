@@ -1,0 +1,939 @@
+{
+ "retrieved": "2026-11-13",
+ "source": "openFDA drug/event (FAERS)",
+ "outcome": "serious report coded with MedDRA PT \"Drug interaction\"",
+ "n_reports_total": 21054159,
+ "n_outcome_reports_total": 140976,
+ "n_censored_pairs_excluded": 893,
+ "rules": {
+  "min_cases": 3,
+  "medium_cut": 0.4,
+  "high_cut": 0.7,
+  "signal": "interaction ln OR 95% CI lower bound > 0",
+  "yardstick_min_auroc": 0.55
+ },
+ "all_pairs": {
+  "n_pairs": 28009,
+  "n_signal": 1914,
+  "tiers": {
+   "safe": {
+    "n_pairs": 13029,
+    "n_signal": 877,
+    "signal_rate": 0.0673,
+    "signal_rate_ci95": [
+     0.0631,
+     0.0717
+    ],
+    "co_reports": 15251962,
+    "serious_interaction_reports": 227293,
+    "cases_per_1000_co_reports": 14.9
+   },
+   "medium": {
+    "n_pairs": 4678,
+    "n_signal": 329,
+    "signal_rate": 0.0703,
+    "signal_rate_ci95": [
+     0.0633,
+     0.078
+    ],
+    "co_reports": 5690110,
+    "serious_interaction_reports": 105838,
+    "cases_per_1000_co_reports": 18.6
+   },
+   "high": {
+    "n_pairs": 10302,
+    "n_signal": 708,
+    "signal_rate": 0.0687,
+    "signal_rate_ci95": [
+     0.064,
+     0.0738
+    ],
+    "co_reports": 14540939,
+    "serious_interaction_reports": 367733,
+    "cases_per_1000_co_reports": 25.29
+   }
+  },
+  "risk_ratio_high_vs_safe": {
+   "rr": 1.021,
+   "lo": 0.928,
+   "hi": 1.123
+  },
+  "risk_ratio_medium_vs_safe": {
+   "rr": 1.045,
+   "lo": 0.925,
+   "hi": 1.181
+  },
+  "auroc_model": 0.5023,
+  "auroc_drugbank_known": 0.5013,
+  "auroc_volume_pair": 0.4328
+ },
+ "unseen_drug": {
+  "n_pairs": 4753,
+  "n_signal": 287,
+  "tiers": {
+   "safe": {
+    "n_pairs": 2392,
+    "n_signal": 152,
+    "signal_rate": 0.0635,
+    "signal_rate_ci95": [
+     0.0545,
+     0.074
+    ],
+    "co_reports": 3378153,
+    "serious_interaction_reports": 51799,
+    "cases_per_1000_co_reports": 15.33
+   },
+   "medium": {
+    "n_pairs": 912,
+    "n_signal": 62,
+    "signal_rate": 0.068,
+    "signal_rate_ci95": [
+     0.0534,
+     0.0862
+    ],
+    "co_reports": 1493846,
+    "serious_interaction_reports": 23512,
+    "cases_per_1000_co_reports": 15.74
+   },
+   "high": {
+    "n_pairs": 1449,
+    "n_signal": 73,
+    "signal_rate": 0.0504,
+    "signal_rate_ci95": [
+     0.0403,
+     0.0629
+    ],
+    "co_reports": 2436189,
+    "serious_interaction_reports": 47104,
+    "cases_per_1000_co_reports": 19.34
+   }
+  },
+  "risk_ratio_high_vs_safe": {
+   "rr": 0.793,
+   "lo": 0.604,
+   "hi": 1.04
+  },
+  "risk_ratio_medium_vs_safe": {
+   "rr": 1.07,
+   "lo": 0.804,
+   "hi": 1.423
+  },
+  "auroc_model": 0.489,
+  "auroc_drugbank_known": 0.4814,
+  "auroc_volume_pair": 0.4254
+ },
+ "new_pairs_not_in_drugbank": {
+  "n_pairs": 19456,
+  "n_signal": 1325,
+  "tiers": {
+   "safe": {
+    "n_pairs": 12317,
+    "n_signal": 828,
+    "signal_rate": 0.0672,
+    "signal_rate_ci95": [
+     0.0629,
+     0.0718
+    ],
+    "co_reports": 13925075,
+    "serious_interaction_reports": 195258,
+    "cases_per_1000_co_reports": 14.02
+   },
+   "medium": {
+    "n_pairs": 3711,
+    "n_signal": 264,
+    "signal_rate": 0.0711,
+    "signal_rate_ci95": [
+     0.0633,
+     0.0799
+    ],
+    "co_reports": 4386039,
+    "serious_interaction_reports": 79023,
+    "cases_per_1000_co_reports": 18.02
+   },
+   "high": {
+    "n_pairs": 3428,
+    "n_signal": 233,
+    "signal_rate": 0.068,
+    "signal_rate_ci95": [
+     0.06,
+     0.0769
+    ],
+    "co_reports": 3722375,
+    "serious_interaction_reports": 84191,
+    "cases_per_1000_co_reports": 22.62
+   }
+  },
+  "risk_ratio_high_vs_safe": {
+   "rr": 1.011,
+   "lo": 0.879,
+   "hi": 1.163
+  },
+  "risk_ratio_medium_vs_safe": {
+   "rr": 1.058,
+   "lo": 0.926,
+   "hi": 1.209
+  },
+  "auroc_model": 0.5064,
+  "auroc_drugbank_known": 0.5,
+  "auroc_volume_pair": 0.4472
+ },
+ "yardstick_informative": false,
+ "high_tier_examples": [
+  {
+   "pair": "ATAZANAVIR + QUETIAPINE",
+   "model_score": 0.9446,
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "co_reports": 1192,
+   "serious_interaction_reports": 956,
+   "ln_or_interaction": 2.368,
+   "ci95": [
+    2.207,
+    2.53
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10095098",
+     "received": "20140422",
+     "outcomes": [],
+     "reactions": [
+      "Loss of personal independence in daily activities",
+      "Drug interaction",
+      "Depression"
+     ]
+    },
+    {
+     "safetyreportid": "10143929",
+     "received": "20140430",
+     "outcomes": [],
+     "reactions": [
+      "Depression",
+      "Drug interaction"
+     ]
+    },
+    {
+     "safetyreportid": "10514822",
+     "received": "20141013",
+     "outcomes": [],
+     "reactions": [
+      "Drug interaction",
+      "Depression"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "ATAZANAVIR + CLONAZEPAM",
+   "model_score": 0.7159,
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "co_reports": 1164,
+   "serious_interaction_reports": 930,
+   "ln_or_interaction": 2.911,
+   "ci95": [
+    2.748,
+    3.075
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10079982",
+     "received": "20140415",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Paraesthesia",
+      "Chills",
+      "Intermittent claudication",
+      "Muscular weakness",
+      "Headache",
+      "Ergot poisoning",
+      "Drug interaction"
+     ]
+    },
+    {
+     "safetyreportid": "10095098",
+     "received": "20140422",
+     "outcomes": [],
+     "reactions": [
+      "Loss of personal independence in daily activities",
+      "Drug interaction",
+      "Depression"
+     ]
+    },
+    {
+     "safetyreportid": "10143929",
+     "received": "20140430",
+     "outcomes": [],
+     "reactions": [
+      "Depression",
+      "Drug interaction"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "BUPROPION + QUETIAPINE",
+   "model_score": 0.9384,
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "co_reports": 4746,
+   "serious_interaction_reports": 735,
+   "ln_or_interaction": 0.211,
+   "ci95": [
+    0.106,
+    0.316
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10095098",
+     "received": "20140422",
+     "outcomes": [],
+     "reactions": [
+      "Loss of personal independence in daily activities",
+      "Drug interaction",
+      "Depression"
+     ]
+    },
+    {
+     "safetyreportid": "10512699",
+     "received": "20141012",
+     "outcomes": [],
+     "reactions": [
+      "Drug interaction",
+      "Hypomania"
+     ]
+    },
+    {
+     "safetyreportid": "10514538",
+     "received": "20141013",
+     "outcomes": [],
+     "reactions": [
+      "Drug interaction",
+      "Hypomania"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "ATAZANAVIR + BUPROPION",
+   "model_score": 0.7918,
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "co_reports": 695,
+   "serious_interaction_reports": 562,
+   "ln_or_interaction": 2.457,
+   "ci95": [
+    2.25,
+    2.664
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10095098",
+     "received": "20140422",
+     "outcomes": [],
+     "reactions": [
+      "Loss of personal independence in daily activities",
+      "Drug interaction",
+      "Depression"
+     ]
+    },
+    {
+     "safetyreportid": "10725381",
+     "received": "20150121",
+     "outcomes": [],
+     "reactions": [
+      "Depression",
+      "Drug interaction"
+     ]
+    },
+    {
+     "safetyreportid": "10739573",
+     "received": "20150126",
+     "outcomes": [],
+     "reactions": [
+      "Depression",
+      "Drug interaction"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "ESCITALOPRAM + VENLAFAXINE",
+   "model_score": 0.9963,
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "co_reports": 2896,
+   "serious_interaction_reports": 433,
+   "ln_or_interaction": 0.179,
+   "ci95": [
+    0.065,
+    0.294
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10338157",
+     "received": "20140724",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Serotonin syndrome",
+      "Drug interaction"
+     ]
+    },
+    {
+     "safetyreportid": "10687991",
+     "received": "20150102",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Drug interaction",
+      "Restlessness",
+      "Agitation"
+     ]
+    },
+    {
+     "safetyreportid": "12484033",
+     "received": "20160621",
+     "outcomes": [],
+     "reactions": [
+      "Vision blurred",
+      "Drug interaction",
+      "Galactorrhoea",
+      "Breast pain",
+      "Libido increased"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "RITONAVIR + TACROLIMUS",
+   "model_score": 0.9493,
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "co_reports": 562,
+   "serious_interaction_reports": 412,
+   "ln_or_interaction": 1.804,
+   "ci95": [
+    1.61,
+    1.998
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10248346",
+     "received": "20140620",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Drug interaction",
+      "Drug level above therapeutic",
+      "Confusional state",
+      "Headache",
+      "Tremor",
+      "Blood creatinine increased",
+      "Extra dose administered"
+     ]
+    },
+    {
+     "safetyreportid": "10288173",
+     "received": "20140709",
+     "outcomes": [],
+     "reactions": [
+      "Toxicity to various agents",
+      "Drug interaction"
+     ]
+    },
+    {
+     "safetyreportid": "10554014",
+     "received": "20141030",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Vomiting",
+      "Headache",
+      "Drug interaction",
+      "Immunosuppressant drug level increased",
+      "Nausea",
+      "Renal impairment",
+      "Pyrexia"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "ESCITALOPRAM + ESOMEPRAZOLE",
+   "model_score": 0.9338,
+   "drugbank_known": true,
+   "group": "val_drug",
+   "co_reports": 2698,
+   "serious_interaction_reports": 409,
+   "ln_or_interaction": 0.64,
+   "ci95": [
+    0.518,
+    0.762
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10250670",
+     "received": "20140620",
+     "outcomes": [
+      "lifethreatening",
+      "hospitalization"
+     ],
+     "reactions": [
+      "Electrocardiogram QT prolonged",
+      "Ventricular tachycardia",
+      "Drug interaction",
+      "Abdominal pain upper",
+      "Depressed level of consciousness",
+      "Loss of consciousness",
+      "Generalised tonic-clonic seizure",
+      "Hypomagnesaemia",
+      "Hypokalaemia",
+      "Electrocardiogram repolarisation abnormality",
+      "Ventricular hypokinesia",
+      "Torsade de pointes"
+     ]
+    },
+    {
+     "safetyreportid": "10517392",
+     "received": "20141014",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Blood albumin increased",
+      "Drug interaction",
+      "Liver injury",
+      "Alanine aminotransferase increased",
+      "Aspartate aminotransferase increased",
+      "Gamma-glutamyltransferase increased"
+     ]
+    },
+    {
+     "safetyreportid": "10599829",
+     "received": "20141121",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Abdominal wall haematoma",
+      "Anaemia",
+      "Drug interaction",
+      "Acute kidney injury",
+      "Overdose"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "ATAZANAVIR + SERTRALINE",
+   "model_score": 0.9777,
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "co_reports": 502,
+   "serious_interaction_reports": 369,
+   "ln_or_interaction": 1.552,
+   "ci95": [
+    1.344,
+    1.761
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10095098",
+     "received": "20140422",
+     "outcomes": [],
+     "reactions": [
+      "Loss of personal independence in daily activities",
+      "Drug interaction",
+      "Depression"
+     ]
+    },
+    {
+     "safetyreportid": "10517337",
+     "received": "20141014",
+     "outcomes": [],
+     "reactions": [
+      "Depression",
+      "Drug interaction"
+     ]
+    },
+    {
+     "safetyreportid": "10739573",
+     "received": "20150126",
+     "outcomes": [],
+     "reactions": [
+      "Depression",
+      "Drug interaction"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "EFAVIRENZ + QUETIAPINE",
+   "model_score": 0.9888,
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "co_reports": 412,
+   "serious_interaction_reports": 346,
+   "ln_or_interaction": 3.047,
+   "ci95": [
+    2.765,
+    3.33
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10095098",
+     "received": "20140422",
+     "outcomes": [],
+     "reactions": [
+      "Loss of personal independence in daily activities",
+      "Drug interaction",
+      "Depression"
+     ]
+    },
+    {
+     "safetyreportid": "10719292",
+     "received": "20150119",
+     "outcomes": [],
+     "reactions": [
+      "Loss of personal independence in daily activities",
+      "Drug interaction",
+      "Depression"
+     ]
+    },
+    {
+     "safetyreportid": "11024230",
+     "received": "20150413",
+     "outcomes": [],
+     "reactions": [
+      "Depression",
+      "Drug interaction"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "BUPRENORPHINE + PREGABALIN",
+   "model_score": 0.9869,
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "co_reports": 3312,
+   "serious_interaction_reports": 338,
+   "ln_or_interaction": 1.988,
+   "ci95": [
+    1.845,
+    2.131
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10239870",
+     "received": "20140616",
+     "outcomes": [
+      "disabling"
+     ],
+     "reactions": [
+      "Drug interaction",
+      "Osteonecrosis"
+     ]
+    },
+    {
+     "safetyreportid": "10242427",
+     "received": "20140617",
+     "outcomes": [
+      "disabling"
+     ],
+     "reactions": [
+      "Osteonecrosis",
+      "Drug interaction"
+     ]
+    },
+    {
+     "safetyreportid": "10270712",
+     "received": "20140701",
+     "outcomes": [
+      "disabling"
+     ],
+     "reactions": [
+      "Drug interaction",
+      "Osteonecrosis"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "CLARITHROMYCIN + TACROLIMUS",
+   "model_score": 0.9594,
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "co_reports": 893,
+   "serious_interaction_reports": 329,
+   "ln_or_interaction": 0.145,
+   "ci95": [
+    0.001,
+    0.289
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10255965",
+     "received": "20140624",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Renal failure acute",
+      "Neurological symptom",
+      "Drug interaction",
+      "Immunosuppressant drug level increased"
+     ]
+    },
+    {
+     "safetyreportid": "10262181",
+     "received": "20140626",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Neurological symptom",
+      "Immunosuppressant drug level increased",
+      "Renal failure acute",
+      "Drug interaction"
+     ]
+    },
+    {
+     "safetyreportid": "10262734",
+     "received": "20140626",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Neurological symptom",
+      "Renal failure acute",
+      "Drug interaction",
+      "Immunosuppressant drug level increased"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "CLONAZEPAM + EFAVIRENZ",
+   "model_score": 0.9956,
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "co_reports": 396,
+   "serious_interaction_reports": 322,
+   "ln_or_interaction": 3.314,
+   "ci95": [
+    3.041,
+    3.586
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10095098",
+     "received": "20140422",
+     "outcomes": [],
+     "reactions": [
+      "Loss of personal independence in daily activities",
+      "Drug interaction",
+      "Depression"
+     ]
+    },
+    {
+     "safetyreportid": "10719292",
+     "received": "20150119",
+     "outcomes": [],
+     "reactions": [
+      "Loss of personal independence in daily activities",
+      "Drug interaction",
+      "Depression"
+     ]
+    },
+    {
+     "safetyreportid": "10757350",
+     "received": "20150203",
+     "outcomes": [],
+     "reactions": [
+      "Drug interaction"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "CARBOPLATIN + PACLITAXEL",
+   "model_score": 0.8214,
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "co_reports": 44691,
+   "serious_interaction_reports": 307,
+   "ln_or_interaction": 0.568,
+   "ci95": [
+    0.381,
+    0.755
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10031306",
+     "received": "20140324",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Intra-abdominal haemorrhage",
+      "Pulmonary embolism",
+      "Prothrombin time ratio decreased",
+      "Drug interaction"
+     ]
+    },
+    {
+     "safetyreportid": "10279033",
+     "received": "20140707",
+     "outcomes": [],
+     "reactions": [
+      "Haemorrhage subcutaneous",
+      "Prothrombin time ratio decreased",
+      "Drug interaction"
+     ]
+    },
+    {
+     "safetyreportid": "10362495",
+     "received": "20140805",
+     "outcomes": [],
+     "reactions": [
+      "Platelet count decreased",
+      "Bone marrow failure",
+      "Pyrexia",
+      "White blood cell count decreased",
+      "Drug interaction",
+      "Neutrophil count decreased"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "ESCITALOPRAM + VALSARTAN",
+   "model_score": 0.8203,
+   "drugbank_known": false,
+   "group": "seen_drugs_new_pair",
+   "co_reports": 2660,
+   "serious_interaction_reports": 281,
+   "ln_or_interaction": 0.688,
+   "ci95": [
+    0.55,
+    0.825
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10201236",
+     "received": "20140528",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Spontaneous haematoma",
+      "Gingival bleeding",
+      "Epistaxis",
+      "Drug interaction",
+      "Coronary artery disease",
+      "Myocardial ischaemia",
+      "Ventricular hypokinesia"
+     ]
+    },
+    {
+     "safetyreportid": "10248729",
+     "received": "20140618",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Extensor plantar response",
+      "Red blood cell count decreased",
+      "Rales",
+      "Medication error",
+      "Disturbance in attention",
+      "Respiratory tract congestion",
+      "Hypertension",
+      "Somnolence",
+      "Urticaria",
+      "Sepsis",
+      "C-reactive protein increased",
+      "Drug interaction",
+      "Wrong patient received medication",
+      "Areflexia",
+      "Lung disorder"
+     ]
+    },
+    {
+     "safetyreportid": "10599829",
+     "received": "20141121",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Abdominal wall haematoma",
+      "Anaemia",
+      "Drug interaction",
+      "Acute kidney injury",
+      "Overdose"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "ROSUVASTATIN + TICAGRELOR",
+   "model_score": 0.919,
+   "drugbank_known": true,
+   "group": "seen_pair",
+   "co_reports": 1810,
+   "serious_interaction_reports": 268,
+   "ln_or_interaction": 0.677,
+   "ci95": [
+    0.521,
+    0.833
+   ],
+   "sample_reports": [
+    {
+     "safetyreportid": "10386546",
+     "received": "20140815",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Coronary artery occlusion",
+      "Drug interaction",
+      "Blood cholesterol increased",
+      "Off label use",
+      "Haematoma"
+     ]
+    },
+    {
+     "safetyreportid": "11047258",
+     "received": "20150420",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Rhabdomyolysis",
+      "Acute kidney injury",
+      "Drug interaction"
+     ]
+    },
+    {
+     "safetyreportid": "11093989",
+     "received": "20150506",
+     "outcomes": [
+      "hospitalization"
+     ],
+     "reactions": [
+      "Acute kidney injury",
+      "Rhabdomyolysis",
+      "Drug interaction"
+     ]
+    }
+   ]
+  }
+ ]
+}
