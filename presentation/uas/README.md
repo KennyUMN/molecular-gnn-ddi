@@ -1,6 +1,8 @@
 # Deck presentasi UAS — PharmaGNN
 
-`index.html` adalah satu berkas mandiri: CSS, JavaScript, angka hasil, dan demo model
+`index.html` (deck utama) dan `teknis.html` (deck teknis: tensor demi tensor, untuk
+pertanyaan "inputnya apa, fiturnya apa, kenapa label 0/1 tapi keluaran berupa peluang")
+masing-masing adalah satu berkas mandiri: CSS, JavaScript, angka hasil, dan demo model
 semuanya diinline, jadi deck berjalan tanpa internet (buka langsung lewat `file://`).
 
 ## Membangun ulang
@@ -8,6 +10,7 @@ semuanya diinline, jadi deck berjalan tanpa internet (buka langsung lewat `file:
 ```bash
 .venv/bin/python presentation/uas/extract_demo.py   # perlu RDKit + checkpoint
 python3 presentation/uas/build_deck.py              # tulis index.html
+python3 presentation/uas/build_teknis.py            # tulis teknis.html
 ```
 
 | berkas | isi |
@@ -19,6 +22,9 @@ python3 presentation/uas/build_deck.py              # tulis index.html
 | `assets/deck.css` | tema dan tata letak |
 | `assets/deck.js` | mesin deck: tata letak dunia, kamera, fragmen, mode peta/pembicara/naskah |
 | `assets/figures.js` | figur interaktif: tumpukan parameter, peta panas molekul, grid cross-attention |
+| `slides_teknis.py` | 16 slide deck teknis: input, fitur atom, edge_index, GATv2, pooling, cross-attention, fusi, logit → sigmoid, BCE, ambang, kalibrasi |
+| `build_teknis.py` | menggabung deck teknis menjadi `teknis.html` (mesin dan tema sama, ditambah `calibration_audit.json`) |
+| `assets/teknis.js` · `assets/teknis.css` | figur interaktif deck teknis: matriks X per atom, α GATv2 per layer, slider sigmoid/BCE/ambang, reliability diagram |
 | `assets/trace.js` | slide "Jejak satu pasangan": sembilan tahap dari SMILES sampai peluang, semuanya dari `demo_data.json` |
 
 ## Kontrol saat presentasi

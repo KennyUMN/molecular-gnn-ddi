@@ -1,0 +1,100 @@
+/* Technical deck additions on top of deck.css. */
+.shp { font-family: var(--mono); color: var(--acc); font-size: .9em; }
+pre.code {
+  font-family: var(--mono); font-size: 22px; line-height: 1.5; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+  padding: 16px 22px; margin: 0 0 18px; white-space: pre; overflow: hidden;
+}
+pre.big-eq { font-size: 27px; }
+.tabs .cap { margin-right: 6px; }
+
+/* pipeline map */
+.pipe { display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px; margin: 14px 0 22px; }
+.pipe button {
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px; color: var(--ink2);
+  font: inherit; text-align: left; padding: 14px 12px; cursor: pointer; min-height: 132px;
+  position: relative;
+}
+.pipe button:not(:last-child)::after { content: "→"; position: absolute; right: -14px; top: 40%; color: var(--mute); }
+.pipe button b { display: block; font-size: 22px; color: var(--ink); margin-bottom: 8px; }
+.pipe button i { font-style: normal; font-size: 17px; line-height: 1.5; }
+.pipe button.on { border-color: var(--acc); background: #1C262B; }
+.pipe button.on b { color: var(--acc); }
+.pipeinfo { font-size: 26px; line-height: 1.5; color: var(--ink2); min-height: 120px; }
+
+/* tables */
+table.row { border-collapse: collapse; width: 100%; font-size: 21px; }
+table.row td, table.row th { border-bottom: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; color: var(--ink2); }
+table.row th { color: var(--mute); font-weight: 400; font-size: 17px; text-transform: uppercase; letter-spacing: .08em; }
+table.row td:first-child { color: var(--mute); white-space: nowrap; }
+table.row td.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.row td.sm { font-family: var(--mono); font-size: 15px; word-break: break-all; max-width: 420px; }
+table.row tr.best td { color: var(--hi); }
+.y1 { color: var(--acc); font-size: 30px; } .y0 { color: var(--bad); font-size: 30px; }
+
+/* matrices and molecules */
+.hm svg, .xmat svg, .adj svg { display: block; max-width: 100%; height: auto; cursor: pointer; }
+.molbox .mol { padding: 8px; }
+.molbox .mol svg { max-height: 560px; }
+.mol.pick .pk { cursor: pointer; }
+.fitur .molbox { flex: 0 0 560px; }
+.xhead { margin-bottom: 8px; }
+.fv { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin-top: 4px; }
+.fv span { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font-size: 14px; color: var(--mute); }
+.fv span i { display: block; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fv span b { font-weight: 500; font-size: 18px; }
+.fv span.nz { border-color: var(--acc); color: var(--ink); }
+.fv span.nz b { color: var(--acc); }
+.vec h3 { margin: 16px 0 6px; font-size: 24px; }
+.proj { align-items: center; }
+.proj .arrow { flex: 0 0 40px; font-size: 48px; color: var(--mute); text-align: center; }
+.legend { display: flex; gap: 18px; font-size: 17px; color: var(--mute); margin-top: 10px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+table.ei { border-collapse: collapse; font-size: 19px; font-variant-numeric: tabular-nums; }
+table.ei td, table.ei th { border: 1px solid var(--line); padding: 6px 9px; text-align: center; color: var(--ink2); }
+table.ei th { color: var(--mute); font-weight: 400; }
+.gat .molbox { flex: 1 1 0; }
+.ginfo p { font-size: 21px; }
+.pool .molbox svg { max-height: 360px; }
+.cg { border-collapse: collapse; font-size: 19px; font-variant-numeric: tabular-nums; margin-bottom: 18px; }
+.cg td, .cg th { padding: 8px 10px; text-align: center; }
+.cg th { color: var(--mute); font-weight: 400; font-size: 18px; }
+.crossgrids { display: flex; gap: 22px; flex: 1; min-width: 0; }
+.crossgrids h3 { font-size: 24px; }
+
+/* vector strips */
+.strip { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 6px; }
+.strip svg { display: block; }
+.strips { display: flex; flex-direction: column; gap: 12px; margin: 8px 0 18px; }
+.strips > div { display: flex; align-items: center; gap: 16px; }
+.strips .lab { flex: 0 0 110px; font-family: var(--mono); font-size: 20px; color: var(--mute); }
+.strips .strip { flex: 1; }
+.strips > div:nth-child(2) .strip { flex: 0 0 25%; }
+.strips > div:nth-child(3) .strip { flex: 0 0 12.5%; }
+.logit { font-family: var(--mono); font-size: 44px; color: var(--hi); }
+
+/* plots */
+svg.plot { display: block; max-width: 100%; height: auto; }
+svg.plot text { fill: var(--mute); font-size: 18px; font-family: var(--mono); }
+svg.plot text.al { fill: var(--ink2); font-size: 20px; }
+svg.plot .gr { stroke: var(--line); stroke-width: 1; }
+svg.plot .ln { fill: none; stroke: var(--hi); stroke-width: 4; }
+svg.plot .l1 { fill: none; stroke: var(--acc); stroke-width: 2.5; stroke-dasharray: 7 6; }
+svg.plot .l0 { fill: none; stroke: var(--bad); stroke-width: 2.5; stroke-dasharray: 7 6; }
+svg.plot .tl1 { fill: var(--acc); } svg.plot .tl0 { fill: var(--bad); }
+svg.plot .gd { stroke: var(--mute); stroke-width: 2; stroke-dasharray: 5 6; }
+input[type=range] { width: 100%; accent-color: var(--acc); margin: 14px 0; }
+.read { display: flex; gap: 28px; font-family: var(--mono); font-size: 26px; color: var(--ink2); margin: 6px 0 16px; }
+.read b { color: var(--hi); }
+.read.big { font-size: 34px; }
+
+/* threshold + calibration */
+table.cmt { border-collapse: collapse; font-size: 24px; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+table.cmt th { color: var(--mute); font-weight: 400; font-size: 18px; padding: 8px 14px; }
+table.cmt td { padding: 18px 30px; text-align: center; border: 1px solid var(--line); }
+table.cmt td.g { background: rgba(55, 182, 164, .18); color: var(--ink); }
+table.cmt td.b { background: rgba(217, 84, 77, .16); color: var(--ink); }
+.band { display: grid; grid-template-columns: 250px 1fr 80px; gap: 12px; align-items: center; font-size: 19px; color: var(--ink2); margin-bottom: 10px; }
+.band b { text-align: right; color: var(--ink); font-weight: 500; }
+.bands h3 { font-size: 22px; margin-top: 22px; }
+.cols pre.code { font-size: 18px; }
