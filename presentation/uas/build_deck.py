@@ -31,14 +31,10 @@ def read(name):
         return handle.read()
 
 
-def main():
-    numbers = numbers_map.build()
-    with open(DEMO) as handle:
-        demo = json.load(handle)
-
-    deck = slides_mod.build(numbers, demo)
+def render(meta, numbers, demo, deck, scripts, styles=("deck.css",)):
+    """Inline styles, the payload and the scripts into one offline HTML page."""
     payload = {
-        "meta": META,
+        "meta": meta,
         "demo": demo,
         "numbers": numbers,
         "slides": [
@@ -50,36 +46,41 @@ def main():
             for s in deck
         ],
     }
-
-    total = sum(s.get("t", 0) for s in deck)
-    html = f"""<!doctype html>
+    css = "\n".join(read(name) for name in styles)
+    js = "\n".join(f"<script>\n{read(name)}\n</script>" for name in scripts)
+    return f"""<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{META['title']}</title>
+<title>{meta['title']}</title>
 <style>
-{read('deck.css')}
+{css}
 </style>
 </head>
 <body>
 <script>window.__D = {json.dumps(payload, ensure_ascii=False)};</script>
-<script>
-{read('figures.js')}
-</script>
-<script>
-{read('trace.js')}
-</script>
-<script>
-{read('deck.js')}
-</script>
+{js}
 </body>
 </html>
 """
-    with open(OUT, "w") as handle:
+
+
+def write(out, html, deck):
+    with open(out, "w") as handle:
         handle.write(html)
-    kb = os.path.getsize(OUT) / 1024
-    print(f"wrote {OUT} — {len(deck)} slide, rencana {total // 60}m{total % 60:02d}s, {kb:.0f} KiB")
+    total = sum(s.get("t", 0) for s in deck)
+    kb = os.path.getsize(out) / 1024
+    print(f"wrote {out} — {len(deck)} slide, rencana {total // 60}m{total % 60:02d}s, {kb:.0f} KiB")
+
+
+def main():
+    numbers = numbers_map.build()
+    with open(DEMO) as handle:
+        demo = json.load(handle)
+    deck = slides_mod.build(numbers, demo)
+    html = render(META, numbers, demo, deck, ("figures.js", "trace.js", "deck.js"))
+    write(OUT, html, deck)
 
 
 if __name__ == "__main__":
