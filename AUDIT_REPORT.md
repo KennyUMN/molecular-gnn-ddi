@@ -2006,7 +2006,7 @@ ke berkas yatim.
 
 **HYG-03.** Klaim jumlah tes di dokumen tidak akurat (README menyebut 54,
 PROBLEM_LIST menyebut 71). Sudah diperbaiki menjadi angka terverifikasi beserta
-perintah verifikasinya. Jumlah saat ini: 687.
+perintah verifikasinya. Jumlah saat ini: 728.
 
 **HYG-04: cakupan tes tidak pernah diukur, dan tidak ada satu perintah
 verifikasi.** Repositori tidak punya `Makefile` sama sekali, sehingga tidak ada
@@ -2691,7 +2691,7 @@ mengukur bagaimana perbandingan ini bergerak di bawah seed lain.
    dan baris random ditandai bukan ukuran generalisasi. **Dokumen lain kini
    juga sudah benar** dan klaim sebelumnya di item ini sudah usang:
    `MASTER_PROJECT_SPECIFICATION.md:158-162` dan
-   `LAPORAN_PROGRES_IF542_DEEP_LEARNING_PHARMAGNN.md:160-162` memakai urutan
+   `archive/progress_deliverables/LAPORAN_PROGRES_IF542_DEEP_LEARNING_PHARMAGNN.md:160-162` memakai urutan
    cold-start → scaffold → random dengan baris random bertanda ⚠️ dan baseline
    derajat 0,8733 disebut berdampingan; `PRESENTASI_PROGRESS_DEEP_LEARNING.md`
    tidak punya tabel metrik sama sekali, tetapi butir 19/47/53/110-111 sudah

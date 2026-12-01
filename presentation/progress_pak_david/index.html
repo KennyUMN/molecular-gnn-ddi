@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PharmaGNN — Progress Riset & Pembaruan Arsitektur Multimodal (UMN)</title>
+
+  <!-- Distinctive editorial + technical font pairing with clean offline fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===========================================
+       THEME TOKENS — CLINICAL SWISS EDITORIAL
+       =========================================== */
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-dark: #0B1324;
+      --bg-dark-card: #131F37;
+
+      --ink-primary: #0F172A;
+      --ink-secondary: #334155;
+      --ink-muted: #64748B;
+      --ink-on-dark: #F8FAFC;
+      --ink-on-dark-muted: #94A3B8;
+
+      --accent-teal: #0F766E;
+      --accent-teal-bright: #14B8A6;
+      --accent-teal-soft: #CCFBF1;
+      --accent-crimson: #BE123C;
+      --accent-crimson-soft: #FFE4E6;
+      --accent-amber: #B45309;
+      --accent-amber-soft: #FEF3C7;
+      --accent-blue: #1D4ED8;
+      --accent-blue-soft: #DBEAFE;
+
+      --border-light: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --font-display: "Archivo", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+      /* Viewport-safe responsive type scale (clamp only) */
+      --title-size: clamp(1.75rem, 3.6vw, 3.35rem);
+      --h2-size: clamp(1.25rem, 2.25vw, 2.05rem);
+      --h3-size: clamp(0.95rem, 1.35vw, 1.2rem);
+      --body-size: clamp(0.76rem, 1.05vw, 0.98rem);
+      --small-size: clamp(0.66rem, 0.85vw, 0.82rem);
+      --micro-size: clamp(0.6rem, 0.72vw, 0.72rem);
+
+      --slide-padding-x: clamp(1.5rem, 4.2vw, 4rem);
+      --slide-padding-y: clamp(1.1rem, 2.6vh, 2.3rem);
+      --content-gap: clamp(0.65rem, 1.4vh, 1.25rem);
+      --element-gap: clamp(0.45rem, 0.9vw, 0.9rem);
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --duration-normal: 0.55s;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ===========================================
+       VIEWPORT FITTING: MANDATORY BASE STYLES
+       =========================================== */
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-body);
+      color: var(--ink-primary);
+      background: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html {
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .slide--dark {
+      background-color: var(--bg-dark);
+      color: var(--ink-on-dark);
+      background-image:
+        radial-gradient(circle at 82% 18%, rgba(20, 184, 166, 0.16), transparent 44%),
+        radial-gradient(circle at 14% 86%, rgba(29, 78, 216, 0.14), transparent 46%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: auto, auto, 40px 40px, 40px 40px;
+    }
+
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      max-height: 100%;
+      overflow: hidden;
+      padding: var(--slide-padding-y) var(--slide-padding-x);
+      gap: var(--content-gap);
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Header / Footer chrome inside each slide */
+    .slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: clamp(0.35rem, 0.7vh, 0.65rem);
+      flex-shrink: 0;
+    }
+
+    .slide--dark .slide-top {
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: var(--micro-size);
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent-teal);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .slide--dark .eyebrow {
+      color: var(--accent-teal-bright);
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .slide-tag {
+      font-family: var(--font-mono);
+      font-size: var(--micro-size);
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .slide--dark .slide-tag {
+      color: var(--ink-on-dark-muted);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .slide-head {
+      flex-shrink: 0;
+    }
+
+    .slide-head h2 {
+      font-family: var(--font-display);
+      font-size: var(--h2-size);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: var(--ink-primary);
+    }
+
+    .slide--dark .slide-head h2 {
+      color: #FFFFFF;
+    }
+
+    .slide-head .lead {
+      margin-top: clamp(0.2rem, 0.5vh, 0.45rem);
+      font-size: var(--body-size);
+      color: var(--ink-secondary);
+      line-height: 1.4;
+      max-width: 96ch;
+    }
+
+    .slide--dark .slide-head .lead {
+      color: var(--ink-on-dark-muted);
+    }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--content-gap);
+      overflow: hidden;
+    }
+
+    .slide-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: var(--micro-size);
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border-light);
+      padding-top: clamp(0.3rem, 0.6vh, 0.5rem);
+      flex-shrink: 0;
+    }
+
+    .slide--dark .slide-foot {
+      border-top-color: rgba(255, 255, 255, 0.12);
+      color: var(--ink-on-dark-muted);
+    }
+
+    /* ===========================================
+       LAYOUT PRIMITIVES
+       =========================================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(0.8rem, 1.6vw, 1.5rem);
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .grid-2-wide-left {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+      gap: clamp(0.8rem, 1.6vw, 1.5rem);
+      min-height: 0;
+      align-items: center;
+    }
+
+    .grid-2-wide-right {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: clamp(0.8rem, 1.6vw, 1.5rem);
+      min-height: 0;
+      align-items: center;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(0.65rem, 1.2vw, 1.15rem);
+      min-height: 0;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(0.55rem, 1vw, 0.95rem);
+      min-height: 0;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: clamp(0.7rem, 1.3vw, 1.2rem);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.3rem, 0.7vh, 0.6rem);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .card--teal {
+      border-left: 4px solid var(--accent-teal);
+    }
+
+    .card--crimson {
+      border-left: 4px solid var(--accent-crimson);
+    }
+
+    .card--amber {
+      border-left: 4px solid var(--accent-amber);
+    }
+
+    .card--blue {
+      border-left: 4px solid var(--accent-blue);
+    }
+
+    .card--dark {
+      background: var(--bg-dark-card);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: var(--ink-on-dark);
+    }
+
+    .card--tinted-teal {
+      background: #F0FDFA;
+      border-color: #99F6E4;
+    }
+
+    .card--tinted-crimson {
+      background: #FFF1F2;
+      border-color: #FECDD3;
+    }
+
+    .card--tinted-amber {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+    }
+
+    .card h3 {
+      font-family: var(--font-display);
+      font-size: var(--h3-size);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink-primary);
+    }
+
+    .card--dark h3 {
+      color: #FFFFFF;
+    }
+
+    .card p, .card li {
+      font-size: var(--small-size);
+      line-height: 1.42;
+      color: var(--ink-secondary);
+    }
+
+    .card--dark p, .card--dark li {
+      color: var(--ink-on-dark-muted);
+    }
+
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.28rem, 0.6vh, 0.5rem);
+    }
+
+    .clean-list li {
+      position: relative;
+      padding-left: 1.05rem;
+    }
+
+    .clean-list li::before {
+      content: "▪";
+      position: absolute;
+      left: 0;
+      color: var(--accent-teal);
+      font-weight: 700;
+    }
+
+    .clean-list--crimson li::before {
+      color: var(--accent-crimson);
+    }
+
+    /* Metric KPI block */
+    .kpi {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: clamp(0.55rem, 1vw, 0.9rem);
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: var(--micro-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.15rem, 2vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      line-height: 1.05;
+    }
+
+    .kpi-value--teal { color: var(--accent-teal); }
+    .kpi-value--crimson { color: var(--accent-crimson); }
+    .kpi-value--blue { color: var(--accent-blue); }
+
+    .kpi-sub {
+      font-size: var(--micro-size);
+      color: var(--ink-secondary);
+      line-height: 1.25;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: var(--font-mono);
+      font-size: var(--micro-size);
+      font-weight: 600;
+      padding: 0.16rem 0.5rem;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .badge--teal { background: var(--accent-teal-soft); color: #115E59; }
+    .badge--crimson { background: var(--accent-crimson-soft); color: #9F1239; }
+    .badge--amber { background: var(--accent-amber-soft); color: #92400E; }
+    .badge--blue { background: var(--accent-blue-soft); color: #1E40AF; }
+    .badge--dark { background: rgba(20, 184, 166, 0.16); color: #5EEAD4; border: 1px solid rgba(94, 234, 212, 0.25); }
+
+    /* Compact Academic Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(0.64rem, 0.82vw, 0.78rem);
+      background: var(--bg-surface);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+    }
+
+    .data-table th {
+      background: #0F172A;
+      color: #F8FAFC;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      text-align: left;
+      padding: clamp(0.32rem, 0.6vh, 0.5rem) clamp(0.42rem, 0.7vw, 0.7rem);
+      font-size: clamp(0.6rem, 0.74vw, 0.72rem);
+      letter-spacing: 0.02em;
+    }
+
+    .data-table td {
+      padding: clamp(0.26rem, 0.5vh, 0.44rem) clamp(0.42rem, 0.7vw, 0.7rem);
+      border-bottom: 1px solid var(--border-light);
+      color: var(--ink-secondary);
+      line-height: 1.25;
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr.row-highlight td {
+      background: #F0FDFA;
+      color: #0F172A;
+      font-weight: 700;
+      border-top: 2px solid var(--accent-teal);
+    }
+    .data-table .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .data-table th.num { text-align: right; }
+
+    /* Figures */
+    .fig-frame {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: clamp(0.4rem, 0.8vw, 0.7rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .fig-frame img {
+      max-width: 100%;
+      max-height: min(56vh, 470px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .fig-caption {
+      font-family: var(--font-mono);
+      font-size: var(--micro-size);
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Formula callout */
+    .formula-box {
+      font-family: var(--font-mono);
+      font-size: clamp(0.7rem, 0.92vw, 0.88rem);
+      background: #0F172A;
+      color: #5EEAD4;
+      padding: clamp(0.45rem, 0.8vh, 0.7rem) clamp(0.7rem, 1.1vw, 1rem);
+      border-radius: 8px;
+      border-left: 3px solid var(--accent-teal-bright);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    /* Horizontal CSS bar chart */
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.42rem, 0.85vh, 0.72rem);
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(110px, 0.36fr) 1fr auto;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .bar-label {
+      font-size: var(--small-size);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .bar-track {
+      height: clamp(16px, 2.3vh, 24px);
+      background: var(--bg-subtle);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.8s var(--ease-out-expo);
+    }
+
+    .bar-val {
+      font-family: var(--font-mono);
+      font-size: var(--small-size);
+      font-weight: 700;
+      color: var(--ink-primary);
+      min-width: 72px;
+      text-align: right;
+    }
+
+    /* Title slide specifics */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: clamp(1.5rem, 3vw, 3rem);
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: var(--title-size);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+    }
+
+    .hero-title span {
+      color: var(--accent-teal-bright);
+    }
+
+    .hero-sub {
+      margin-top: clamp(0.65rem, 1.4vh, 1.1rem);
+      font-size: clamp(0.88rem, 1.25vw, 1.12rem);
+      color: #CBD5E1;
+      line-height: 1.5;
+      max-width: 58ch;
+    }
+
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
+      margin-top: clamp(1rem, 2vh, 1.6rem);
+    }
+
+    .hero-meta-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+    }
+
+    .hero-meta-item .lbl {
+      font-family: var(--font-mono);
+      font-size: var(--micro-size);
+      color: var(--accent-teal-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .hero-meta-item .val {
+      margin-top: 0.2rem;
+      font-size: var(--small-size);
+      color: #F8FAFC;
+      line-height: 1.35;
+    }
+
+    /* ===========================================
+       REVEAL ANIMATIONS
+       =========================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity var(--duration-normal) var(--ease-out-expo),
+        transform var(--duration-normal) var(--ease-out-expo);
+    }
+
+    .slide.visible .reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal:nth-child(2) { transition-delay: 0.08s; }
+    .reveal:nth-child(3) { transition-delay: 0.16s; }
+    .reveal:nth-child(4) { transition-delay: 0.24s; }
+
+    /* ===========================================
+       PRESENTATION CONTROLS (PROGRESS, DOTS, NOTES)
+       =========================================== */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-teal), var(--accent-teal-bright));
+      width: 0%;
+      z-index: 100;
+      transition: width 0.25s ease;
+    }
+
+    .nav-dots {
+      position: fixed;
+      right: clamp(0.6rem, 1.2vw, 1.2rem);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 90;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(100, 116, 139, 0.35);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.2s ease, background 0.2s ease, height 0.2s ease;
+    }
+
+    .nav-dot.active {
+      background: var(--accent-teal);
+      height: 20px;
+    }
+
+    .hud-controls {
+      position: fixed;
+      bottom: 0.75rem;
+      right: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      z-index: 95;
+    }
+
+    .hud-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      background: rgba(15, 23, 42, 0.85);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0.28rem 0.62rem;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.2s ease;
+    }
+
+    .hud-btn:hover { background: #0F766E; }
+
+    .notes-drawer {
+      position: fixed;
+      left: 50%;
+      bottom: 3rem;
+      transform: translateX(-50%) translateY(20px);
+      width: min(92vw, 960px);
+      background: rgba(11, 19, 36, 0.96);
+      color: #F1F5F9;
+      border: 1px solid rgba(20, 184, 166, 0.4);
+      border-radius: 12px;
+      padding: 0.95rem 1.2rem;
+      z-index: 120;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .notes-drawer.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .notes-drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #5EEAD4;
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .notes-drawer-body {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #E2E8F0;
+    }
+
+    /* ===========================================
+       RESPONSIVE BREAKPOINTS (MANDATORY)
+       =========================================== */
+    @media (max-height: 700px) {
+      :root {
+        --slide-padding-y: clamp(0.7rem, 1.8vh, 1.35rem);
+        --content-gap: clamp(0.45rem, 1vh, 0.8rem);
+        --h2-size: clamp(1.1rem, 2vw, 1.65rem);
+        --body-size: clamp(0.7rem, 0.95vw, 0.86rem);
+        --small-size: clamp(0.62rem, 0.8vw, 0.76rem);
+      }
+      .fig-frame img { max-height: min(50vh, 360px); }
+    }
+
+    @media (max-height: 600px) {
+      :root {
+        --slide-padding-y: clamp(0.5rem, 1.4vh, 1rem);
+        --title-size: clamp(1.3rem, 3.2vw, 2.2rem);
+        --h2-size: clamp(1rem, 1.8vw, 1.45rem);
+        --body-size: clamp(0.65rem, 0.88vw, 0.8rem);
+      }
+      .nav-dots, .hud-controls { display: none; }
+    }
+
+    @media (max-height: 500px) {
+      :root {
+        --slide-padding-y: 0.45rem;
+        --content-gap: 0.35rem;
+        --h2-size: 0.95rem;
+        --small-size: 0.62rem;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid, .grid-2, .grid-2-wide-left, .grid-2-wide-right, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .nav-dots { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.05s !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ===========================================
+       PRINT / PDF EXPORT (16:9 WIDESCREEN)
+       =========================================== */
+    @media print {
+      @page { size: 13.333in 7.5in; margin: 0; }
+      html, body {
+        height: auto;
+        overflow: visible;
+        scroll-snap-type: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .slide {
+        width: 13.333in;
+        height: 7.5in;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden;
+      }
+      .slide:last-of-type { page-break-after: auto; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .progress-bar, .nav-dots, .hud-controls, .notes-drawer { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <nav class="nav-dots" id="navDots" aria-label="Navigasi slide"></nav>
+
+  <div class="hud-controls">
+    <button class="hud-btn" id="notesToggle" type="button" title="Toggle Catatan Pembicara (Tombol N)">[N] Catatan</button>
+    <button class="hud-btn" id="slideCounter" type="button" title="Klik untuk Fullscreen (Tombol F)">01 / 14</button>
+  </div>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-drawer-head">
+      <span id="notesTitle">Catatan Pembicara — Slide 1</span>
+      <span>Tekan [N] untuk tutup · [← / →] pindah slide</span>
+    </div>
+    <div class="notes-drawer-body" id="notesBody"></div>
+  </aside>
+
+  <main id="deck">
+
+    <!-- =================================================================
+         SLIDE 1: TITLE SLIDE
+         ================================================================= -->
+    <section class="slide slide--dark" data-notes="Selamat pagi/siang Pak David. Hari ini kami melaporkan progres terbaru PharmaGNN yang mencakup dua fokus utama: (1) implementasi langsung masukan Bapak terkait Stage 2 — kami membekukan (freeze) backbone GNN di layer 64-dimensi lalu mengganti penalti manual dengan neural Multimodal Fusion Head yang dilatih di MIMIC-IV v3.1; dan (2) pemenuhan seluruh checklist Papan Tulis 1 dari Draft Manuscript, Riset Pipeline, Research Gap Table, Hasil & Figur, XAI, Website demo, hingga Acknowledgement dan Referensi dosen UMN.">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> IF542 Deep Learning · Universitas Multimedia Nusantara</span>
+          <span class="slide-tag">Progress Update · Desember 2026</span>
+        </div>
+
+        <div class="hero-grid">
+          <div class="reveal">
+            <span class="badge badge--dark" style="margin-bottom:0.8rem;">PHARMAGNN · FROZEN GNN + LEARNED MULTIMODAL STAGE 2</span>
+            <h1 class="hero-title">Audit Generalisasi, <span>Multimodal MIMIC-IV</span> &amp; XAI pada Prediksi DDI</h1>
+            <p class="hero-sub">
+              Laporan progres riset komprehensif: pembaruan arsitektur pasca-feedback pembimbing (dari penalti manual ke <em>FiLM Multimodal Fusion</em> di atas GNN yang di-<em>freeze</em>) serta pemenuhan seluruh target publikasi Papan Tulis 1.
+            </p>
+            <div class="hero-meta-grid">
+              <div class="hero-meta-item">
+                <div class="lbl">Tim Peneliti (Informatika UMN)</div>
+                <div class="val">Amanda Aliyah · Aisha Reissani Sopyan<br/>Kenny Valent W. Sembiring · Vaurolla Az Zahra</div>
+              </div>
+              <div class="hero-meta-item">
+                <div class="lbl">Dosen Pembimbing</div>
+                <div class="val"><strong>Dr. David Agustriawan, S.Kom., M.Sc., Ph.D.</strong><br/>Universitas Multimedia Nusantara</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card--dark reveal" style="gap:0.75rem; padding:1.25rem;">
+            <span class="badge badge--dark">RINGKASAN CAPAIAN TERVERIFIKASI</span>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+              <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:0.65rem;">
+                <div style="font-family:var(--font-mono); font-size:var(--micro-size); color:#5EEAD4;">STAGE 2 BARU</div>
+                <div style="font-family:var(--font-display); font-size:1.55rem; font-weight:800; color:#FFF;">0.6909</div>
+                <div style="font-size:var(--micro-size); color:#94A3B8;">AUROC MIMIC-IV (ECE 0.0022)</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:0.65rem;">
+                <div style="font-family:var(--font-mono); font-size:var(--micro-size); color:#5EEAD4;">CLEAN BENCHMARK</div>
+                <div style="font-family:var(--font-display); font-size:1.55rem; font-weight:800; color:#FFF;">3.64×</div>
+                <div style="font-size:var(--micro-size); color:#94A3B8;">Margin kimia vs shortcut derajat</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:0.65rem;">
+                <div style="font-family:var(--font-mono); font-size:var(--micro-size); color:#5EEAD4;">EDGE ONNX INT8</div>
+                <div style="font-family:var(--font-display); font-size:1.55rem; font-weight:800; color:#FFF;">0.22 ms</div>
+                <div style="font-size:var(--micro-size); color:#94A3B8;">502.7 KiB · drift &lt; 0.0002</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:0.65rem;">
+                <div style="font-family:var(--font-mono); font-size:var(--micro-size); color:#5EEAD4;">AUTOMATED TESTS</div>
+                <div style="font-family:var(--font-display); font-size:1.55rem; font-weight:800; color:#FFF;">728</div>
+                <div style="font-size:var(--micro-size); color:#94A3B8;">Tes regresi &amp; 105 tes API lulus</div>
+              </div>
+            </div>
+            <div style="font-family:var(--font-mono); font-size:var(--micro-size); color:#94A3B8; border-top:1px solid rgba(255,255,255,0.1); padding-top:0.55rem;">
+              Repo: github.com/KennyUMN/molecular-gnn-ddi · 3 Draft Manuskrip PDF Terkompilasi
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>PharmaGNN · Substructure Cross-Attention GNN + MIMIC-IV Multimodal Fusion</span>
+          <span>Tekan → untuk lanjut · [N] untuk buka catatan pembicara</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SLIDE 2: CHECKLIST PAPAN TULIS 1
+         ================================================================= -->
+    <section class="slide" data-notes="Slide ini memetakan seluruh poin Papan Tulis 1 dari pertemuan terakhir. Semuanya sudah terpenuhi dan diverifikasi langsung dari repositori: tiga draf manuskrip terkompilasi tanpa error, pipeline riset end-to-end, tabel research gap yang memperjelas kontribusi kita, figur dan tabel hasil empiris, XAI molekuler maupun pasien, website demo yang jalan dengan 105 tes API lulus, serta Acknowledgement ChatGPT & UMN dan 2 sitasi paper dosen UMN yang terverifikasi Crossref.">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Peta Pemenuhan Requirement</span>
+          <span class="slide-tag">Checklist Papan Tulis 1</span>
+        </div>
+        <div class="slide-head reveal">
+          <h2>Status Pemenuhan Seluruh Poin Papan Tulis 1</h2>
+          <p class="lead">Setiap item dari arahan dosen telah diimplementasikan, diverifikasi secara empiris, dan terintegrasi langsung ke dalam manuskrip serta demo web.</p>
+        </div>
+        <div class="slide-body reveal">
+          <div class="grid-3">
+            <div class="card card--teal">
+              <span class="badge badge--teal">1 · DRAFT MANUSCRIPT ✓</span>
+              <h3>3 Manuskrip LaTeX → PDF</h3>
+              <p><em>Scientific Reports</em> (14 hal., lengkap), <em>Elsevier CBC</em> (15 hal., Q2 $0 APC), dan <em>IEEE</em> (8 hal.). Nol sitasi rusak (<code>?? = 0</code>).</p>
+            </div>
+            <div class="card card--teal">
+              <span class="badge badge--teal">2 · RISET PIPELINE ✓</span>
+              <h3>End-to-End 2 Tahap</h3>
+              <p>TDC DrugBank → Audit <em>Structure-Keyed</em> → Stage 1 GNN (Frozen 64-d) → Multimodal MIMIC-IV → ONNX INT8 &amp; REST API.</p>
+            </div>
+            <div class="card card--teal">
+              <span class="badge badge--teal">3 · RISET GAP TABLE ✓</span>
+              <h3>Comparison &amp; Kontribusi</h3>
+              <p><code>Table 1</code> memposisikan PharmaGNN terhadap 15 paper <em>peer-reviewed</em> (2018–2025) + katalog lengkap 22 studi 2022–2026.</p>
+            </div>
+            <div class="card card--blue">
+              <span class="badge badge--blue">3B · TABLES &amp; FIGURES ✓</span>
+              <h3>5 Tabel &amp; 4 Figur Multi-Panel</h3>
+              <p>Shortcut removal, head-to-head SSI-DDI/GMPNN-CS/XGBoost, ensemble 50/50, XAI 2-sumbu, dan audit klinis eksternal.</p>
+            </div>
+            <div class="card card--blue">
+              <span class="badge badge--blue">4 · XAI EXPLANATION ✓</span>
+              <h3>Molekuler + Klinis Pasien</h3>
+              <p>Deletion fidelity vs CYP450 SMARTS pada atom, ditambah Permutation Importance &amp; LOFO (<em>value</em> vs <em>mask</em>) pada fitur pasien.</p>
+            </div>
+            <div class="card card--blue">
+              <span class="badge badge--blue">5 · WEBSITE + ACK + REF ✓</span>
+              <h3>Live Demo, AI/UMN &amp; 2 Ref UMN</h3>
+              <p>Website aktif (Pairwise XAI + Regimen 2–5 obat), disclosure ChatGPT + UMN di Acknowledgement, dan 2 paper dosen UMN tersitasi.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Slide 02 / 14 · Pemetaan Checklist Papan Tulis 1</span>
+          <span>Fokus awal: Perubahan Stage 2 pasca-feedback Pak David →</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SLIDE 3: MENJAWAB FEEDBACK PAK DAVID (BEFORE VS AFTER)
+         ================================================================= -->
+    <section class="slide" data-notes="Ini perubahan terbesar menindaklanjuti masukan Pak David kemarin. Dulu, Stage 2 kami masih berupa penalti manual buatan tangan — misalnya kalau pasien punya gangguan hati, logit langsung ditambah +0,12, dan angka itu sama rata untuk semua obat. Sekarang kami membekukan (freeze) neural network Stage 1 tepat di lapisan representasi 64-dimensi sebelum output akhir, lalu melatih Multimodal Fusion Head berbasis data rekam medis nyata MIMIC-IV v3.1 (406.255 admisi). Jadi interaksi antara molekul obat dan kondisi pasien benar-benar dipelajari oleh neural network, bukan lagi angka tebakan.">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Tindak Lanjut Feedback Pembimbing</span>
+          <span class="slide-tag">Stage 2 Redesign</span>
+        </div>
+        <div class="slide-head reveal">
+          <h2>Transformasi Stage 2: Dari Penalti Manual ke <em>Learned Multimodal Fusion</em></h2>
+          <p class="lead">Menjawab kritik utama Pak David: menghapus bobot penalti buatan tangan yang statis dan menggantinya dengan pembelajaran berbasis data pasien nyata MIMIC-IV v3.1.</p>
+        </div>
+        <div class="slide-body reveal">
+          <div class="grid-2">
+            <div class="card card--tinted-crimson card--crimson">
+              <span class="badge badge--crimson">SEBELUM (VERSI LAMA · PENALTI MANUAL)</span>
+              <h3>Logit Shift Heuristik &amp; Kaku</h3>
+              <div class="formula-box" style="background:#4C0519; color:#FDA4AF; border-left-color:#FB7185;">
+                Risk = σ(logit(S_mol) + Δ_age + Δ_hep + Δ_renal + ...)
+              </div>
+              <ul class="clean-list clean-list--crimson">
+                <li><strong>Angka buatan tangan:</strong> Gangguan hati langsung <code>+0.12</code>, hamil <code>+0.10</code>, ginjal linear <code>≤ +0.25</code> — belum tervalidasi luaran pasien.</li>
+                <li><strong>Buta terhadap pasangan obat:</strong> Penalti <code>+0.12</code> hati berlaku identik untuk obat hepatotoksik maupun obat yang aman di hati.</li>
+                <li><strong>Tanpa pembelajaran non-linear:</strong> Tidak bisa menangkap interaksi kompleks (mis. kombinasi usia lanjut + eGFR rendah + INR tinggi pada Warfarin).</li>
+              </ul>
+            </div>
+
+            <div class="card card--tinted-teal card--teal">
+              <span class="badge badge--teal">SEKARANG (VERSI BARU · FROZEN GNN + MIMIC-IV)</span>
+              <h3>Hybrid Multimodal Neural Fusion</h3>
+              <div class="formula-box">
+                h'_mol = h_mol ⊙ (1 + 0.5·tanh(γ)) + β  →  MLP → P(ADE)
+              </div>
+              <ul class="clean-list">
+                <li><strong>Backbone GNN di-<em>freeze</em> di 64-dim:</strong> Bobot kimia dari 382.804 pasang DrugBank dikunci (<code>requires_grad=False</code>, mode <code>eval</code>) agar tidak lupa kimia.</li>
+                <li><strong>Dipelajari dari 406.255 admisi MIMIC-IV v3.1:</strong> 10 fitur klinis + 10 <em>mask</em> observasi (12.609 parameter baru), split <em>patient-disjoint</em> ketat.</li>
+                <li><strong>Kondisional per obat (FiLM):</strong> Kondisi pasien memodulasi 64 kanal embedding molekul secara spesifik, bukan menaikkan skor secara rata.</li>
+                <li><strong>Graceful degradation tetap utuh:</strong> Tanpa profil pasien → otomatis kembali 100% ke cabang Unimodal GNN.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Slide 03 / 14 · Implementasi: src/multimodal.py &amp; train_multimodal.py</span>
+          <span>Data: 406.255 admisi MIMIC-IV · 47.133 kasus ADE terdokumentasi</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SLIDE 4: ARSITEKTUR DETAIL FREEZE GNN + FiLM MULTIMODAL
+         ================================================================= -->
+    <section class="slide" data-notes="Biar mudah dilihat titik freeze-nya: dari Obat A dan Obat B, Stage 1 GNN menghasilkan vektor representasi pasangan 64 dimensi bernama h_mol. Tepat di layer classifier[:6] itulah kita freeze seluruh bobot GNN-nya. Kalau user tidak memasukkan data pasien, h_mol langsung masuk jalur atas (Unimodal) menghasilkan skor DrugBank asli. Kalau data pasien ada, 10 fitur klinis plus 10 indikator ada/tidaknya lab masuk ke PatientEncoder (32 dimensi), lalu menghasilkan gamma dan beta lewat FiLM. Analogi mudahnya: dulu penalti manual itu 1 tombol volume; sekarang FiLM itu 64 equalizer yang menyetel fitur kimia sesuai organ pasien. Saat training kita juga pakai Feature Dropout supaya model tetap akurat meski user hanya mengisi usia dan eGFR.">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Mekanisme Arsitektur Hybrid</span>
+          <span class="slide-tag">Frozen 64-dim + FiLM Gate</span>
+        </div>
+        <div class="slide-head reveal">
+          <h2>Di Mana GNN Di-<em>Freeze</em> dan Bagaimana FiLM Bekerja?</h2>
+          <p class="lead">Satu backbone kimia yang dibekukan melayani dua jalur sekaligus: Unimodal (obat saja) dan Multimodal (obat + pasien MIMIC-IV).</p>
+        </div>
+        <div class="slide-body reveal">
+          <!-- Crisp inline SVG Architecture Diagram -->
+          <div class="card" style="padding:clamp(0.6rem,1.2vw,1.1rem); background:#FFFFFF;">
+            <svg viewBox="0 0 1120 340" width="100%" style="max-height:44vh; display:block;" role="img" aria-label="Diagram Arsitektur Frozen GNN dan Multimodal FiLM Fusion">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+                <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+                </marker>
+              </defs>
+
+              <!-- Frozen Zone Backdrop -->
+              <rect x="14" y="14" width="490" height="174" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2" stroke-dasharray="7 5"/>
+              <text x="28" y="36" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#1D4ED8">❄ FROZEN STAGE 1 BACKBONE (requires_grad = False · 123,611 params)</text>
+
+              <!-- Drug Inputs -->
+              <rect x="30" y="54" width="128" height="114" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+              <text x="94" y="84" text-anchor="middle" font-family="Archivo, sans-serif" font-size="13.5" font-weight="800" fill="#0F172A">Obat A &amp; B</text>
+              <text x="94" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#475569">SMILES 2D Graph</text>
+              <text x="94" y="124" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#0F766E">24 fitur/atom</text>
+              <text x="94" y="148" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748B">TDC DrugBank</text>
+
+              <line x1="158" y1="111" x2="186" y2="111" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+              <!-- GATv2 + Cross Attn -->
+              <rect x="188" y="54" width="166" height="114" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+              <text x="271" y="79" text-anchor="middle" font-family="Archivo, sans-serif" font-size="13" font-weight="800" fill="#0F172A">Siamese 3× GATv2</text>
+              <text x="271" y="99" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#334155">Soft Pooling (K=4)</text>
+              <text x="271" y="117" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#334155">Bi-Cross-Attention</text>
+              <text x="271" y="137" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#1D4ED8">[A⊙B || |A−B|] (512d)</text>
+              <text x="271" y="155" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748B">MLP: 512 → 128 → 64</text>
+
+              <line x1="354" y1="111" x2="384" y2="111" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+              <!-- Frozen Embedding h_mol -->
+              <rect x="386" y="64" width="104" height="94" rx="10" fill="#1E3A8A" stroke="#1D4ED8" stroke-width="2"/>
+              <text x="438" y="95" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#FFFFFF">h_mol</text>
+              <text x="438" y="115" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#93C5FD">64-dim</text>
+              <text x="438" y="138" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#DBEAFE">classifier[:6]</text>
+
+              <!-- Upper Branch: Unimodal -->
+              <path d="M 490 92 L 560 92 L 560 56 L 620 56" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+              <rect x="622" y="20" width="235" height="72" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.6"/>
+              <text x="739" y="44" text-anchor="middle" font-family="Archivo, sans-serif" font-size="12.5" font-weight="800" fill="#0F172A">Jalur 1: Unimodal (Tanpa Pasien)</text>
+              <text x="739" y="63" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#475569">classifier[6]: 64 → 1 (TDC)</text>
+              <text x="739" y="80" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#0F766E">100% identik Stage 1 + 86-kelas</text>
+
+              <!-- Trainable Zone Backdrop -->
+              <rect x="526" y="114" width="578" height="212" rx="12" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+              <text x="582" y="136" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0F766E">TRAINABLE MULTIMODAL HEAD (12,609 params · Dilatih di MIMIC-IV v3.1)</text>
+
+              <!-- Arrow h_mol down into FiLM -->
+              <path d="M 490 128 L 548 128 L 548 182 L 620 182" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+
+              <!-- Patient Data Box -->
+              <rect x="14" y="212" width="286" height="112" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+              <text x="157" y="236" text-anchor="middle" font-family="Archivo, sans-serif" font-size="13" font-weight="800" fill="#0F172A">Profil Klinis Pasien (20-dim)</text>
+              <text x="157" y="256" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.8" fill="#334155">10 Nilai: Usia, Sex, eGFR, ALT, AST,</text>
+              <text x="157" y="273" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.8" fill="#334155">Bilirubin, K+, INR, Hati, Hamil</text>
+              <text x="157" y="294" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#0F766E">+ 10 Observation Mask (0/1)</text>
+              <text x="157" y="312" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748B">+ Feature Dropout saat training</text>
+
+              <line x1="300" y1="268" x2="352" y2="268" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+
+              <!-- Patient Encoder -->
+              <rect x="354" y="224" width="150" height="88" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+              <text x="429" y="252" text-anchor="middle" font-family="Archivo, sans-serif" font-size="13" font-weight="800" fill="#0F172A">PatientEncoder</text>
+              <text x="429" y="272" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#0F766E">20 → 32 → 32</text>
+              <text x="429" y="292" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#475569">LayerNorm + LeakyReLU</text>
+
+              <!-- Arrow PatientEncoder to FiLM and Concat -->
+              <path d="M 504 268 L 580 268 L 580 206 L 620 206" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+              <path d="M 580 268 L 800 268 L 800 232" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrTeal)"/>
+              <text x="690" y="286" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#0F766E">residual concat h_pat (32d)</text>
+
+              <!-- FiLM Modulation Box -->
+              <rect x="622" y="152" width="170" height="86" rx="10" fill="#0F766E" stroke="#115E59" stroke-width="2"/>
+              <text x="707" y="177" text-anchor="middle" font-family="Archivo, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">FiLM Gating</text>
+              <text x="707" y="197" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#CCFBF1">γ, β = Linear(h_pat)</text>
+              <text x="707" y="218" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#99F6E4">h_m·(1+0.5tanh γ)+β</text>
+
+              <line x1="792" y1="195" x2="824" y2="195" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+
+              <!-- Fusion MLP -->
+              <rect x="826" y="152" width="128" height="86" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+              <text x="890" y="178" text-anchor="middle" font-family="Archivo, sans-serif" font-size="12.5" font-weight="800" fill="#0F172A">Fusion MLP</text>
+              <text x="890" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#0F766E">[h'_mol || h_pat]</text>
+              <text x="890" y="218" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#475569">96 → 64 → 1</text>
+
+              <line x1="954" y1="195" x2="982" y2="195" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+
+              <!-- Output ADE Risk -->
+              <rect x="984" y="152" width="106" height="86" rx="10" fill="#0F172A" stroke="#14B8A6" stroke-width="2"/>
+              <text x="1037" y="179" text-anchor="middle" font-family="Archivo, sans-serif" font-size="12.5" font-weight="800" fill="#5EEAD4">P(ADE)</text>
+              <text x="1037" y="199" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#E2E8F0">Safe / Med</text>
+              <text x="1037" y="217" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#E2E8F0">/ High Risk</text>
+            </svg>
+          </div>
+
+          <div class="grid-3">
+            <div class="card card--blue">
+              <h3>Kenapa Harus Di-<em>Freeze</em>?</h3>
+              <p>Stage 1 dilatih pada <strong>382.804</strong> pasang kimia; MIMIC-IV hanya punya <strong>11.265</strong> pasang unik. Pembekuan mencegah <em>catastrophic forgetting</em> dan menjaga jalur unimodal tetap murni.</p>
+            </div>
+            <div class="card card--teal">
+              <h3>Kenapa Pakai Mask + Dropout?</h3>
+              <p>Di klinik nyata, lab ALT/AST/Bilirubin sering kosong (hanya tersedia ~37% admisi). <em>Observation mask</em> + <em>feature dropout</em> membuat model tahan input parsial (mis. usia + eGFR saja).</p>
+            </div>
+            <div class="card card--amber">
+              <h3>Kenapa FiLM Lebih Baik?</h3>
+              <p>Inisialisasi nol pada <code>film.weight/bias</code> membuat modulasi dimulai netral (identitas), lalu belajar mengatur 64 fitur molekul per kondisi pasien secara stabil.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Slide 04 / 14 · Arsitektur HybridMultimodalDDI (src/multimodal.py)</span>
+          <span>Backbone: runs_kaggle_multiclass/cold_start/best_model.pt → runs_multimodal/best_hybrid_model.pt</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SLIDE 5: HASIL ABLATION MULTIMODAL MIMIC-IV (4-ARM)
+         ================================================================= -->
+    <section class="slide" data-notes="Ini bukti empiris dari ablation 4-arm pada 161.866 sampel uji MIMIC-IV yang dipisah secara patient-disjoint ketat (tidak ada pasien yang sama di train dan test). Molekul saja dapat AUROC 0,6252; pasien saja dapat 0,6640; tetapi saat digabungkan lewat Frozen GNN + FiLM Gated Fusion, AUROC naik ke 0,6903 rata-rata 3 seed (terbaik seed 44: 0,6909) dengan AUPRC 0,2295 dan kalibrasi sangat rapat ECE 0,0022. Bahkan jika dokter hanya menginput usia + eGFR, hybrid tetap lebih baik daripada pasien saja (0,6386 vs 0,5907).">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Evaluasi Empiris Stage 2 Baru</span>
+          <span class="slide-tag">MIMIC-IV v3.1 · 4-Arm Ablation</span>
+        </div>
+        <div class="slide-head reveal">
+          <h2>Hasil Ablation Multimodal: Gabungan Obat + Pasien Mengungguli Masing-Masing Cabang</h2>
+          <p class="lead">Diukur pada <strong>161.866 sampel uji</strong> (25.691 pasien unik, <em>patient-disjoint</em>, 3 seed: 42–44) dari kohort 406.255 admisi MIMIC-IV v3.1.</p>
+        </div>
+        <div class="slide-body reveal">
+          <div class="grid-2-wide-left">
+            <div class="card" style="gap:0.75rem;">
+              <h3>Perbandingan 4 Arm Ablation (Mean ± SD, 3 Seed)</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Arm Model</th>
+                    <th class="num">Trainable</th>
+                    <th class="num">Test AUROC</th>
+                    <th class="num">AUPRC</th>
+                    <th class="num">ECE</th>
+                    <th class="num">Age+eGFR</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>mol_only</code> (Frozen 64d)</td>
+                    <td class="num">4,481</td>
+                    <td class="num">0.6252 ± 0.0005</td>
+                    <td class="num">0.1792</td>
+                    <td class="num">0.0065</td>
+                    <td class="num">0.6252</td>
+                  </tr>
+                  <tr>
+                    <td><code>patient_only</code> (MLP 20d)</td>
+                    <td class="num">3,041</td>
+                    <td class="num">0.6640 ± 0.0002</td>
+                    <td class="num">0.2012</td>
+                    <td class="num">0.0042</td>
+                    <td class="num">0.5907</td>
+                  </tr>
+                  <tr>
+                    <td><code>hybrid_concat</code></td>
+                    <td class="num">8,385</td>
+                    <td class="num">0.6902 ± 0.0001</td>
+                    <td class="num">0.2294</td>
+                    <td class="num">0.0027</td>
+                    <td class="num">0.6407</td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td><code>hybrid_gated</code> (FiLM ✓)</td>
+                    <td class="num">12,609</td>
+                    <td class="num">0.6903 ± 0.0006</td>
+                    <td class="num">0.2295</td>
+                    <td class="num">0.0038</td>
+                    <td class="num">0.6386</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="bar-chart" style="margin-top:0.2rem;">
+                <div class="bar-row">
+                  <span class="bar-label">Molekul Saja</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:62.5%; background:#94A3B8;"></div></div>
+                  <span class="bar-val">0.6252</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">Pasien Saja</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:66.4%; background:#64748B;"></div></div>
+                  <span class="bar-val">0.6640</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label" style="color:var(--accent-teal);">Hybrid FiLM (Best)</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:69.1%; background:linear-gradient(90deg,#0F766E,#14B8A6);"></div></div>
+                  <span class="bar-val" style="color:var(--accent-teal);">0.6909</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:var(--element-gap);">
+              <div class="grid-2" style="gap:0.6rem;">
+                <div class="kpi">
+                  <span class="kpi-label">Gain vs Molekul</span>
+                  <span class="kpi-value kpi-value--teal">+0.0651</span>
+                  <span class="kpi-sub">AUROC di atas frozen GNN saja</span>
+                </div>
+                <div class="kpi">
+                  <span class="kpi-label">Gain vs Pasien</span>
+                  <span class="kpi-value kpi-value--teal">+0.0263</span>
+                  <span class="kpi-sub">AUROC di atas klinis saja</span>
+                </div>
+                <div class="kpi">
+                  <span class="kpi-label">Kalibrasi (ECE)</span>
+                  <span class="kpi-value kpi-value--blue">0.0022</span>
+                  <span class="kpi-sub">Seed 44 terpilih (Brier 0.0976)</span>
+                </div>
+                <div class="kpi">
+                  <span class="kpi-label">Prevalensi ADE</span>
+                  <span class="kpi-value">11.45%</span>
+                  <span class="kpi-sub">AUPRC 0.2300 (2× baseline acak)</span>
+                </div>
+              </div>
+
+              <div class="card card--tinted-amber card--amber">
+                <h3>Pita Risiko Klinis (Kuantil Validasi) &amp; Kejujuran Audit</h3>
+                <p><strong>Safe</strong> &lt; 0.1060 · <strong>Medium</strong> 0.1060–0.2265 (Recall 73,0%) · <strong>High</strong> ≥ 0.2265 (Spesifisitas 91,5%, NPV 89,4%).</p>
+                <p style="margin-top:0.2rem;"><strong>Catatan jujur:</strong> Pada subset <em>cold-pair</em> MIMIC (n=703), <code>patient_only</code> (0.7073) tipis di atas <code>hybrid_gated</code> (0.6987) — temuan ini kami laporkan jujur di naskah sebagai bagian dari audit EHR (Slide 11).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Slide 05 / 14 · Sumber: data/mimic_multimodal_results.json &amp; data/confusion_matrices.json</span>
+          <span>Agregat DUA-compliant PhysioNet (nol data individu)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SLIDE 6: RISET PIPELINE END-TO-END (PAPAN TULIS #2)
+         ================================================================= -->
+    <section class="slide" data-notes="Masuk ke Papan Tulis #2: Riset Pipeline. Diagram di kiri adalah arsitektur real dari kode repositori kita yang terbagi dua jalur: jalur Offline (membangun dataset TDC DrugBank, audit structural twins & degree-matched rebuild, training multi-seed Stage 1 GNN + 86-kelas, freezing 64-dim untuk Multimodal MIMIC-IV, hingga ekspor ONNX FP32/INT8) dan jalur Serving (REST API lokal di port 8080 yang menyajikan prediksi, XAI atom + pasien, serta Regimen Screen 2-5 obat).">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Papan Tulis #2 · Riset Pipeline</span>
+          <span class="slide-tag">Offline Training → Edge &amp; API</span>
+        </div>
+        <div class="slide-head reveal">
+          <h2>Riset &amp; Engineering Pipeline End-to-End</h2>
+          <p class="lead">Lima fase terverifikasi dari sanitasi graf kimia 2D hingga audit eksternal, kuantisasi ONNX INT8, dan layanan inferensi web.</p>
+        </div>
+        <div class="slide-body reveal">
+          <div class="grid-2-wide-left">
+            <div class="fig-frame">
+              <img src="assets/architecture.png" alt="Diagram Arsitektur Pipeline PharmaGNN" />
+              <span class="fig-caption">Arsitektur aktual repositori (docs/architecture.png · versi interaktif di docs/architecture.html)</span>
+            </div>
+
+            <div class="card" style="gap:0.55rem;">
+              <h3>5 Fase Pipeline Riset</h3>
+              <ul class="clean-list">
+                <li><strong>Fase 0 — Audit &amp; Sanitasi Data:</strong> 382.804 pasang TDC DrugBank (1.706 obat) → audit <em>stereo-insensitive</em> menemukan 26 grup kembar &amp; 580 konflik → rebuild <strong>371.758</strong> pasang bebas cacat &amp; <em>degree-matched</em>.</li>
+                <li><strong>Fase 1 — Partisi Anti-Kebocoran:</strong> 3 rezim (Random, <em>Twin-Merged Cold-Start</em>, <em>Bemis-Murcko Scaffold</em>) + proteksi panel klinis held-out.</li>
+                <li><strong>Fase 2 — Training &amp; Head-to-Head Stage 1:</strong> 5-seed PharmaGNN (118.021 param) vs SSI-DDI, GMPNN-CS, ECFP4+XGBoost &amp; degree baseline + versi 86-kelas mekanisme.</li>
+                <li><strong>Fase 3 — Frozen GNN + Multimodal MIMIC-IV:</strong> Bekukan 64-dim <code>h_mol</code> → latih <code>PatientEncoder</code> + FiLM (12.609 param) pada 406.255 admisi ICU.</li>
+                <li><strong>Fase 4 — XAI, Edge ONNX &amp; Website:</strong> Uji <em>deletion fidelity</em> vs SMARTS, ekspor ONNX INT8 (502,7 KiB), 4 gerbang klinis eksternal, &amp; REST API web.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Slide 06 / 14 · Papan Tulis #2: Riset Pipeline</span>
+          <span>Reproducible: Makefile · 728 automated pytest guards</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SLIDE 7: RESEARCH GAP TABLE & KONTRIBUSI (PAPAN TULIS #3)
+         ================================================================= -->
+    <section class="slide" data-notes="Ini jawaban langsung untuk Papan Tulis #3: Research Gap Table — Comparison dan Kontribusi kita di mana? Tabel ini merangkum 15 studi peer-reviewed 2018-2025 yang sudah kami verifikasi DOI-nya. Mayoritas paper lama hanya berhenti di random split atau single-seed, tanpa kontrol non-GNN yang simetris, XAI hanya berupa heatmap kualitatif tanpa uji kuantitatif, dan tidak ada uji gerbang klinis eksternal. Kontribusi PharmaGNN ada di 5 kotak kanan: (1) audit & rebuild dataset structure-keyed, (2) head-to-head multi-seed GNN vs fingerprint, (3) audit XAI 2 sumbu, (4) edge ONNX INT8 sub-milidetik, dan (5) multimodal MIMIC-IV + 4 gerbang klinis eksternal.">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Papan Tulis #3 · Research Gap &amp; Contribution</span>
+          <span class="slide-tag">Comparison Matrix (2018–2026)</span>
+        </div>
+        <div class="slide-head reveal">
+          <h2>Tabel Research Gap: Perbandingan Literatur &amp; Posisi Kontribusi PharmaGNN</h2>
+          <p class="lead">Membandingkan dimensi ketahanan metodologis (bukan angka leaderboard lintas protokol yang tidak sebanding) dari 15+ studi <em>peer-reviewed</em>.</p>
+        </div>
+        <div class="slide-body reveal">
+          <div class="grid-2-wide-left" style="align-items:stretch;">
+            <div style="display:flex; flex-direction:column; justify-content:center;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Studi / Model</th>
+                    <th>Tahun</th>
+                    <th>Input</th>
+                    <th>Split Tersulit</th>
+                    <th>Multi-Seed</th>
+                    <th>Audit XAI</th>
+                    <th>Ext. EHR</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Decagon</td><td>2018</td><td>PPI + DDI</td><td>Random</td><td>Tidak</td><td>Tidak</td><td>TwoSides</td></tr>
+                  <tr><td>SSI-DDI</td><td>2021</td><td>2D Graph</td><td>Inductive S1/S2</td><td>Tidak</td><td>Kualitatif</td><td>Tidak</td></tr>
+                  <tr><td>GMPNN-CS / SA-DDI</td><td>2022</td><td>2D Graph</td><td>Inductive S1/S2</td><td>Tidak</td><td>Kualitatif</td><td>Tidak</td></tr>
+                  <tr><td>3DGT-DDI</td><td>2022</td><td>3D + Teks</td><td>Random</td><td>Tidak</td><td>Tidak</td><td>Tidak</td></tr>
+                  <tr><td>EmerGNN</td><td>2023</td><td>Biomed KG</td><td>Emerging S1/S2</td><td>Ya</td><td>Kualitatif</td><td>Tidak</td></tr>
+                  <tr><td>MRCGNN / DMFDDI</td><td>2023</td><td>2D + Net</td><td>Random / Cold</td><td>Tidak</td><td>Tidak</td><td>Tidak</td></tr>
+                  <tr><td>TIGER / DrugDAGT</td><td>2024</td><td>2D + KG/CL</td><td>Random / Cold</td><td>Tidak</td><td>Kualitatif</td><td>Tidak</td></tr>
+                  <tr><td>SAGAN</td><td>2025</td><td>2D Graph</td><td>Domain Cold</td><td>Tidak</td><td>Kualitatif</td><td>Tidak</td></tr>
+                  <tr><td>DDI-Ben</td><td>2025</td><td>Benchmark</td><td>Struct. / Temp.</td><td>Ya</td><td>Tidak</td><td>Tidak</td></tr>
+                  <tr class="row-highlight">
+                    <td>PharmaGNN (Kami)</td>
+                    <td>2026</td>
+                    <td>2D Edge + EHR</td>
+                    <td>Struct-Keyed Cold &amp; Scaf</td>
+                    <td>5 Seed + H2H</td>
+                    <td>Del. + SMARTS + LOFO</td>
+                    <td>4 Gates + MIMIC-IV</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card card--tinted-teal card--teal" style="justify-content:center;">
+              <span class="badge badge--teal">KONTRIBUSI KITA DI MANA? (5 PILAR)</span>
+              <h3>Apa yang Baru di PharmaGNN</h3>
+              <ul class="clean-list">
+                <li><strong>1. Audit &amp; Rebuild Dataset:</strong> Membongkar 580 konflik label &amp; 26 grup kembar di TDC; <em>degree-matched rebuild</em> membuka keunggulan nyata GNN.</li>
+                <li><strong>2. Head-to-Head Multi-Seed:</strong> Uji adil 5 seed PharmaGNN vs SSI-DDI, GMPNN-CS, dan ECFP4+XGBoost pada split bersih identik + bukti ensemble 50/50.</li>
+                <li><strong>3. Audit XAI 2 Sumbu:</strong> Memisahkan <em>deletion fidelity</em> internal dari kecocokan motif SMARTS CYP450 &amp; bias <em>lab-ordering</em> EHR.</li>
+                <li><strong>4. Edge Deployment Nyata:</strong> ONNX INT8 502,7 KiB (0,22 ms/pasang CPU) + website interaktif.</li>
+                <li><strong>5. Realitas Klinis Jujur:</strong> Frozen GNN + FiLM MIMIC-IV + 4 gerbang eksternal &amp; 4 guardrail audit EHR.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Slide 07 / 14 · Sumber: Table 1 (scientific_reports &amp; elsevier) + RESEARCH_GAP_DDI_2022_2026.md (22 entri terverifikasi)</span>
+          <span>Papan Tulis #3 ✓</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SLIDE 8: HASIL STAGE 1 — AUDIT DATASET & SHORTCUT REMOVAL (FIG 1)
+         ================================================================= -->
+    <section class="slide" data-notes="Masuk ke Papan Tulis #3b: Tables & Figures Results. Figur 1 ini dari naskah Scientific Reports kita. Di panel kiri: saat kita membersihkan 17 self-pair, 6.814 duplikat, dan 580 pasangan berlabel kontradiktif lalu memakai degree-matched negatives, baseline bodoh tanpa fitur kimia (hanya derajat popularitas obat) langsung anjlok dari 0,8852 ke 0,6709, sedangkan PharmaGNN hanya turun tipis 0,0244 — artinya margin kimia PharmaGNN melebar 3,64 kali lipat. Di panel kanan: pada split scaffold yang paling sulit, variansi antar-seed menyempit 3,2 kali lebih stabil.">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Papan Tulis #3B · Results (Figure 1 &amp; Table 2)</span>
+          <span class="slide-tag">Dataset Hygiene Audit</span>
+        </div>
+        <div class="slide-head reveal">
+          <h2>Temuan 1: Higiene Dataset Memangkas Pintasan Derajat &amp; Memperlebar Margin Kimia 3,64×</h2>
+          <p class="lead">Audit <em>stereo-insensitive</em> mengungkap cacat laten di TDC DrugBank yang selama ini mendistorsi evaluasi model GNN.</p>
+        </div>
+        <div class="slide-body reveal">
+          <div class="grid-2-wide-left">
+            <div class="fig-frame">
+              <img src="assets/fig1_dataset_shortcut_and_splits.png" alt="Figure 1: Dataset shortcut removal and multi-seed split generalization" />
+              <span class="fig-caption">Fig. 1 — Penghapusan degree shortcut (a) dan generalisasi 5-seed antar rezim split (b)</span>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:var(--element-gap);">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Metrik / Rezim</th>
+                    <th class="num">TDC Asli</th>
+                    <th class="num">Struct-Keyed</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Self / Dup / Konflik</td><td class="num">17 / 6.814 / 580</td><td class="num" style="color:var(--accent-teal);font-weight:700;">0 / 0 / 0</td></tr>
+                  <tr><td>Degree-Only (ep. 40)</td><td class="num">0.8852</td><td class="num">0.6709 (-0.214)</td></tr>
+                  <tr><td>PharmaGNN Val (ep. 40)</td><td class="num">0.9570</td><td class="num">0.9326 (-0.024)</td></tr>
+                  <tr class="row-highlight"><td>Margin Kimia vs Derajat</td><td class="num">+0.0718</td><td class="num">+0.2617 (3.64×)</td></tr>
+                  <tr><td>Cold-Start (5 seed)</td><td class="num">0.7340 ± 0.0187</td><td class="num">0.6967 ± 0.0162</td></tr>
+                  <tr><td>Scaffold (5 seed)</td><td class="num">0.6693 ± 0.0281</td><td class="num">0.6260 ± 0.0087</td></tr>
+                </tbody>
+              </table>
+
+              <div class="card card--teal">
+                <h3>Implikasi Metodologis</h3>
+                <p>Random split (<code>0.9640</code>) tidak kami jadikan klaim utama karena baseline derajat tanpa satu atom pun mencapai <code>0.8733</code>. Pembersihan struktur membuat SD scaffold <strong>3,2× lebih sempit</strong> (<code>0.0281 → 0.0087</code>).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Slide 08 / 14 · Sumber: Table 2 &amp; Fig. 1 (paper/scientific_reports/main.pdf)</span>
+          <span>Dataset bersih: 371.758 pasang (185.879 pos + 185.879 degree-matched neg)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SLIDE 9: HEAD-TO-HEAD GNN & ENSEMBLE COMPLEMENTARITY (FIG 2)
+         ================================================================= -->
+    <section class="slide" data-notes="Figur 2 ini adalah hasil paling menarik di paper kita. Di dataset TDC asli yang masih cacat, GNN dan ECFP4+XGBoost terlihat seri secara statistik. Begitu cacat dan shortcut derajat dibersihkan di tabel structure-keyed, performa ECFP4+XGBoost jatuh dua kali lipat lebih dalam, sehingga PharmaGNN kini MENANG SIGNIFIKAN atas XGBoost di cold-start (p=0,0056) dan scaffold (p=0,00046). Head-to-head di split bersih yang sama, PharmaGNN juga mengungguli re-implementasi GMPNN-CS di scaffold (p=0,0328) dan tipis di atas SSI-DDI. Plus di panel kanan: karena korelasi error GNN dan XGBoost rendah (0,58), menggabungkan keduanya 50/50 menaikkan cold-start ke 0,7711.">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Papan Tulis #3B · Results (Figure 2 &amp; Table 3)</span>
+          <span class="slide-tag">Head-to-Head &amp; Ensemble</span>
+        </div>
+        <div class="slide-head reveal">
+          <h2>Temuan 2: Data Bersih Membuka Keunggulan Signifikan GNN + Komplementaritas Ensemble</h2>
+          <p class="lead">Perbandingan <em>head-to-head</em> multi-seed dengan fitur atom 24-dim dan split bersih identik (semua model komutatif <code>f(A,B)=f(B,A)</code>).</p>
+        </div>
+        <div class="slide-body reveal">
+          <div class="grid-2-wide-left">
+            <div class="fig-frame">
+              <img src="assets/fig2_head_to_head_and_complementarity.png" alt="Figure 2: Head-to-head GNN benchmark and ensemble complementarity" />
+              <span class="fig-caption">Fig. 2 — Head-to-head di tabel structure-keyed (a) &amp; komplementaritas blend 50/50 GNN+XGBoost (b)</span>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:var(--element-gap);">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Model (Struct-Keyed)</th>
+                    <th class="num">Seed</th>
+                    <th class="num">Cold-Start</th>
+                    <th class="num">Scaffold</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>ECFP4 + XGBoost</td><td class="num">5</td><td class="num">0.6601 ± 0.0045</td><td class="num">0.5920 ± 0.0030</td></tr>
+                  <tr><td>GMPNN-CS (168k)</td><td class="num">3</td><td class="num">0.6745 ± 0.0137</td><td class="num">0.6005 ± 0.0111</td></tr>
+                  <tr><td>SSI-DDI (52k)</td><td class="num">3</td><td class="num">0.6879 ± 0.0162</td><td class="num">0.6053 ± 0.0110</td></tr>
+                  <tr class="row-highlight"><td>PharmaGNN (118k)</td><td class="num">5</td><td class="num">0.6967 ± 0.0162</td><td class="num">0.6260 ± 0.0087</td></tr>
+                </tbody>
+              </table>
+
+              <div class="card card--tinted-teal card--teal">
+                <h3>Uji Signifikansi (Welch <em>t</em>-test) &amp; Ensemble</h3>
+                <ul class="clean-list">
+                  <li><strong>vs ECFP4+XGBoost:</strong> Cold-start <code>+0.0366</code> (<em>p</em> = 0.0056); Scaffold <code>+0.0340</code> (<em>p</em> = 0.00046).</li>
+                  <li><strong>vs GMPNN-CS (Scaffold):</strong> <code>+0.0255</code> (<em>p</em> = 0.0328); vs SSI-DDI <code>+0.0207</code> (<em>p</em> = 0.0567).</li>
+                  <li><strong>Blend 50/50 GNN + XGBoost:</strong> Korelasi galat rendah (<em>r</em> = 0.58) → Cold-start naik ke <strong>0.7711</strong> &amp; Scaffold <strong>0.7069</strong> (1.000-bootstrap CI signifikan), ECE turun &gt;2×.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Slide 09 / 14 · Sumber: Table 3 &amp; Fig. 2 (paper/scientific_reports/main.pdf)</span>
+          <span>Skrip reproduksi: scripts/run_head_to_head_gnns.py</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SLIDE 10: XAI EXPLANATION — MOLEKULER & MULTIMODAL (PAPAN TULIS #4)
+         ================================================================= -->
+    <section class="slide" data-notes="Masuk ke Papan Tulis #4: XAI Explanation. Kita punya dua lapisan XAI yang sama-sama diaudit secara kuantitatif. Pertama, di level Molekul (Fig. 3 kiri): uji deletion fidelity LULUS — kalau 3 atom dengan skor saliensi tertinggi di-masking, probabilitas berubah jauh lebih besar dibanding 3 atom acak. Namun saat dicocokkan dengan 10 pola SMARTS CYP450, hit rate-nya di bawah peluang acak. Ini kontribusi penting: heatmap yang setia ke model belum tentu cocok dengan mekanisme biokimia. Kedua, di level Multimodal Pasien (kanan): kita menghitung Permutation Importance global di 161.866 pasien — embedding molekul GNN 64-dim adalah fitur paling berpengaruh #1 (drop 0,0535), diikuti INR, AST, ALT, Bilirubin, Usia, dan eGFR — serta LOFO per pasien yang memisahkan efek nilai lab dari efek order lab.">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Papan Tulis #4 · XAI Explanation</span>
+          <span class="slide-tag">Molecular + Patient XAI Audit</span>
+        </div>
+        <div class="slide-head reveal">
+          <h2>Penjelasan XAI Dua Level: Atribusi Atom Molekul &amp; Kontribusi Fitur Pasien</h2>
+          <p class="lead">Tidak berhenti di heatmap visual — kami memverifikasi <em>faithfulness</em> internal, kecocokan motif farmakologi, dan pengaruh fitur klinis MIMIC-IV.</p>
+        </div>
+        <div class="slide-body reveal">
+          <div class="grid-2-wide-left">
+            <div class="fig-frame">
+              <img src="assets/fig3_xai_dissociation_and_edge.png" alt="Figure 3: XAI deletion fidelity vs CYP450 SMARTS and edge latency" />
+              <span class="fig-caption">Fig. 3 — Deletion fidelity lulus (a), tetapi CYP450 SMARTS di bawah peluang (b); inset: latensi ONNX CPU</span>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:var(--element-gap);">
+              <div class="card card--teal">
+                <span class="badge badge--teal">LEVEL 1 · MOLECULAR ATOM XAI</span>
+                <h3>Faithfulness ≠ Validitas Biokimia</h3>
+                <p>Masking Top-3 atom menggeser <code>|Δp̂| = 0.154–0.217</code> vs acak <code>0.114–0.160</code> (unggul di <strong>59,0%–67,7%</strong> molekul). Namun Top-5 atom tidak memperkaya motif SMARTS CYP450 (lift <code>-0.008</code> s.d. <code>-0.062</code>).</p>
+              </div>
+
+              <div class="card card--blue">
+                <span class="badge badge--blue">LEVEL 2 · MULTIMODAL PATIENT XAI (MIMIC-IV)</span>
+                <h3>Global Permutation Importance (ΔAUROC)</h3>
+                <div class="bar-chart" style="gap:0.32rem; margin-top:0.15rem;">
+                  <div class="bar-row"><span class="bar-label" style="font-size:var(--micro-size);">GNN h_mol (64d)</span><div class="bar-track" style="height:14px;"><div class="bar-fill" style="width:100%; background:#0F766E;"></div></div><span class="bar-val" style="font-size:var(--micro-size);">-0.0535</span></div>
+                  <div class="bar-row"><span class="bar-label" style="font-size:var(--micro-size);">Koagulasi INR</span><div class="bar-track" style="height:14px;"><div class="bar-fill" style="width:33%; background:#1D4ED8;"></div></div><span class="bar-val" style="font-size:var(--micro-size);">-0.0176</span></div>
+                  <div class="bar-row"><span class="bar-label" style="font-size:var(--micro-size);">Enzim Hati AST</span><div class="bar-track" style="height:14px;"><div class="bar-fill" style="width:26%; background:#2563EB;"></div></div><span class="bar-val" style="font-size:var(--micro-size);">-0.0139</span></div>
+                  <div class="bar-row"><span class="bar-label" style="font-size:var(--micro-size);">Enzim Hati ALT</span><div class="bar-track" style="height:14px;"><div class="bar-fill" style="width:24%; background:#3B82F6;"></div></div><span class="bar-val" style="font-size:var(--micro-size);">-0.0127</span></div>
+                  <div class="bar-row"><span class="bar-label" style="font-size:var(--micro-size);">Bilirubin / Usia / eGFR</span><div class="bar-track" style="height:14px;"><div class="bar-fill" style="width:20%; background:#64748B;"></div></div><span class="bar-val" style="font-size:var(--micro-size);">-0.011…-0.007</span></div>
+                </div>
+                <p style="font-size:var(--micro-size); margin-top:0.15rem;">Di level pasien individu, <code>explain_prediction()</code> memisahkan LOFO <code>value_only</code> vs <code>mask_only</code> + diagnostik FiLM gate.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Slide 10 / 14 · Sumber: Table 4, Fig. 3 &amp; data/multimodal_xai.json (n=161.866 uji MIMIC-IV)</span>
+          <span>Papan Tulis #4 ✓</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SLIDE 11: EXTERNAL CLINICAL GATES & 4 GUARDRAILS EHR (FIG 4)
+         ================================================================= -->
+    <section class="slide" data-notes="Ini kekuatan transparansi ilmiah kita yang disukai reviewer jurnal bereputasi. Kami menguji transfer label biner DrugBank ke 4 sumber klinis eksternal (TwoSides, openFDA FAERS interaksi, FAERS fatal, dan perubahan INR Warfarin di MIMIC-IV): keempatnya GAGAL melewati ambang AUROC 0,55 — bahkan label ground-truth DrugBank sendiri hanya mencapai 0,48 sampai 0,54. Lalu dari audit adversarial pipeline multimodal MIMIC-IV, kami menemukan 4 jebakan metodologis nyata (seperti lab-ordering bias 3,2× di panel kanan) yang sudah kami ubah menjadi 4 methodological guardrails dan regression test di repositori.">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Papan Tulis #3B · External Clinical Audit (Figure 4)</span>
+          <span class="slide-tag">Negative Results &amp; EHR Guardrails</span>
+        </div>
+        <div class="slide-head reveal">
+          <h2>Validasi Klinis Eksternal &amp; 4 Guardrail Audit Multimodal EHR</h2>
+          <p class="lead">Hasil negatif yang terukur membuktikan batas keras model DDI biner dan mencegah klaim klinis yang keliru.</p>
+        </div>
+        <div class="slide-body reveal">
+          <div class="grid-2-wide-left">
+            <div class="fig-frame">
+              <img src="assets/fig4_external_gates_and_mimic_audit.png" alt="Figure 4: External clinical gates and MIMIC-IV lab ordering confounding" />
+              <span class="fig-caption">Fig. 4 — Kegagalan 4 gerbang klinis eksternal (a) dan bias lab-ordering 3,2–3,5× di MIMIC-IV v3.1 (b)</span>
+            </div>
+
+            <div class="card card--tinted-crimson card--crimson" style="gap:0.45rem;">
+              <span class="badge badge--crimson">4 METHODOLOGICAL GUARDRAILS (AUDIT EHR)</span>
+              <h3>Jebakan Nyata yang Ditemukan &amp; Dikunci Tes</h3>
+              <ul class="clean-list clean-list--crimson">
+                <li><strong>1. Sirkularitas ICD <em>Discharge</em>:</strong> Kode hati <code>K71/5733</code> (1.143 admisi) bertumpang tindih 100% dengan target ADE → komorbiditas wajib dari admisi sebelumnya.</li>
+                <li><strong>2. Kebocoran Lintas Tahap:</strong> 71,97% pasangan <em>cold-pair</em> MIMIC sudah pernah dilihat backbone di DrugBank → split wajib <em>jointly disjoint</em> lintas tahap.</li>
+                <li><strong>3. Bias <em>Lab-Ordering</em> (3,2–3,5×):</strong> ADE melonjak <code>6,05% → 19,17%</code> saat 6/6 lab diperiksa, membalik gradien LOFO AST/Bilirubin → sudah dipisah <code>value_only</code> vs <code>mask_only</code> di kode.</li>
+                <li><strong>4. Arah 86-Kelas Mekanisme:</strong> 79/86 (91,9%) template DrugBank terarah (<em>perpetrator → victim</em>) → ditambah opsi <code>asymmetric_type_head=True</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Slide 11 / 14 · Sumber: Table 5 &amp; Fig. 4 (paper/scientific_reports/main.pdf)</span>
+          <span>4 External Gates: TwoSides (0.5357), FAERS Int (0.4814), FAERS Fatal (0.4922), MIMIC INR (0.5058)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SLIDE 12: EDGE ONNX & MODEL-BASED WEBSITE (PAPAN TULIS #5)
+         ================================================================= -->
+    <section class="slide" data-notes="Masuk ke Papan Tulis #5: Model-based Website dan profil edge deployment. Model kita berhasil diekspor ke ONNX FP32 (815 KiB) dan dikuantisasi dinamis ke INT8 (502,7 KiB) dengan drift AUROC di bawah 0,0002 dan latensi median 0,2184 ms per pasangan di 1 thread CPU. Di sebelah kanan adalah tangkapan layar website aktif kita yang dijalankan langsung dari api/app.py di localhost:8080 — mendukung skrining pasangan obat, visualisasi highlight atom XAI + motif CYP450/Brenk, prediksi multimodal pasien MIMIC-IV dengan breakdown LOFO, serta fitur Regimen Screen untuk memeriksa 2 sampai 5 obat sekaligus.">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Papan Tulis #5 · Edge Deployment &amp; Model-Based Website ✓</span>
+          <span class="slide-tag">Live Web App + ONNX INT8</span>
+        </div>
+        <div class="slide-head reveal">
+          <h2>Deployment Edge Sub-Milidetik &amp; Prototipe Website Klinis Aktif</h2>
+          <p class="lead">Model langsung berjalan di CPU lokal tanpa GPU dan terhubung ke antarmuka web interaktif dengan 105 tes kontrak API lulus.</p>
+        </div>
+        <div class="slide-body reveal">
+          <div class="grid-2-wide-right">
+            <div style="display:flex; flex-direction:column; gap:var(--element-gap);">
+              <div class="grid-2" style="gap:0.55rem;">
+                <div class="kpi">
+                  <span class="kpi-label">ONNX INT8</span>
+                  <span class="kpi-value kpi-value--teal">502.7 KiB</span>
+                  <span class="kpi-sub">−38.3% vs FP32 · drift &lt; 2e-4</span>
+                </div>
+                <div class="kpi">
+                  <span class="kpi-label">Latensi CPU 1T</span>
+                  <span class="kpi-value kpi-value--blue">0.22 ms</span>
+                  <span class="kpi-sub">Median (p95 0.32 ms · 300 pair)</span>
+                </div>
+              </div>
+
+              <div class="card card--teal">
+                <h3>Fitur Utama Website (<code>api/app.py</code>)</h3>
+                <ul class="clean-list">
+                  <li><strong>Pairwise DDI + Cold-Start Routing:</strong> Otomatis mendeteksi obat baru (unseen) dan mengalihkan ke 3-seed cold-start ensemble + kalibrasi.</li>
+                  <li><strong>Visual Atom XAI + CYP450:</strong> Render struktur 2D SVG dengan highlight atom paling berpengaruh &amp; alert Brenk/SMARTS.</li>
+                  <li><strong>Patient Multimodal FiLM + LOFO:</strong> Input profil pasien MIMIC-IV → skor ADE + penjelasan kontribusi tiap fitur lab.</li>
+                  <li><strong>Regimen Screen (2–5 Obat):</strong> Matriks interaksi berpasangan otomatis untuk resep polifarmasi.</li>
+                </ul>
+              </div>
+
+              <div class="formula-box" style="font-size:var(--micro-size);">
+                Demo Lokal: .venv/bin/python api/app.py  →  http://127.0.0.1:8080
+              </div>
+            </div>
+
+            <div class="fig-frame">
+              <img src="assets/website_demo.png" alt="Tangkapan Layar Website Aktif PharmaGNN" style="max-height:min(54vh, 450px); border:1px solid var(--border-light);" />
+              <span class="fig-caption">Live Website PharmaGNN (api/mock_mobile_client.html · 105/105 tes API lulus)</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Slide 12 / 14 · Papan Tulis #5: Model-Based Website ✓</span>
+          <span>Parity PyTorch vs ONNX: 5.8×10⁻⁷ · End-to-End p95 (termasuk RDKit): 1.11 ms</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SLIDE 13: DRAFT MANUSCRIPT & STRATEGI PUBLIKASI (PAPAN TULIS #1)
+         ================================================================= -->
+    <section class="slide" data-notes="Masuk ke Papan Tulis #1 secara detail: Draft Manuscript & strategi target publikasi untuk kita putuskan bersama Pak David. Kita sudah mengkompilasi tiga draf penuh dengan nol citation error: (1) Scientific Reports (Nature Portfolio, 14 halaman) yang sudah memuat seluruh hasil head-to-head SSI-DDI & GMPNN-CS, 4 figur publikasi, dan audit multimodal MIMIC-IV; (2) Elsevier Computational Biology and Chemistry (15 halaman, Scopus Q2, gratis $0 APC via hybrid subscription); dan (3) IEEE Conference (8 halaman). Semua angka dikontrol dari satu berkas numbers.tex agar nol typo.">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Papan Tulis #1 · Draft Manuscript &amp; Venue</span>
+          <span class="slide-tag">3 LaTeX Drafts Compiled</span>
+        </div>
+        <div class="slide-head reveal">
+          <h2>Kesiapan Draft Manuscript &amp; Opsi Target Publikasi</h2>
+          <p class="lead">Tiga naskah LaTeX telah dikompilasi bersih (<code>?? = 0</code>), memakai sistem makro <code>numbers.tex</code> untuk konsistensi angka 100%.</p>
+        </div>
+        <div class="slide-body reveal">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Draft Manuskrip di Repo</th>
+                <th>Target Venue</th>
+                <th>Indeks / Tier</th>
+                <th>Biaya (APC)</th>
+                <th class="num">Halaman</th>
+                <th>Isi &amp; Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td><code>paper/scientific_reports/main.pdf</code></td>
+                <td><em>Scientific Reports</em> (Nature)</td>
+                <td>Scopus Q1 / SCIE</td>
+                <td>OA APC (atau switch template)</td>
+                <td class="num">14 hal.</td>
+                <td><strong>Terlengkap:</strong> H2H SSI-DDI &amp; GMPNN-CS, 5 Tabel (incl. Gap), 4 Figur, EHR Audit, Ack AI+UMN, 2 Ref UMN</td>
+              </tr>
+              <tr>
+                <td><code>paper/elsevier/main.pdf</code></td>
+                <td><em>Comput. Biol. Chem.</em> (Elsevier)</td>
+                <td>Scopus Q2 / SCIE</td>
+                <td><strong>$0</strong> (Hybrid Sub.)</td>
+                <td class="num">15 hal.</td>
+                <td><strong>Siap submit gratis:</strong> Highlights, CRediT, Gap Table, Ack UMN + Elsevier AI Declaration, 2 Ref UMN</td>
+              </tr>
+              <tr>
+                <td><code>paper/ieee/main.pdf</code></td>
+                <td>IEEE Conf. (CONMEDIA / ICACSIS)</td>
+                <td>Scopus Proc.</td>
+                <td>Reg. Fee</td>
+                <td class="num">8 hal.</td>
+                <td>Draf konferensi 2-kolom; Ack AI+UMN &amp; 2 Ref UMN sudah disinkronkan</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="grid-3">
+            <div class="card card--teal">
+              <h3>Rekomendasi Cepat ($0)</h3>
+              <p><em>Computational Biology and Chemistry</em> (Elsevier, Q2, $0 APC) — bisa langsung memasukkan tabel head-to-head dari versi <em>Scientific Reports</em> dalam 1 langkah sinkronisasi.</p>
+            </div>
+            <div class="card card--blue">
+              <h3>Opsi Stretch Q1 ($0)</h3>
+              <p><em>JCIM</em> (ACS, Q1, $0 hybrid) atau <em>Computers in Biology and Medicine</em> (Elsevier, Q1, $0 hybrid, pakai template <code>elsarticle</code> yang sama).</p>
+            </div>
+            <div class="card card--amber">
+              <h3>Keputusan untuk Pak David</h3>
+              <p>Konfirmasi target jurnal utama &amp; urutan penulis (Mahasiswa 1–4 + Dr. David Agustriawan sebagai <em>Corresponding Author</em>).</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Slide 13 / 14 · Sumber: paper/elsevier/AUDIT_AND_VENUE_BRIEF.md &amp; paper/*/main.pdf</span>
+          <span>Papan Tulis #1 ✓</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SLIDE 14: ACKNOWLEDGEMENT, REFERENCES DOSEN UMN & CLOSING
+         ================================================================= -->
+    <section class="slide slide--dark" data-notes="Slide penutup ini mengonfirmasi dua poin terakhir Papan Tulis 1: Acknowledgement dan References ke Dosen UMN. Pertama, di bagian Acknowledgement ketiga manuskrip sudah tertulis eksplisit: (1) disclosure penggunaan ChatGPT/LLM secara transparan — hanya untuk English language polishing, format LaTeX, dan refactoring/scaffolding unit test, sementara seluruh desain eksperimen, training, statistik, dan audit diverifikasi penulis; dan (2) ucapan terima kasih ke Universitas Multimedia Nusantara (UMN) serta PhysioNet MIMIC-IV. Kedua, di References sudah ditambahkan dan disitasi langsung di teks dua publikasi 2026 dosen UMN yang terverifikasi Crossref API (Agustriawan 2026 Springer dan Mulia, Agustriawan, Overbeek, Widjaja 2026 JMIR). Terima kasih Pak David, siap dilanjutkan dengan demo live website atau sesi diskusi.">
+      <div class="slide-content">
+        <div class="slide-top">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Papan Tulis #6–7 · Acknowledgement &amp; References UMN</span>
+          <span class="slide-tag">Penutup &amp; Diskusi</span>
+        </div>
+        <div class="slide-head reveal">
+          <h2>Acknowledgement (ChatGPT &amp; UMN) serta Integrasi Referensi Dosen UMN</h2>
+          <p class="lead">Seluruh persyaratan etika publikasi, afiliasi institusi, dan sitasi riset dosen UMN telah tertanam dan terkompilasi di ketiga manuskrip.</p>
+        </div>
+        <div class="slide-body reveal">
+          <div class="grid-2">
+            <div class="card card--dark" style="border-left:4px solid #14B8A6;">
+              <span class="badge badge--dark">ACKNOWLEDGEMENT (1) &amp; (2) ✓</span>
+              <h3>Transparansi AI &amp; Dukungan Institusi</h3>
+              <ul class="clean-list">
+                <li style="color:#E2E8F0;"><strong style="color:#5EEAD4;">(1) Generative AI / ChatGPT (untuk apa?):</strong> Dinyatakan eksplisit sesuai kebijakan Nature/Elsevier — digunakan terbatas untuk <em>English language polishing</em>, pemformatan LaTeX, dan <em>code refactoring / unit-test scaffolding</em>. Seluruh eksperimen, training, statistik, dan klaim diverifikasi penuh oleh penulis.</li>
+                <li style="color:#E2E8F0;"><strong style="color:#5EEAD4;">(2) Universitas Multimedia Nusantara (UMN):</strong> Department of Informatics, UMN, Tangerang, Indonesia diakui atas dukungan institusional, fasilitas riset, dan pembimbingan akademik (+ PhysioNet untuk akses MIMIC-IV v3.1).</li>
+              </ul>
+            </div>
+
+            <div class="card card--dark" style="border-left:4px solid #60A5FA;">
+              <span class="badge badge--dark" style="color:#93C5FD; border-color:rgba(147,197,253,0.3);">REFERENCES (1) &amp; (2) → DOSEN UMN ✓</span>
+              <h3>2 Publikasi Dosen UMN Terverifikasi Crossref</h3>
+              <ul class="clean-list">
+                <li style="color:#E2E8F0;">
+                  <strong style="color:#93C5FD;">[Ref 1 — Introduction]:</strong> Agustriawan, D. (2026). <em>Protein and Peptide Design with Generative AI</em>. In <em>Bio-IT and AI</em>, Springer Nature Switzerland, pp. 85–99.<br/>
+                  <span style="font-family:var(--font-mono); font-size:var(--micro-size); color:#5EEAD4;">DOI: 10.1007/978-3-032-20428-8_3</span>
+                </li>
+                <li style="color:#E2E8F0;">
+                  <strong style="color:#93C5FD;">[Ref 2 — Discussion]:</strong> Mulia, A., <strong>Agustriawan, D.</strong>, <strong>Overbeek, M.</strong>, <strong>Widjaja, M.</strong>, et al. (2026). <em>Artificial Intelligence Design for Race-Based Prostate Cancer Stage Classification With Multilayer Perceptron: Feature Selection Optimization Approach</em>. <em>JMIR Formative Research</em>, 10, e82587.<br/>
+                  <span style="font-family:var(--font-mono); font-size:var(--micro-size); color:#5EEAD4;">DOI: 10.2196/82587</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card card--dark" style="flex-direction:row; justify-content:space-between; align-items:center; padding:0.8rem 1.2rem; border-color:rgba(20,184,166,0.35);">
+            <div>
+              <div style="font-family:var(--font-display); font-size:var(--h3-size); font-weight:800; color:#FFFFFF;">Siap Demo Live Website &amp; Diskusi Target Jurnal</div>
+              <div style="font-size:var(--small-size); color:#94A3B8;">Agenda diskusi: (1) Konfirmasi target venue Q1/Q2, (2) Konfirmasi 2 sitasi UMN pilihan Bapak, (3) Demo Pairwise XAI + Multimodal MIMIC-IV + Regimen Screen.</div>
+            </div>
+            <span class="badge badge--dark" style="font-size:var(--small-size); padding:0.4rem 0.85rem;">Terima Kasih · Q&amp;A</span>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Slide 14 / 14 · PharmaGNN · Universitas Multimedia Nusantara (UMN)</span>
+          <span>Semua 8 poin Papan Tulis 1 + Feedback Stage 2 Terpenuhi ✓</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    class SlidePresentation {
+      constructor() {
+        this.slides = Array.from(document.querySelectorAll(".slide"));
+        this.progressBar = document.getElementById("progressBar");
+        this.navDots = document.getElementById("navDots");
+        this.counter = document.getElementById("slideCounter");
+        this.notesToggle = document.getElementById("notesToggle");
+        this.notesDrawer = document.getElementById("notesDrawer");
+        this.notesTitle = document.getElementById("notesTitle");
+        this.notesBody = document.getElementById("notesBody");
+        this.current = 0;
+        this.wheelLock = false;
+        this.touchStartY = 0;
+
+        this.buildNavDots();
+        this.setupObserver();
+        this.setupKeyboard();
+        this.setupWheel();
+        this.setupTouch();
+        this.setupHUD();
+        this.updateUI(0);
+      }
+
+      buildNavDots() {
+        this.navDots.innerHTML = "";
+        this.dots = this.slides.map((_, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "nav-dot";
+          btn.setAttribute("aria-label", `Ke slide ${idx + 1}`);
+          btn.addEventListener("click", () => this.goTo(idx));
+          this.navDots.appendChild(btn);
+          return btn;
+        });
+      }
+
+      setupObserver() {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                const idx = this.slides.indexOf(entry.target);
+                if (idx !== -1) this.updateUI(idx);
+              }
+            });
+          },
+          { threshold: 0.55 }
+        );
+        this.slides.forEach((s) => io.observe(s));
+        this.slides[0]?.classList.add("visible");
+      }
+
+      goTo(idx) {
+        const clamped = Math.max(0, Math.min(this.slides.length - 1, idx));
+        this.slides[clamped].scrollIntoView({ behavior: "smooth" });
+        this.updateUI(clamped);
+      }
+
+      updateUI(idx) {
+        this.current = idx;
+        const pct = ((idx + 1) / this.slides.length) * 100;
+        this.progressBar.style.width = `${pct}%`;
+        const pad = (n) => String(n).padStart(2, "0");
+        this.counter.textContent = `${pad(idx + 1)} / ${pad(this.slides.length)}`;
+        this.dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+        this.notesTitle.textContent = `Catatan Pembicara — Slide ${idx + 1} / ${this.slides.length}`;
+        this.notesBody.textContent = this.slides[idx]?.dataset.notes || "";
+      }
+
+      setupKeyboard() {
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
+            e.preventDefault();
+            this.goTo(this.current + 1);
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+            e.preventDefault();
+            this.goTo(this.current - 1);
+          } else if (e.key === "Home") {
+            e.preventDefault();
+            this.goTo(0);
+          } else if (e.key === "End") {
+            e.preventDefault();
+            this.goTo(this.slides.length - 1);
+          } else if (e.key.toLowerCase() === "n") {
+            this.notesDrawer.classList.toggle("open");
+          } else if (e.key.toLowerCase() === "f") {
+            if (!document.fullscreenElement) {
+              document.documentElement.requestFullscreen?.().catch(() => {});
+            } else {
+              document.exitFullscreen?.().catch(() => {});
+            }
+          }
+        });
+      }
+
+      setupWheel() {
+        window.addEventListener(
+          "wheel",
+          (e) => {
+            if (Math.abs(e.deltaY) < 28 || this.wheelLock) return;
+            this.wheelLock = true;
+            this.goTo(this.current + (e.deltaY > 0 ? 1 : -1));
+            setTimeout(() => { this.wheelLock = false; }, 520);
+          },
+          { passive: true }
+        );
+      }
+
+      setupTouch() {
+        window.addEventListener("touchstart", (e) => {
+          this.touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        window.addEventListener("touchend", (e) => {
+          const dy = this.touchStartY - e.changedTouches[0].clientY;
+          if (Math.abs(dy) > 45) this.goTo(this.current + (dy > 0 ? 1 : -1));
+        }, { passive: true });
+      }
+
+      setupHUD() {
+        this.notesToggle.addEventListener("click", () => {
+          this.notesDrawer.classList.toggle("open");
+        });
+        this.counter.addEventListener("click", () => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.().catch(() => {});
+          } else {
+            document.exitFullscreen?.().catch(() => {});
+          }
+        });
+      }
+    }
+
+    new SlidePresentation();
+  </script>
+</body>
+</html>

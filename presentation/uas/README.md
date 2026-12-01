@@ -1,9 +1,14 @@
 # Deck presentasi UAS — PharmaGNN
 
-`index.html` (deck utama) dan `teknis.html` (deck teknis: tensor demi tensor, untuk
-pertanyaan "inputnya apa, fiturnya apa, kenapa label 0/1 tapi keluaran berupa peluang")
-masing-masing adalah satu berkas mandiri: CSS, JavaScript, angka hasil, dan demo model
-semuanya diinline, jadi deck berjalan tanpa internet (buka langsung lewat `file://`).
+Folder ini berisi dua deck HTML offline mandiri (semua CSS, JS, angka hasil, dan data demo
+di-inline sehingga berjalan langsung lewat `file://` tanpa internet) ditambah contekan 1-on-1:
+
+- `index.html` — **deck utama 1-on-1** (15 slide): fokus visual & interaktif cara kerja arsitektur
+  dari input SMILES sampai output peluang, minim teks, ramah dijelaskan tanpa jargon berat.
+- `CONTEKAN_1ON1.md` — contekan 1 halaman: alur 30 detik, kamus istilah DL → bahasa manusia,
+  tombol interaktif yang diklik, dan jawaban cepat Q&A dosen.
+- `teknis.html` — **deck pendamping matematis** (16 slide): rumus tensor demi tensor, turunan BCE,
+  slider threshold, dan reliability diagram jika dosen bertanya detail matematis.
 
 ## Membangun ulang
 
@@ -17,32 +22,30 @@ python3 presentation/uas/build_teknis.py            # tulis teknis.html
 | --- | --- |
 | `numbers_map.py` | peta angka kanonik; setiap metrik dibaca dari berkas hasil di `runs_kaggle/` atau `data/` |
 | `extract_demo.py` | menjalankan checkpoint cold-start pada Warfarin + Aspirin, membekukan bobot dan koordinat 2D ke `demo_data.json` |
-| `slides.py` | 24 slide (teks Indonesia + naskah pembicara); tidak ada angka yang diketik manual |
-| `build_deck.py` | menggabung semuanya menjadi `index.html` |
-| `assets/deck.css` | tema dan tata letak |
-| `assets/deck.js` | mesin deck: tata letak dunia, kamera, fragmen, mode peta/pembicara/naskah |
-| `assets/figures.js` | figur interaktif: tumpukan parameter, peta panas molekul, grid cross-attention |
-| `slides_teknis.py` | 16 slide deck teknis: input, fitur atom, edge_index, GATv2, pooling, cross-attention, fusi, logit → sigmoid, BCE, ambang, kalibrasi |
-| `build_teknis.py` | menggabung deck teknis menjadi `teknis.html` (mesin dan tema sama, ditambah `calibration_audit.json`) |
-| `assets/teknis.js` · `assets/teknis.css` | figur interaktif deck teknis: matriks X per atom, α GATv2 per layer, slider sigmoid/BCE/ambang, reliability diagram |
-| `assets/trace.js` | slide "Jejak satu pasangan": sembilan tahap dari SMILES sampai peluang, semuanya dari `demo_data.json` |
+| `slides.py` | 15 slide walkthrough arsitektur 1-on-1 + naskah ngobrol & Q&A; tidak ada angka diketik manual |
+| `build_deck.py` | menggabung `slides.py` + aset menjadi `index.html` |
+| `assets/deck.css` · `assets/walkthrough.css` | tema dasar dan komponen diagram/interaktif 1-on-1 |
+| `assets/deck.js` | mesin deck: tata letak, kamera, fragmen, mode peta (`O`), pembicara (`S`), naskah+Q&A (`?script`) |
+| `assets/figures.js` · `assets/walkthrough.js` · `assets/trace.js` | seluruh figur interaktif: peta arsitektur SVG, molekul 24 fitur, heatmap proyeksi, panah GATv2 3 lapis, soft pooling, cross-attention 4×4, swap fusi simetris, slider sigmoid, simulasi tahap 2, sandbox 9 tahap |
+| `slides_teknis.py` · `build_teknis.py` · `assets/teknis.*` | deck teknis matematis (`teknis.html`) |
+| `CONTEKAN_1ON1.md` | lembar contekan cepat sebelum sesi 1-on-1 |
 
-## Kontrol saat presentasi
+## Kontrol saat menjelaskan
 
 | tombol | aksi |
 | --- | --- |
-| `→` `space` | langkah/fragmen berikutnya |
+| `→` `space` | slide/tahap berikutnya |
 | `←` | mundur |
-| `O` | mode peta (semua slide) |
-| `S` | buka jendela pembicara (naskah + timer) |
+| `O` | mode peta (lompat ke slide mana saja) |
+| `S` | buka jendela pembicara (naskah + Q&A + timer) |
 | `F` | layar penuh |
 | `Home` `End` | slide pertama / terakhir |
 
-`index.html?presenter` membuka layar pembicara sendiri, `?script` mencetak naskah
-lengkap, `?ov` membuka langsung di mode peta.
+`index.html?script` menampilkan naskah lengkap beserta daftar Q&A per slide (cocok dibaca di HP),
+`?presenter` membuka jendela pembicara, `?ov` membuka langsung di mode peta.
 
 ## Aturan isi
 
-Angka utama adalah cold-start, bukan split acak. Setiap slide mencantumkan berkas
-sumbernya di kaki slide, dan `make check` menjaga agar deck tidak mengulang klaim
-yang sudah dicabut di audit.
+Angka utama adalah cold-start (5 seed), bukan split acak. Setiap slide mencantumkan berkas
+sumbernya di kaki slide, dan `make check` menjaga agar deck tidak mengulang klaim yang sudah
+dicabut di audit.

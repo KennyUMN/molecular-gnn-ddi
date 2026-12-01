@@ -1,0 +1,311 @@
+% Numeric macros for the PharmaGNN Elsevier manuscript
+% Target: Computational Biology and Chemistry (Elsevier, hybrid, $0 APC)
+% Every value below is transcribed verbatim from repository JSON artefacts.
+
+% =====================================================================
+% 1. DATASET & INTEGRITY AUDIT
+%    Sources: data/eda_stats.json, runs_kaggle/dataset_integrity.json,
+%             runs_kaggle/dataset_integrity_stereo_insensitive.json,
+%             data/structure_keyed_rebuild_stats.json
+% =====================================================================
+\newcommand{\dsName}{TDC DrugBank DDI}
+\newcommand{\dsTotalPairs}{382{,}804}
+\newcommand{\dsPosPairs}{191{,}402}
+\newcommand{\dsNegPairs}{191{,}402}
+\newcommand{\dsUsablePairs}{382{,}545}
+\newcommand{\dsUnparsableRows}{259}
+\newcommand{\dsUniqueDrugs}{1{,}706}
+\newcommand{\dsDistinctIsoStructs}{1{,}705}
+\newcommand{\dsDistinctStereoInsensStructs}{1{,}678}
+\newcommand{\dsStereoTwinGroups}{26}
+\newcommand{\dsStereoTwinIds}{53}
+\newcommand{\dsStereoSelfPairs}{17}
+\newcommand{\dsStereoDupPairs}{6{,}814}
+\newcommand{\dsStereoContraPairs}{580}
+\newcommand{\dsCleanTwinGroups}{4}
+\newcommand{\negRatio}{1:1}
+\newcommand{\splitRatio}{80/10/10}
+
+% Structure-keyed degree-matched rebuild
+\newcommand{\skRowsOut}{371{,}758}
+\newcommand{\skPosOut}{185{,}879}
+\newcommand{\skNegOut}{185{,}879}
+\newcommand{\skDroppedSelf}{13}
+\newcommand{\skDroppedDup}{5{,}500}
+\newcommand{\skDroppedUnparsable}{10}
+\newcommand{\skTrainRand}{297{,}340}
+\newcommand{\skValRand}{37{,}127}
+\newcommand{\skTestRand}{37{,}291}
+\newcommand{\skTrainCold}{255{,}893}
+\newcommand{\skValCold}{2{,}050}
+\newcommand{\skTestCold}{3{,}469}
+\newcommand{\skTrainScaf}{199{,}369}
+\newcommand{\skValScaf}{4{,}855}
+\newcommand{\skTestScaf}{8{,}871}
+
+% Clean twin-merged splits on original TDC table
+\newcommand{\nTrainRandom}{305{,}766}
+\newcommand{\nTestRandom}{38{,}488}
+\newcommand{\nTrainScaffold}{200{,}384}
+\newcommand{\nTestScaffold}{10{,}923}
+\newcommand{\nTrainColdStart}{261{,}359}
+\newcommand{\nValColdStart}{2{,}534}
+\newcommand{\nTestColdStart}{3{,}333}
+
+% =====================================================================
+% 2. MODEL ARCHITECTURE & TRAINING HYPERPARAMETERS
+%    Sources: src/model.py, runs_kaggle/seed_variance.json
+% =====================================================================
+\newcommand{\paramCount}{118{,}021}
+\newcommand{\nAtomFeatures}{24}
+\newcommand{\nGatvLayers}{3}
+\newcommand{\hiddenDim}{64}
+\newcommand{\nAttnHeads}{4}
+\newcommand{\nSubstructures}{4}
+\newcommand{\dropoutRate}{0.15}
+\newcommand{\batchSize}{256}
+\newcommand{\learningRate}{10^{-3}}
+\newcommand{\weightDecay}{10^{-4}}
+\newcommand{\patienceSweep}{10}
+\newcommand{\maxEpochsSweep}{60}
+\newcommand{\maxEpochsSkRand}{40}
+
+% =====================================================================
+% 3. FIVE-SEED STAGE 1 GENERALIZATION (ORIGINAL TDC TABLE, TWIN-CLEAN)
+%    Source: runs_kaggle/seed_variance.json (19 Nov 2026)
+% =====================================================================
+\newcommand{\gnnRandMean}{0.9640}
+\newcommand{\gnnRandSd}{0.0007}
+\newcommand{\gnnRandAuprcMean}{0.9628}
+\newcommand{\gnnRandAuprcSd}{0.0008}
+
+\newcommand{\gnnColdMean}{0.7340}
+\newcommand{\gnnColdSd}{0.0187}
+\newcommand{\gnnColdCi}{0.0232}
+\newcommand{\gnnColdAuprcMean}{0.7247}
+\newcommand{\gnnColdAuprcSd}{0.0235}
+
+\newcommand{\gnnScafMean}{0.6693}
+\newcommand{\gnnScafSd}{0.0281}
+\newcommand{\gnnScafCi}{0.0348}
+\newcommand{\gnnScafAuprcMean}{0.6027}
+\newcommand{\gnnScafAuprcSd}{0.0295}
+
+% Degree-only shortcut baseline
+\newcommand{\degAurocRand}{0.8733}
+\newcommand{\degAurocEntity}{0.5000}
+
+% Symmetric 5-seed ECFP4+XGBoost control (runs_kaggle/baseline_ecfp4_xgb_seeds.json)
+\newcommand{\xgbRandSingle}{0.9228}
+\newcommand{\xgbColdMean}{0.7234}
+\newcommand{\xgbColdSd}{0.0027}
+\newcommand{\xgbColdCi}{0.0034}
+\newcommand{\xgbColdAuprcMean}{0.7136}
+\newcommand{\xgbScafMean}{0.6566}
+\newcommand{\xgbScafSd}{0.0071}
+\newcommand{\xgbScafCi}{0.0089}
+\newcommand{\xgbScafAuprcMean}{0.5764}
+\newcommand{\welchTCold}{1.255}
+\newcommand{\welchTScaf}{0.979}
+\newcommand{\welchTCrit}{2.776}
+
+% =====================================================================
+% 4. STRUCTURE-KEYED DEGREE-MATCHED REBUILD & SHORTCUT MARGIN
+%    Sources: runs_kaggle/seed_variance_structkeyed.json,
+%             runs_kaggle/shortcut_margin.json
+% =====================================================================
+\newcommand{\skGnnRandMean}{0.9330}
+\newcommand{\skGnnRandSd}{0.0033}
+\newcommand{\skGnnColdMean}{0.6967}
+\newcommand{\skGnnColdSd}{0.0162}
+\newcommand{\skGnnColdCi}{0.0201}
+\newcommand{\skGnnColdAuprcMean}{0.7007}
+\newcommand{\skGnnScafMean}{0.6260}
+\newcommand{\skGnnScafSd}{0.0087}
+\newcommand{\skGnnScafCi}{0.0108}
+\newcommand{\skGnnScafAuprcMean}{0.6287}
+
+\newcommand{\marginDegOrig}{0.8852}
+\newcommand{\marginDegSk}{0.6709}
+\newcommand{\marginDegDrop}{-0.2143}
+\newcommand{\marginGnnOrig}{0.9570}
+\newcommand{\marginGnnSk}{0.9326}
+\newcommand{\marginGnnDrop}{-0.0244}
+\newcommand{\marginChemOrig}{0.0718}
+\newcommand{\marginChemSk}{0.2617}
+\newcommand{\marginExpansion}{3.64}
+
+% =====================================================================
+% 5. ENSEMBLE COMPLEMENTARITY & VALIDATION CALIBRATION
+%    Sources: runs_kaggle/fingerprint_ensemble.json,
+%             runs_kaggle/calibration_bag3.json,
+%             runs_kaggle/served_fingerprint_blend.json
+% =====================================================================
+\newcommand{\ensColdGnnBag}{0.7621}
+\newcommand{\ensColdXgbBag}{0.7272}
+\newcommand{\ensColdBlend}{0.7711}
+\newcommand{\ensColdGainGnn}{+0.0090}
+\newcommand{\ensColdGainGnnCi}{[0.0021, 0.0156]}
+\newcommand{\ensColdGainXgb}{+0.0440}
+\newcommand{\ensColdGainXgbCi}{[0.0352, 0.0530]}
+\newcommand{\ensColdErrCorr}{0.5807}
+
+\newcommand{\ensScafGnnBag}{0.6916}
+\newcommand{\ensScafXgbBag}{0.6597}
+\newcommand{\ensScafBlend}{0.7069}
+\newcommand{\ensScafGainGnn}{+0.0153}
+\newcommand{\ensScafGainGnnCi}{[0.0097, 0.0207]}
+\newcommand{\ensScafGainXgb}{+0.0472}
+\newcommand{\ensScafGainXgbCi}{[0.0404, 0.0545]}
+\newcommand{\ensScafErrCorr}{0.7018}
+
+% 3-seed cold-start served bag & calibration
+\newcommand{\bagThreeAuroc}{0.7722}
+\newcommand{\bagThreeBrier}{0.1995}
+\newcommand{\bagThreeEce}{0.0623}
+\newcommand{\seedFortyTwoRawAuroc}{0.7590}
+\newcommand{\seedFortyTwoRawBrier}{0.2248}
+\newcommand{\seedFortyTwoRawEce}{0.1408}
+\newcommand{\bagThreeBlendAuroc}{0.7780}
+\newcommand{\bagThreeBlendBrierDrop}{-0.0054}
+
+% =====================================================================
+% 6. EXPLAINABILITY AUDIT: DELETION FIDELITY vs CYP450 SMARTS
+%    Sources: data/attribution_deletion_stats.json,
+%             data/attribution_alert_stats.json,
+%             runs_kaggle/{split}/summary.json
+% =====================================================================
+\newcommand{\delTopRand}{0.2114}
+\newcommand{\delRndRand}{0.1344}
+\newcommand{\delBotRand}{0.1218}
+\newcommand{\delBeatRand}{65.3}
+
+\newcommand{\delTopCold}{0.2168}
+\newcommand{\delRndCold}{0.1602}
+\newcommand{\delBotCold}{0.1503}
+\newcommand{\delBeatCold}{59.0}
+
+\newcommand{\delTopScaf}{0.1544}
+\newcommand{\delRndScaf}{0.1136}
+\newcommand{\delBotScaf}{0.1108}
+\newcommand{\delBeatScaf}{67.7}
+
+\newcommand{\smartsHitRand}{0.3778}
+\newcommand{\smartsChanceRand}{0.3856}
+\newcommand{\smartsLiftRand}{-0.0078}
+\newcommand{\smartsNRand}{586}
+
+\newcommand{\smartsHitCold}{0.3529}
+\newcommand{\smartsChanceCold}{0.4147}
+\newcommand{\smartsLiftCold}{-0.0617}
+\newcommand{\smartsNCold}{578}
+
+\newcommand{\smartsHitScaf}{0.3815}
+\newcommand{\smartsChanceScaf}{0.4406}
+\newcommand{\smartsLiftScaf}{-0.0590}
+\newcommand{\smartsNScaf}{401}
+
+% INT8 weight-emulation attribution stability
+\newcommand{\rhoMeanRand}{0.9755}
+\newcommand{\rhoMeanCold}{0.9781}
+\newcommand{\rhoMeanScaf}{0.9852}
+\newcommand{\rhoMinRand}{0.8084}
+\newcommand{\rhoMinCold}{0.4985}
+\newcommand{\rhoMinScaf}{0.5000}
+\newcommand{\jaccardRand}{0.8378}
+\newcommand{\jaccardCold}{0.8504}
+\newcommand{\jaccardScaf}{0.9343}
+
+% =====================================================================
+% 7. EDGE EXPORT, QUANTIZATION & LATENCY DISTRIBUTION
+%    Sources: runs_kaggle/onnx_latency.json, runs_kaggle/latency_distribution.json
+% =====================================================================
+\newcommand{\onnxSizeKiB}{815.4}
+\newcommand{\intEightSizeKiB}{502.7}
+\newcommand{\intEightAurocDriftMax}{2\times10^{-4}}
+\newcommand{\latMeanMs}{0.2305}
+\newcommand{\latMedianMs}{0.2184}
+\newcommand{\latPFiveMs}{0.3153}
+\newcommand{\latMaxMs}{0.8133}
+\newcommand{\latEtoEMedianMs}{0.6506}
+\newcommand{\latEtoEPFiveMs}{1.1070}
+\newcommand{\latSampleN}{300}
+\newcommand{\latMaxAtoms}{260}
+\newcommand{\latFeaturizeSteadyPFiveMs}{0.6826}
+
+% =====================================================================
+% 8. EXTERNAL CLINICAL FEASIBILITY GATES (ALL FOUR NEGATIVE)
+%    Sources: data/twosides_validation.json, data/faers_ddi_reports_validation.json,
+%             data/faers_validation.json, data/mimic_inr_validation.json,
+%             runs_kaggle/curated_rule_coverage.json
+% =====================================================================
+\newcommand{\gateYardstickMin}{0.55}
+
+\newcommand{\tsAllN}{43{,}363}
+\newcommand{\tsAllSig}{42{,}901}
+\newcommand{\tsUnseenN}{7{,}662}
+\newcommand{\tsUnseenModel}{0.5018}
+\newcommand{\tsUnseenKnown}{0.5357}
+\newcommand{\tsAllVolume}{0.8915}
+
+\newcommand{\faersIntTotalReports}{21{,}054{,}159}
+\newcommand{\faersIntAllN}{28{,}009}
+\newcommand{\faersIntUnseenN}{4{,}753}
+\newcommand{\faersIntUnseenModel}{0.4890}
+\newcommand{\faersIntUnseenKnown}{0.4814}
+
+\newcommand{\faersDeathAllN}{28{,}834}
+\newcommand{\faersDeathUnseenN}{4{,}838}
+\newcommand{\faersDeathUnseenModel}{0.4714}
+\newcommand{\faersDeathUnseenKnown}{0.4922}
+
+\newcommand{\mimicInrEvents}{27{,}233}
+\newcommand{\mimicInrPartners}{143}
+\newcommand{\mimicInrKnownN}{50}
+\newcommand{\mimicInrUnknownN}{93}
+\newcommand{\mimicInrYardstickAuroc}{0.5058}
+\newcommand{\mimicInrMannP}{0.4553}
+
+% Curated clinical rule coverage audit
+\newcommand{\curatedDemoPairs}{190}
+\newcommand{\curatedRuleCount}{16}
+\newcommand{\curatedRuleHits}{14}
+\newcommand{\curatedDisagreements}{6}
+\newcommand{\curatedMeanGap}{0.3140}
+\newcommand{\curatedParaIbuRaw}{0.7344}
+\newcommand{\curatedParaIbuOverride}{0.08}
+\newcommand{\curatedOmeParaRaw}{0.9426}
+\newcommand{\curatedOmeParaOverride}{0.06}
+
+% =====================================================================
+% 9. STAGE 2 LOGIT SHIFTS & MIMIC-IV INTERACTION-OR CALIBRATION
+%    Sources: src/personalization.py, data/delta_calibration.json
+% =====================================================================
+\newcommand{\deltaAge}{0.4339}
+\newcommand{\faersRor}{1.5433}
+\newcommand{\faersReportsAge}{29{,}096}
+\newcommand{\deltaPregnant}{0.10}
+\newcommand{\deltaHepatic}{0.2662}
+\newcommand{\deltaRenalMax}{0.25}
+\newcommand{\deltaPgx}{0.45}
+\newcommand{\mimicHepaticDelta}{0.2662}
+\newcommand{\mimicHepaticCi}{[0.1410, 0.3914]}
+\newcommand{\mimicAgeDelta}{-0.1752}
+\newcommand{\mimicAgeCi}{[-0.3424, -0.0081]}
+\newcommand{\mimicEgfrDelta}{-0.2547}
+\newcommand{\mimicEgfrCi}{[-0.3857, -0.1238]}
+
+% =====================================================================
+% 10. LITERATURE QUOTED FIGURES (DIFFERENT PROTOCOLS -- SEE TABLE 1)
+% =====================================================================
+\newcommand{\litSsiddiRandom}{0.9838}
+\newcommand{\litSsiddiNewNew}{0.6833}
+\newcommand{\litGmpnnRandom}{0.9846}
+\newcommand{\litGmpnnNewNew}{0.7748}
+\newcommand{\litSaddiRandom}{0.9880}
+\newcommand{\litSaddiNewNew}{0.7914}
+\newcommand{\litThreeDgtRandom}{0.970}
+\newcommand{\litEmergnnParams}{137{,}164}
+\newcommand{\litDecagonAuroc}{0.872}
+\newcommand{\litDmfdRandom}{0.9927}
+\newcommand{\litDmfdNew}{0.9314}

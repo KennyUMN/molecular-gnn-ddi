@@ -1,0 +1,309 @@
+% Numeric macros for the PharmaGNN CSBJ (AAAS Science Partner Journal) manuscript
+% Target journal: Computational and Structural Biotechnology Journal (CSBJ)
+% Every value is transcribed verbatim from verified repository JSON artefacts.
+
+% =====================================================================
+% 1. DATASET AUDIT & STRUCTURE-KEYED DEGREE-MATCHED REBUILD
+% =====================================================================
+\newcommand{\dsName}{TDC DrugBank DDI}
+\newcommand{\dsTotalPairs}{382{,}804}
+\newcommand{\dsPosPairs}{191{,}402}
+\newcommand{\dsNegPairs}{191{,}402}
+\newcommand{\dsUsablePairs}{382{,}545}
+\newcommand{\dsUnparsableRows}{259}
+\newcommand{\dsUniqueDrugs}{1{,}706}
+\newcommand{\dsDistinctIsoStructs}{1{,}705}
+\newcommand{\dsDistinctStereoInsensStructs}{1{,}678}
+\newcommand{\dsStereoTwinGroups}{26}
+\newcommand{\dsStereoTwinIds}{53}
+\newcommand{\dsStereoSelfPairs}{17}
+\newcommand{\dsStereoDupPairs}{6{,}814}
+\newcommand{\dsStereoContraPairs}{580}
+\newcommand{\negRatio}{1:1}
+\newcommand{\splitRatio}{80/10/10}
+
+% Structure-keyed degree-matched rebuild
+\newcommand{\skRowsOut}{371{,}758}
+\newcommand{\skPosOut}{185{,}879}
+\newcommand{\skNegOut}{185{,}879}
+\newcommand{\skDroppedSelf}{13}
+\newcommand{\skDroppedDup}{5{,}500}
+\newcommand{\skDroppedUnparsable}{10}
+\newcommand{\skTrainRand}{297{,}340}
+\newcommand{\skValRand}{37{,}127}
+\newcommand{\skTestRand}{37{,}291}
+\newcommand{\skTrainCold}{255{,}893}
+\newcommand{\skValCold}{2{,}050}
+\newcommand{\skTestCold}{3{,}469}
+\newcommand{\skTrainScaf}{199{,}369}
+\newcommand{\skValScaf}{4{,}855}
+\newcommand{\skTestScaf}{8{,}871}
+
+% Clean twin-merged splits on original TDC table
+\newcommand{\nTrainRandom}{305{,}766}
+\newcommand{\nTestRandom}{38{,}488}
+\newcommand{\nTrainScaffold}{200{,}384}
+\newcommand{\nTestScaffold}{10{,}923}
+\newcommand{\nTrainColdStart}{261{,}359}
+\newcommand{\nValColdStart}{2{,}534}
+\newcommand{\nTestColdStart}{3{,}333}
+
+% =====================================================================
+% 2. ARCHITECTURE PARAMETERS
+% =====================================================================
+\newcommand{\paramCount}{118{,}021}
+\newcommand{\ssiParamCount}{52{,}166}
+\newcommand{\gmpnnParamCount}{168{,}390}
+\newcommand{\nAtomFeatures}{24}
+\newcommand{\nGatvLayers}{3}
+\newcommand{\hiddenDim}{64}
+\newcommand{\nAttnHeads}{4}
+\newcommand{\nSubstructures}{4}
+\newcommand{\dropoutRate}{0.15}
+\newcommand{\testSuiteCount}{728}
+
+% =====================================================================
+% 3. ORIGINAL TWIN-CLEAN TDC FIVE-SEED GENERALIZATION
+% =====================================================================
+\newcommand{\gnnRandMean}{0.9640}
+\newcommand{\gnnRandSd}{0.0007}
+\newcommand{\gnnRandAuprcMean}{0.9632}
+\newcommand{\gnnRandAuprcSd}{0.0008}
+
+\newcommand{\gnnColdMean}{0.7340}
+\newcommand{\gnnColdSd}{0.0187}
+\newcommand{\gnnColdCi}{0.0232}
+\newcommand{\gnnColdAuprcMean}{0.7247}
+\newcommand{\gnnColdAuprcSd}{0.0235}
+
+\newcommand{\gnnScafMean}{0.6693}
+\newcommand{\gnnScafSd}{0.0281}
+\newcommand{\gnnScafCi}{0.0348}
+\newcommand{\gnnScafAuprcMean}{0.6027}
+\newcommand{\gnnScafAuprcSd}{0.0295}
+
+\newcommand{\degAurocRand}{0.8733}
+\newcommand{\degAurocEntity}{0.5000}
+
+% Symmetric 5-seed ECFP4+XGBoost on original twin-clean TDC
+\newcommand{\xgbRandSingle}{0.8864}
+\newcommand{\xgbColdMean}{0.7234}
+\newcommand{\xgbColdSd}{0.0027}
+\newcommand{\xgbScafMean}{0.6566}
+\newcommand{\xgbScafSd}{0.0071}
+\newcommand{\welchTColdOrig}{1.255}
+\newcommand{\welchTScafOrig}{0.979}
+\newcommand{\welchTCrit}{2.776}
+
+% =====================================================================
+% 4. STRUCTURE-KEYED DEGREE-MATCHED REBUILD & HEAD-TO-HEAD BENCHMARK
+% =====================================================================
+\newcommand{\skGnnRandMean}{0.9330}
+\newcommand{\skGnnRandSd}{0.0033}
+\newcommand{\skGnnColdMean}{0.6967}
+\newcommand{\skGnnColdSd}{0.0162}
+\newcommand{\skGnnColdCi}{0.0201}
+\newcommand{\skGnnColdAuprcMean}{0.7007}
+\newcommand{\skGnnScafMean}{0.6260}
+\newcommand{\skGnnScafSd}{0.0087}
+\newcommand{\skGnnScafCi}{0.0108}
+\newcommand{\skGnnScafAuprcMean}{0.6287}
+
+% 5-seed ECFP4+XGBoost on structure-keyed splits (verified Nov 26, 2026)
+\newcommand{\skXgbColdMean}{0.6601}
+\newcommand{\skXgbColdSd}{0.0045}
+\newcommand{\skXgbColdAuprcMean}{0.6544}
+\newcommand{\skXgbScafMean}{0.5920}
+\newcommand{\skXgbScafSd}{0.0030}
+\newcommand{\skXgbScafAuprcMean}{0.6111}
+\newcommand{\skWelchColdDiff}{+0.0366}
+\newcommand{\skWelchColdT}{4.881}
+\newcommand{\skWelchColdP}{0.0056}
+\newcommand{\skWelchScafDiff}{+0.0340}
+\newcommand{\skWelchScafT}{8.234}
+\newcommand{\skWelchScafP}{0.00046}
+
+% Head-to-head SSI-DDI & GMPNN-CS on structure-keyed splits (verified Nov 26, 2026)
+\newcommand{\skSsiColdMean}{0.6879}
+\newcommand{\skSsiColdSd}{0.0162}
+\newcommand{\skSsiColdAuprcMean}{0.6853}
+\newcommand{\skSsiScafMean}{0.6053}
+\newcommand{\skSsiScafSd}{0.0110}
+\newcommand{\skSsiScafAuprcMean}{0.6062}
+\newcommand{\skSsiSeeds}{3}
+
+\newcommand{\skGmpnnColdMean}{0.6745}
+\newcommand{\skGmpnnColdSd}{0.0137}
+\newcommand{\skGmpnnColdAuprcMean}{0.6787}
+\newcommand{\skGmpnnScafMean}{0.6005}
+\newcommand{\skGmpnnScafSd}{0.0111}
+\newcommand{\skGmpnnScafAuprcMean}{0.6122}
+\newcommand{\skGmpnnSeeds}{3}
+
+% Shortcut margin at matched epoch 40
+\newcommand{\marginDegOrig}{0.8852}
+\newcommand{\marginDegSk}{0.6709}
+\newcommand{\marginDegDrop}{-0.2143}
+\newcommand{\marginGnnOrig}{0.9570}
+\newcommand{\marginGnnSk}{0.9326}
+\newcommand{\marginGnnDrop}{-0.0244}
+\newcommand{\marginChemOrig}{0.0718}
+\newcommand{\marginChemSk}{0.2617}
+\newcommand{\marginExpansion}{3.64}
+
+% =====================================================================
+% 5. ENSEMBLE COMPLEMENTARITY & CALIBRATION
+% =====================================================================
+\newcommand{\ensColdGnnBag}{0.7621}
+\newcommand{\ensColdXgbBag}{0.7272}
+\newcommand{\ensColdBlend}{0.7711}
+\newcommand{\ensColdGainGnn}{+0.0090}
+\newcommand{\ensColdGainGnnCi}{[0.0021, 0.0156]}
+\newcommand{\ensColdGainXgb}{+0.0440}
+\newcommand{\ensColdGainXgbCi}{[0.0352, 0.0530]}
+\newcommand{\ensColdErrCorr}{0.5807}
+
+\newcommand{\ensScafGnnBag}{0.6916}
+\newcommand{\ensScafXgbBag}{0.6597}
+\newcommand{\ensScafBlend}{0.7069}
+\newcommand{\ensScafGainGnn}{+0.0153}
+\newcommand{\ensScafGainGnnCi}{[0.0097, 0.0207]}
+\newcommand{\ensScafGainXgb}{+0.0472}
+\newcommand{\ensScafGainXgbCi}{[0.0404, 0.0545]}
+\newcommand{\ensScafErrCorr}{0.7018}
+
+\newcommand{\bagThreeAuroc}{0.7722}
+\newcommand{\bagThreeBrier}{0.1995}
+\newcommand{\bagThreeEce}{0.0623}
+\newcommand{\seedFortyTwoRawAuroc}{0.7590}
+\newcommand{\seedFortyTwoRawBrier}{0.2248}
+\newcommand{\seedFortyTwoRawEce}{0.1408}
+\newcommand{\bagThreeBlendAuroc}{0.7780}
+\newcommand{\bagThreeBlendBrierDrop}{-0.0054}
+
+% =====================================================================
+% 6. EXPLAINABILITY AUDIT
+% =====================================================================
+\newcommand{\delTopRand}{0.2114}
+\newcommand{\delRndRand}{0.1344}
+\newcommand{\delBotRand}{0.1218}
+\newcommand{\delBeatRand}{65.3}
+
+\newcommand{\delTopCold}{0.2168}
+\newcommand{\delRndCold}{0.1602}
+\newcommand{\delBotCold}{0.1503}
+\newcommand{\delBeatCold}{59.0}
+
+\newcommand{\delTopScaf}{0.1544}
+\newcommand{\delRndScaf}{0.1136}
+\newcommand{\delBotScaf}{0.1108}
+\newcommand{\delBeatScaf}{67.7}
+
+\newcommand{\smartsHitRand}{0.3778}
+\newcommand{\smartsChanceRand}{0.3856}
+\newcommand{\smartsLiftRand}{-0.0078}
+\newcommand{\smartsNRand}{586}
+
+\newcommand{\smartsHitCold}{0.3529}
+\newcommand{\smartsChanceCold}{0.4147}
+\newcommand{\smartsLiftCold}{-0.0617}
+\newcommand{\smartsNCold}{578}
+
+\newcommand{\smartsHitScaf}{0.3815}
+\newcommand{\smartsChanceScaf}{0.4406}
+\newcommand{\smartsLiftScaf}{-0.0590}
+\newcommand{\smartsNScaf}{401}
+
+\newcommand{\rhoMeanRand}{0.9755}
+\newcommand{\rhoMeanCold}{0.9781}
+\newcommand{\rhoMeanScaf}{0.9852}
+\newcommand{\rhoMinCold}{0.4985}
+\newcommand{\jaccardRand}{0.8378}
+\newcommand{\jaccardCold}{0.8504}
+\newcommand{\jaccardScaf}{0.9343}
+
+% =====================================================================
+% 7. EDGE EXPORT, QUANTIZATION & LATENCY
+% =====================================================================
+\newcommand{\onnxSizeKiB}{815.4}
+\newcommand{\intEightSizeKiB}{502.7}
+\newcommand{\intEightAurocDriftMax}{2\times10^{-4}}
+\newcommand{\latMeanMs}{0.2305}
+\newcommand{\latMedianMs}{0.2184}
+\newcommand{\latPFiveMs}{0.3153}
+\newcommand{\latMaxMs}{0.8133}
+\newcommand{\latEtoEMedianMs}{0.6506}
+\newcommand{\latEtoEPFiveMs}{1.1070}
+\newcommand{\latSampleN}{300}
+\newcommand{\latMaxAtoms}{260}
+\newcommand{\latFeaturizeSteadyPFiveMs}{0.6826}
+
+% =====================================================================
+% 8. EXTERNAL CLINICAL FEASIBILITY GATES & EHR AUDIT
+% =====================================================================
+\newcommand{\gateYardstickMin}{0.55}
+\newcommand{\tsAllN}{43{,}363}
+\newcommand{\tsAllSig}{42{,}901}
+\newcommand{\tsUnseenN}{7{,}662}
+\newcommand{\tsUnseenModel}{0.5018}
+\newcommand{\tsUnseenKnown}{0.5357}
+\newcommand{\tsAllVolume}{0.8915}
+
+\newcommand{\faersIntTotalReports}{21{,}054{,}159}
+\newcommand{\faersIntAllN}{28{,}009}
+\newcommand{\faersIntUnseenN}{4{,}753}
+\newcommand{\faersIntUnseenModel}{0.4890}
+\newcommand{\faersIntUnseenKnown}{0.4814}
+
+\newcommand{\faersDeathAllN}{28{,}834}
+\newcommand{\faersDeathUnseenN}{4{,}838}
+\newcommand{\faersDeathUnseenModel}{0.4714}
+\newcommand{\faersDeathUnseenKnown}{0.4922}
+
+\newcommand{\mimicInrEvents}{27{,}233}
+\newcommand{\mimicInrPartners}{143}
+\newcommand{\mimicInrYardstickAuroc}{0.5058}
+\newcommand{\mimicInrMannP}{0.4553}
+
+\newcommand{\curatedDemoPairs}{190}
+\newcommand{\curatedRuleCount}{16}
+\newcommand{\curatedRuleHits}{14}
+\newcommand{\curatedDisagreements}{6}
+\newcommand{\curatedMeanGap}{0.3140}
+\newcommand{\curatedParaIbuRaw}{0.7344}
+\newcommand{\curatedParaIbuOverride}{0.08}
+\newcommand{\curatedOmeParaRaw}{0.9426}
+\newcommand{\curatedOmeParaOverride}{0.06}
+
+% MIMIC-IV v3.1 EHR Multimodal Diagnostic Audit (verified Nov 26, 2026)
+\newcommand{\mimicAuditAdmTotal}{545{,}497}
+\newcommand{\mimicAuditKSeventyOne}{1{,}143}
+\newcommand{\mimicAuditStageOneOverlapPct}{71.97}
+\newcommand{\mimicAuditRxDropPct}{64.74}
+\newcommand{\mimicAuditLabZeroAde}{6.05}
+\newcommand{\mimicAuditLabSixAde}{19.17}
+\newcommand{\mimicAuditAstLofoCorr}{-0.4245}
+\newcommand{\mimicAuditBiliLofoCorr}{-0.5200}
+\newcommand{\mimicAuditDirectionalTemplates}{79}
+\newcommand{\mimicAuditTotalTemplates}{86}
+
+% Seed sensitivity of the served MIMIC-IV risk bands. The deployed thresholds
+% are the validation p50/p90 of the single selected seed (44); these are the
+% mean, SD and spread of the same quantiles across all three hybrid_gated
+% seeds, transcribed from data/mimic_multimodal_results.json -> per_seed_runs.
+% tests/test_threshold_seed_sensitivity.py recomputes them from that artifact.
+\newcommand{\mimicBandSeeds}{3}
+\newcommand{\mimicBandMediumServed}{0.1060}
+\newcommand{\mimicBandMediumMean}{0.1040}
+\newcommand{\mimicBandMediumSd}{0.0027}
+\newcommand{\mimicBandMediumRange}{0.0051}
+\newcommand{\mimicBandHighServed}{0.2265}
+\newcommand{\mimicBandHighMean}{0.2197}
+\newcommand{\mimicBandHighSd}{0.0063}
+\newcommand{\mimicBandHighRange}{0.0123}
+\newcommand{\mimicHepaticDelta}{0.2662}
+\newcommand{\mimicHepaticCi}{[0.1410, 0.3914]}
+\newcommand{\mimicAgeDelta}{-0.1752}
+\newcommand{\mimicAgeCi}{[-0.3424, -0.0081]}
+\newcommand{\mimicEgfrDelta}{-0.2547}
+\newcommand{\mimicEgfrCi}{[-0.3857, -0.1238]}
