@@ -138,7 +138,7 @@ Proyek ini mengintegrasikan ekosistem data komprehensif yang mencakup tingkat mo
 | 9 | **Farmakogenomik** | **PharmGKB** | NIH & Stanford University | >4.500 Variant-Drug | Memperluas pemetaan alel genetik pasien di luar 4 enzim CYP. |
 | 10 | **Bioaktivitas Kuantitatif**| **ChEMBL 34 & BindingDB** | EMBL-EBI | Jutaan nilai Ki / IC50 | *Rencana*: nilai afinitas ikatan enzim CYP450 untuk fusion head Stage 1 (belum diimplementasikan — lihat §9). |
 | 11 | **Validasi Eksternal** | **TwoSides Dataset** | Tatonetti Lab, Columbia | 43.363 pasang diuji | **Dijalankan sebagai validasi eksternal** (`data/validate_twosides.py`): *yardstick* pra-spesifikasi gagal (0,5357 < 0,55), label 98,9% positif, `log(n_ab)` 0,8915 — *outcome* tidak informatif. Pemetaan ke jenis efek samping tetap *rencana*. |
-| 12 | **Polifarmasi Tingkat Tinggi**| **HODDI Dataset (2024)** | Riset DDI Multiobat | Interaksi 3–5 obat | *Rencana*, belum diimplementasikan. Klien web untuk 3-5 obat hanya memeriksa pasangan satu per satu (pairwise), bukan HODDI/higher-order. |
+| 12 | **Polifarmasi Tingkat Tinggi**| **HODDI Dataset (2024)** | Riset DDI Multiobat | Interaksi 3–5 obat | *Rencana*, belum diimplementasikan. Panel *Regimen Screen* di klien web (`POST /api/screen`, 2–5 obat) hanya memeriksa pasangan satu per satu (pairwise), bukan HODDI/higher-order. |
 
 ---
 

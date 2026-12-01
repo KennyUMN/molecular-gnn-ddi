@@ -49,7 +49,7 @@ Supaya hasilnya bukan kebetulan, cold-start dan scaffold kami ulang tiga kali de
 
 Modelnya cukup kecil, kurang dari 1 MB. Untuk sekali menebak satu pasangan obat, model butuh sekitar 0,2 milidetik di laptop biasa. Kalau dihitung lewat aplikasi dari awal sampai akhir, sekitar 6 sampai 8 milidetik.
 
-Kami juga punya 687 tes otomatis untuk memastikan kodenya berjalan benar.
+Kami juga punya 728 tes otomatis untuk memastikan kodenya berjalan benar.
 
 Ada satu yang belum berhasil. Kami mencoba versi model yang lebih dikompres, tapi proses ekspornya gagal. Jadi untuk sekarang kami pakai versi biasa.
 

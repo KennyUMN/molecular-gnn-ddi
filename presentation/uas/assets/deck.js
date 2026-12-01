@@ -60,6 +60,15 @@
       out.push("<h2>" + (i + 1) + ". " + esc(s.tag) + ' <span class="pv-meta">' +
         esc(s.ch) + " · " + (s.t || 0) + "s</span></h2>");
       out.push('<p class="pv-say">' + sayHtml(s.say) + "</p>");
+      if (s.ask && s.ask.length) {
+        out.push('<div class="doc-qa"><b>Kalau Bapaknya tanya:</b>' +
+          s.ask.map(function (qa) {
+            if (Array.isArray(qa)) {
+              return "<p><em>" + esc(qa[0]) + "</em><br>" + esc(qa[1]) + "</p>";
+            }
+            return "<p>" + esc(qa) + "</p>";
+          }).join("") + "</div>");
+      }
     });
     out.push("</div>");
     document.body.innerHTML = out.join("");
@@ -285,6 +294,7 @@
   }
 
   document.addEventListener("keydown", function (e) {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); next(); }
     else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
     else if (e.key === "Home") goTo(0, 0);
@@ -336,5 +346,14 @@
   apply();
   goTo(start, 0);
   if (qs.has("ov")) overview(true);
-  window.deck = { goTo: goTo, next: next, prev: prev, slides: S, overview: overview };
+  function goToId(id, k) {
+    for (var i = 0; i < S.length; i++) {
+      if (S[i].id === id) {
+        document.body.classList.remove("ov");
+        goTo(i, k == null ? 0 : k);
+        return;
+      }
+    }
+  }
+  window.deck = { goTo: goTo, goToId: goToId, next: next, prev: prev, slides: S, overview: overview };
 })();

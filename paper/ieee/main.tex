@@ -92,7 +92,7 @@ risk of major gastrointestinal bleeding; and simvastatin with amiodarone, where
 strong CYP3A4 inhibition elevates statin exposure and can precipitate
 rhabdomyolysis.
 
-Deep learning on molecular graphs is an attractive screening aid because the
+Deep learning on molecular graphs---alongside broader generative and predictive bio-IT AI methods~\cite{agustriawan2026protein}---is an attractive screening aid because the
 number of candidate pairs grows quadratically in the number of approved
 compounds. Decagon~\cite{zitnik2018decagon}, SSI-DDI~\cite{nyamabo2021ssiddi},
 GMPNN-CS~\cite{nyamabo2022gmpnncs}, SA-DDI~\cite{yang2022saddi} and
@@ -118,7 +118,8 @@ inference latency.
 
 A fourth gap is clinical rather than computational: a molecular score is a
 population-level quantity, while the hazard of a given combination depends on
-renal function, liver function and metabolizing-enzyme genotype.
+renal function, liver function, metabolizing-enzyme genotype, and demographic
+stratification highlighted in recent clinical machine learning work~\cite{mulia2026ai}.
 
 This paper is an empirical evaluation, not a claim of a new best score. Its
 contributions are:
@@ -876,8 +877,14 @@ not be used to make prescribing decisions.
 
 \section*{Acknowledgment}
 
-The authors thank Dr.\ David Agustriawan for supervising this work within the
-IF542 Deep Learning course at Universitas Multimedia Nusantara.
+The authors gratefully acknowledge Universitas Multimedia Nusantara (UMN),
+Tangerang, Indonesia, and Dr.\ David Agustriawan for institutional support and
+academic supervision within the IF542 Deep Learning course. During manuscript
+preparation and software engineering, generative AI tools (ChatGPT and
+LLM-based assistants) were used strictly for English language editing,
+\LaTeX{} formatting, and code-refactoring/test-scaffolding assistance; all
+experiments, statistical evaluations, and scientific claims were independently
+run and verified by the authors.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

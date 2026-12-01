@@ -307,7 +307,7 @@ def slide_deploy(prs):
     card(s, MX, Inches(1.9), cw, Inches(2.0), "Ukuran ONNX FP32", "815 KB", "118.021 parameter")
     card(s, MX + cw + Inches(0.2), Inches(1.9), cw, Inches(2.0), "Inferensi per pasangan", "0,21 ms",
          "ONNX Runtime, CPU 1 thread, Apple Silicon. ±4.850 pasangan/detik", accent=GREEN)
-    card(s, MX + (cw + Inches(0.2)) * 2, Inches(1.9), cw, Inches(2.0), "Unit test", "687 lulus",
+    card(s, MX + (cw + Inches(0.2)) * 2, Inches(1.9), cw, Inches(2.0), "Unit test", "728 lulus",
          "pytest: data, model, modul klinis, API", accent=AMBER)
     text(s, MX, Inches(4.3), Inches(11.7), Inches(0.3), "YANG PERLU DICATAT", size=11, color=RUST, bold=True)
     bullets(s, MX, Inches(4.7), Inches(11.7), Inches(2.2), [
@@ -352,7 +352,7 @@ def slide_status(prs):
             "Ulang 3 seed untuk cold-start & scaffold",
             "Baseline pembanding ECFP4 + XGBoost",
             "Export ONNX FP32 + uji kecepatan",
-            "Aplikasi demo + API lokal, 687 unit test lulus"]
+            "Aplikasi demo + API lokal, 728 unit test lulus"]
     todo = ["Penjelasan model (saliency) belum diuji ke pola kimia acuan",
             "Stage 2 (profil pasien) belum divalidasi, penalti belum per pasangan",
             "Di split scaffold GNN baru setara baseline",

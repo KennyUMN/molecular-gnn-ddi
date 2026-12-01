@@ -1,0 +1,431 @@
+\documentclass[preprint,3p,11pt]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{tabularx}
+\usepackage{array}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\journal{Computational Biology and Chemistry}
+
+\input{numbers}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Auditing Structural Generalization, Explainability Faithfulness, and Clinical Transfer in Edge-Deployable Graph Neural Networks for Drug--Drug Interaction Prediction}
+
+\author[umn]{Amanda Aliyah}
+\author[umn]{Aisha Reissani Sopyan}
+\author[umn]{Kenny Valent Winalda Sembiring}
+\author[umn]{Vaurolla Az Zahra}
+\author[umn]{David Agustriawan\corref{cor1}}
+\cortext[cor1]{Corresponding author (academic advisor). Repository and reproducibility artefacts: \url{https://github.com/KennyUMN/molecular-gnn-ddi}.}
+
+\affiliation[umn]{organization={Department of Informatics, Universitas Multimedia Nusantara},
+                  city={Tangerang},
+                  country={Indonesia}}
+
+\begin{abstract}
+Graph neural networks (GNNs) regularly report areas under the receiver operating characteristic curve (AUROC) above 0.96 on benchmark drug--drug interaction (DDI) datasets, yet their readiness for unseen molecules and clinical decision support remains poorly audited. We present an end-to-end empirical audit of \emph{PharmaGNN}, a compact (\paramCount{}-parameter) edge-deployable GATv2 architecture with soft substructure pooling and bi-directional cross-attention, evaluated on the \dsName{} corpus (\dsTotalPairs{} pairs; \dsUniqueDrugs{} drugs). First, a stereo-insensitive chemical identity audit uncovered \dsStereoTwinGroups{} structural twin groups (\dsStereoTwinIds{} accessions), \dsStereoSelfPairs{} self-pairs, \dsStereoDupPairs{} duplicate structure pairs, and \dsStereoContraPairs{} contradictory labels; rebuilding the dataset on unique structures with degree-matched negative sampling (\skRowsOut{} rows, zero defects) lowered a degree-only shortcut baseline from \marginDegOrig{} to \marginDegSk{} while expanding PharmaGNN's chemical margin over degree by \marginExpansion{}$\times$. Second, across five random seeds on twin-clean splits, PharmaGNN achieved \gnnRandMean{}$\pm$\gnnRandSd{} AUROC on random splits but dropped to \gnnColdMean{}$\pm$\gnnColdSd{} on cold-start drugs and \gnnScafMean{}$\pm$\gnnScafSd{} on Bemis--Murcko scaffolds---statistically indistinguishable from a symmetric ECFP4+XGBoost control (\xgbColdMean{}$\pm$\xgbColdSd{} and \xgbScafMean{}$\pm$\xgbScafSd{}, Welch $|t|\le\welchTCold{}$). However, low error correlation ($r=\ensColdErrCorr{}$--$\ensScafErrCorr{}$) allowed a 50/50 GNN--XGBoost ensemble to significantly outperform both families (\ensColdBlend{} cold-start, \ensScafBlend{} scaffold). Third, atom-level attribution passed perturbation deletion fidelity across all splits yet scored at or below chance on CYP450 SMARTS structural alerts (lift \smartsLiftCold{} to \smartsLiftRand{}). Fourth, ONNX export achieved \onnxSizeKiB{}~KiB (FP32) and \intEightSizeKiB{}~KiB (INT8, AUROC drift $<\intEightAurocDriftMax{}$) with \latPFiveMs{}~ms p95 single-thread CPU inference. Finally, four pre-specified external feasibility gates across TwoSides, openFDA FAERS, and MIMIC-IV warfarin INR all failed (DrugBank-known AUROC $\le\tsUnseenKnown{}$), demonstrating that binary interaction databases cannot substitute for patient-calibrated clinical evidence.
+\end{abstract}
+
+\begin{highlights}
+\item Stereo-insensitive audit of TDC DrugBank DDI uncovers 26 twin groups and 580 conflicts.
+\item Degree-matched structural rebuild cuts degree shortcut AUROC from 0.8852 to 0.6709.
+\item Five-seed GATv2 ties ECFP4+XGBoost on unseen drugs, but a 50/50 blend beats both.
+\item Substructure attribution passes deletion fidelity yet fails CYP450 SMARTS hit rate.
+\item Four external clinical gates (TwoSides, FAERS, MIMIC-IV INR) fail binary transfer.
+\end{highlights}
+
+\begin{keyword}
+Drug--drug interaction prediction \sep Graph neural networks \sep Benchmark leakage audit \sep Molecular scaffold generalization \sep Explainable AI verification \sep Edge ONNX deployment
+\end{keyword}
+
+\end{frontmatter}
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+% =====================================================================
+
+Polypharmacy exposes hospitalized and elderly patients to preventable adverse drug events (ADEs), motivating automated drug--drug interaction (DDI) screening models and broader bio-IT artificial intelligence methods \cite{agustriawan2026protein} that infer molecular behavior and interaction risk directly from chemical structure. Over the past five years, substructure-aware graph neural networks (GNNs) such as SSI-DDI \cite{nyamabo2021ssiddi}, GMPNN-CS \cite{nyamabo2022gmpnncs}, SA-DDI \cite{yang2022saddi}, 3DGT-DDI \cite{he20223dgtddi}, MRCGNN \cite{xiong2023mrcgnn}, DMFDDI \cite{gan2023dmfddi}, DrugDAGT \cite{chen2024drugdagt}, TIGER \cite{su2024tiger}, and SAGAN \cite{zhang2025sagan} have reported near-saturated AUROC values of 0.97--0.99 on random splits of DrugBank \cite{wishart2018drugbank}.
+
+A growing body of distribution-shift analyses---including EmerGNN \cite{zhang2023emergnn} and the DDI-Ben benchmark \cite{shen2025ddiben}---shows that random edge splits conflate structural chemistry with graph-topology memorization. When both drugs in a test pair appear repeatedly in training, a classifier can exploit node degree and transductive co-occurrence rather than learning transferable pharmacophores. Even under ostensibly stricter drug-disjoint splits, three overlooked failure modes distort published comparisons: (i) distinct DrugBank accessions that share an identical 2D molecular graph (stereoisomers or salt-stripped duplicates) silently bridge train and test partitions; (ii) single-seed point estimates mask large initialization variance on cold-start and Bemis--Murcko scaffold splits; and (iii) post-hoc explainability maps and clinical deployment claims are rarely tested against quantitative perturbation fidelity, medicinal-chemistry alerts, or real-world pharmacovigilance and electronic health record (EHR) endpoints.
+
+This study addresses those gaps through a disciplined, end-to-end empirical audit of \emph{PharmaGNN}, a lightweight (\paramCount{}-parameter) 2D GATv2 model \cite{brody2022gatv2} designed to run under a 1~MiB edge footprint via ONNX Runtime \cite{onnxruntime}. Rather than optimizing for a higher random-split leaderboard score, we treat the entire DDI pipeline---from dataset integrity to external hospital transfer---as a falsifiable scientific hypothesis. Our concrete contributions are fivefold:
+
+\begin{enumerate}
+  \item \textbf{Chemical-identity audit and structure-keyed dataset rebuild:} We uncover \dsStereoTwinGroups{} stereo-insensitive structural twin groups (\dsStereoTwinIds{} accessions), \dsStereoSelfPairs{} self-pairs, \dsStereoDupPairs{} duplicate structure pairs, and \dsStereoContraPairs{} contradictory labels in the widely used \dsName{} table \cite{huang2021tdc}. Reconstructing a zero-defect, degree-matched dataset (\skRowsOut{} pairs) drops a degree-only shortcut baseline by \marginDegDrop{} AUROC while expanding the GNN's chemical margin over degree by \marginExpansion{}$\times$.
+  \item \textbf{Five-seed generalization and representation complementarity:} On twin-clean splits across five seeds, PharmaGNN does not statistically outperform a symmetric Morgan fingerprint (ECFP4) \cite{rogers2010ecfp} + XGBoost \cite{chen2016xgboost} baseline on cold-start or scaffold splits. Crucially, however, error correlation between the two model families is modest ($r=\ensColdErrCorr{}$--$\ensScafErrCorr{}$), so a 50/50 GNN--XGBoost ensemble achieves statistically significant AUROC gains over both individual bags (\ensColdBlend{} cold-start, \ensScafBlend{} scaffold) and improved Brier/ECE calibration.
+  \item \textbf{Two-axis explainability verification:} We separate \emph{model faithfulness} from \emph{pharmacological alignment}. Atom-level attention passes perturbation deletion fidelity across all three split regimes, yet fails to enrich known CYP450 reactive/inhibitory SMARTS motifs \cite{brenk2008alerts} above random atom selection (lift \smartsLiftCold{} to \smartsLiftRand{}).
+  \item \textbf{Sub-millisecond FP32 and INT8 edge verification:} We export PharmaGNN to ONNX (\onnxSizeKiB{}~KiB FP32; \intEightSizeKiB{}~KiB dynamic INT8 with AUROC drift $<\intEightAurocDriftMax{}$), benchmark 300 real pairs on single-thread CPU (median \latMedianMs{}~ms, p95 \latPFiveMs{}~ms inference; p95 \latEtoEPFiveMs{}~ms end-to-end including RDKit featurization), and verify INT8 attribution rank stability (mean Spearman $\rho=\rhoMeanRand{}$--$\rhoMeanScaf{}$).
+  \item \textbf{Pre-specified external clinical feasibility gates:} Before making clinical utility claims, we evaluate whether binary DrugBank knowledge and PharmaGNN cold-start scores transfer to four external real-world endpoints: TwoSides \cite{tatonetti2012twosides}, openFDA FAERS interaction reports \cite{openfda}, FAERS fatal interaction reports, and within-patient MIMIC-IV v3.1 \cite{johnson2023mimiciv,johnson2024mimicivphysionet} warfarin INR changes. All four gates fail the pre-specified DrugBank-known AUROC $\ge \gateYardstickMin{}$ yardstick, and an audit of curated clinical rules exposes sharp disagreements with raw GNN scores on common safe pairs (e.g., Ibuprofen + Paracetamol raw \curatedParaIbuRaw{} vs.\ clinical \curatedParaIbuOverride{}).
+\end{enumerate}
+
+% =====================================================================
+\section{Related Work}
+\label{sec:related}
+% =====================================================================
+
+Computational DDI prediction has progressed along three main lines: knowledge-graph and network propagation methods, molecular-graph substructure encoders, and benchmark-rigor studies. Early network models such as Decagon \cite{zitnik2018decagon}, KGNN \cite{lin2020kgnn}, and SumGNN \cite{yu2021sumgnn} achieved strong transductive performance by aggregating multi-relational biomedical neighborhoods, while newer dual-channel and contrastive architectures such as MRCGNN \cite{xiong2023mrcgnn}, DMFDDI \cite{gan2023dmfddi}, TIGER \cite{su2024tiger}, and DrugDAGT \cite{chen2024drugdagt} combine molecular graphs with heterogeneous knowledge graphs or pre-trained embeddings. However, external knowledge graphs are unavailable for newly synthesized or unindexed compounds at inference time.
+
+Structure-only models avoid external lookup dependencies by operating solely on 2D or 3D molecular representations. CASTER \cite{huang2020caster} introduced frequent functional-substructure dictionaries; MHCADDI \cite{deac2019mhcaddi} applied co-attention across atom pairs; SSI-DDI \cite{nyamabo2021ssiddi} stacked four GAT layers \cite{velickovic2018gat} for pairwise substructure scoring; GMPNN-CS \cite{nyamabo2022gmpnncs} and SA-DDI \cite{yang2022saddi} learned size-adaptive chemical substructures; 3DGT-DDI \cite{he20223dgtddi} fused 3D conformers with text descriptions; and SAGAN \cite{zhang2025sagan} combined domain adaptation with interpretable substructure attention.
+
+More recently, EmerGNN \cite{zhang2023emergnn} formalized the distinction between transductive (S0), emerging-to-existing (S1), and emerging-to-emerging (S2) drug evaluation, and DDI-Ben \cite{shen2025ddiben} systematically demonstrated that distribution shifts severely degrade published DDI architectures. Table~\ref{tab:related} positions PharmaGNN alongside 14 peer-reviewed DDI models and benchmarks from 2018--2025 across evaluation rigor dimensions rather than incomparable raw leaderboard numbers. Unlike prior studies that stop at internal random or single-seed cold-start metrics, our work pairs a compact 2D GNN with stereo-insensitive duplicate auditing, degree-matched negative resampling, five-seed fingerprint controls, dual-axis XAI verification, INT8 edge deployment, and four pre-specified external clinical gates.
+
+\begin{table*}[t]
+\centering
+\caption{Positioning of PharmaGNN against peer-reviewed DDI prediction models and benchmarks (2018--2025). Protocols and label definitions differ across studies; direct numeric comparisons should be read as regime-level context rather than head-to-head rankings.}
+\label{tab:related}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllcccc@{}}
+\toprule
+\textbf{Method / Study} & \textbf{Year} & \textbf{Input Modality} & \textbf{Hardest Split} & \textbf{Multi-Seed} & \textbf{Non-GNN Ctrl} & \textbf{XAI Check} & \textbf{Ext.\ EHR/FAERS} \\
+\midrule
+Decagon \cite{zitnik2018decagon}       & 2018 & PPI + DDI Graph     & Random / Edge       & No  & Yes & No  & TwoSides \\
+CASTER \cite{huang2020caster}          & 2020 & SMILES Substruct.   & Random / Unseen     & No  & Yes & Qual. & No \\
+KGNN \cite{lin2020kgnn}                & 2020 & Knowledge Graph     & Random              & No  & Yes & No  & No \\
+SSI-DDI \cite{nyamabo2021ssiddi}       & 2021 & 2D Molecular Graph  & Inductive S1/S2     & No  & No  & Qual. & No \\
+SumGNN \cite{yu2021sumgnn}             & 2021 & Biomedical KG       & Random / Inductive  & No  & Yes & Qual. & No \\
+GMPNN-CS \cite{nyamabo2022gmpnncs}     & 2022 & 2D Molecular Graph  & Inductive S1/S2     & No  & No  & Qual. & No \\
+SA-DDI \cite{yang2022saddi}            & 2022 & 2D Molecular Graph  & Inductive S1/S2     & No  & No  & Qual. & No \\
+3DGT-DDI \cite{he20223dgtddi}          & 2022 & 3D Graph + Text     & Random              & No  & No  & No  & No \\
+EmerGNN \cite{zhang2023emergnn}        & 2023 & Biomedical KG       & Emerging S1/S2      & Yes & Yes & Qual. & No \\
+MRCGNN \cite{xiong2023mrcgnn}          & 2023 & 2D Graph + DDI Net  & Random / Cold       & No  & Yes & No  & No \\
+DMFDDI \cite{gan2023dmfddi}            & 2023 & Multimodal Drug     & Random / Cold       & No  & Yes & No  & No \\
+TIGER \cite{su2024tiger}               & 2024 & 2D Graph + Het.\ KG & Random / Inductive  & No  & Yes & Qual. & No \\
+DrugDAGT \cite{chen2024drugdagt}       & 2024 & 2D Graph + Contrast & Random / Cold       & No  & Yes & Qual. & No \\
+SAGAN \cite{zhang2025sagan}            & 2025 & 2D Molecular Graph  & Domain-Shift Cold   & No  & Yes & Qual. & No \\
+DDI-Ben \cite{shen2025ddiben}          & 2025 & Benchmark Suite     & Structural / Temp.  & Yes & Yes & No  & No \\
+\midrule
+\textbf{PharmaGNN (This work)}         & \textbf{2026} & \textbf{2D Graph (Edge)} & \textbf{Twin-Clean Cold \& Scaf.} & \textbf{5 seeds} & \textbf{ECFP4+XGB} & \textbf{Del.+SMARTS} & \textbf{4 Pre-Spec.\ Gates} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+% =====================================================================
+\section{Materials and Methods}
+\label{sec:methods}
+% =====================================================================
+
+\subsection{Dataset Audit and Structure-Keyed Reconstruction}
+\label{sec:data_audit}
+
+We start from the \dsName{} dataset provided by Therapeutics Data Commons \cite{huang2021tdc}, containing \dsTotalPairs{} balanced pairs (\dsPosPairs{} positive interactions and \dsNegPairs{} uniformly sampled negative pairs, \negRatio{} ratio) across \dsUniqueDrugs{} DrugBank accessions. Parsing SMILES with RDKit \cite{rdkit} removes \dsUnparsableRows{} unparsable rows, leaving \dsUsablePairs{} usable pairs.
+
+Auditing exact isomeric SMILES identifies \dsDistinctIsoStructs{} distinct structures and zero exact-duplicate rows. However, because 2D graph encoders without explicit chiral edge features are invariant to stereochemistry, we audited \emph{stereo-insensitive} canonical SMILES (\texttt{isomericSmiles=False}). This audit revealed four silent integrity defects in the original table:
+\begin{itemize}
+  \item \dsDistinctStereoInsensStructs{} distinct 2D chemical graphs across \dsUniqueDrugs{} accessions, collapsing into \dsStereoTwinGroups{} structural twin groups (\dsStereoTwinIds{} accessions, e.g., enantiomers and racemates such as DB00523/DB00755/DB00982);
+  \item \dsStereoSelfPairs{} structural self-pairs connecting twin accessions of the same 2D graph;
+  \item \dsStereoDupPairs{} duplicated unordered structure pairs; and
+  \item \dsStereoContraPairs{} contradictory structure pairs carrying both positive ($y=1$) and negative ($y=0$) labels in the same table.
+\end{itemize}
+
+Furthermore, uniform negative sampling induces a severe graph-degree imbalance: high-degree hub drugs appear disproportionately in positive pairs. To measure and eliminate both defects simultaneously, we constructed a clean \emph{structure-keyed, degree-matched} dataset (\skRowsOut{} total rows: \skPosOut{} unique positive structure edges and \skNegOut{} degree-matched negative structure edges after removing \skDroppedSelf{} positive self-pairs, \skDroppedDup{} duplicate positive structure pairs, and \skDroppedUnparsable{} unparsable endpoints). Degree-matched negatives are sampled proportionally to each structure's positive degree while enforcing zero self-pairs, zero duplicate pairs, and zero label contradictions. All primary experiments are reported on both the twin-clean original \dsName{} table (for comparability with prior work) and the structure-keyed degree-matched table.
+
+\subsection{Entity-Disjoint Split Design}
+\label{sec:splits}
+
+We evaluate every model under three \splitRatio{} train/validation/test partitioning protocols (Figure~\ref{fig:leakage}):
+\begin{enumerate}
+  \item \textbf{Random edge split} (\nTrainRandom{} train / \nTestRandom{} test on TDC; \skTrainRand{} / \skTestRand{} on structure-keyed): uniformly partitions pairs. Most test drugs appear in training (transductive regime).
+  \item \textbf{Twin-merged cold-start split} (\nTrainColdStart{} train / \nTestColdStart{} test on TDC; \skTrainCold{} / \skTestCold{} on structure-keyed): merges structural twins into single equivalence classes prior to drug-level partitioning, then keeps only test pairs where \emph{neither} drug appears in training (strict S2 inductive regime, zero structural-twin leakage).
+  \item \textbf{Bemis--Murcko scaffold split} \cite{bemis1996scaffold} (\nTrainScaffold{} train / \nTestScaffold{} test on TDC; \skTrainScaf{} / \skTestScaf{} on structure-keyed): groups all drugs sharing a Bemis--Murcko molecular framework into the same partition and discards cross-partition edges, testing generalization to unseen core chemical scaffolds.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{../scaffold_leakage_diagram.png}
+\caption{Comparison of random edge splitting against entity-disjoint cold-start and Bemis--Murcko scaffold splitting. Merging stereo-insensitive structural twins before drug-level partitioning prevents identical 2D molecular graphs from bridging training and test sets.}
+\label{fig:leakage}
+\end{figure}
+
+\subsection{PharmaGNN Architecture and Training}
+\label{sec:model}
+
+Each drug SMILES is converted into an undirected molecular graph $G=(V,E)$ with \nAtomFeatures{}-dimensional atom feature vectors encoding element identity, degree, formal charge, radical electrons, hybridization, aromaticity, hydrogen count, ring membership, and normalized atomic mass. Bond features are deliberately excluded (\texttt{edge\_dim=None}) to preserve ONNX export simplicity and minimal parameter count.
+
+PharmaGNN (\paramCount{} trainable parameters) processes each drug graph through a weight-shared \nGatvLayers{}-layer GATv2 encoder \cite{brody2022gatv2} (hidden dimension $d=\hiddenDim{}$, \nAttnHeads{} attention heads, ELU activations, BatchNorm, dropout \dropoutRate{}). Rather than collapsing each molecule via single-vector global pooling, a learnable soft-assignment matrix projects atom embeddings $\mathbf{H}\in\mathbb{R}^{|V|\times d}$ into $K=\nSubstructures{}$ substructure prototypes $\mathbf{S}=\mathrm{softmax}(\mathbf{W}_p\mathbf{H}^\top)\mathbf{H}\in\mathbb{R}^{K\times d}$. A bi-directional multi-head cross-attention block computes Drug~A's context conditioned on Drug~B's substructures and vice versa, yielding flattened representations $\mathbf{u}_A, \mathbf{u}_B \in \mathbb{R}^{Kd}$. To guarantee strict order invariance $f(A,B)=f(B,A)$ for undirected binary DDI existence, we apply symmetric pair fusion:
+\begin{equation}
+  \mathbf{z}_{AB} = \bigl[\mathbf{u}_A \odot \mathbf{u}_B \;\|\; |\mathbf{u}_A - \mathbf{u}_B|\bigr] \in \mathbb{R}^{2Kd},
+\end{equation}
+followed by a two-layer MLP classifier outputting interaction probability $\hat{p}_{AB}=\sigma(g(\mathbf{z}_{AB}))$.
+
+Models are trained with binary cross-entropy loss, AdamW ($\text{lr}=\learningRate{}$, weight decay $\weightDecay{}$), batch size \batchSize{}, up to \maxEpochsSweep{} epochs, and early stopping on validation AUROC (patience \patienceSweep{}). All inductive architectural claims use five independent seeds (\{42, 43, 44, 45, 46\}) on identical splits; random-split runs use three seeds due to near-zero variance ($\text{SD} \le 0.0033$).
+
+\subsection{Controls, Ensembling, and Calibration}
+\label{sec:controls}
+
+To guard against architectural overclaiming, we benchmark PharmaGNN against two disciplined controls on identical splits:
+\begin{itemize}
+  \item \textbf{Degree-only shortcut baseline:} Scores every test pair solely by $\log(1+\deg_{\text{train}}(A)) + \log(1+\deg_{\text{train}}(B))$, quantifying how much performance is achievable without reading molecular structure.
+  \item \textbf{Symmetric ECFP4 + XGBoost:} Computes 2,048-bit radius-2 Morgan fingerprints \cite{rogers2010ecfp} per drug, constructs the order-invariant feature vector $[\mathbf{f}_A + \mathbf{f}_B \,\|\, |\mathbf{f}_A - \mathbf{f}_B|]$, and trains a five-seed XGBoost classifier \cite{chen2016xgboost} on the exact same twin-clean splits.
+\end{itemize}
+We test mean AUROC differences via two-sided Welch's $t$-tests ($\text{df}=4$, $t_{\text{crit}}=\welchTCrit{}$), evaluate representation complementarity by blending the five-seed GNN bag and five-seed XGBoost bag (50/50 probability average) with 1,000-bootstrap 95\% confidence intervals, and assess probability calibration via Brier score and Expected Calibration Error (ECE, 10 bins) before and after validation-fit Platt scaling.
+
+\subsection{Explainability Audit, Edge Export, and External Clinical Gates}
+\label{sec:xai_edge_ext}
+
+\paragraph{Dual-axis explainability verification}
+Atom-level attribution scores are extracted from the substructure pooling and cross-attention weights. We test two distinct properties: (i) \emph{perturbation deletion fidelity}, measuring the absolute probability shift $|\Delta \hat{p}|$ when masking the top-3 highest-attributed atoms versus 3 random atoms or the bottom-3 atoms; and (ii) \emph{pharmacological alignment}, measuring whether top-5 attributed atoms enrich curated CYP450 reactive/inhibitory SMARTS structural alerts \cite{brenk2008alerts} above each molecule's chance baseline (fraction of heavy atoms matching any alert).
+
+\paragraph{Edge ONNX export and INT8 quantization}
+Trained checkpoints are exported via PyTorch Dynamo ONNX (opset 18) into FP32 and dynamically quantized INT8 graphs. We measure parity against PyTorch, benchmark 300 real test pairs (19--260 atoms) on a single CPU thread (separating RDKit featurization from ONNX inference), and measure INT8 attribution rank stability via Spearman $\rho$ and top-5 Jaccard overlap over 200 pairs (400 molecules) per split.
+
+\paragraph{Pre-specified external clinical feasibility gates}
+Before advancing clinical claims, we specified a minimum feasibility gate: \emph{known DrugBank interaction status} (the ceiling of what a perfect TDC binary predictor can memorize) must separate real-world clinical signals with $\text{AUROC} \ge \gateYardstickMin{}$. We tested four independent external sources:
+\begin{enumerate}
+  \item \textbf{TwoSides} \cite{tatonetti2012twosides}: \tsAllN{} drug pairs with $\ge 50$ reports ($\ge 5$ cases, $\text{PRR}\ge 2.0$, $z\ge 3.29$); primary unseen-drug slice $n=\tsUnseenN{}$.
+  \item \textbf{openFDA FAERS Drug Interaction reports} \cite{openfda}: \faersIntTotalReports{} total reports, outcome MedDRA Preferred Term ``Drug interaction'' (\faersIntAllN{} pairs; unseen-drug $n=\faersIntUnseenN{}$).
+  \item \textbf{openFDA FAERS fatal reports}: interaction log-odds ratio 95\% CI lower bound $>0$ for death outcome (\faersDeathAllN{} pairs; unseen-drug $n=\faersDeathUnseenN{}$).
+  \item \textbf{MIMIC-IV v3.1 warfarin INR} \cite{johnson2023mimiciv,johnson2024mimicivphysionet}: within-patient $\ln(\text{INR}_{\text{post}}/\text{INR}_{\text{pre}})$ across \mimicInrEvents{} co-prescription initiation events and \mimicInrPartners{} partner drugs (\mimicInrKnownN{} DrugBank-known vs.\ \mimicInrUnknownN{} unknown).
+\end{enumerate}
+In parallel, we audited curated clinical rule coverage across \curatedDemoPairs{} common outpatient drug pairs (\curatedRuleCount{} clinical rules) and estimated empirical patient-factor interaction log-odds shifts from openFDA FAERS and MIMIC-IV v3.1 (subject to PhysioNet credentialed data use, reporting aggregates only with small-cell suppression $<11$).
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+% =====================================================================
+
+\subsection{Five-Seed Generalization vs.\ ECFP4+XGBoost and Degree Shortcuts}
+\label{sec:res_generalization}
+
+Table~\ref{tab:main_generalization} summarizes five-seed generalization on the twin-clean \dsName{} splits, visualized in Figures~\ref{fig:splits} and~\ref{fig:curves}. On random splits, PharmaGNN achieves \gnnRandMean{}$\pm$\gnnRandSd{} AUROC, outperforming both ECFP4+XGBoost (\xgbRandSingle{}) and the degree-only shortcut baseline (\degAurocRand{}). That degree baseline alone reaches \degAurocRand{} AUROC confirms that most random-split accuracy stems from transductive hub topology rather than molecular chemistry.
+
+Once drugs are strictly held out, the degree shortcut collapses to chance (\degAurocEntity{}), and PharmaGNN drops by 0.230 AUROC on cold-start (\gnnColdMean{}$\pm$\gnnColdSd{}) and 0.295 AUROC on Bemis--Murcko scaffolds (\gnnScafMean{}$\pm$\gnnScafSd{}). Crucially, on both inductive regimes, PharmaGNN does \emph{not} achieve statistically significant superiority over the symmetric five-seed ECFP4+XGBoost baseline (\xgbColdMean{}$\pm$\xgbColdSd{} cold-start, Welch $t=\welchTCold{}$; \xgbScafMean{}$\pm$\xgbScafSd{} scaffold, Welch $t=\welchTScaf{}$; both well below $t_{\text{crit}}=\welchTCrit{}$ at $\alpha=0.05$). Moreover, GNN seed-to-seed variance is 4--7$\times$ wider than XGBoost variance on unseen structures.
+
+\begin{table*}[t]
+\centering
+\caption{Five-seed generalization on twin-clean \dsName{} splits (three seeds on random). Welch's $t$-tests compare five-seed PharmaGNN against symmetric five-seed ECFP4+XGBoost ($\text{df}=4$, $t_{\text{crit}}=\welchTCrit{}$, $\alpha=0.05$).}
+\label{tab:main_generalization}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Split Regime} & \textbf{Test Pairs} & \textbf{Degree Only} & \textbf{ECFP4 + XGBoost} & \textbf{PharmaGNN (5-Seed)} & \textbf{GNN AUPRC} & \textbf{Welch $t$} \\
+\midrule
+Random (Transductive)    & \nTestRandom{}    & \degAurocRand{}   & \xgbRandSingle{} (1-seed)         & \gnnRandMean{} $\pm$ \gnnRandSd{}   & \gnnRandAuprcMean{} $\pm$ \gnnRandAuprcSd{} & --- \\
+Cold-Start (Unseen S2)   & \nTestColdStart{} & \degAurocEntity{} & \xgbColdMean{} $\pm$ \xgbColdSd{} & \gnnColdMean{} $\pm$ \gnnColdSd{}   & \gnnColdAuprcMean{} $\pm$ \gnnColdAuprcSd{} & \welchTCold{} (NS) \\
+Scaffold (Bemis--Murcko) & \nTestScaffold{}  & \degAurocEntity{} & \xgbScafMean{} $\pm$ \xgbScafSd{} & \gnnScafMean{} $\pm$ \gnnScafSd{}   & \gnnScafAuprcMean{} $\pm$ \gnnScafAuprcSd{} & \welchTScaf{} (NS) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\linewidth]{../split_generalization_comparison.png}
+\caption{Performance drop across transductive (random) and inductive (cold-start, Bemis--Murcko scaffold) evaluation regimes, contrasting PharmaGNN against degree-only and fingerprint baselines.}
+\label{fig:splits}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\linewidth]{../empirical_training_curves.png}
+\caption{Empirical training and validation trajectories across random, cold-start, and scaffold splits, illustrating rapid transductive convergence versus early inductive overfitting on unseen chemical structures.}
+\label{fig:curves}
+\end{figure}
+
+\subsection{Structure-Keyed Degree-Matched Rebuild and Shortcut Margin}
+\label{sec:res_structkeyed}
+
+Table~\ref{tab:structkeyed} reports the effect of removing all \dsStereoSelfPairs{} self-pairs, \dsStereoDupPairs{} duplicate structure pairs, and \dsStereoContraPairs{} label conflicts while replacing uniform negatives with degree-matched negatives (\skRowsOut{} rows). At matched epoch 40 on random splits, the degree-only baseline collapses by \marginDegDrop{} AUROC (\marginDegOrig{} $\rightarrow$ \marginDegSk{}), whereas PharmaGNN validation AUROC declines by only \marginGnnDrop{} (\marginGnnOrig{} $\rightarrow$ \marginGnnSk{}). Consequently, PharmaGNN's chemical margin above the degree shortcut expands \marginExpansion{}$\times$, from \marginChemOrig{} to \marginChemSk{}. On inductive splits, the zero-defect structure-keyed table yields tighter, more trustworthy estimates: cold-start AUROC \skGnnColdMean{}$\pm$\skGnnColdSd{} and scaffold AUROC \skGnnScafMean{}$\pm$\skGnnScafSd{}, narrowing scaffold seed standard deviation by $3.2\times$ (from \gnnScafSd{} to \skGnnScafSd{}).
+
+\begin{table}[t]
+\centering
+\caption{Impact of structure-keyed, degree-matched dataset reconstruction (\skRowsOut{} zero-defect pairs) on shortcut vulnerability and multi-seed PharmaGNN performance.}
+\label{tab:structkeyed}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Metric / Regime} & \textbf{Original TDC} & \textbf{Structure-Keyed} & \textbf{Change} \\
+\midrule
+Self / Dup / Conflict pairs & \dsStereoSelfPairs{} / \dsStereoDupPairs{} / \dsStereoContraPairs{} & 0 / 0 / 0 & Eliminated \\
+Degree-only AUROC (ep.\ 40) & \marginDegOrig{} & \marginDegSk{} & \marginDegDrop{} \\
+GNN Random Val (ep.\ 40)    & \marginGnnOrig{} & \marginGnnSk{} & \marginGnnDrop{} \\
+Chemical margin over degree & \marginChemOrig{} & \marginChemSk{} & \textbf{\marginExpansion{}$\times$} \\
+\midrule
+GNN Random Test (3-seed)    & \gnnRandMean{} $\pm$ \gnnRandSd{} & \skGnnRandMean{} $\pm$ \skGnnRandSd{} & $-0.0310$ \\
+GNN Cold-Start Test (5-seed)& \gnnColdMean{} $\pm$ \gnnColdSd{} & \skGnnColdMean{} $\pm$ \skGnnColdSd{} & $-0.0373$ \\
+GNN Scaffold Test (5-seed)  & \gnnScafMean{} $\pm$ \gnnScafSd{} & \skGnnScafMean{} $\pm$ \skGnnScafSd{} & $-0.0433$ (SD $3.2\times$ tighter) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Representation Complementarity and Probability Calibration}
+\label{sec:res_ensemble}
+
+Although single-seed and five-seed mean GNN scores tie ECFP4+XGBoost on unseen drugs, the two model families make meaningfully different errors (absolute-error correlation $r=\ensColdErrCorr{}$ on cold-start; $r=\ensScafErrCorr{}$ on scaffold). Table~\ref{tab:ensemble} shows that ensembling the five-seed GNN bag with the five-seed XGBoost bag (50/50 blend) achieves statistically significant AUROC gains over \emph{both} individual bags on both inductive regimes: \ensColdBlend{} on cold-start (\ensColdGainGnn{} vs.\ GNN bag, 95\% bootstrap CI \ensColdGainGnnCi{}; \ensColdGainXgb{} vs.\ XGB bag) and \ensScafBlend{} on scaffold (\ensScafGainGnn{} vs.\ GNN bag, CI \ensScafGainGnnCi{}; \ensScafGainXgb{} vs.\ XGB bag).
+
+Deep ensembling also resolves severe single-seed overconfidence. On cold-start test pairs, a single seed-42 GNN exhibits Brier score \seedFortyTwoRawBrier{} and ECE \seedFortyTwoRawEce{} (AUROC \seedFortyTwoRawAuroc{}), whereas averaging a 3-seed GNN bag improves AUROC to \bagThreeAuroc{}, lowers Brier score to \bagThreeBrier{}, and cuts ECE more than twofold to \bagThreeEce{}. Adding the 3-seed XGBoost blend further improves Brier score by \bagThreeBlendBrierDrop{} (AUROC \bagThreeBlendAuroc{}).
+
+\begin{table*}[t]
+\centering
+\caption{Representation complementarity between 5-seed PharmaGNN bags and 5-seed symmetric ECFP4+XGBoost bags on twin-clean inductive splits (1,000-sample paired bootstrap 95\% CIs).}
+\label{tab:ensemble}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Inductive Split} & \textbf{GNN 5-Bag} & \textbf{XGB 5-Bag} & \textbf{50/50 Blend} & \textbf{$\Delta$ vs.\ GNN (95\% CI)} & \textbf{$\Delta$ vs.\ XGB (95\% CI)} & \textbf{Error Corr.\ $r$} \\
+\midrule
+Cold-Start ($n=\nTestColdStart{}$) & \ensColdGnnBag{} & \ensColdXgbBag{} & \textbf{\ensColdBlend{}} & \ensColdGainGnn{} \ensColdGainGnnCi{} & \ensColdGainXgb{} \ensColdGainXgbCi{} & \ensColdErrCorr{} \\
+Scaffold ($n=\nTestScaffold{}$)    & \ensScafGnnBag{} & \ensScafXgbBag{} & \textbf{\ensScafBlend{}} & \ensScafGainGnn{} \ensScafGainGnnCi{} & \ensScafGainXgb{} \ensScafGainXgbCi{} & \ensScafErrCorr{} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Explainability Audit: Deletion Fidelity vs.\ CYP450 Alerts}
+\label{sec:res_xai}
+
+Table~\ref{tab:xai} exposes a striking dissociation between mathematical faithfulness and biochemical validity. Masking the top-3 attributed atoms produces a substantially larger prediction shift $|\Delta \hat{p}|$ than masking 3 random atoms or the bottom-3 atoms across every split regime: \delTopRand{} vs.\ \delRndRand{} (random, beats random in \delBeatRand{}\% of molecules), \delTopCold{} vs.\ \delRndCold{} (cold-start, \delBeatCold{}\%), and \delTopScaf{} vs.\ \delRndScaf{} (scaffold, \delBeatScaf{}\%). Thus, the attention weights genuinely identify atoms driving the GNN's internal computation.
+
+When those same top-5 attributed atoms are tested against known CYP450 reactive and inhibitory SMARTS structural alerts \cite{brenk2008alerts}, however, hit rates sit \emph{below} each molecule's random chance baseline on every split (random lift \smartsLiftRand{}, cold-start lift \smartsLiftCold{}, scaffold lift \smartsLiftScaf{}). In other words, the GNN relies on statistically predictive topological substructures for DrugBank classification, but its highlighted atoms should \emph{not} be presented to clinicians as verified pharmacokinetic mechanisms.
+
+\begin{table*}[t]
+\centering
+\caption{Two-axis explainability verification across all three splits. Deletion fidelity ($k=3$ masked atoms) confirms internal model faithfulness, whereas CYP450 SMARTS alert enrichment ($k=5$ top atoms on positive pairs) fails to beat chance.}
+\label{tab:xai}
+\footnotesize
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Split} & \multicolumn{3}{c}{\textbf{Deletion Fidelity (Mean $|\Delta \hat{p}|$)}} & \textbf{Beats Rand.} & \multicolumn{3}{c}{\textbf{CYP450 SMARTS Hit Rate (Top-5)}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){6-8}
+ & \textbf{Top-3} & \textbf{Rand-3} & \textbf{Bot-3} & \textbf{(\%)} & \textbf{Hit Rate} & \textbf{Chance} & \textbf{Lift ($n$)} \\
+\midrule
+Random     & \delTopRand{} & \delRndRand{} & \delBotRand{} & \delBeatRand{}\% & \smartsHitRand{} & \smartsChanceRand{} & \smartsLiftRand{} (\smartsNRand{}) \\
+Cold-Start & \delTopCold{} & \delRndCold{} & \delBotCold{} & \delBeatCold{}\% & \smartsHitCold{} & \smartsChanceCold{} & \smartsLiftCold{} (\smartsNCold{}) \\
+Scaffold   & \delTopScaf{} & \delRndScaf{} & \delBotScaf{} & \delBeatScaf{}\% & \smartsHitScaf{} & \smartsChanceScaf{} & \smartsLiftScaf{} (\smartsNScaf{}) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Edge Export, INT8 Quantization, and CPU Latency}
+\label{sec:res_edge}
+
+Exporting PharmaGNN via PyTorch Dynamo ONNX (opset 18) yields an \onnxSizeKiB{}~KiB FP32 graph matching PyTorch predictions to within $5.8\times 10^{-7}$. Dynamic INT8 quantization compresses the artifact by 38.3\% to \intEightSizeKiB{}~KiB while preserving test AUROC within $<\intEightAurocDriftMax{}$ across all three splits.
+
+Benchmarking \latSampleN{} real drug pairs (19--\latMaxAtoms{} atoms) on a single CPU thread confirms real-time edge suitability (Table~\ref{tab:edge}): ONNX inference requires a median of \latMedianMs{}~ms (mean \latMeanMs{}~ms, p95 \latPFiveMs{}~ms, worst-case \latMaxMs{}~ms on a \latMaxAtoms{}-atom pair). Including steady-state RDKit featurization (p95 \latFeaturizeSteadyPFiveMs{}~ms after one-off cold-start initialization), end-to-end screening latency reaches a median of \latEtoEMedianMs{}~ms and p95 of \latEtoEPFiveMs{}~ms---well within a 15~ms interactive budget. Under INT8 weight emulation, atom-level attribution rankings remain highly stable on average (mean Spearman $\rho=\rhoMeanRand{}$--$\rhoMeanScaf{}$, top-5 Jaccard \jaccardRand{}--\jaccardScaf{}), although worst-case single-molecule rank drops reach $\rho_{\min}=\rhoMinCold{}$ on cold-start pairs.
+
+\begin{table}[t]
+\centering
+\caption{Edge deployment footprint, 300-pair single-thread CPU latency distribution, and INT8 attribution stability.}
+\label{tab:edge}
+\footnotesize
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Edge Verification Metric} & \textbf{Measured Value} \\
+\midrule
+Parameters / FP32 ONNX / INT8 ONNX size & \paramCount{} / \onnxSizeKiB{}~KiB / \intEightSizeKiB{}~KiB \\
+INT8 vs.\ FP32 test AUROC drift (all splits) & $< \intEightAurocDriftMax{}$ \\
+ONNX CPU inference: median / p95 / max ($n=\latSampleN{}$) & \latMedianMs{} / \latPFiveMs{} / \latMaxMs{}~ms \\
+End-to-end (RDKit + ONNX): median / p95 & \latEtoEMedianMs{} / \latEtoEPFiveMs{}~ms \\
+INT8 attribution Spearman $\rho$ (Rand / Cold / Scaf) & \rhoMeanRand{} / \rhoMeanCold{} / \rhoMeanScaf{} \\
+INT8 top-5 attribution Jaccard (Rand / Cold / Scaf) & \jaccardRand{} / \jaccardCold{} / \jaccardScaf{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{External Clinical Feasibility Gates and Curated Rule Audit}
+\label{sec:res_external}
+
+Table~\ref{tab:external} presents the decisive negative finding of our audit: \emph{every one of the four pre-specified external clinical feasibility gates failed}. Across TwoSides (\tsAllN{} pairs; 98.9\% signal prevalence), openFDA FAERS Drug Interaction reports (\faersIntAllN{} pairs), FAERS fatal interaction reports (\faersDeathAllN{} pairs), and MIMIC-IV v3.1 within-patient warfarin INR shifts (\mimicInrEvents{} events across \mimicInrPartners{} partners), neither PharmaGNN cold-start scores (\faersDeathUnseenModel{}--\tsUnseenModel{}) nor \emph{ground-truth DrugBank interaction status itself} (\faersIntUnseenKnown{}--\tsUnseenKnown{}) cleared the $\text{AUROC} \ge \gateYardstickMin{}$ feasibility threshold. In TwoSides, raw reporting volume $\log(n_{AB})$ alone reached \tsAllVolume{} AUROC, showing that observational signal thresholds are dominated by co-prescription volume rather than binary DrugBank labels. In MIMIC-IV warfarin INR, while classic positive controls (e.g., ketorolac, diltiazem, fluconazole, amiodarone) recovered expected pharmacological INR elevations, binary DrugBank membership failed to rank partner drugs by clinical INR excess (AUROC \mimicInrYardstickAuroc{}, Mann--Whitney $p=\mimicInrMannP{}$).
+
+An audit of \curatedDemoPairs{} common outpatient drug pairs further underscored the gap between binary DrugBank training and clinical safety. Across \curatedRuleHits{} pairs covered by our \curatedRuleCount{}-entry clinical rule table, \curatedDisagreements{} pairs disagreed with raw GNN predictions by $>0.30$ probability points (mean absolute gap \curatedMeanGap{}), including widely co-prescribed safe combinations such as Omeprazole + Paracetamol (raw GNN \curatedOmeParaRaw{} vs.\ clinical \curatedOmeParaOverride{}) and Ibuprofen + Paracetamol (raw GNN \curatedParaIbuRaw{} vs.\ clinical \curatedParaIbuOverride{}). Finally, empirical estimation of patient-factor interaction-OR logit shifts on MIMIC-IV v3.1 recovered a positive interaction modifier for hepatic impairment ($\Delta=\mimicHepaticDelta{}$, 95\% CI \mimicHepaticCi{}), whereas age $\ge 65$ ($\Delta=\mimicAgeDelta{}$, CI \mimicAgeCi{}) and $\text{eGFR}<60$ ($\Delta=\mimicEgfrDelta{}$, CI \mimicEgfrCi{}) exhibited negative interaction-OR shifts relative to comparator admissions, reflecting inpatient indication and survival confounding rather than protective physiology.
+
+\begin{table*}[t]
+\centering
+\caption{Pre-specified external clinical feasibility gates (minimum yardstick: ground-truth DrugBank-known AUROC $\ge \gateYardstickMin{}$). All four independent real-world datasets fail the transfer gate.}
+\label{tab:external}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{External Endpoint} & \textbf{Eval Slice ($n$)} & \textbf{PharmaGNN AUROC} & \textbf{DrugBank-Known AUROC} & \textbf{Gate Status} \\
+\midrule
+TwoSides Polypharmacy Signals \cite{tatonetti2012twosides} & Unseen drug (\tsUnseenN{}) & \tsUnseenModel{} & \tsUnseenKnown{} & \textbf{FAIL} (Vol.\ \tsAllVolume{}) \\
+openFDA FAERS ``Drug Interaction'' \cite{openfda}          & Unseen drug (\faersIntUnseenN{}) & \faersIntUnseenModel{} & \faersIntUnseenKnown{} & \textbf{FAIL} \\
+openFDA FAERS Fatal Interaction OR \cite{openfda}          & Unseen drug (\faersDeathUnseenN{}) & \faersDeathUnseenModel{} & \faersDeathUnseenKnown{} & \textbf{FAIL} \\
+MIMIC-IV v3.1 Warfarin $\Delta\ln(\text{INR})$ \cite{johnson2023mimiciv} & Partners (\mimicInrPartners{}) & --- & \mimicInrYardstickAuroc{} ($p=\mimicInrMannP{}$) & \textbf{FAIL} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+% =====================================================================
+\section{Discussion}
+\label{sec:discussion}
+% =====================================================================
+
+\paragraph{Why benchmark scores overstate real-world readiness}
+Our findings synthesize three distinct layers of evaluation inflation in computational DDI research. First, at the dataset layer, stereo-insensitive duplicate structures and uniform negative sampling allow models to harvest graph-degree shortcuts and structural-twin leakage. Our structure-keyed, degree-matched rebuild eliminates all \dsStereoContraPairs{} label contradictions and cuts the degree baseline by \marginDegDrop{} AUROC, proving that benchmark hygiene changes conclusions about both accuracy and variance (narrowing scaffold SD by $3.2\times$). Second, at the modeling layer, five-seed evaluation reveals that a lightweight 2D GATv2 does not beat a simple symmetric ECFP4+XGBoost baseline on unseen drugs or scaffolds. Rather than implying GNNs are useless, our error-correlation and ensemble results show that message-passing embeddings and circular fingerprints capture complementary chemical signals: blending them yields consistent, statistically significant gains on every inductive split and sharply improves calibration.
+
+\paragraph{Faithfulness is not biochemical explanation}
+Many DDI papers display colorful atom-highlighting vignettes as proof of interpretability. Our dual-axis audit demonstrates why qualitative vignettes are insufficient: PharmaGNN passes perturbation deletion fidelity cleanly across all three splits, yet its top attributed atoms underperform random chance on CYP450 reactive/inhibitory SMARTS motifs. In practice, deletion fidelity proves only that the explanation reflects the neural network's internal decision boundary---which, when trained on binary DrugBank labels, may exploit global lipophilicity, ring count, or scaffold correlates rather than enzymatic binding sites.
+
+\paragraph{Why binary DrugBank models fail clinical transfer}
+The failure of all four external clinical gates---not only for PharmaGNN, but for \emph{ground-truth DrugBank interaction membership itself}---is the most consequential result for translational bioinformatics. DrugBank compiles heterogeneous pharmacokinetic, pharmacodynamic, theoretical, and minor-severity interactions into a single unweighted binary flag. By contrast, spontaneous reporting systems (TwoSides, FAERS) reflect prescribing volume, notoriety bias, and reporting thresholds, while inpatient EHR endpoints (MIMIC-IV warfarin INR) reflect dose titration, therapeutic monitoring, and acute illness severity. Training ever-larger binary classifiers on DrugBank cannot bridge this label-definition chasm.
+
+\paragraph{Methodological guardrails for future EHR multimodal DDI systems}
+Bridging in-silico molecular screening and real-world EHR risk prediction requires dedicated clinical multimodal architectures (e.g., FiLM-conditioned patient encoders \cite{perez2018film} paired with asymmetric multi-class mechanism heads) as well as disciplined feature selection and demographic subgroup awareness emphasized in recent clinical AI studies \cite{mulia2026ai}. Based on our empirical audit of MIMIC-IV interaction-OR confounding and DDI representation constraints, future multimodal EHR studies should enforce four strict methodological guardrails:
+\begin{enumerate}
+  \item \textbf{Zero discharge-billing circularity:} Baseline comorbidities (e.g., hepatic impairment, pregnancy) must come strictly from pre-exposure prior admissions or pre-co-exposure labs, never from index-admission discharge ICD tables that share codes (such as K71/5733 drug-induced liver injury) with the ADE target.
+  \item \textbf{True cross-stage entity disjointness and non-interacting controls:} Splitting EHR cohorts only by patient or by EHR pair fails if the frozen molecular backbone already saw those drug pairs during DrugBank pre-training; test splits must be jointly disjoint across patients and molecular-backbone training drugs, and cohorts must include co-prescribed non-interacting drug pairs.
+  \item \textbf{Separating ordering missingness from physiological values in XAI:} In EHR data, whether a clinician ordered a laboratory panel (AST, bilirubin, INR) strongly correlates with baseline acuity; perturbation XAI must separate observation-mask effects from lab-value gradients so observational ordering bias does not invert clinical directionality.
+  \item \textbf{Asymmetric pair fusion for directional interaction types:} While commutative fusion $[\mathbf{u}_A \odot \mathbf{u}_B \,\|\, |\mathbf{u}_A - \mathbf{u}_B|]$ is ideal for undirected binary existence, directional multi-class mechanisms (``Drug~1 inhibits metabolism of Drug~2'') require order-sensitive representations $[\mathbf{u}_A \,\|\, \mathbf{u}_B \,\|\, \mathbf{u}_A \odot \mathbf{u}_B \,\|\, \mathbf{u}_A - \mathbf{u}_B]$.
+\end{enumerate}
+
+% =====================================================================
+\section{Limitations and Threats to Validity}
+\label{sec:limitations}
+% =====================================================================
+
+Four limitations bound the scope of our conclusions. First, PharmaGNN uses 2D topological graphs without explicit stereochemical or 3D conformer features; chiral enantiomers with distinct pharmacology collapse to identical representations, which motivated our stereo-insensitive twin audit. Second, we trained PharmaGNN and symmetric ECFP4+XGBoost directly on identical twin-clean and structure-keyed splits, whereas literature models in Table~\ref{tab:related} are cited for protocol positioning rather than re-trained under our unified pipeline. Third, our curated clinical override table covers \curatedRuleCount{} well-established drug pairs for outpatient sanity auditing and is not a comprehensive clinical knowledge base. Fourth, because all four external clinical gates failed at the DrugBank-label ceiling itself, PharmaGNN is strictly a pre-clinical chemical triage and hypothesis-generation tool and must not be deployed for unassisted clinical prescribing decisions.
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% =====================================================================
+
+We audited every stage of an edge-deployable GNN pipeline for drug--drug interaction prediction, from chemical-identity hygiene through external hospital validation. Eliminating stereo-insensitive structural twins and degree-biased negative sampling cuts topological shortcuts dramatically while revealing true chemical generalization (\skGnnColdMean{} cold-start, \skGnnScafMean{} scaffold). Although a \paramCount{}-parameter GATv2 does not beat ECFP4+XGBoost alone on unseen drugs, combining their complementary representations yields statistically significant gains (\ensColdBlend{} cold-start, \ensScafBlend{} scaffold) and well-calibrated probabilities while maintaining sub-millisecond INT8 CPU inference (\intEightSizeKiB{}~KiB, \latPFiveMs{}~ms p95). Most importantly, negative outcomes on CYP450 SMARTS attribution alignment and on four pre-specified clinical feasibility gates (TwoSides, FAERS, and MIMIC-IV) establish clear empirical boundaries on what binary in-silico DDI models can---and cannot---claim without leak-free clinical outcome supervision.
+
+% =====================================================================
+\section*{CRediT Authorship Contribution Statement}
+% =====================================================================
+\textbf{Amanda Aliyah:} Conceptualization, Methodology, Investigation, Writing -- original draft.
+\textbf{Aisha Reissani Sopyan:} Data curation, Software, Validation, Visualization.
+\textbf{Kenny Valent Winalda Sembiring:} Software, Formal analysis, Audit methodology, Edge deployment, Writing -- review \& editing.
+\textbf{Vaurolla Az Zahra:} Investigation, Clinical knowledge curation, Validation, Writing -- original draft.
+\textbf{David Agustriawan:} Supervision, Methodology review, Project administration, Writing -- review \& editing.
+
+\section*{Acknowledgements}
+The authors gratefully acknowledge the Department of Informatics, Universitas Multimedia Nusantara (UMN), Tangerang, Indonesia, for institutional support, academic supervision, and research facilities, and thank the PhysioNet team for maintaining credentialed access to MIMIC-IV v3.1 \cite{goldberger2000physionet}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this work, the authors used ChatGPT and LLM-based coding assistants to improve English readability, format \LaTeX{} tables, and assist with software refactoring and unit-test scaffolding. After using these tools, the authors reviewed, audited, and verified all experimental outputs, statistical calculations, and scientific text, and take full responsibility for the content of the published article.
+
+\section*{Declaration of Competing Interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data and Code Availability}
+All training scripts, structure-keyed dataset reconstruction code, multi-seed evaluation logs, ONNX export utilities, and automated unit tests (728 passing tests) are publicly available at \url{https://github.com/KennyUMN/molecular-gnn-ddi}. Public chemical datasets were sourced from Therapeutics Data Commons (DrugBank DDI), TwoSides, and openFDA FAERS. Clinical EHR analyses used credentialed MIMIC-IV v3.1 data via PhysioNet under the PhysioNet Credentialed Health Data Use Agreement; per DUA requirements, no row-level patient records are shared and only aggregate statistics (with small-cell suppression $<11$) are reported.
+
+\section*{Ethics Statement}
+This study performed secondary analysis on publicly available de-identified datasets (DrugBank, TwoSides, openFDA FAERS) and credentialed de-identified electronic health records (MIMIC-IV v3.1). Institutional review board exemption and PhysioNet data use compliance were maintained throughout; no patient-identifiable data were accessed or published.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}
