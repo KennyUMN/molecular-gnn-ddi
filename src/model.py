@@ -148,7 +148,7 @@ class BiDirectionalCrossAttention(nn.Module):
 # ---------------------------------------------------------------------------
 class MolecularGNN_DDI(nn.Module):
     def __init__(self, in_atom_features=24, hidden_dim=64, num_gnn_layers=3, num_substructures=4, dropout=0.15,
-                 edge_dim=None):
+                 edge_dim=None, num_interaction_types=0, asymmetric_type_head=False):
         super().__init__()
         self.hidden_dim = hidden_dim
         self.num_substructures = num_substructures
@@ -156,6 +156,13 @@ class MolecularGNN_DDI(nn.Module):
         # byte-identical; set it to BOND_FEATURE_DIM to feed bond descriptors
         # into attention.
         self.edge_dim = edge_dim
+        # num_interaction_types=0 (default) keeps binary checkpoints byte-identical.
+        # Set to 86 for joint Binary + 86-class TDC DrugBank mechanism prediction.
+        # Set asymmetric_type_head=True so directional 86-class templates (#Drug1 -> #Drug2)
+        # receive order-sensitive [flat_1, flat_2, flat_1*flat_2, flat_1-flat_2] while
+        # binary interaction existence remains strictly commutative f(A,B) == f(B,A).
+        self.num_interaction_types = int(num_interaction_types or 0)
+        self.asymmetric_type_head = bool(asymmetric_type_head)
 
         # 1. Atom Embedding Projection
         self.atom_proj = nn.Sequential(
@@ -191,6 +198,20 @@ class MolecularGNN_DDI(nn.Module):
             nn.LeakyReLU(0.2),
             nn.Linear(hidden_dim, 1)
         )
+        if self.num_interaction_types > 0:
+            if self.asymmetric_type_head:
+                asym_dim = 4 * num_substructures * hidden_dim
+                self.type_classifier = nn.Sequential(
+                    nn.Linear(asym_dim, hidden_dim * 2),
+                    nn.LayerNorm(hidden_dim * 2),
+                    nn.LeakyReLU(0.2),
+                    nn.Dropout(dropout),
+                    nn.Linear(hidden_dim * 2, self.num_interaction_types),
+                )
+            else:
+                self.type_classifier = nn.Linear(hidden_dim, self.num_interaction_types)
+        else:
+            self.type_classifier = None
 
     def encode_molecular_graph(self, x, edge_index, edge_attr=None):
         h = self.atom_proj(x)
@@ -201,7 +222,8 @@ class MolecularGNN_DDI(nn.Module):
             h = F.leaky_relu(h, 0.2)
         return h
 
-    def forward(self, g1, g2):
+    def _encode_pair_representation(self, g1, g2):
+        """Encode both molecular graphs through GATv2, substructure pooling, cross-attention, and symmetric fusion."""
         # 1. Encode both graphs via shared GATv2
         # edge_attr is only consulted when the model was built with edge_dim.
         e1 = g1.get('edge_attr') if self.edge_dim is not None else None
@@ -228,17 +250,43 @@ class MolecularGNN_DDI(nn.Module):
         flat_1 = attended_1.reshape(num_graphs, -1)
         flat_2 = attended_2.reshape(num_graphs, -1)
         pair_representation = torch.cat([flat_1 * flat_2, torch.abs(flat_1 - flat_2)], dim=-1)
+        self._last_asym_pair = torch.cat([flat_1, flat_2, flat_1 * flat_2, flat_1 - flat_2], dim=-1) if self.asymmetric_type_head else None
+        return pair_representation, cross_weights_12, assign_1, assign_2, h1, h2
 
-        # 5. Classification
-        logits = self.classifier(pair_representation).squeeze(-1)
+    def extract_pair_embedding(self, g1, g2):
+        """Return (h_mol [B, hidden_dim=64], unimodal_logit [B]) at the 64-dim MLP bottleneck.
+
+        `classifier[:6]` runs 512 -> 128 -> LayerNorm -> LeakyReLU -> Dropout -> 64 -> LeakyReLU.
+        `classifier[6]` runs 64 -> 1 (the original unimodal head).
+        """
+        pair_representation, _, _, _, _, _ = self._encode_pair_representation(g1, g2)
+        h_mol = self.classifier[:6](pair_representation)
+        unimodal_logit = self.classifier[6](h_mol).squeeze(-1)
+        return h_mol, unimodal_logit
+
+    def forward(self, g1, g2):
+        pair_representation, cross_weights_12, assign_1, assign_2, h1, h2 = (
+            self._encode_pair_representation(g1, g2)
+        )
+
+        # 5. Classification (shared 64-dim bottleneck `h_mol`)
+        h_mol = self.classifier[:6](pair_representation)
+        logits = self.classifier[6](h_mol).squeeze(-1)
         prob = torch.sigmoid(logits)
 
-        return {
+        out = {
             "logits": logits,
             "prob": prob,
+            "h_mol": h_mol,
             "cross_weights": cross_weights_12,
             "assign_1": assign_1,
             "assign_2": assign_2,
             "h1": h1,
             "h2": h2
         }
+        if self.type_classifier is not None:
+            type_in = self._last_asym_pair if (self.asymmetric_type_head and self._last_asym_pair is not None) else h_mol
+            type_logits = self.type_classifier(type_in)
+            out["type_logits"] = type_logits
+            out["type_probs"] = torch.softmax(type_logits, dim=-1)
+        return out

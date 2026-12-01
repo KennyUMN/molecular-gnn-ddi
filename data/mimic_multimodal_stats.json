@@ -1,0 +1,98 @@
+{
+  "cohort_filter": "MIMIC-IV 3.1 admissions with proven temporally overlapping TDC DrugBank interacting pair (Y=1)",
+  "outcome_definition": "Clinician-documented therapeutic ADE ICD-9 (E930-E949, 995.2x) / ICD-10 (T36-T50 6th='5', Y40-Y59) / organ-specific drug-induced ICD",
+  "backbone": {
+    "backbone_checkpoint": "runs_kaggle_multiclass/cold_start/best_model.pt",
+    "device_used": "mps",
+    "valid_pairs": 11265,
+    "total_pairs": 11265
+  },
+  "max_pairs_per_hadm": 3,
+  "total_admissions_with_overlapping_ddi": 406255,
+  "total_admissions_with_overlapping_ddi_and_ade": 47133,
+  "admission_ade_rate": 0.116,
+  "total_raw_overlapping_pair_events": 4589468,
+  "unique_interacting_pairs_in_mimic": 11265,
+  "splits_patient_disjoint": {
+    "train": {
+      "samples": 759083,
+      "positive_ade_samples": 94144,
+      "ade_rate": 0.124,
+      "unique_patients": 121007,
+      "unique_admissions": 285173,
+      "unique_interacting_pairs": 10139
+    },
+    "val": {
+      "samples": 160171,
+      "positive_ade_samples": 19596,
+      "ade_rate": 0.1223,
+      "unique_patients": 25903,
+      "unique_admissions": 60213,
+      "unique_interacting_pairs": 6167
+    },
+    "test": {
+      "samples": 161866,
+      "positive_ade_samples": 20127,
+      "ade_rate": 0.1243,
+      "unique_patients": 25691,
+      "unique_admissions": 60869,
+      "unique_interacting_pairs": 6206
+    }
+  },
+  "test_cold_pair_subset": {
+    "samples": 703,
+    "positive_ade_samples": 136,
+    "ade_rate": 0.1935
+  },
+  "patient_feature_coverage": {
+    "age": 1.0,
+    "is_female": 1.0,
+    "egfr": 0.7843,
+    "alt": 0.3732,
+    "ast": 0.3751,
+    "bilirubin": 0.3613,
+    "potassium": 0.783,
+    "inr": 0.5118,
+    "hepatic_impairment": 1.0,
+    "is_pregnant": 1.0
+  },
+  "normalizer_train_stats": {
+    "feature_names": [
+      "age",
+      "is_female",
+      "egfr",
+      "alt",
+      "ast",
+      "bilirubin",
+      "potassium",
+      "inr",
+      "hepatic_impairment",
+      "is_pregnant"
+    ],
+    "means": {
+      "age": 62.66671497056316,
+      "is_female": 0.0,
+      "egfr": 74.04111619239976,
+      "alt": 3.361477981479812,
+      "ast": 3.5923745335511805,
+      "bilirubin": 0.5928380755326127,
+      "potassium": 4.1764311632500615,
+      "inr": 0.8668983904683883,
+      "hepatic_impairment": 0.0,
+      "is_pregnant": 0.0
+    },
+    "stds": {
+      "age": 17.55788835826177,
+      "is_female": 1.0,
+      "egfr": 32.34476161849892,
+      "alt": 0.9482240400937534,
+      "ast": 0.9189222348579357,
+      "bilirubin": 0.5130391871931038,
+      "potassium": 0.6576997226748195,
+      "inr": 0.23372960150277872,
+      "hepatic_impairment": 1.0,
+      "is_pregnant": 1.0
+    }
+  },
+  "elapsed_seconds": 107.6
+}

@@ -41,7 +41,7 @@ RESOLVED_CLAIMS = (
     # three-seed 0.7408 made the test fail the moment the five-seed sweep
     # replaced that number, which is a resweep, not a regression in item 4.
     ("MASTER_PROJECT_SPECIFICATION.md", "0.7340", "Random Split"),
-    ("LAPORAN_PROGRES_IF542_DEEP_LEARNING_PHARMAGNN.md", "0,7340", "Random"),
+    ("archive/progress_deliverables/LAPORAN_PROGRES_IF542_DEEP_LEARNING_PHARMAGNN.md", "0,7340", "Random"),
 )
 
 

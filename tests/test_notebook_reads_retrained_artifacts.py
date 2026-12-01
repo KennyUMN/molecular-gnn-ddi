@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-NOTEBOOK = ROOT / "PharmaGNN_DDI_Master_Pipeline.ipynb"
+NOTEBOOK = ROOT / "archive" / "progress_deliverables" / "PharmaGNN_DDI_Master_Pipeline.ipynb"
 VARIANCE = ROOT / "runs_kaggle" / "seed_variance.json"
 
 pytestmark = pytest.mark.skipif(
@@ -92,7 +92,7 @@ def test_the_retracted_cold_start_numbers_are_not_what_the_sweep_holds():
     assert round(cold["auroc"]["mean"], 4) != 0.7623
 
 
-GENERATOR = ROOT / "build_master_notebook.py"
+GENERATOR = ROOT / "archive" / "generators" / "build_master_notebook.py"
 
 
 @pytest.mark.skipif(not GENERATOR.exists(),

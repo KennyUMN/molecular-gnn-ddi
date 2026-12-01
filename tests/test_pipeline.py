@@ -434,48 +434,60 @@ class TestAuditRegressions(unittest.TestCase):
 
 class TestAPIContract(unittest.TestCase):
     def test_predict_response_keys(self):
-        from api.app import build_prediction
+        from api.app import build_prediction, load_hybrid_model
         res = build_prediction(SMILES_B, SMILES_A,
-                               patient_profile={"tier": 2, "age": 68, "is_pregnant": False,
-                                                "egfr": None, "cyp_genotype": None},
+                               patient_profile={"age": 68, "is_pregnant": False,
+                                                "egfr": 45.0},
                                drug1="Warfarin", drug2="Aspirin")
         for key in ("molecular_ddi_probability", "personalized_risk_score", "tier_applied",
+                    "prediction_mode", "outcome_source", "heuristic_penalties_applied",
                     "atom_attributions", "matched_cyp_substructures"):
             self.assertIn(key, res)
-        self.assertEqual(res["tier_applied"], 2)
-        self.assertGreater(res["personalized_risk_score"], res["molecular_ddi_probability"])
+        self.assertFalse(res["heuristic_penalties_applied"])
+        self.assertEqual(res["risk_deltas"], {})
+        if load_hybrid_model() is not None:
+            self.assertEqual(res["prediction_mode"], "multimodal")
+            self.assertEqual(res["outcome_source"], "mimic_iv_proven_ade")
+            self.assertEqual(res["tier_applied"], "multimodal_mimic_iv")
+            self.assertIsNotNone(res["clinical_ade_probability"])
         self.assertIn("cyp_matches", res["matched_cyp_substructures"]["drug1"])
 
-    def test_tier3_personalization_deltas(self):
-        from api.app import build_prediction
+    def test_multimodal_uses_mimic_features_not_heuristic_deltas(self):
+        from api.app import build_prediction, load_hybrid_model
         res = build_prediction(SMILES_B, SMILES_A,
-                               patient_profile={"tier": 3, "age": 70, "egfr": 30.0,
-                                                "cyp_genotype": "CYP2C9 *2/*3"},
+                               patient_profile={"age": 70, "egfr": 30.0, "inr": 3.1,
+                                                "hepatic_impairment": True},
                                drug1="Warfarin", drug2="Aspirin")
-        self.assertEqual(res["tier_applied"], 3)
-        self.assertEqual(res["risk_deltas"]["delta_pgx"], 0.45)   # poor metabolizer (CPIC)
-        self.assertGreater(res["risk_deltas"]["delta_renal"], 0)  # eGFR 30 < 90
-        self.assertGreater(res["personalized_risk_score"], res["molecular_ddi_probability"])
+        self.assertFalse(res["heuristic_penalties_applied"])
+        self.assertEqual(res["risk_deltas"], {})
+        if load_hybrid_model() is not None:
+            self.assertEqual(res["prediction_mode"], "multimodal")
+            self.assertEqual(res["outcome_source"], "mimic_iv_proven_ade")
+            self.assertIn("egfr", res["patient_factors_used"]["observed_features"])
+            self.assertIn("inr", res["patient_factors_used"]["observed_features"])
 
-    def test_pgx_intermediate_is_half_weight(self):
+    def test_non_mimic_legacy_fields_route_unimodal(self):
         from api.app import build_prediction
+        # Legacy fields not backed by MIMIC-IV (e.g. cyp_genotype alone) do not trigger heuristic penalties
         res = build_prediction(SMILES_B, SMILES_A,
                                patient_profile={"tier": 3, "cyp_genotype": "CYP2C19 *1/*2"},
                                drug1="Warfarin", drug2="Aspirin")
-        self.assertEqual(res["tier_applied"], 3)
-        self.assertEqual(res["risk_deltas"]["delta_pgx"], 0.225)  # intermediate = half of poor
-        self.assertEqual(res["patient_factors_used"]["pgx_phenotype"], "intermediate")
+        self.assertEqual(res["prediction_mode"], "unimodal")
+        self.assertEqual(res["outcome_source"], "tdc_drugbank")
+        self.assertEqual(res["risk_deltas"], {})
 
     def test_age_penalty_is_faers_calibrated(self):
         from src.personalization import DELTA_AGE_65
-        # Calibrated ln(ROR) of FAERS fatal-outcome reports, age 65+ vs 0-64
+        # Legacy module constant check (not used in active API hybrid routing)
         self.assertGreater(DELTA_AGE_65, 0)
         self.assertLess(DELTA_AGE_65, 1.0)
 
-    def test_predict_tier1_matches_stage1(self):
+    def test_predict_unimodal_matches_stage1(self):
         from api.app import build_prediction
         res = build_prediction(SMILES_B, SMILES_A)
-        self.assertEqual(res["tier_applied"], 1)
+        self.assertEqual(res["prediction_mode"], "unimodal")
+        self.assertEqual(res["outcome_source"], "tdc_drugbank")
+        self.assertEqual(res["tier_applied"], "unimodal")
         self.assertEqual(res["personalized_risk_score"], res["molecular_ddi_probability"])
 
     @needs_served_checkpoint

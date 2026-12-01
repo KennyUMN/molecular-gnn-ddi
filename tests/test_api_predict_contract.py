@@ -32,10 +32,14 @@ CLIENT_FIELDS = {
     "clinical_mechanism": (str, type(None)),
     "drug1_smiles": str,
     "drug2_smiles": str,
+    "heuristic_penalties_applied": bool,
     "inference_latency_ms": (int, float),
     "matched_cyp_substructures": dict,
     "molecular_ddi_probability": (int, float),
+    "multimodal": dict,
+    "outcome_source": str,
     "personalized_risk_score": (int, float),
+    "prediction_mode": str,
     "raw_in_silico_gnn_prob": (int, float),
     "risk_deltas": dict,
     "risk_level": str,
@@ -168,15 +172,29 @@ def test_prediction_is_commutative_over_http(server_address, pair_payload,
         pytest.approx(prediction["raw_in_silico_gnn_prob"], abs=1e-6)
 
 
-def test_patient_profile_can_only_raise_the_score(server_address,
-                                                  pair_payload) -> None:
-    """Stage 2 adds risk; a profile must never lower the molecular score."""
+def test_hybrid_routes_unimodal_vs_multimodal_without_heuristic_penalties(
+    server_address, pair_payload
+) -> None:
+    """Drugs-only -> unimodal (TDC DrugBank); drugs + patient -> multimodal (MIMIC-IV ADE), zero heuristic deltas."""
     status, plain = _post(server_address, pair_payload)
     assert status == 200, plain
-    with_profile = dict(pair_payload,
-                        patient_profile={"age": 78, "egfr": 35.0})
-    status, personalized = _post(server_address, with_profile)
-    assert status == 200, personalized
-    assert personalized["personalized_risk_score"] >= plain["personalized_risk_score"]
-    assert personalized["molecular_ddi_probability"] == \
-        pytest.approx(plain["molecular_ddi_probability"], abs=1e-6)
+    assert plain["prediction_mode"] == "unimodal"
+    assert plain["outcome_source"] == "tdc_drugbank"
+    assert plain["heuristic_penalties_applied"] is False
+    assert plain["risk_deltas"] == {}
+    assert plain["clinical_ade_probability"] is None
+    assert plain["personalized_risk_score"] == pytest.approx(plain["molecular_ddi_probability"], abs=1e-6)
+
+    with_profile = dict(pair_payload, patient_profile={"age": 78, "egfr": 35.0, "inr": 2.9})
+    status, mm = _post(server_address, with_profile)
+    assert status == 200, mm
+    assert mm["heuristic_penalties_applied"] is False
+    assert mm["risk_deltas"] == {}
+    assert mm["molecular_ddi_probability"] == pytest.approx(plain["molecular_ddi_probability"], abs=1e-6)
+    if app.load_hybrid_model() is not None:
+        assert mm["prediction_mode"] == "multimodal"
+        assert mm["outcome_source"] == "mimic_iv_proven_ade"
+        assert mm["clinical_ade_probability"] is not None
+        assert 0.0 <= float(mm["clinical_ade_probability"]) <= 1.0
+        assert mm["personalized_risk_score"] == pytest.approx(mm["clinical_ade_probability"], abs=1e-6)
+        assert set(["age", "egfr", "inr"]).issubset(set(mm["patient_factors_used"]["observed_features"]))

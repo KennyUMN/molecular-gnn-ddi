@@ -51,10 +51,10 @@ def test_no_script_hardcodes_a_foreign_home_path():
 
 
 @pytest.mark.parametrize("script", [
-    "generate_pdf_report.py",
-    "build_full_zip.py",
-    "update_submission_zip.py",
-    "generate_table_only_pdf.py",
+    "archive/generators/generate_pdf_report.py",
+    "archive/generators/build_full_zip.py",
+    "archive/generators/update_submission_zip.py",
+    "archive/generators/generate_table_only_pdf.py",
 ])
 def test_mirror_helper_is_opt_in_and_tolerates_a_missing_target(script):
     """`_mirror` must be a no-op when PHARMAGNN_MIRROR_DIR is unset or bogus."""
@@ -84,7 +84,7 @@ def test_mirror_helper_is_opt_in_and_tolerates_a_missing_target(script):
 
 
 def test_mirror_actually_copies_when_the_target_exists(tmp_path):
-    source = (ROOT / "generate_pdf_report.py").read_text(encoding="utf-8")
+    source = (ROOT / "archive/generators/generate_pdf_report.py").read_text(encoding="utf-8")
     func = next(n for n in ast.parse(source).body
                 if isinstance(n, ast.FunctionDef) and n.name == "_mirror")
     namespace = {}
