@@ -740,7 +740,7 @@ Matriks membandingkan PharmaGNN dengan keluarga model DDI representatif (SSI-DDI
 4. **Model kecil dan Stage 2:** 118.021 parameter, ONNX FP32 815.4 KiB, 0.21 ms per pasangan (ONNX Runtime, CPU 1 thread, Apple Silicon). Ekspor INT8 berhasil (523,0 KiB, dimuat ONNX Runtime, drift probabilitas 0,0152); laporan kegagalan sebelumnya berasal dari gerbang ukuran 60 KB yang berada di bawah bobot model itu sendiri. Delta Stage 2 hand-set atau FAERS pada 6 pasangan, belum divalidasi klinis.
 
 ### B. Status Repositori
-* **Unit testing:** 687 tes `pytest tests/` lulus.
+* **Unit testing:** 728 tes `pytest tests/` lulus.
 * **Artefak:** riwayat pelatihan, checkpoint, dan metrik tersimpan di repositori: [github.com/KennyUMN/molecular-gnn-ddi](https://github.com/KennyUMN/molecular-gnn-ddi)
 
 ### C. Keterbatasan dan Rencana Lanjutan

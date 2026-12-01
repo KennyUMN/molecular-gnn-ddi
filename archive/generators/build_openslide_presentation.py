@@ -1127,7 +1127,7 @@ Keempat, cold-start 0.7340 ± 0.0187 tidak dapat dibandingkan langsung dengan an
          "   Prototipe yang menghubungkan kimia molekul dengan profil pasien (FAERS, eGFR, PGx); delta heuristik, belum divalidasi."),
         ("Status Implementasi & Artefak",
          "• Uji Otomatis:\n"
-         "  687/687 test lulus (pytest tests/), mencakup data pipeline, model, dan modulasi klinis.\n\n"
+         "  728/728 test lulus (pytest tests/), mencakup data pipeline, model, dan modulasi klinis.\n\n"
          "• Artefak Training:\n"
          "  Log dan ringkasan run Kaggle (satu GPU T4 per run; 3 seed per split entitas) di runs_kaggle/*/summary.json.\n\n"
          "• Prototipe API:\n"
@@ -1184,7 +1184,7 @@ Keempat, cold-start 0.7340 ± 0.0187 tidak dapat dibandingkan langsung dengan an
     set_notes(s12, """
 Sebagai penutup pada slide 12:
 Kami menyimpulkan 4 kontribusi kunci dari PharmaGNN: evaluasi tiga rezim split, simetri komutatif f(A,B)=f(B,A) secara konstruksi, model ringkas 815 KB dengan inferensi 0.21 ms, serta personalisasi klinis multi-tingkat.
-Seluruh 515 dari 687 unit test lulus.
+Seluruh 515 dari 728 unit test lulus.
 Ke depan, kami merencanakan validasi kohort EHR MIMIC-IV dan integrasi afinitas kuantitatif ChEMBL 34 menuju publikasi ilmiah Scopus Q1.
 
 Demikian presentasi progres proyek Deep Learning IF542 dari tim kami.

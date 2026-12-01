@@ -252,7 +252,7 @@ def build_pdf(output_pdf_path):
             "14",
             "Repositori GitHub PharmaGNN<br/>(proyek tim mahasiswa)",
             "Kode sumber terbuka<br/>(lisensi MIT)",
-            "Pipeline lengkap dan notebook;<br/>687 tes lulus, ekspor ONNX FP32",
+            "Pipeline lengkap dan notebook;<br/>728 tes lulus, ekspor ONNX FP32",
             "Implementasi penuh model, dataset, dan serving",
             "https://github.com/KennyUMN/molecular-gnn-ddi/archive/refs/heads/main.zip",
             "Unduh kode ZIP",

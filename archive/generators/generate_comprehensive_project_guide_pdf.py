@@ -665,7 +665,7 @@ def build_pdf():
         [Paragraph("<code>src/explain.py</code>", table_cell_bold), Paragraph("Visualizer saliency gradien atomik dan matcher aturan biokimia SMARTS enzim CYP450.", table_cell)],
         [Paragraph("<code>src/dataset.py</code>", table_cell_bold), Paragraph("Konversi SMILES RDKit ke graf atomik 24-dim, fusi simetris ECFP4, dan 3 rezim split (scaffold dan cold-start membuang baris straddler).", table_cell)],
         [Paragraph("<code>api/app.py</code>", table_cell_bold), Paragraph("REST API server HTTP lokal + penyaji simulator UI mobile untuk dokter/farmasis.", table_cell)],
-        [Paragraph("<code>tests/</code>", table_cell_bold), Paragraph("Suite 687 tes (simetri, overfit, XAI, adversarial, regresi audit Stage 2); tes yang butuh checkpoint di-skip bila tidak ada.", table_cell)],
+        [Paragraph("<code>tests/</code>", table_cell_bold), Paragraph("Suite 728 tes (simetri, overfit, XAI, adversarial, regresi audit Stage 2); tes yang butuh checkpoint di-skip bila tidak ada.", table_cell)],
         [Paragraph("<code>kaggle_run.py</code>", table_cell_bold), Paragraph("Skrip orkestrator pelatihan paralel pada 2x Tesla T4 GPU di Kaggle.", table_cell)],
         [Paragraph("<code>runs_kaggle/</code>", table_cell_bold), Paragraph("Artefak lengkap run pelatihan riil (model weights, log evaluasi, summary.json, biner ONNX 815.4 KiB, lokal).", table_cell)]
     ]

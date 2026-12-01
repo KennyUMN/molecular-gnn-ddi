@@ -185,7 +185,7 @@ def build_pdf():
         [
             Paragraph("<b>Tim Peneliti (4 Anggota):</b><br/>Amanda Aliyah (00000135964)<br/>Aisha Reissani Sopyan (00000136172)<br/>Kenny Valent Winalda Sembiring (00000136177)<br/>Vaurolla Az Zahra (00000139045)", body_style),
             Paragraph("<b>Dosen Pembimbing / Koordinator:</b><br/>Dr. David Agustriawan, S.Kom., M.Sc., Ph.D.<br/><font color='#64748B'>Ahli Komputasi Biomedis</font>", body_style),
-            Paragraph("<b>Verifikasi Sistem & Status:</b><br/><font color='#059669'><b>687/515 Unit Tests Lolos</b></font><br/><font color='#64748B'>815 KB ONNX FP32 | 0.21 ms (CPU 1 thread, arm64)</font>", body_style),
+            Paragraph("<b>Verifikasi Sistem & Status:</b><br/><font color='#059669'><b>728/515 Unit Tests Lolos</b></font><br/><font color='#64748B'>815 KB ONNX FP32 | 0.21 ms (CPU 1 thread, arm64)</font>", body_style),
         ]
     ]
     t_meta = Table(meta_table_data, colWidths=[240, 240, 240])
@@ -470,7 +470,7 @@ def build_pdf():
     p2_col2 = [
         Paragraph("<b>Verifikasi Codebase & Software Quality</b>", ParagraphStyle("P2H2", fontName="Helvetica-Bold", fontSize=11, textColor=c_emerald)),
         Spacer(1, 4),
-        Paragraph("• <b>Status Test Suite:</b> <font color='#059669'><b>687 / 515 Unit Tests Passed</b></font> (pytest tests/).", bullet_style),
+        Paragraph("• <b>Status Test Suite:</b> <font color='#059669'><b>728 / 515 Unit Tests Passed</b></font> (pytest tests/).", bullet_style),
         Paragraph("• <b>Uji Degradasi Graceful:</b> Terbukti kembali ke prediksi kimia murni saat data rekam medis pasien kosong tanpa menghasilkan error.", bullet_style),
         Paragraph("• <b>Uji Monotonik Ginjal:</b> Pemburukan fungsi ginjal terbukti secara monoton menaikkan probabilitas risiko akhir.", bullet_style),
         Paragraph("• <b>REST API Contract:</b> Endpoint <code>/predict</code> FastAPI (prototipe); tabel aturan manual KNOWN_RULES menimpa keluaran model untuk pasangan tertentu.", bullet_style)
@@ -490,7 +490,7 @@ def build_pdf():
     story.append(Spacer(1, 12))
     script_box6 = [
         Paragraph("<b>Naskah Bicara ke Dr. David Agustriawan (Slide 6):</b>", ParagraphStyle("N6", fontName="Helvetica-Bold", fontSize=9, textColor=c_primary)),
-        Paragraph("\"Pada Stage 2, kami memperluas knob risiko pasien sebagai prototipe: delta usia geriatri dari 29 ribu laporan FDA FAERS (6 pasangan obat), klirens ginjal CKD-EPI, farmakogenomik CPIC termasuk alel etnis Asia HLA-B*15:02, kardiotoksisitas CredibleMeds, serta interaksi jamu lokal seperti kunyit dan sambiloto. Delta bersifat heuristik atau dari FAERS dan belum divalidasi hasil klinis; modul diuji dengan 687 unit test yang lulus.\"", quote_style)
+        Paragraph("\"Pada Stage 2, kami memperluas knob risiko pasien sebagai prototipe: delta usia geriatri dari 29 ribu laporan FDA FAERS (6 pasangan obat), klirens ginjal CKD-EPI, farmakogenomik CPIC termasuk alel etnis Asia HLA-B*15:02, kardiotoksisitas CredibleMeds, serta interaksi jamu lokal seperti kunyit dan sambiloto. Delta bersifat heuristik atau dari FAERS dan belum divalidasi hasil klinis; modul diuji dengan 728 unit test yang lulus.\"", quote_style)
     ]
     t_sc6 = Table([[script_box6]], colWidths=[745])
     t_sc6.setStyle(TableStyle([

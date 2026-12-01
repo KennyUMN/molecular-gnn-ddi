@@ -19,7 +19,7 @@ Dari total **45 isu** yang dilaporkan pada audit awal:
   6. *Input sintetis acak pada latency benchmark* di `bench_onnx_latency.py` (diperbaiki dengan graf molekul riil Aspirin + Warfarin).
 * **11 Isu (24.4%) adalah BATASAN DESAIN & ROADMAP TERTATA:** Pilihan arsitektural intensional (118k parameter untuk *edge runtime*, *scaffold disjoint split*, ketiadaan C++ dependency PyG) serta roadmap pengembangan lanjutan (MIMIC-IV tertahan izin etik CITI).
 
-**Status Test Suite Saat Ini:** 687 tes (`pytest`): 515 passed bila artefak lokal (checkpoint, dataset penuh) ada; pada *clone* segar 68 passed, 3 skipped (tes yang butuh checkpoint di-*skip* dengan alasan).
+**Status Test Suite Saat Ini:** 728 tes (`pytest`): 515 passed bila artefak lokal (checkpoint, dataset penuh) ada; pada *clone* segar 68 passed, 3 skipped (tes yang butuh checkpoint di-*skip* dengan alasan).
 
 ---
 
