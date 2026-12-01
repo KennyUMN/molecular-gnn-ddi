@@ -219,7 +219,7 @@ def build_pdf():
     meta_text = (
         "<b>Mahasiswa:</b> 1. Amanda Aliyah (00000135964); 2. Aisha Reissani Sopyan (00000136172); 3. Kenny Valent Winalda Sembiring (00000136177); 4. Vaurolla Az Zahra (00000139045) | <b>Institusi:</b> Magister Ilmu Komputer / Informatika, Universitas Multimedia Nusantara (UMN)<br/>"
         "<b>Dosen Pengampu / Pembimbing:</b> Dr. David Agustriawan, S.Kom., M.Sc., Ph.D.<br/>"
-        "<b>Repositori GitHub:</b> https://github.com/KennyUMN/molecular-gnn-ddi | <b>Status Verifikasi:</b> 687 unit test lulus | Checkpoint: ONNX Opset 18 FP32 (815.4 KB)"
+        "<b>Repositori GitHub:</b> https://github.com/KennyUMN/molecular-gnn-ddi | <b>Status Verifikasi:</b> 728 unit test lulus | Checkpoint: ONNX Opset 18 FP32 (815.4 KB)"
     )
     story.append(Paragraph(meta_text, meta_style))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#18181B"), spaceAfter=6))
@@ -421,7 +421,7 @@ def build_pdf():
     # Section 8: Status & Next Steps
     story.append(Paragraph("8. Status Verifikasi Repositori & Rencana Kerja Lanjutan", h1_style))
     p8 = (
-        "&bull; <b>Status Verifikasi:</b> Seluruh <b>687 unit test otomatis</b> lulus (<code>tests/</code>, eksekusi ~7 detik). Model checkpoint dan binary ONNX terverifikasi fungsional di CPU.<br/>"
+        "&bull; <b>Status Verifikasi:</b> Seluruh <b>728 unit test otomatis</b> lulus (<code>tests/</code>, eksekusi ~7 detik). Model checkpoint dan binary ONNX terverifikasi fungsional di CPU.<br/>"
         "&bull; <b>Rencana Kerja Lanjutan:</b> (1) Akses rekam medis ICU MIMIC-IV v3.1 PhysioNet untuk validasi temporal pada pasien rawat inap; "
         "(2) Penyelesaian naskah draf paper publikasi di <code>paper/draft_manuscript.md</code> untuk target submisi jurnal internasional Q1; "
         "(3) Integrasi biner ONNX ke prototipe antarmuka mobile/web dokter (IF570; offline di perangkat belum diuji) via microservice <code>api/app.py</code>."

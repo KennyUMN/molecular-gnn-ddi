@@ -289,7 +289,7 @@ Tabel berikut menyajikan perbandingan PharmaGNN terhadap 17 baris pembanding (16
 ## 8. Verifikasi Kesiapan Kode & Rencana Langkah Selanjutnya
 
 ### 8.1. Status Verifikasi Repositori
-- **Unit Testing Suite:** 687 unit test otomatis di [`tests/`](file:///Users/kennyvws/projects/molecular-gnn-ddi/tests) lulus (`pytest tests/ -q`: 515 passed).
+- **Unit Testing Suite:** 728 unit test otomatis di [`tests/`](file:///Users/kennyvws/projects/molecular-gnn-ddi/tests) lulus (`pytest tests/ -q`: 515 passed).
 - **Model Checkpoint:** File model terverifikasi di [`best_lead_attn_model.pt`](file:///Users/kennyvws/projects/molecular-gnn-ddi/best_lead_attn_model.pt) dan binary ONNX di [`runs_kaggle/cold_start/molecular_gnn_ddi.onnx`](file:///Users/kennyvws/projects/molecular-gnn-ddi/runs_kaggle/cold_start/molecular_gnn_ddi.onnx).
 - **REST API Microservice:** Endpoint inferensi klinis telah diimplementasikan di [`api/app.py`](file:///Users/kennyvws/projects/molecular-gnn-ddi/api/app.py).
 

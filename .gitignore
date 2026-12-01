@@ -68,6 +68,14 @@ test_table_layout.py
 test_portrait.pdf
 test_portrait.png
 
+# Archived untracked/local items (ECG project, scratch probes, legacy bundles, 15-epoch runs, telegram scripts)
+archive/unrelated_ecg_project/
+archive/scratch_probes/
+archive/legacy_bundles/
+archive/legacy_runs/
+archive/deprecated_scripts/dispatch_telegram.py
+archive/deprecated_scripts/dispatch_presentation_telegram.py
+
 # Tectonic's output directory: a byte-identical copy of paper/ieee/main.pdf,
 # which is committed. Rebuild with `cd paper/ieee && tectonic -X compile main.tex`.
 paper/ieee/build/

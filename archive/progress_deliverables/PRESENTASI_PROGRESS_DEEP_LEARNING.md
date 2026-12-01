@@ -85,9 +85,9 @@
   3. *Farmakogenomik CPIC:* Varian CYP450 (120+ alel), transporter statin *SLCO1B1* (alel *5 myopathy), dan varian etnis Asia Tenggara *HLA-B\*15:02* (Carbamazepine SJS alert).
   4. *Kardiotoksisitas (CredibleMeds QTDrugs):* Deteksi risiko perpanjangan interval QTc dan aritmia Torsades de Pointes ($\Delta_{\text{cardiac}} = +0.35$ jika EKG baseline $\ge 470$ ms).
   5. *Interaksi Jamu & Herbal (KNApSAcK & Supp.AI):* Interaksi obat resep dengan jamu lokal Indonesia (Kunyit, Sambiloto, Jahe) dan suplemen (Grapefruit) terhadap modulasi CYP3A4/P-gp ($\Delta_{\text{herbal}} \le 0.40$).
-  6. *Verifikasi Codebase:* Seluruh **687/515 unit tests** lolos (`pytest tests/`). Delta lain (renal, pgx, cardiac, herbal) diatur manual berdasarkan pedoman dan penalti berlaku independen dari pasangan obat.
+  6. *Verifikasi Codebase:* Seluruh **728/515 unit tests** lolos (`pytest tests/`). Delta lain (renal, pgx, cardiac, herbal) diatur manual berdasarkan pedoman dan penalti berlaku independen dari pasangan obat.
 * **Naskah Bicara ke Dosen:**
-  > "Pada Stage 2, kami telah memperluas knob risiko pasien berbasis data riil: delta usia geriatri diturunkan dari odds ratio 29 ribu laporan FDA FAERS (6 pasangan obat), klirens ginjal kuantitatif CKD-EPI, farmakogenomik CPIC termasuk alel etnis Asia HLA-B*15:02, kardiotoksisitas QTc CredibleMeds, serta interaksi jamu lokal Indonesia seperti kunyit dan sambiloto. Delta bersifat heuristik atau dari FAERS dan belum divalidasi hasil klinis. Seluruh modul diuji dengan 687 unit test otomatis yang lulus."
+  > "Pada Stage 2, kami telah memperluas knob risiko pasien berbasis data riil: delta usia geriatri diturunkan dari odds ratio 29 ribu laporan FDA FAERS (6 pasangan obat), klirens ginjal kuantitatif CKD-EPI, farmakogenomik CPIC termasuk alel etnis Asia HLA-B*15:02, kardiotoksisitas QTc CredibleMeds, serta interaksi jamu lokal Indonesia seperti kunyit dan sambiloto. Delta bersifat heuristik atau dari FAERS dan belum divalidasi hasil klinis. Seluruh modul diuji dengan 728 unit test otomatis yang lulus."
 
 ---
 
