@@ -5,7 +5,7 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "archive", "generators"))
 
 from generate_threshold_validation_pdf import crude_faers_tiers, heldout_tiers, independent_examples  # noqa: E402
 

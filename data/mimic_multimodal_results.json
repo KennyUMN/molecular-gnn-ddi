@@ -1,0 +1,546 @@
+{
+  "backbone_checkpoint": "runs_kaggle_multiclass/cold_start/best_model.pt",
+  "backbone_frozen": true,
+  "frozen_layer": "MolecularGNN_DDI.classifier[:6] (512 -> 128 -> 64)",
+  "unimodal_branch": "MolecularGNN_DDI.classifier[6] (64 -> 1, TDC DrugBank)",
+  "multimodal_branch": "frozen 64-dim h_mol + MIMIC-IV PatientEncoder -> MultimodalFusionHead -> 1 (MIMIC-IV proven ADE)",
+  "selected_best_hybrid": {
+    "arm": "hybrid_gated",
+    "seed": 44,
+    "checkpoint": "runs_multimodal/best_hybrid_model.pt",
+    "metrics": {
+      "arm": "hybrid_gated",
+      "seed": 44,
+      "best_epoch": 24,
+      "trainable_params": 12609,
+      "val": {
+        "auroc": 0.7,
+        "auprc": 0.236,
+        "brier": 0.0956,
+        "ece": 0.0025
+      },
+      "test": {
+        "auroc": 0.6909,
+        "auprc": 0.23,
+        "brier": 0.0976,
+        "ece": 0.0022
+      },
+      "test_cold_pair": {
+        "auroc": 0.7084,
+        "auprc": 0.3316,
+        "brier": 0.1466,
+        "ece": 0.0602
+      },
+      "test_partial_age_egfr_only": {
+        "auroc": 0.6389,
+        "auprc": 0.1838,
+        "brier": 0.1021,
+        "ece": 0.0435
+      },
+      "val_prob_quantiles": {
+        "p50": 0.106,
+        "p75": 0.1632,
+        "p90": 0.2265,
+        "mean_prevalence": 0.1145
+      }
+    },
+    "risk_thresholds": {
+      "medium": 0.106,
+      "high": 0.2265,
+      "cohort_mean_prevalence": 0.1145
+    }
+  },
+  "ablation_summary": {
+    "mol_only": {
+      "n_seeds": 3,
+      "trainable_params": 4481,
+      "test_auroc_mean": 0.6252,
+      "test_auroc_std": 0.0005,
+      "test_auprc_mean": 0.1792,
+      "test_auprc_std": 0.0004,
+      "test_brier_mean": 0.1007,
+      "test_ece_mean": 0.0065,
+      "test_partial_age_egfr_auroc_mean": 0.6252,
+      "test_cold_pair_auroc_mean": 0.5911
+    },
+    "patient_only": {
+      "n_seeds": 3,
+      "trainable_params": 3041,
+      "test_auroc_mean": 0.664,
+      "test_auroc_std": 0.0002,
+      "test_auprc_mean": 0.2012,
+      "test_auprc_std": 0.0008,
+      "test_brier_mean": 0.0994,
+      "test_ece_mean": 0.0042,
+      "test_partial_age_egfr_auroc_mean": 0.5907,
+      "test_cold_pair_auroc_mean": 0.7073
+    },
+    "hybrid_concat": {
+      "n_seeds": 3,
+      "trainable_params": 8385,
+      "test_auroc_mean": 0.6902,
+      "test_auroc_std": 0.0001,
+      "test_auprc_mean": 0.2294,
+      "test_auprc_std": 0.0007,
+      "test_brier_mean": 0.0976,
+      "test_ece_mean": 0.0027,
+      "test_partial_age_egfr_auroc_mean": 0.6407,
+      "test_cold_pair_auroc_mean": 0.706
+    },
+    "hybrid_gated": {
+      "n_seeds": 3,
+      "trainable_params": 12609,
+      "test_auroc_mean": 0.6903,
+      "test_auroc_std": 0.0006,
+      "test_auprc_mean": 0.2295,
+      "test_auprc_std": 0.0004,
+      "test_brier_mean": 0.0976,
+      "test_ece_mean": 0.0038,
+      "test_partial_age_egfr_auroc_mean": 0.6386,
+      "test_cold_pair_auroc_mean": 0.6987
+    }
+  },
+  "per_seed_runs": {
+    "mol_only": [
+      {
+        "arm": "mol_only",
+        "seed": 42,
+        "best_epoch": 25,
+        "trainable_params": 4481,
+        "val": {
+          "auroc": 0.6281,
+          "auprc": 0.1827,
+          "brier": 0.0989,
+          "ece": 0.0041
+        },
+        "test": {
+          "auroc": 0.6258,
+          "auprc": 0.1796,
+          "brier": 0.1007,
+          "ece": 0.0054
+        },
+        "test_cold_pair": {
+          "auroc": 0.6024,
+          "auprc": 0.2802,
+          "brier": 0.1539,
+          "ece": 0.0584
+        },
+        "test_partial_age_egfr_only": {
+          "auroc": 0.6258,
+          "auprc": 0.1796,
+          "brier": 0.1007,
+          "ece": 0.0054
+        },
+        "val_prob_quantiles": {
+          "p50": 0.1147,
+          "p75": 0.1419,
+          "p90": 0.1741,
+          "mean_prevalence": 0.1145
+        }
+      },
+      {
+        "arm": "mol_only",
+        "seed": 43,
+        "best_epoch": 24,
+        "trainable_params": 4481,
+        "val": {
+          "auroc": 0.6284,
+          "auprc": 0.1831,
+          "brier": 0.0989,
+          "ece": 0.0066
+        },
+        "test": {
+          "auroc": 0.6253,
+          "auprc": 0.1793,
+          "brier": 0.1007,
+          "ece": 0.008
+        },
+        "test_cold_pair": {
+          "auroc": 0.5782,
+          "auprc": 0.2596,
+          "brier": 0.1557,
+          "ece": 0.0622
+        },
+        "test_partial_age_egfr_only": {
+          "auroc": 0.6253,
+          "auprc": 0.1793,
+          "brier": 0.1007,
+          "ece": 0.008
+        },
+        "val_prob_quantiles": {
+          "p50": 0.1121,
+          "p75": 0.1395,
+          "p90": 0.1685,
+          "mean_prevalence": 0.1145
+        }
+      },
+      {
+        "arm": "mol_only",
+        "seed": 44,
+        "best_epoch": 23,
+        "trainable_params": 4481,
+        "val": {
+          "auroc": 0.6272,
+          "auprc": 0.1825,
+          "brier": 0.0989,
+          "ece": 0.0048
+        },
+        "test": {
+          "auroc": 0.6246,
+          "auprc": 0.1787,
+          "brier": 0.1007,
+          "ece": 0.0061
+        },
+        "test_cold_pair": {
+          "auroc": 0.5927,
+          "auprc": 0.2733,
+          "brier": 0.1544,
+          "ece": 0.0594
+        },
+        "test_partial_age_egfr_only": {
+          "auroc": 0.6246,
+          "auprc": 0.1787,
+          "brier": 0.1007,
+          "ece": 0.0061
+        },
+        "val_prob_quantiles": {
+          "p50": 0.1142,
+          "p75": 0.1417,
+          "p90": 0.1689,
+          "mean_prevalence": 0.1145
+        }
+      }
+    ],
+    "patient_only": [
+      {
+        "arm": "patient_only",
+        "seed": 42,
+        "best_epoch": 17,
+        "trainable_params": 3041,
+        "val": {
+          "auroc": 0.673,
+          "auprc": 0.2,
+          "brier": 0.0976,
+          "ece": 0.0073
+        },
+        "test": {
+          "auroc": 0.6638,
+          "auprc": 0.2001,
+          "brier": 0.0994,
+          "ece": 0.0052
+        },
+        "test_cold_pair": {
+          "auroc": 0.7039,
+          "auprc": 0.325,
+          "brier": 0.1489,
+          "ece": 0.06
+        },
+        "test_partial_age_egfr_only": {
+          "auroc": 0.5928,
+          "auprc": 0.1464,
+          "brier": 0.1034,
+          "ece": 0.0426
+        },
+        "val_prob_quantiles": {
+          "p50": 0.1102,
+          "p75": 0.1736,
+          "p90": 0.1979,
+          "mean_prevalence": 0.1145
+        }
+      },
+      {
+        "arm": "patient_only",
+        "seed": 43,
+        "best_epoch": 18,
+        "trainable_params": 3041,
+        "val": {
+          "auroc": 0.6735,
+          "auprc": 0.2016,
+          "brier": 0.0975,
+          "ece": 0.005
+        },
+        "test": {
+          "auroc": 0.664,
+          "auprc": 0.2015,
+          "brier": 0.0994,
+          "ece": 0.0037
+        },
+        "test_cold_pair": {
+          "auroc": 0.7083,
+          "auprc": 0.3306,
+          "brier": 0.1485,
+          "ece": 0.0616
+        },
+        "test_partial_age_egfr_only": {
+          "auroc": 0.5949,
+          "auprc": 0.1466,
+          "brier": 0.1036,
+          "ece": 0.0448
+        },
+        "val_prob_quantiles": {
+          "p50": 0.1052,
+          "p75": 0.1761,
+          "p90": 0.1986,
+          "mean_prevalence": 0.1145
+        }
+      },
+      {
+        "arm": "patient_only",
+        "seed": 44,
+        "best_epoch": 24,
+        "trainable_params": 3041,
+        "val": {
+          "auroc": 0.673,
+          "auprc": 0.2017,
+          "brier": 0.0975,
+          "ece": 0.0041
+        },
+        "test": {
+          "auroc": 0.6642,
+          "auprc": 0.202,
+          "brier": 0.0993,
+          "ece": 0.0037
+        },
+        "test_cold_pair": {
+          "auroc": 0.7097,
+          "auprc": 0.3319,
+          "brier": 0.1481,
+          "ece": 0.0612
+        },
+        "test_partial_age_egfr_only": {
+          "auroc": 0.5845,
+          "auprc": 0.1432,
+          "brier": 0.1039,
+          "ece": 0.0483
+        },
+        "val_prob_quantiles": {
+          "p50": 0.1047,
+          "p75": 0.1782,
+          "p90": 0.2028,
+          "mean_prevalence": 0.1145
+        }
+      }
+    ],
+    "hybrid_concat": [
+      {
+        "arm": "hybrid_concat",
+        "seed": 42,
+        "best_epoch": 25,
+        "trainable_params": 8385,
+        "val": {
+          "auroc": 0.6987,
+          "auprc": 0.236,
+          "brier": 0.0957,
+          "ece": 0.0029
+        },
+        "test": {
+          "auroc": 0.6902,
+          "auprc": 0.2302,
+          "brier": 0.0976,
+          "ece": 0.0033
+        },
+        "test_cold_pair": {
+          "auroc": 0.7089,
+          "auprc": 0.3476,
+          "brier": 0.1463,
+          "ece": 0.056
+        },
+        "test_partial_age_egfr_only": {
+          "auroc": 0.6424,
+          "auprc": 0.1856,
+          "brier": 0.1018,
+          "ece": 0.0409
+        },
+        "val_prob_quantiles": {
+          "p50": 0.105,
+          "p75": 0.1613,
+          "p90": 0.2204,
+          "mean_prevalence": 0.1145
+        }
+      },
+      {
+        "arm": "hybrid_concat",
+        "seed": 43,
+        "best_epoch": 25,
+        "trainable_params": 8385,
+        "val": {
+          "auroc": 0.6995,
+          "auprc": 0.2361,
+          "brier": 0.0956,
+          "ece": 0.0033
+        },
+        "test": {
+          "auroc": 0.6903,
+          "auprc": 0.2295,
+          "brier": 0.0976,
+          "ece": 0.0024
+        },
+        "test_cold_pair": {
+          "auroc": 0.7041,
+          "auprc": 0.3354,
+          "brier": 0.1471,
+          "ece": 0.0591
+        },
+        "test_partial_age_egfr_only": {
+          "auroc": 0.639,
+          "auprc": 0.1844,
+          "brier": 0.1023,
+          "ece": 0.0467
+        },
+        "val_prob_quantiles": {
+          "p50": 0.1044,
+          "p75": 0.1595,
+          "p90": 0.2194,
+          "mean_prevalence": 0.1145
+        }
+      },
+      {
+        "arm": "hybrid_concat",
+        "seed": 44,
+        "best_epoch": 24,
+        "trainable_params": 8385,
+        "val": {
+          "auroc": 0.6993,
+          "auprc": 0.235,
+          "brier": 0.0957,
+          "ece": 0.0028
+        },
+        "test": {
+          "auroc": 0.69,
+          "auprc": 0.2286,
+          "brier": 0.0977,
+          "ece": 0.0025
+        },
+        "test_cold_pair": {
+          "auroc": 0.7049,
+          "auprc": 0.3367,
+          "brier": 0.1469,
+          "ece": 0.0581
+        },
+        "test_partial_age_egfr_only": {
+          "auroc": 0.6407,
+          "auprc": 0.1837,
+          "brier": 0.1023,
+          "ece": 0.0467
+        },
+        "val_prob_quantiles": {
+          "p50": 0.1058,
+          "p75": 0.1607,
+          "p90": 0.2214,
+          "mean_prevalence": 0.1145
+        }
+      }
+    ],
+    "hybrid_gated": [
+      {
+        "arm": "hybrid_gated",
+        "seed": 42,
+        "best_epoch": 25,
+        "trainable_params": 12609,
+        "val": {
+          "auroc": 0.699,
+          "auprc": 0.236,
+          "brier": 0.0956,
+          "ece": 0.0027
+        },
+        "test": {
+          "auroc": 0.6895,
+          "auprc": 0.229,
+          "brier": 0.0977,
+          "ece": 0.003
+        },
+        "test_cold_pair": {
+          "auroc": 0.6933,
+          "auprc": 0.335,
+          "brier": 0.1474,
+          "ece": 0.0567
+        },
+        "test_partial_age_egfr_only": {
+          "auroc": 0.6395,
+          "auprc": 0.1839,
+          "brier": 0.102,
+          "ece": 0.0428
+        },
+        "val_prob_quantiles": {
+          "p50": 0.1051,
+          "p75": 0.1599,
+          "p90": 0.2184,
+          "mean_prevalence": 0.1145
+        }
+      },
+      {
+        "arm": "hybrid_gated",
+        "seed": 43,
+        "best_epoch": 24,
+        "trainable_params": 12609,
+        "val": {
+          "auroc": 0.6994,
+          "auprc": 0.2355,
+          "brier": 0.0956,
+          "ece": 0.0055
+        },
+        "test": {
+          "auroc": 0.6905,
+          "auprc": 0.2294,
+          "brier": 0.0976,
+          "ece": 0.0061
+        },
+        "test_cold_pair": {
+          "auroc": 0.6944,
+          "auprc": 0.33,
+          "brier": 0.1478,
+          "ece": 0.0585
+        },
+        "test_partial_age_egfr_only": {
+          "auroc": 0.6373,
+          "auprc": 0.1819,
+          "brier": 0.1025,
+          "ece": 0.0487
+        },
+        "val_prob_quantiles": {
+          "p50": 0.1009,
+          "p75": 0.1548,
+          "p90": 0.2142,
+          "mean_prevalence": 0.1145
+        }
+      },
+      {
+        "arm": "hybrid_gated",
+        "seed": 44,
+        "best_epoch": 24,
+        "trainable_params": 12609,
+        "val": {
+          "auroc": 0.7,
+          "auprc": 0.236,
+          "brier": 0.0956,
+          "ece": 0.0025
+        },
+        "test": {
+          "auroc": 0.6909,
+          "auprc": 0.23,
+          "brier": 0.0976,
+          "ece": 0.0022
+        },
+        "test_cold_pair": {
+          "auroc": 0.7084,
+          "auprc": 0.3316,
+          "brier": 0.1466,
+          "ece": 0.0602
+        },
+        "test_partial_age_egfr_only": {
+          "auroc": 0.6389,
+          "auprc": 0.1838,
+          "brier": 0.1021,
+          "ece": 0.0435
+        },
+        "val_prob_quantiles": {
+          "p50": 0.106,
+          "p75": 0.1632,
+          "p90": 0.2265,
+          "mean_prevalence": 0.1145
+        }
+      }
+    ]
+  },
+  "elapsed_seconds": 847.4
+}

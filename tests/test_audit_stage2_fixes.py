@@ -39,11 +39,12 @@ class TestQtGating(unittest.TestCase):
     def test_without_drugs_behaviour_is_unchanged(self):
         self.assertAlmostEqual(self.adj.adjust(0.40, self.profile)["delta_cardiac"], 0.35, places=6)
 
-    def test_api_passes_pair_to_stage2(self):
+    def test_api_does_not_apply_heuristic_cardiac_penalty(self):
         from api.app import build_prediction, DRUG_DB
         res = build_prediction(DRUG_DB["Simvastatin"], DRUG_DB["Metformin"],
                                patient_profile=self.profile, drug1="Simvastatin", drug2="Metformin")
-        self.assertEqual(res["risk_deltas"]["delta_cardiac"], 0.0)
+        self.assertFalse(res["heuristic_penalties_applied"])
+        self.assertEqual(res["risk_deltas"], {})
 
 
 class TestHepaticPenalty(unittest.TestCase):

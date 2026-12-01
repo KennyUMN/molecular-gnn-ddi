@@ -56,8 +56,25 @@ class ONNXExportWrapper(nn.Module):
 def load_trained_model(model_checkpoint_path="models/best_model.pt", hidden_dim=64, num_gnn_layers=3):
     if not os.path.exists(model_checkpoint_path):
         raise FileNotFoundError(f"checkpoint not found: {model_checkpoint_path}")
-    model = MolecularGNN_DDI(in_atom_features=24, hidden_dim=hidden_dim, num_gnn_layers=num_gnn_layers)
-    state_dict = torch.load(model_checkpoint_path, map_location="cpu")
+    raw_ckpt = torch.load(model_checkpoint_path, map_location="cpu", weights_only=False)
+    if isinstance(raw_ckpt, dict) and "model_state_dict" in raw_ckpt:
+        state_dict = raw_ckpt["model_state_dict"]
+        cfg = dict(raw_ckpt.get("config") or {})
+    else:
+        state_dict = raw_ckpt
+        cfg = {}
+    num_types = int(cfg.get("num_interaction_types", 0) or 0)
+    if num_types == 0 and "type_classifier.weight" in state_dict:
+        num_types = int(state_dict["type_classifier.weight"].shape[0])
+    model = MolecularGNN_DDI(
+        in_atom_features=int(cfg.get("in_atom_features", 24)),
+        hidden_dim=int(cfg.get("hidden_dim", hidden_dim)),
+        num_gnn_layers=int(cfg.get("num_gnn_layers", num_gnn_layers)),
+        num_substructures=int(cfg.get("num_substructures", 4)),
+        dropout=float(cfg.get("dropout", 0.15)),
+        edge_dim=cfg.get("edge_dim", None),
+        num_interaction_types=num_types,
+    )
     model.load_state_dict(state_dict)
     print(f"Loaded trained weights from {model_checkpoint_path}")
     model.eval()

@@ -420,6 +420,24 @@ def ecfp4_matrix(df, n_bits=1024, radius=2):
 
 _ecfp_memo = {}
 
+_TDC_TYPE_RE = re.compile(r"TDC type (\d+)")
+NUM_TDC_DDI_TYPES = 86
+
+
+def parse_ddi_type_id(description, interaction=1):
+    """Parse 0-indexed TDC DrugBank DDI type id (0..85) from description, or -1 for negatives/unknown."""
+    if not int(interaction):
+        return -1
+    if isinstance(description, (int, np.integer)):
+        tid = int(description)
+        return tid - 1 if 1 <= tid <= NUM_TDC_DDI_TYPES else -1
+    m = _TDC_TYPE_RE.search(str(description or ""))
+    if not m:
+        return -1
+    tid = int(m.group(1))
+    return tid - 1 if 1 <= tid <= NUM_TDC_DDI_TYPES else -1
+
+
 class DDIDataset(Dataset):
     def __init__(self, df, cache_graphs=True):
         self.df = df.reset_index(drop=True)
@@ -454,13 +472,20 @@ class DDIDataset(Dataset):
         g1 = self.get_graph(row['drug1_smiles'])
         g2 = self.get_graph(row['drug2_smiles'])
         label = torch.tensor(row['interaction'], dtype=torch.float)
+        if 'interaction_type' in self.df.columns:
+            tid = parse_ddi_type_id(row['interaction_type'], row['interaction'])
+        elif 'description' in self.df.columns:
+            tid = parse_ddi_type_id(row['description'], row['interaction'])
+        else:
+            tid = -1
 
         return {
             "d1_name": row['drug1_name'],
             "d2_name": row['drug2_name'],
             "d1_graph": g1,
             "d2_graph": g2,
-            "label": label
+            "label": label,
+            "type_label": torch.tensor(tid, dtype=torch.long),
         }
 
 def collate_ddi_batch(batch):
@@ -496,11 +521,16 @@ def collate_ddi_batch(batch):
     d1_graphs = batch_graphs([b["d1_graph"] for b in batch])
     d2_graphs = batch_graphs([b["d2_graph"] for b in batch])
     labels = torch.stack([b["label"] for b in batch])
+    type_labels = torch.stack([
+        b["type_label"] if "type_label" in b else torch.tensor(-1, dtype=torch.long)
+        for b in batch
+    ])
 
     return {
         "d1": d1_graphs,
         "d2": d2_graphs,
         "labels": labels,
+        "type_labels": type_labels,
         "d1_names": [b["d1_name"] for b in batch],
         "d2_names": [b["d2_name"] for b in batch]
     }

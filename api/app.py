@@ -2,6 +2,7 @@ import os
 import sys
 import json
 import math
+import itertools
 import time
 import traceback
 from http.server import HTTPServer, SimpleHTTPRequestHandler
@@ -13,7 +14,13 @@ if PROJECT_ROOT not in sys.path:
 
 from src.dataset import smiles_to_graph, collate_ddi_batch
 from src.explain import draw_highlighted_molecule, explain_ddi_interaction, match_cyp_substructures
-from src.personalization import PatientRiskAdjustment
+from src.multimodal import (
+    HybridMultimodalDDI,
+    MultimodalFusionHead,
+    PatientFeatureNormalizer,
+    has_clinical_patient_data,
+    parse_patient_profile,
+)
 from src.utils import (HIGH_LIKELIHOOD_CUT, MODERATE_LIKELIHOOD_CUT,
                        likelihood_band)
 
@@ -52,7 +59,10 @@ _CKPT_CANDIDATES = [os.environ.get("DDI_CHECKPOINT"),
                     os.path.join(PROJECT_ROOT, "runs_kaggle", "random", "best_model.pt")]
 MODEL_CHECKPOINT = next((p for p in _CKPT_CANDIDATES if p and os.path.exists(p)), _CKPT_CANDIDATES[-1])
 
-RISK_ADJUSTMENT = PatientRiskAdjustment()
+_HYBRID_CANDIDATES = [os.environ.get("DDI_HYBRID_CHECKPOINT"),
+                      os.path.join(PROJECT_ROOT, "runs_multimodal", "best_hybrid_model.pt")]
+HYBRID_CHECKPOINT = next((p for p in _HYBRID_CANDIDATES if p and os.path.exists(p)), _HYBRID_CANDIDATES[-1])
+_HYBRID_CACHE = {}
 
 # A prediction request is two SMILES plus a small patient profile.
 MAX_REQUEST_BODY_BYTES = 64 * 1024
@@ -271,6 +281,109 @@ CALIBRATION_NOTE = (
 )
 _CALIBRATION_CACHE = {}
 
+MULTICLASS_CHECKPOINTS = {
+    "random": os.path.join(PROJECT_ROOT, "runs_kaggle_multiclass", "random", "best_model.pt"),
+    "cold_start": os.path.join(PROJECT_ROOT, "runs_kaggle_multiclass", "cold_start", "best_model.pt"),
+}
+TDC_TYPE_DESCRIPTIONS_PATH = os.path.join(DATA_DIR, "tdc_ddi_type_descriptions.json")
+_MULTICLASS_CACHE = {}
+_TYPE_DESC_CACHE = {}
+
+
+def load_tdc_type_descriptions():
+    """Load official 86 TDC DrugBank interaction type descriptions (keys '1'..'86')."""
+    if "map" in _TYPE_DESC_CACHE:
+        return _TYPE_DESC_CACHE["map"]
+    mapping = {}
+    try:
+        if os.path.exists(TDC_TYPE_DESCRIPTIONS_PATH):
+            with open(TDC_TYPE_DESCRIPTIONS_PATH) as handle:
+                mapping = {int(k): str(v) for k, v in json.load(handle).items()}
+    except Exception as exc:
+        print(f"⚠️  TDC type descriptions unavailable ({exc})", file=sys.stderr)
+    _TYPE_DESC_CACHE["map"] = mapping
+    return mapping
+
+
+def load_multiclass_model(split="random"):
+    """Lazily load the 86-class dual-head Stage 1 GNN checkpoint for `split`."""
+    if split in _MULTICLASS_CACHE:
+        return _MULTICLASS_CACHE[split]
+    model = None
+    path = MULTICLASS_CHECKPOINTS.get(split)
+    try:
+        if path and os.path.exists(path):
+            from src.export_onnx import load_trained_model
+            loaded = load_trained_model(path)
+            if getattr(loaded, "type_classifier", None) is not None:
+                loaded.eval()
+                model = loaded
+                print(f"🧠 86-class Stage 1 GNN ({split}) loaded from {path}")
+    except Exception as exc:
+        print(f"⚠️  86-class Stage 1 GNN ({split}) unavailable ({exc})", file=sys.stderr)
+    _MULTICLASS_CACHE[split] = model
+    return model
+
+
+def predict_interaction_types(drug1, drug2, smiles1, smiles2, regime=None, binary_prob=None, top_k=3):
+    """Predict Top-K DrugBank 86-class pharmacological interaction mechanisms."""
+    preferred = "cold_start" if (regime and regime.get("unseen_drugs")) else "random"
+    fallback = "random" if preferred == "cold_start" else "cold_start"
+    split_used = preferred
+    model = load_multiclass_model(preferred)
+    if model is None:
+        split_used = fallback
+        model = load_multiclass_model(fallback)
+    if model is None:
+        return None
+
+    import torch
+    d1, d2 = _pair_batch(drug1, drug2, smiles1, smiles2)
+    with torch.no_grad():
+        out = model(d1, d2)
+    type_probs = out["type_probs"][0]
+    mc_binary_prob = float(out["prob"][0].item())
+    p_interact = float(binary_prob) if binary_prob is not None else mc_binary_prob
+
+    k = min(int(top_k), int(type_probs.numel()))
+    vals, idxs = torch.topk(type_probs, k=k)
+    descs = load_tdc_type_descriptions()
+    top_types = []
+    for prob_val, idx_val in zip(vals.tolist(), idxs.tolist()):
+        tid = int(idx_val) + 1
+        template = descs.get(tid, f"DrugBank DDI (TDC type {tid})")
+        readable = template.replace("#Drug1", str(drug1)).replace("#Drug2", str(drug2))
+        top_types.append({
+            "type_id": tid,
+            "label": f"TDC Type {tid}",
+            "template": template,
+            "description": readable,
+            "conditional_probability": round(float(prob_val), 4),
+            "joint_probability": round(float(p_interact * prob_val), 4),
+        })
+
+    if p_interact >= 0.5 and top_types:
+        predicted = top_types[0]
+    else:
+        predicted = {
+            "type_id": 0,
+            "label": "No Interaction",
+            "template": "No known interaction",
+            "description": f"No significant interaction predicted between {drug1} and {drug2}.",
+            "conditional_probability": round(max(0.0, 1.0 - p_interact), 4),
+            "joint_probability": round(max(0.0, 1.0 - p_interact), 4),
+        }
+
+    return {
+        "enabled": True,
+        "num_classes": int(type_probs.numel()),
+        "split_used": split_used,
+        "dual_head_binary_prob": round(mc_binary_prob, 4),
+        "no_interaction_probability": round(max(0.0, 1.0 - p_interact), 4),
+        "predicted": predicted,
+        "top_types": top_types,
+    }
+
 
 def load_calibrators():
     """Platt {a, b} per split from the audit artifact. {} when unavailable."""
@@ -394,6 +507,92 @@ def load_stage1_model():
     return model
 
 
+def load_hybrid_model():
+    """Lazily load the trained HybridMultimodalDDI (frozen 64-dim GNN + MIMIC-IV fusion head)."""
+    if "bundle" in _HYBRID_CACHE:
+        return _HYBRID_CACHE["bundle"]
+    bundle = None
+    try:
+        if os.path.exists(HYBRID_CHECKPOINT):
+            import torch
+            from src.export_onnx import load_trained_model
+
+            ckpt = torch.load(HYBRID_CHECKPOINT, map_location="cpu", weights_only=False)
+            backbone_rel = ckpt.get("backbone_checkpoint", "runs_kaggle/cold_start/best_model.pt")
+            backbone_path = (
+                backbone_rel if os.path.isabs(backbone_rel)
+                else os.path.join(PROJECT_ROOT, backbone_rel)
+            )
+            if not os.path.exists(backbone_path):
+                raise FileNotFoundError(f"Missing frozen backbone checkpoint: {backbone_path}")
+            backbone = load_trained_model(backbone_path)
+            head = MultimodalFusionHead(**ckpt["fusion_head_config"])
+            head.load_state_dict(ckpt["fusion_head_state_dict"])
+            hybrid = HybridMultimodalDDI(backbone, head, freeze_backbone=True)
+            hybrid.eval()
+            normalizer = PatientFeatureNormalizer.from_dict(ckpt["normalizer"])
+            thresholds = ckpt.get("risk_thresholds") or {"medium": 0.12, "high": 0.25}
+            bundle = {
+                "model": hybrid,
+                "normalizer": normalizer,
+                "thresholds": thresholds,
+                "arm": ckpt.get("arm", "hybrid_gated"),
+                "backbone_checkpoint": backbone_rel,
+                "metrics": ckpt.get("metrics"),
+            }
+            print(f"🧠 Hybrid Multimodal DDI loaded from {HYBRID_CHECKPOINT} ({bundle['arm']})")
+        else:
+            print("⚠️  No Hybrid Multimodal checkpoint found - multimodal requests will report unavailable")
+    except Exception as exc:
+        print(f"⚠️  Hybrid Multimodal DDI unavailable ({exc})", file=sys.stderr)
+        bundle = None
+    _HYBRID_CACHE["bundle"] = bundle
+    return bundle
+
+
+def _mimic_risk_band(prob, thresholds):
+    """Map MIMIC-IV calibrated clinical ADE probability to Safe / Medium / High."""
+    med_cut = float(thresholds.get("medium", 0.12))
+    high_cut = float(thresholds.get("high", 0.25))
+    if prob >= high_cut:
+        return "High", "Elevated Clinical ADE Risk (MIMIC-IV)"
+    if prob >= med_cut:
+        return "Medium", "Moderate Clinical ADE Risk (MIMIC-IV)"
+    return "Safe", "Baseline Clinical ADE Risk (MIMIC-IV)"
+
+
+def multimodal_predict(drug1, drug2, smiles1, smiles2, patient_profile):
+    """Run frozen 64-dim molecular embedding + MIMIC-IV patient encoder fusion head."""
+    bundle = load_hybrid_model()
+    if bundle is None:
+        return None
+    import torch
+
+    vec_np, used_features = bundle["normalizer"].transform_profile(patient_profile)
+    x_pat = torch.from_numpy(vec_np).unsqueeze(0)
+    d1, d2 = _pair_batch(drug1, drug2, smiles1, smiles2)
+    with torch.no_grad():
+        out = bundle["model"](d1, d2, patient_features=x_pat)
+    ade_prob = float(out["prob"].item())
+    unimodal_prob = float(out["unimodal_prob"].item())
+    risk_level, severity = _mimic_risk_band(ade_prob, bundle["thresholds"])
+    mm_xai = bundle["model"].fusion_head.explain_prediction(
+        out["h_mol"], x_pat, raw_values=used_features
+    )
+    return {
+        "clinical_ade_probability": ade_prob,
+        "unimodal_backbone_probability": unimodal_prob,
+        "risk_level": risk_level,
+        "severity": severity,
+        "observed_features": list(used_features.keys()),
+        "derived_values": used_features,
+        "arm": bundle["arm"],
+        "backbone_checkpoint": bundle["backbone_checkpoint"],
+        "thresholds": bundle["thresholds"],
+        "xai": mm_xai,
+    }
+
+
 def stage1_predict(drug1, drug2, smiles1, smiles2, top_k=5, regime=None):
     """Stage 1: molecular DDI probability + atom attributions.
 
@@ -471,6 +670,11 @@ def build_prediction(smiles1, smiles2, patient_profile=None, drug1=None, drug2=N
         if Chem.MolFromSmiles(str(smi) or "") is None:
             raise ValueError(f"unparsable SMILES: {smi!r}")
 
+    if patient_profile is not None:
+        for key, val in patient_profile.items():
+            if isinstance(val, (int, float)) and not isinstance(val, bool) and not math.isfinite(val):
+                raise ValueError(f"patient_profile.{key} must be a finite number")
+
     regime = prediction_regime(smiles1, smiles2)
     raw_gnn_prob, attribution, backend = stage1_predict(
         drug1, drug2, smiles1, smiles2, regime=regime)
@@ -482,10 +686,10 @@ def build_prediction(smiles1, smiles2, patient_profile=None, drug1=None, drug2=N
     cyp1 = match_cyp_substructures(smiles1)
     cyp2 = match_cyp_substructures(smiles2)
 
-    # Clinical Ground-Truth Harmonization:
-    # When a pair has established clinical consensus (e.g. verified safe OTC combination
-    # or confirmed black-box alert), the clinical ground truth calibrates in-silico 2D
-    # structural alert false positives/negatives while preserving atom gradient attributions.
+    # Clinical Ground-Truth Harmonization (Audit P1-3 fix):
+    # Resolve curated clinical consensus BEFORE predicting 86-class interaction types
+    # so curated safe pairs (e.g., Paracetamol + Ibuprofen = 0.08) do not contradictorily
+    # emit an active mechanism class based on raw uncurated GNN score (0.7344).
     if rule is not None:
         molecular_prob = rule["prob"]
         severity, desc = rule["severity"], rule["desc"]
@@ -493,18 +697,93 @@ def build_prediction(smiles1, smiles2, patient_profile=None, drug1=None, drug2=N
     else:
         molecular_prob = raw_gnn_prob
         clinical_curated = False
+
+    type_pred = predict_interaction_types(
+        drug1, drug2, smiles1, smiles2, regime=regime, binary_prob=molecular_prob, top_k=3
+    )
+
+    if not clinical_curated:
         motifs = sorted(set(cyp1["cyp_matches"]) | set(cyp2["cyp_matches"]))
         _, severity, band = likelihood_band(molecular_prob)
         hint = (f" Detected motifs: {', '.join(motifs)}." if motifs
                 else " No known CYP450 motif detected in either molecule.")
+        if type_pred and type_pred.get("top_types") and molecular_prob >= 0.5:
+            top1 = type_pred["top_types"][0]
+            mech_note = (
+                f" Top predicted 86-class DrugBank mechanism ({top1['label']}, "
+                f"{top1['conditional_probability']:.0%} cond.): {top1['description']}"
+            )
+        else:
+            mech_note = ""
         desc = (f"Model-predicted interaction probability is {band} ({molecular_prob:.0%}), "
-                f"with no curated clinical record for this pair.{hint} "
-                f"The model cannot name a mechanism: verify against a real reference "
-                f"(Stockley's, DrugBank, FDA label) before any therapeutic decision.")
+                f"with no curated clinical record for this pair.{hint}{mech_note} "
+                f"Verify against a clinical reference (Stockley's, DrugBank, FDA label) "
+                f"before any therapeutic decision.")
 
-    stage2 = RISK_ADJUSTMENT.adjust(molecular_prob, patient_profile, drugs=(drug1, drug2))
+    use_multimodal = has_clinical_patient_data(patient_profile)
+    # Audit P1-3 fix: MIMIC-IV multimodal head was trained strictly on DrugBank interacting pairs
+    # (Y=1); do not override a curated Safe/non-interacting pair with raw uncurated ADE risk.
+    curated_safe_bypass = bool(clinical_curated and molecular_prob <= 0.2)
+    mm_result = None
+    if use_multimodal and not curated_safe_bypass:
+        mm_result = multimodal_predict(drug1, drug2, smiles1, smiles2, patient_profile)
 
-    risk_level = likelihood_band(stage2["risk_score"])[0]
+    if mm_result is not None:
+        prediction_mode = "multimodal"
+        outcome_source = "mimic_iv_proven_ade"
+        primary_score = mm_result["clinical_ade_probability"]
+        risk_level = mm_result["risk_level"]
+        served_severity = mm_result["severity"]
+        tier_applied = "multimodal_mimic_iv"
+        patient_factors_used = {
+            "observed_features": mm_result["observed_features"],
+            "feature_values": mm_result["derived_values"],
+            "fusion_arm": mm_result["arm"],
+            "backbone_frozen_layer": "classifier[:6] (64-dim)",
+            "heuristic_penalties_applied": False,
+        }
+        multimodal_block = {
+            "enabled": True,
+            "fusion_arm": mm_result["arm"],
+            "backbone_checkpoint": mm_result["backbone_checkpoint"],
+            "backbone_frozen_layer": "classifier[:6] (512 -> 128 -> 64)",
+            "clinical_ade_probability": round(mm_result["clinical_ade_probability"], 4),
+            "risk_thresholds": mm_result["thresholds"],
+            "observed_features": mm_result["observed_features"],
+            "outcome_label": "MIMIC-IV proven hospital ADE among interacting-drug recipients",
+        }
+        runtime_engine = "Hybrid PharmaGNN (Frozen 64-dim GNN + MIMIC-IV Multimodal Fusion)"
+    else:
+        prediction_mode = "unimodal"
+        outcome_source = "tdc_drugbank"
+        primary_score = molecular_prob
+        risk_level = likelihood_band(molecular_prob)[0]
+        served_severity = severity
+        tier_applied = "unimodal"
+        patient_factors_used = {
+            "observed_features": [],
+            "feature_values": {},
+            "heuristic_penalties_applied": False,
+            "note": (
+                "Curated non-interacting pair; the MIMIC-IV head trained only on interacting "
+                "pairs is not applied, so unimodal TDC DrugBank screening is served."
+                if curated_safe_bypass else
+                "Multimodal checkpoint unavailable; served unimodal TDC DrugBank screening."
+                if use_multimodal else
+                "Drugs-only input; routed to unimodal TDC DrugBank branch."
+            ),
+        }
+        multimodal_block = {
+            "enabled": False,
+            "reason": (
+                "curated_safe_pair_bypass" if curated_safe_bypass else
+                "multimodal_checkpoint_unavailable" if use_multimodal else
+                "no_patient_data_provided"
+            ),
+            "clinical_ade_probability": None,
+            "observed_features": [],
+        }
+        runtime_engine = "Hybrid PharmaGNN (Unimodal TDC DrugBank Branch)"
 
     if backend in BAGGED_BACKENDS:
         calibration_block = {
@@ -525,27 +804,38 @@ def build_prediction(smiles1, smiles2, patient_profile=None, drug1=None, drug2=N
         }
 
     return {
-        # --- Stage 1: molecular screening -------------------------------------
+        # --- Hybrid routing metadata ------------------------------------------
+        "prediction_mode": prediction_mode,
+        "outcome_source": outcome_source,
+        "heuristic_penalties_applied": False,
+        "clinical_ade_probability": (
+            round(mm_result["clinical_ade_probability"], 4) if mm_result is not None else None
+        ),
+        "multimodal": multimodal_block,
+        # --- Unimodal molecular screening (TDC DrugBank) ----------------------
         "molecular_ddi_probability": round(molecular_prob, 4),
         "raw_in_silico_gnn_prob": round(raw_gnn_prob, 4) if raw_gnn_prob is not None else None,
+        "predicted_interaction_type": (
+            type_pred["predicted"] if type_pred is not None else None
+        ),
+        "interaction_type_prediction": type_pred,
         "clinical_curation_applied": clinical_curated,
         "curation_source": rule["source"] if rule is not None else None,
-        "interaction_probability": round(molecular_prob, 4),  # legacy client key
+        "interaction_probability": round(primary_score, 4),
         "risk_level": risk_level,
-        "severity": severity,
+        "severity": served_severity,
         "clinical_mechanism": desc,
-        # --- Stage 2: patient-centric personalization -------------------------
-        "personalized_risk_score": round(stage2["risk_score"], 4),
-        "tier_applied": stage2["tier_used"],
-        "risk_deltas": {
-            "delta_demo": round(stage2["delta_demo"], 4),
-            "delta_renal": round(stage2["delta_renal"], 4),
-            "delta_pgx": round(stage2["delta_pgx"], 4),
-            "delta_cardiac": round(stage2.get("delta_cardiac", 0.0), 4),
-            "delta_herbal": round(stage2.get("delta_herbal", 0.0), 4),
-        },
-        "patient_factors_used": stage2["detail"],
+        # --- Primary served score & patient features (no heuristic penalties) -
+        "personalized_risk_score": round(primary_score, 4),
+        "tier_applied": tier_applied,
+        "risk_deltas": {},
+        "patient_factors_used": patient_factors_used,
         # --- Explainability ---------------------------------------------------
+        "multimodal_xai": (
+            mm_result["xai"]
+            if mm_result is not None
+            else {"enabled": False, "reason": "unimodal_mode_no_patient_data"}
+        ),
         "atom_attributions": {
             "drug1": attribution["drug1_atom_importance"],
             "drug2": attribution["drug2_atom_importance"],
@@ -577,7 +867,85 @@ def build_prediction(smiles1, smiles2, patient_profile=None, drug1=None, drug2=N
         # Audit 7.5: the raw probability is miscalibrated on entity splits
         # (scaffold Brier 0.2526 loses to the base-rate constant 0.2427).
         "calibration": calibration_block,
-        "runtime_engine": "PyTorch GNN (Stage 1) + Tiered Personalization (Stage 2)",
+        "runtime_engine": runtime_engine,
+        "inference_latency_ms": round((time.perf_counter() - started) * 1000, 2),
+    }
+
+
+MIN_REGIMEN_DRUGS = 2
+MAX_REGIMEN_DRUGS = 5
+REGIMEN_SCREEN_NOTE = (
+    "Pairwise screen: every two-drug combination is scored independently by the "
+    "same pipeline as /api/predict. This is not a higher-order (HODDI) model; "
+    "effects that need three or more drugs together are not captured."
+)
+
+
+def _parse_regimen_drugs(drugs):
+    """Validated [(name, smiles)] for a regimen request, or ValueError."""
+    if not isinstance(drugs, list):
+        raise ValueError("drugs must be a list of {name, smiles} objects")
+    if not MIN_REGIMEN_DRUGS <= len(drugs) <= MAX_REGIMEN_DRUGS:
+        raise ValueError(f"drugs must hold {MIN_REGIMEN_DRUGS}-{MAX_REGIMEN_DRUGS} entries, got {len(drugs)}")
+    parsed, seen = [], set()
+    for idx, entry in enumerate(drugs):
+        if not isinstance(entry, dict):
+            raise ValueError(f"drugs[{idx}] must be an object with name and smiles")
+        smiles = str(entry.get("smiles") or "").strip()
+        if not smiles:
+            raise ValueError(f"drugs[{idx}].smiles is required")
+        if smiles in seen:
+            raise ValueError(f"drugs[{idx}] repeats a structure already in the regimen")
+        seen.add(smiles)
+        name = str(entry.get("name") or "").strip() or smiles[:12]
+        parsed.append((name, smiles))
+    return parsed
+
+
+def _regimen_pair_summary(i, j, result):
+    """The compact per-pair row the regimen matrix renders."""
+    predicted = result.get("predicted_interaction_type") or {}
+    return {
+        "i": i,
+        "j": j,
+        "drug1": result["drug1"],
+        "drug2": result["drug2"],
+        "available": True,
+        "personalized_risk_score": result["personalized_risk_score"],
+        "molecular_ddi_probability": result["molecular_ddi_probability"],
+        "calibrated_probability": result["calibration"]["calibrated_probability"],
+        "risk_level": result["risk_level"],
+        "severity": result["severity"],
+        "clinical_curation_applied": result["clinical_curation_applied"],
+        "regime": result["regime"]["regime"],
+        "interaction_type": ({"label": predicted.get("label"),
+                              "description": predicted.get("description")}
+                             if predicted else None),
+    }
+
+
+def build_regimen_screen(drugs, patient_profile=None):
+    """Score every pair in a 2-5 drug regimen, highest risk first."""
+    started = time.perf_counter()
+    parsed = _parse_regimen_drugs(drugs)
+    pairs = []
+    for i, j in itertools.combinations(range(len(parsed)), 2):
+        (name1, smi1), (name2, smi2) = parsed[i], parsed[j]
+        result = build_prediction(smi1, smi2, patient_profile=patient_profile,
+                                  drug1=name1, drug2=name2)
+        if result is None:
+            pairs.append({"i": i, "j": j, "drug1": name1, "drug2": name2,
+                          "available": False, "personalized_risk_score": None})
+            continue
+        pairs.append(_regimen_pair_summary(i, j, result))
+    pairs.sort(key=lambda p: (p["available"], p["personalized_risk_score"] or 0.0), reverse=True)
+    return {
+        "method": "pairwise",
+        "note": REGIMEN_SCREEN_NOTE,
+        "drugs": [{"index": k, "name": n, "smiles": s} for k, (n, s) in enumerate(parsed)],
+        "pair_count": len(pairs),
+        "pairs": pairs,
+        "patient_profile_applied": patient_profile is not None,
         "inference_latency_ms": round((time.perf_counter() - started) * 1000, 2),
     }
 
@@ -668,7 +1036,7 @@ class DDIRequestHandler(SimpleHTTPRequestHandler):
                 return
 
         if parsed.path in ["/slides", "/presentation", "/presentation_slides.html"]:
-            slides_path = os.path.join(PROJECT_ROOT, "presentation_slides.html")
+            slides_path = os.path.join(PROJECT_ROOT, "presentation", "index.html")
             if os.path.exists(slides_path):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -678,7 +1046,7 @@ class DDIRequestHandler(SimpleHTTPRequestHandler):
                 return
 
         if parsed.path in ["/pdf", "/slides.pdf"]:
-            pdf_path = os.path.join(PROJECT_ROOT, "PharmaGNN_Progress_Presentation_Slides.pdf")
+            pdf_path = os.path.join(PROJECT_ROOT, "presentation", "PharmaGNN_Progress_Presentation_Slides.pdf")
             if os.path.exists(pdf_path):
                 self.send_response(200)
                 self.send_header("Content-Type", "application/pdf")
@@ -706,6 +1074,9 @@ class DDIRequestHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/screen":
+            self._handle_screen()
+            return
         if parsed.path not in ("/predict", "/api/predict"):
             self._send_json({"error": f"Unknown endpoint {parsed.path}"}, status=404)
             return
@@ -730,6 +1101,25 @@ class DDIRequestHandler(SimpleHTTPRequestHandler):
             drug1=payload.get("drug1") or payload.get("drug1_name"),
             drug2=payload.get("drug2") or payload.get("drug2_name"),
         )
+
+    def _handle_screen(self):
+        payload = self._read_json_object()
+        if payload is None:
+            return
+        patient_profile = payload.get("patient_profile")
+        if patient_profile is not None and not isinstance(patient_profile, dict):
+            self._send_json({"error": "patient_profile must be a JSON object."}, status=400)
+            return
+        try:
+            result = build_regimen_screen(payload.get("drugs"), patient_profile=patient_profile)
+        except ValueError as exc:
+            self._send_json({"error": str(exc)}, status=422)
+            return
+        except Exception:
+            traceback.print_exc()
+            self._send_json({"error": "Internal server error."}, status=500)
+            return
+        self._send_json(result)
 
     def _read_json_object(self):
         """Parsed JSON object body, or None after sending the error response."""
