@@ -36,6 +36,7 @@ MODULE_TO_DISTRIBUTION = {
     "tdc": "pytdc",
     "fitz": "pymupdf",
     "pptx": "python-pptx",
+    "docx": "python-docx",
     "yaml": "pyyaml",
     "cv2": "opencv-python",
     "PIL": "pillow",
