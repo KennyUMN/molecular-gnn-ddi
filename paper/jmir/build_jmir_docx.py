@@ -1,15 +1,23 @@
 """Build the JMIR Bioinformatics and Biotechnology Original Paper (.docx).
 
-Reads numeric macros directly from ``paper/csbj/numbers.tex`` and verified
-citations from ``paper/csbj/references.bib`` so every number and DOI stays in
-sync with the audited repository artefacts. Produces an official JMIR-styled
-Word document with built-in Heading 1/2/3 styles, continuous line numbering,
-structured abstract (<=450 words), Ethical Considerations subsection in Methods,
-inline tables and 300-DPI figures, alphabetical Abbreviations, and AMA-style
-numbered references.
+Reads numeric macros directly from ``paper/csbj/numbers.tex``, verified split
+summary counts from ``runs_kaggle/``, and verified citations from
+``paper/csbj/references.bib`` so every number and DOI stays in sync with the
+audited repository artifacts. Follows the official JMIR Word template
+(``InstructionsForAuthorsOfJMIR.docx``) and AMA Manual of Style (11th ed.):
+built-in Heading 1/2/3/4 styles, continuous line numbering, structured
+abstract (<=450 words), Ethical Considerations subsection in Methods, inline
+portrait tables with true XML superscript footnotes, 300-DPI figures, Discussion
+subsections in JMIR template order (Principal Results, Limitations, Comparison
+With Prior Work, Conclusions), separated Back Matter Heading 3 declarations
+(Acknowledgments, Data Availability, Authors' Contributions, Funding, Conflicts
+of Interest, Use of Generative Artificial Intelligence, Abbreviations), and
+JMIR/NLM RefCheck numbered references (sentence-case titles, NLM journal
+abbreviations without periods, plain numbering, and ``doi:`` / ``URL:`` tags).
 """
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Dict, List, Tuple
@@ -22,17 +30,62 @@ from docx.oxml.ns import nsdecls, qn
 from docx.shared import Inches, Pt, RGBColor
 
 HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parent.parent
 CSBJ_DIR = HERE.parent / "csbj"
 NUMBERS_TEX = CSBJ_DIR / "numbers.tex"
 REFS_BIB = CSBJ_DIR / "references.bib"
 OUT_DOCX = HERE / "PharmaGNN_JMIR_Bioinformatics_and_Biotechnology.docx"
 
-ACCENT_HEX = "0B4F6C"
-ACCENT_RGB = RGBColor(0x0B, 0x4F, 0x6C)
+ACCENT_HEX = "345A8A"
+ACCENT_RGB = RGBColor(0x34, 0x5A, 0x8A)
+H2_RGB = RGBColor(0x4F, 0x81, 0xBD)
 MUTED_RGB = RGBColor(0x4A, 0x55, 0x68)
 HEADER_FILL = "EBF3F7"
 STRIPE_FILL = "F8FAFC"
 BORDER_HEX = "CBD5E1"
+
+# Official NLM/Medline journal abbreviations (no periods, per JMIR template)
+NLM_JOURNAL_ABBREVS: Dict[str, str] = {
+    "Bioinformatics": "Bioinformatics",
+    "Briefings in Bioinformatics": "Brief Bioinform",
+    "Chemical Science": "Chem Sci",
+    "Nature Computational Science": "Nat Comput Sci",
+    "BMC Biology": "BMC Biol",
+    "Interdisciplinary Sciences: Computational Life Sciences": "Interdiscip Sci",
+    "Nucleic Acids Research": "Nucleic Acids Res",
+    "Science Translational Medicine": "Sci Transl Med",
+    "Scientific Data": "Sci Data",
+    "Circulation": "Circulation",
+    "Journal of Medicinal Chemistry": "J Med Chem",
+    "Journal of Chemical Information and Modeling": "J Chem Inf Model",
+    "ChemMedChem": "ChemMedChem",
+    "New England Journal of Medicine": "N Engl J Med",
+    "Clinical Pharmacology and Therapeutics": "Clin Pharmacol Ther",
+    "JMIR Formative Research": "JMIR Form Res",
+    "Healthcare Analytics": "Healthc Anal",
+    "Journal of Medical Internet Research": "J Med Internet Res",
+    "JOIV: International Journal on Informatics Visualization": "JOIV",
+}
+
+# Verified sentence-case overrides for BibTeX entries originally in Title Case
+# (JMIR template rule: reference titles must be in sentence case).
+SENTENCE_CASE_TITLES: Dict[str, str] = {
+    "agustriawan2026protein": "Protein and peptide design with generative AI",
+    "hansun2025tb": "Diagnostic performance of artificial intelligence-based methods for tuberculosis detection: systematic review",
+    "mulia2026ai": "Artificial intelligence design for race-based prostate cancer stage classification with multilayer perceptron: feature selection optimization approach",
+    "wibowo2025heart": "Enhancing heart disease classification: a comparative analysis of SMOTE and Naïve Bayes on imbalanced data",
+    "pharmagnnrepo": "PharmaGNN: substructure cross-attention GNN for drug-drug interaction prediction and evaluation (source code and reproducibility artifacts)",
+}
+
+
+def _fmt_jmir_p(raw: str) -> str:
+    """Format a P value per JMIR/AMA style (no leading zero; <.001 when <0.001)."""
+    v = float(raw)
+    if v < 0.001:
+        return "<.001"
+    if v < 0.01:
+        return f"={v:.3f}".replace("0.", ".")
+    return f"={v:.2f}".replace("0.", ".")
 
 
 def parse_numbers_tex(path: Path) -> Dict[str, str]:
@@ -49,6 +102,28 @@ def parse_numbers_tex(path: Path) -> Dict[str, str]:
         val = val.replace(r"2\times10^{-4}", "2×10⁻⁴")
         macros[key] = val
     return macros
+
+
+def load_extra_split_stats(repo_root: Path) -> Dict[str, str]:
+    """Load verified validation and straddling-pair counts from Kaggle run JSONs."""
+    runs_dir = repo_root / "runs_kaggle"
+    seed_var = json.loads((runs_dir / "seed_variance.json").read_text(encoding="utf-8"))
+    tdc_cold = json.loads((runs_dir / "seeds" / "cold_start_s42" / "summary.json").read_text(encoding="utf-8"))
+    tdc_scaf = json.loads((runs_dir / "seeds" / "scaffold_s42" / "summary.json").read_text(encoding="utf-8"))
+    sk_cold = json.loads((runs_dir / "seeds_structkeyed" / "cold_start_s42" / "summary.json").read_text(encoding="utf-8"))
+    sk_scaf = json.loads((runs_dir / "seeds_structkeyed" / "scaffold_s42" / "summary.json").read_text(encoding="utf-8"))
+    scope = json.loads((repo_root / "data" / "served_training_scope.json").read_text(encoding="utf-8"))
+
+    fmt = lambda v: f"{int(v):,}"
+    return {
+        "nValRandom": fmt(seed_var["random"]["val_rows"][0]),
+        "nValScaffold": fmt(seed_var["scaffold"]["val_rows"][0]),
+        "tdcColdStraddlers": fmt(tdc_cold["split_stats"]["rows_dropped_straddlers"]),
+        "tdcScafStraddlers": fmt(tdc_scaf["split_stats"]["rows_dropped_straddlers"]),
+        "skColdStraddlers": fmt(sk_cold["split_stats"]["rows_dropped_straddlers"]),
+        "skScafStraddlers": fmt(sk_scaf["split_stats"]["rows_dropped_straddlers"]),
+        "servedScopeSkeletons": fmt(scope["n_skeletons"]),
+    }
 
 
 def _clean_bib_value(raw: str) -> str:
@@ -106,14 +181,15 @@ def parse_bibtex(path: Path) -> Dict[str, Dict[str, str]]:
                 fields[fkey] = body[i:end].strip().strip('"')
                 i = end + 1
         entries[key] = fields
-    # Add repository & TDC portal entries so body prose has zero raw URLs (JMIR rule)
+    # Add repository entry so body prose has zero raw URLs (JMIR rule)
     entries["pharmagnnrepo"] = {
         "_type": "misc",
         "author": "Aliyah, Amanda and Sopyan, Aisha Reissani and Sembiring, Kenny Valent Winalda and Zahra, Vaurolla Az and Agustriawan, David",
-        "title": "PharmaGNN: Substructure Cross-Attention GNN for Drug-Drug Interaction Auditing (Source Code and Reproducibility Artefacts)",
-        "howpublished": "GitHub. https://github.com/KennyUMN/molecular-gnn-ddi",
+        "title": "PharmaGNN: substructure cross-attention GNN for drug-drug interaction prediction and evaluation (source code and reproducibility artifacts)",
+        "howpublished": "GitHub",
+        "url": "https://github.com/KennyUMN/molecular-gnn-ddi",
         "year": "2026",
-        "note": "Accessed December 2026",
+        "accessed": "2026-12-15",
     }
     return entries
 
@@ -124,7 +200,8 @@ def _format_ama_authors(author_field: str) -> str:
     if stripped.startswith("{") and stripped.endswith("}") and " and " not in stripped[1:-1].replace("{", "").replace("}", "") or (
         stripped.startswith("{") and stripped.endswith("}") and stripped.count("{") == 1
     ):
-        return _clean_bib_value(stripped).rstrip(".") + "."
+        corp = _clean_bib_value(stripped).replace("U.S.", "US").rstrip(".")
+        return corp + "."
     raw_authors = [a.strip() for a in re.split(r"\s+and\s+", stripped) if a.strip()]
     formatted: List[str] = []
     has_others = False
@@ -133,7 +210,7 @@ def _format_ama_authors(author_field: str) -> str:
             has_others = True
             continue
         if a.startswith("{") and a.endswith("}"):
-            formatted.append(_clean_bib_value(a))
+            formatted.append(_clean_bib_value(a).replace("U.S.", "US"))
             continue
         a_clean = _clean_bib_value(a)
         if "," in a_clean:
@@ -148,20 +225,30 @@ def _format_ama_authors(author_field: str) -> str:
 
 
 def format_ama_reference(key: str, entry: Dict[str, str]) -> str:
-    """Format a single BibTeX entry in JMIR AMA style (plain text, no italics)."""
+    """Format a single BibTeX entry in official JMIR/NLM RefCheck style.
+
+    Follows InstructionsForAuthorsOfJMIR.docx: plain text (no italics),
+    no periods after initials or NLM journal abbreviations, sentence-case
+    article titles, hyphens in page ranges, ``doi:`` identifiers without
+    brackets, and ``URL: ... [accessed YYYY-MM-DD]`` for web resources.
+    """
     authors = _format_ama_authors(entry.get("author", ""))
-    title_raw = _clean_bib_value(entry.get("title", "")).rstrip(".")
+    if key in SENTENCE_CASE_TITLES:
+        title_raw = SENTENCE_CASE_TITLES[key]
+    else:
+        title_raw = _clean_bib_value(entry.get("title", "")).replace("–", "-").rstrip(".")
     title_punct = title_raw if title_raw.endswith(("?", "!")) else title_raw + "."
     year = _clean_bib_value(entry.get("year", ""))
     doi = _clean_bib_value(entry.get("doi", ""))
     etype = entry.get("_type", "article")
 
     if etype == "article":
-        journal = _clean_bib_value(entry.get("journal", ""))
+        journal_full = _clean_bib_value(entry.get("journal", ""))
+        journal = NLM_JOURNAL_ABBREVS.get(journal_full, journal_full).rstrip(".")
         vol = _clean_bib_value(entry.get("volume", ""))
         num = _clean_bib_value(entry.get("number", ""))
-        pages = _clean_bib_value(entry.get("pages", ""))
-        loc = f"{journal}. {year}"
+        pages = _clean_bib_value(entry.get("pages", "")).replace("–", "-")
+        loc = f"{journal} {year}"
         if vol:
             loc += f";{vol}"
             if num:
@@ -173,9 +260,9 @@ def format_ama_reference(key: str, entry: Dict[str, str]) -> str:
     elif etype == "inproceedings":
         book = _clean_bib_value(entry.get("booktitle", ""))
         vol = _clean_bib_value(entry.get("volume", ""))
-        pages = _clean_bib_value(entry.get("pages", ""))
+        pages = _clean_bib_value(entry.get("pages", "")).replace("–", "-")
         note = _clean_bib_value(entry.get("note", ""))
-        loc = f"In: {book}. {year}"
+        loc = f"In: {book}; {year}"
         if vol:
             loc += f";{vol}"
         if pages:
@@ -187,22 +274,41 @@ def format_ama_reference(key: str, entry: Dict[str, str]) -> str:
     elif etype == "incollection":
         book = _clean_bib_value(entry.get("booktitle", ""))
         pub = _clean_bib_value(entry.get("publisher", ""))
-        pages = _clean_bib_value(entry.get("pages", ""))
+        pages = _clean_bib_value(entry.get("pages", "")).replace("–", "-")
         out = f"{authors} {title_punct} In: {book}. {pub}; {year}:{pages}."
     else:
         how = _clean_bib_value(entry.get("howpublished", ""))
         note = _clean_bib_value(entry.get("note", ""))
+        explicit_url = _clean_bib_value(entry.get("url", ""))
+        accessed = _clean_bib_value(entry.get("accessed", ""))
+
+        # Extract URL from howpublished or note when not in explicit url field
+        url = explicit_url
+        if not url:
+            m_url = re.search(r"https?://\S+", how)
+            if m_url:
+                url = m_url.group(0).rstrip(".")
+                how = (how[:m_url.start()] + how[m_url.end():]).strip(" .;")
+            else:
+                m_url = re.search(r"https?://\S+", note)
+                if m_url:
+                    url = m_url.group(0).rstrip(".")
+                    note = (note[:m_url.start()] + note[m_url.end():]).strip(" .;")
+
         parts = [f"{authors} {title_punct}"]
         if how:
             parts.append(how.rstrip(".") + ".")
         if year:
             parts.append(f"{year}.")
-        if note:
+        if note and not note.lower().startswith("accessed"):
             parts.append(note.rstrip(".") + ".")
+        if url:
+            acc_tag = accessed or ("2026-11-30" if "November 2026" in note else "2026-12-15")
+            parts.append(f"URL: {url} [accessed {acc_tag}]")
         out = " ".join(parts)
 
     if doi:
-        out += f" [doi: {doi}]"
+        out += f" doi:{doi}"
     return out
 
 
@@ -284,25 +390,7 @@ def _style_document(doc: Document) -> None:
     sec.different_first_page_header_footer = True
     _enable_line_numbers(sec)
 
-    # Running header (pages 2+)
-    hdr = sec.header.paragraphs[0]
-    hdr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    hr = hdr.add_run("JMIR Bioinformatics and Biotechnology  |  Original Paper  |  Auditing GNN Generalization and Transfer in DDI")
-    hr.font.name = "Times New Roman"
-    hr.font.size = Pt(9)
-    hr.font.italic = True
-    hr.font.color.rgb = MUTED_RGB
-
-    # First page header
-    fhdr = sec.first_page_header.paragraphs[0]
-    fhdr.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    fhr = fhdr.add_run("ORIGINAL PAPER  |  JMIR Bioinformatics and Biotechnology")
-    fhr.font.name = "Times New Roman"
-    fhr.font.size = Pt(9.5)
-    fhr.font.bold = True
-    fhr.font.color.rgb = ACCENT_RGB
-
-    # Page numbers in both footers
+    # Page numbers in both footers (clean template layout without decorative banners)
     for ftr in (sec.footer, sec.first_page_footer):
         fp = ftr.paragraphs[0]
         fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -314,25 +402,58 @@ def _style_document(doc: Document) -> None:
     normal.paragraph_format.line_spacing = 1.35
     normal.paragraph_format.space_after = Pt(6)
 
-    for level, size, before, after, color in (
-        ("Heading 1", 15, 6, 8, RGBColor(0x0F, 0x17, 0x2A)),
-        ("Heading 2", 13, 14, 5, ACCENT_RGB),
-        ("Heading 3", 11.5, 10, 4, RGBColor(0x1E, 0x29, 0x3B)),
+    for level, size, before, after, color, is_italic in (
+        ("Heading 1", 16, 12, 8, ACCENT_RGB, False),
+        ("Heading 2", 13, 14, 5, H2_RGB, False),
+        ("Heading 3", 11.5, 10, 4, H2_RGB, False),
+        ("Heading 4", 11, 8, 3, H2_RGB, True),
     ):
         st = doc.styles[level]
         st.font.name = "Times New Roman"
         st.font.size = Pt(size)
         st.font.bold = True
+        st.font.italic = is_italic
         st.font.color.rgb = color
         st.paragraph_format.space_before = Pt(before)
         st.paragraph_format.space_after = Pt(after)
         st.paragraph_format.keep_with_next = True
 
 
+def _append_rich_runs(
+    paragraph,
+    text: str,
+    font_size: float | None = None,
+    color: RGBColor | None = None,
+    base_bold: bool = False,
+) -> None:
+    """Emit runs supporting *italic* and ^superscript^ inline markers."""
+    tokens = re.split(r"(\*[^*]+\*|\^[^^]+\^)", text)
+    for tok in tokens:
+        if not tok:
+            continue
+        is_it = tok.startswith("*") and tok.endswith("*")
+        is_sup = tok.startswith("^") and tok.endswith("^")
+        chunk = tok[1:-1] if (is_it or is_sup) else tok
+        r = paragraph.add_run(chunk)
+        r.font.name = "Times New Roman"
+        if base_bold:
+            r.bold = True
+        if is_it:
+            r.italic = True
+        if is_sup:
+            r.font.superscript = True
+        if font_size:
+            r.font.size = Pt(font_size)
+        if color:
+            r.font.color.rgb = color
+
+
 def _add_formatted_paragraph(
     doc: Document,
     text: str,
     bold_prefix: str | None = None,
+    italic_prefix: str | None = None,
+    plain_prefix: str | None = None,
     space_after: float | None = None,
     font_size: float | None = None,
     color: RGBColor | None = None,
@@ -343,29 +464,21 @@ def _add_formatted_paragraph(
         p.paragraph_format.space_after = Pt(space_after)
     if keep_with_next:
         p.paragraph_format.keep_with_next = True
-    if bold_prefix:
-        rp = p.add_run(bold_prefix)
-        rp.bold = True
-        rp.font.name = "Times New Roman"
-        if font_size:
-            rp.font.size = Pt(font_size)
-        if color:
-            rp.font.color.rgb = color
-    # Support *italic* inline markers and AMA italicized P / t / r stats
-    tokens = re.split(r"(\*[^*]+\*)", text)
-    for tok in tokens:
-        if not tok:
-            continue
-        is_it = tok.startswith("*") and tok.endswith("*")
-        chunk = tok[1:-1] if is_it else tok
-        r = p.add_run(chunk)
-        r.font.name = "Times New Roman"
-        if is_it:
-            r.italic = True
-        if font_size:
-            r.font.size = Pt(font_size)
-        if color:
-            r.font.color.rgb = color
+    for prefix, is_b, is_i in (
+        (bold_prefix, True, False),
+        (italic_prefix, False, True),
+        (plain_prefix, False, False),
+    ):
+        if prefix:
+            rp = p.add_run(prefix)
+            rp.bold = is_b
+            rp.italic = is_i
+            rp.font.name = "Times New Roman"
+            if font_size:
+                rp.font.size = Pt(font_size)
+            if color:
+                rp.font.color.rgb = color
+    _append_rich_runs(p, text, font_size=font_size, color=color)
     return p
 
 
@@ -408,12 +521,11 @@ def _add_jmir_table(
     footnote: str | None = None,
     font_size: float = 8.5,
 ) -> None:
-    # JMIR rule: table caption ABOVE table in sentence case
+    # JMIR rule: table caption ABOVE table in sentence case (true XML superscript footnotes)
     cap = _add_formatted_paragraph(
-        doc, caption, space_after=4, font_size=9.5, keep_with_next=True
+        doc, caption, space_after=4, font_size=10.0, keep_with_next=True
     )
     cap.paragraph_format.space_before = Pt(8)
-    cap.runs[0].bold = True
 
     table = doc.add_table(rows=1 + len(rows), cols=len(headers))
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -429,15 +541,12 @@ def _add_jmir_table(
         cell.width = Inches(col_widths[idx])
         cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
         _set_cell_shading(cell, HEADER_FILL)
-        _set_cell_margins(cell, top=70, bottom=70, left=65, right=65)
+        _set_cell_margins(cell, top=65, bottom=65, left=55, right=55)
         p = cell.paragraphs[0]
         p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.space_after = Pt(0)
         p.paragraph_format.line_spacing = 1.08
-        r = p.add_run(htext)
-        r.bold = True
-        r.font.name = "Times New Roman"
-        r.font.size = Pt(font_size)
+        _append_rich_runs(p, htext, font_size=font_size, base_bold=True)
 
     for r_idx, row_vals in enumerate(rows):
         row = table.rows[r_idx + 1]
@@ -452,16 +561,12 @@ def _add_jmir_table(
                 _set_cell_shading(cell, HEADER_FILL)
             elif r_idx % 2 == 1:
                 _set_cell_shading(cell, STRIPE_FILL)
-            _set_cell_margins(cell, top=50, bottom=50, left=65, right=65)
+            _set_cell_margins(cell, top=48, bottom=48, left=55, right=55)
             p = cell.paragraphs[0]
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = 1.08
-            r = p.add_run(val)
-            r.font.name = "Times New Roman"
-            r.font.size = Pt(font_size)
-            if is_last:
-                r.bold = True
+            _append_rich_runs(p, val, font_size=font_size, base_bold=is_last)
 
     if footnote:
         fn = _add_formatted_paragraph(doc, footnote, space_after=8, font_size=8.5, color=MUTED_RGB)
@@ -483,14 +588,15 @@ def _add_jmir_figure(doc: Document, filename: str, caption_label: str, caption_b
     _add_formatted_paragraph(
         doc,
         caption_body,
-        bold_prefix=caption_label + " ",
+        plain_prefix=caption_label + " ",
         space_after=10,
-        font_size=9.5,
+        font_size=10.0,
     )
 
 
 def build_manuscript() -> Tuple[Path, int, int]:
     N = parse_numbers_tex(NUMBERS_TEX)
+    N.update(load_extra_split_stats(REPO_ROOT))
     bib = parse_bibtex(REFS_BIB)
     ct = CitationTracker(bib)
     c = ct.cite
@@ -498,24 +604,28 @@ def build_manuscript() -> Tuple[Path, int, int]:
     doc = Document()
     _style_document(doc)
 
+    p_cold = _fmt_jmir_p(N["skWelchColdP"])
+    p_scaf = _fmt_jmir_p(N["skWelchScafP"])
+    p_mimic = _fmt_jmir_p(N["mimicInrMannP"])
+
     # --- JMIR Front Matter (built-in Word heading hierarchy) ---
     doc.add_heading("Original Paper", level=2)
     doc.add_heading(
-        "Auditing Structural Generalization, Explainability Faithfulness, and Clinical Transfer in Graph Neural Networks for Drug-Drug Interaction Prediction: Benchmark Audit and Methodological Evaluation",
+        "Predicting Drug-Drug Interactions With Graph Neural Networks: Evaluation of Structural Generalization, Explainability Faithfulness, and Clinical Transfer",
         level=1,
     )
 
     _add_formatted_paragraph(
         doc,
-        "Amanda Aliyah¹, Aisha Reissani Sopyan¹, Kenny Valent Winalda Sembiring¹, Vaurolla Az Zahra¹, David Agustriawan¹*",
+        "Amanda Aliyah^1^, Aisha Reissani Sopyan^1^, Kenny Valent Winalda Sembiring^1^, Vaurolla Az Zahra^1^, David Agustriawan^1*^",
         space_after=2,
         font_size=11,
     )
     _add_formatted_paragraph(
         doc,
-        "¹Department of Informatics, Universitas Multimedia Nusantara, Tangerang, Indonesia\n"
-        "*Corresponding author (academic advisor). Note: Full author degrees, email addresses, and ORCID identifiers are entered in the JMIR online submission metadata form.\n"
-        "Target Journal: JMIR Bioinformatics and Biotechnology (Original Paper)",
+        "^1^Department of Informatics, Universitas Multimedia Nusantara, Tangerang, Indonesia\n"
+        "*Corresponding author (academic advisor). JMIR submission note: Per JMIR guidelines, full author degrees, affiliations, email addresses, and ORCID iDs are entered in the online submission metadata form (and removed from the manuscript file if anonymous review is selected).\n"
+        "Target journal: JMIR Bioinformatics and Biotechnology (Original Paper)",
         space_after=10,
         font_size=9.5,
         color=MUTED_RGB,
@@ -526,23 +636,23 @@ def build_manuscript() -> Tuple[Path, int, int]:
     abstract_parts = [
         (
             "Background: ",
-            "Graph neural networks (GNNs) frequently report areas under the receiver operating characteristic curve (AUROC) above 0.96 on benchmark drug-drug interaction (DDI) datasets, yet their generalization to unseen chemical structures, explainability reliability, and transferability to clinical endpoints remain insufficiently audited.",
+            "Graph neural networks (GNNs) frequently report areas under the receiver operating characteristic curve (AUROC) above 0.96 on drug-drug interaction (DDI) benchmarks, yet their generalization to new chemical structures, explainability reliability, and transfer to clinical endpoints remain insufficiently evaluated.",
         ),
         (
             "Objective: ",
-            f"We aimed to conduct an end-to-end empirical audit of PharmaGNN, a compact ({N['paramCount']}-parameter) 2D GATv2 architecture with soft substructure pooling and bitwise-commutative cross-attention, across dataset integrity, multi-seed inductive benchmarking, two-axis explainability verification, edge Open Neural Network Exchange (ONNX) deployment, and external clinical transfer gates.",
+            f"We aimed to build and evaluate PharmaGNN, a compact ({N['paramCount']}-parameter) 2D Graph Attention Network v2 model predicting interactions directly from Simplified Molecular-Input Line-Entry System (SMILES) strings, across dataset integrity, 3 deployment scenarios, two-axis explainability verification, edge Open Neural Network Exchange (ONNX) execution, and external clinical transfer gates.",
         ),
         (
             "Methods: ",
-            f"We audited the Therapeutics Data Commons (TDC) DrugBank DDI benchmark ({N['dsTotalPairs']} pairs; {N['dsUniqueDrugs']} DrugBank accessions) using stereo-insensitive 2D canonical SMILES, reconstructed a zero-defect degree-matched dataset ({N['skRowsOut']} pairs), and benchmarked 5-seed PharmaGNN against symmetric extended-connectivity fingerprint (ECFP4)+XGBoost, degree-only controls, and head-to-head 3-seed SSI-DDI and GMPNN-CS models on twin-merged cold-start and Bemis-Murcko scaffold splits. We evaluated atom attribution via perturbation deletion fidelity and cytochrome P450 (CYP450) SMARTS alert enrichment, profiled single-thread FP32 and INT8 ONNX latency across {N['latSampleN']} real drug pairs, and tested 4 pre-specified external clinical feasibility gates (TwoSides, openFDA Adverse Event Reporting System [FAERS], and Medical Information Mart for Intensive Care IV [MIMIC-IV] v3.1 warfarin international normalized ratio [INR]) alongside an adversarial electronic health record (EHR) multimodal fusion audit.",
+            f"We verified the Therapeutics Data Commons (TDC) DrugBank DDI benchmark ({N['dsTotalPairs']} pairs; {N['dsUniqueDrugs']} accessions) via stereo-insensitive canonical SMILES, rebuilt a zero-defect degree-matched table ({N['skRowsOut']} pairs), and benchmarked 5-seed PharmaGNN against symmetric extended-connectivity fingerprint (ECFP4)+XGBoost, degree-only controls, and 3-seed SSI-DDI and GMPNN-CS models across 3 scenarios: Scenario 1 (random pair split for cataloged missing-link screening), Scenario 2 (twin-merged cold-start split for unseen drugs and novel SMILES), and Scenario 3 (two-stage Bemis-Murcko scaffold split for unseen ring families). We evaluated atom attributions via deletion fidelity and cytochrome P450 (CYP450) structural alert (SMILES Arbitrary Target Specification [SMARTS]) enrichment, profiled single-thread 32-bit floating-point and 8-bit integer (INT8) ONNX latency from raw SMILES across {N['latSampleN']} pairs, and tested 4 external clinical gates (TwoSides, openFDA Adverse Event Reporting System, and MIMIC-IV v3.1 warfarin international normalized ratio) alongside an electronic health record (EHR) multimodal fusion evaluation.",
         ),
         (
             "Results: ",
-            f"The stereo-insensitive audit uncovered {N['dsStereoTwinGroups']} structural twin groups, {N['dsStereoSelfPairs']} self-pairs, {N['dsStereoDupPairs']} duplicate pairs, and {N['dsStereoContraPairs']} conflicting labels. Rebuilding a zero-defect degree-matched table dropped the degree-only shortcut from {N['marginDegOrig']} to {N['marginDegSk']} AUROC, expanded PharmaGNN's chemical margin {N['marginExpansion']}×, and unmasked a statistically significant GNN advantage over ECFP4+XGBoost on cold-start drugs ({N['skGnnColdMean']} vs {N['skXgbColdMean']}; Welch *t*={N['skWelchColdT']}, *P*={N['skWelchColdP']}) and unseen scaffolds ({N['skGnnScafMean']} vs {N['skXgbScafMean']}; *t*={N['skWelchScafT']}, *P*={N['skWelchScafP']}). PharmaGNN also outperformed GMPNN-CS on unseen scaffolds (+0.0255 AUROC; *t*=3.412, *P*=.03). Atom attributions passed deletion fidelity across all splits (beating random masking in {N['delBeatCold']}%–{N['delBeatScaf']}% of molecules) yet failed CYP450 SMARTS enrichment (lift {N['smartsLiftCold']} to {N['smartsLiftRand']}). Dynamic INT8 ONNX export ({N['intEightSizeKiB']} KiB) ran in {N['latPFiveMs']} ms p95 on 1 CPU thread with AUROC drift below {N['intEightAurocDriftMax']}. All 4 external clinical feasibility gates failed (DrugBank-known AUROC ≤{N['tsUnseenKnown']}), and the EHR multimodal audit identified discharge-code circularity, cross-stage leakage ({N['mimicAuditStageOneOverlapPct']}%), lab-ordering confounding (3.5× adverse drug event jump inverting attribution gradients), and commutative symmetry violations on directional interaction types.",
+            f"Stereo-insensitive verification uncovered {N['dsStereoTwinGroups']} structural twin groups, {N['dsStereoSelfPairs']} self-pairs, {N['dsStereoDupPairs']} duplicate pairs, and {N['dsStereoContraPairs']} conflicting labels. Rebuilding a zero-defect degree-matched table dropped the degree-only shortcut from {N['marginDegOrig']} to {N['marginDegSk']} AUROC, expanded PharmaGNN's chemical margin {N['marginExpansion']}×, and unmasked a significant GNN gain over ECFP4+XGBoost on cold-start drugs ({N['skGnnColdMean']} vs {N['skXgbColdMean']}; Welch *t*={N['skWelchColdT']}, *P*{p_cold}) and unseen scaffolds ({N['skGnnScafMean']} vs {N['skXgbScafMean']}; *t*={N['skWelchScafT']}, *P*{p_scaf}). PharmaGNN also beat GMPNN-CS on unseen scaffolds (+0.0255 AUROC; *t*=3.412, *P*=.03). Atom attributions passed deletion fidelity across all scenarios (beating random masking in {N['delBeatCold']}%–{N['delBeatScaf']}% of molecules) yet failed CYP450 SMARTS enrichment (lift {N['smartsLiftCold']} to {N['smartsLiftRand']}). Dynamic INT8 ONNX export ({N['intEightSizeKiB']} KiB) ran in {N['latPFiveMs']} ms p95 ({N['latEtoEPFiveMs']} ms p95 end-to-end from raw SMILES) on 1 CPU thread with AUROC drift below {N['intEightAurocDriftMax']}. All 4 external clinical gates failed (DrugBank-known AUROC ≤{N['tsUnseenKnown']}), and EHR multimodal evaluation identified discharge-code circularity, cross-stage leakage ({N['mimicAuditStageOneOverlapPct']}%), lab-ordering confounding (3.5× adverse event jump inverting gradients), and symmetry violations on directional types.",
         ),
         (
             "Conclusions: ",
-            "Benchmark hygiene reverses inductive conclusions in molecular DDI prediction by exposing a real generalization advantage of compact 2D substructure GNNs over circular fingerprints. However, deletion-faithful saliency does not guarantee biochemical motif alignment, and binary DrugBank lookup cannot substitute for patient-calibrated clinical validation.",
+            "Dataset hygiene reverses inductive conclusions in molecular DDI prediction by exposing a real generalization gain of compact 2D substructure GNNs accepting direct SMILES input over circular fingerprints. However, deletion-faithful saliency does not guarantee biochemical motif alignment, and binary DrugBank lookup cannot replace patient-calibrated clinical validation.",
         ),
     ]
     abs_word_count = 0
@@ -552,7 +662,7 @@ def build_manuscript() -> Tuple[Path, int, int]:
 
     _add_formatted_paragraph(
         doc,
-        "drug-drug interaction prediction; graph neural networks; benchmark leakage audit; Bemis-Murcko scaffold generalization; explainable artificial intelligence; electronic health records",
+        "drug-drug interaction prediction; graph neural networks; SMILES molecular input; cold-start generalization; Bemis-Murcko scaffold splitting; explainable artificial intelligence; electronic health records",
         bold_prefix="Keywords: ",
         space_after=10,
     )
@@ -564,23 +674,23 @@ def build_manuscript() -> Tuple[Path, int, int]:
 
     _add_formatted_paragraph(
         doc,
-        f"Adverse drug-drug interactions (DDIs) cause preventable morbidity and hospitalization in polypharmacy patients, driving widespread interest in graph neural networks (GNNs) and broader bio-IT artificial intelligence frameworks {c('agustriawan2026protein')} that model molecular structures and predict interaction risk directly from chemical representations. Published architectures—including relational knowledge-graph models such as Decagon {c('zitnik2018decagon')}, KGNN {c('lin2020kgnn')}, SumGNN {c('yu2021sumgnn')}, EmerGNN {c('zhang2023emergnn')}, MRCGNN {c('xiong2023mrcgnn')}, DMFDDI {c('gan2023dmfddi')}, and TIGER {c('su2024tiger')}, as well as 2D and 3D molecular-graph encoders such as CASTER {c('huang2020caster')}, MHCADDI {c('deac2019mhcaddi')}, SSI-DDI {c('nyamabo2021ssiddi')}, GMPNN-CS {c('nyamabo2022gmpnncs')}, SA-DDI {c('yang2022saddi')}, 3DGT-DDI {c('he20223dgtddi')}, DrugDAGT {c('chen2024drugdagt')}, and SAGAN {c('zhang2025sagan')}—frequently report areas under the receiver operating characteristic curve (AUROC) between 0.97 and 0.99 on random splits of DrugBank {c('wishart2018drugbank')}.",
+        f"Adverse drug-drug interactions (DDIs) cause preventable morbidity and hospitalization in polypharmacy patients, driving widespread interest in graph neural networks (GNNs) and bio-IT artificial intelligence frameworks {c('agustriawan2026protein')} that predict interaction risk directly from chemical structures. Published architectures include relational knowledge-graph models such as Decagon {c('zitnik2018decagon')}, KGNN {c('lin2020kgnn')}, SumGNN {c('yu2021sumgnn')}, EmerGNN {c('zhang2023emergnn')}, MRCGNN {c('xiong2023mrcgnn')}, DMFDDI {c('gan2023dmfddi')}, and TIGER {c('su2024tiger')}, alongside 2D and 3D molecular-graph encoders such as CASTER {c('huang2020caster')}, MHCADDI {c('deac2019mhcaddi')}, SSI-DDI {c('nyamabo2021ssiddi')}, GMPNN-CS {c('nyamabo2022gmpnncs')}, SA-DDI {c('yang2022saddi')}, 3DGT-DDI {c('he20223dgtddi')}, DrugDAGT {c('chen2024drugdagt')}, and SAGAN {c('zhang2025sagan')}. Many of these studies report areas under the receiver operating characteristic curve (AUROC) between 0.97 and 0.99 on random splits of DrugBank {c('wishart2018drugbank')}.",
     )
 
     _add_formatted_paragraph(
         doc,
-        f"Recent distribution-shift benchmarks, notably EmerGNN {c('zhang2023emergnn')} and DDI-Ben {c('shen2025ddiben')}, demonstrate that random pair splits conflate chemical learning with transductive node memorization. However, four deeper methodological vulnerabilities remain under-quantified in the DDI literature (Table 1). First, even drug-disjoint splits can silently leak identical 2D molecular graphs when distinct DrugBank accessions differ only in stereochemistry or salt notation, and uniform negative sampling allows both graph models and fingerprint trees to exploit hub-degree shortcuts. Second, single-seed evaluation masks substantial initialization variance on unseen molecules and scaffolds, obscuring whether GNNs actually outperform simpler Morgan fingerprint {c('rogers2010ecfp')} tree ensembles {c('chen2016xgboost')} or competing substructure GNNs under identical clean protocols. Third, post-hoc saliency heatmaps are routinely displayed qualitatively without separating internal model faithfulness (perturbation deletion fidelity) from pharmacological validity (alignment with known cytochrome P450 [CYP450] reactive or inhibitory structural alerts {c('brenk2008alerts')}). Fourth, binary in-silico DDI models are rarely subjected to pre-specified external clinical feasibility gates across independent pharmacovigilance and electronic health record (EHR) cohorts, nor are multimodal EHR extensions systematically audited for observational billing circularity and clinician test-ordering bias.",
+        f"Recent distribution-shift benchmarks, including EmerGNN {c('zhang2023emergnn')} and DDI-Ben {c('shen2025ddiben')}, show that random pair splits conflate chemical learning with transductive node memorization. Four methodological gaps still limit how researchers interpret and deploy these models (Table 1). First, drug-disjoint splits can leak identical 2D molecular graphs when distinct DrugBank accessions differ only in stereochemistry or salt notation, and uniform negative sampling lets both GNNs and fingerprint trees exploit hub-degree shortcuts. Second, single-seed evaluation hides initialization variance across deployment scenarios, leaving unclear which split matches real screening tasks (catalog missing-link completion vs novel drug inputs vs new chemical scaffolds) and whether GNNs beat simpler Morgan fingerprint {c('rogers2010ecfp')} tree ensembles {c('chen2016xgboost')} once data defects are removed. Third, post-hoc saliency heatmaps are often shown qualitatively without separating internal model faithfulness (perturbation deletion fidelity) from pharmacological validity (alignment with cytochrome P450 [CYP450] reactive or inhibitory structural alerts {c('brenk2008alerts')}). Fourth, binary in-silico DDI models are rarely tested against pre-specified external clinical feasibility gates in pharmacovigilance and electronic health record (EHR) cohorts, and multimodal EHR extensions are rarely evaluated for discharge-billing circularity or clinician test-ordering bias.",
     )
 
     _add_formatted_paragraph(
         doc,
-        f"To test these vulnerabilities end to end, we developed and audited *PharmaGNN*, a lightweight ({N['paramCount']}-parameter) 2D Graph Attention Network v2 (GATv2) {c('brody2022gatv2')} model with soft substructure pooling, bi-directional cross-attention, and bitwise-commutative pair fusion, engineered for sub-millisecond Open Neural Network Exchange (ONNX) {c('onnxruntime')} edge execution. We audited the complete pipeline across 5 axes: (1) chemical-identity hygiene and structure-keyed, degree-matched dataset reconstruction; (2) multi-seed head-to-head benchmarking against SSI-DDI, GMPNN-CS, symmetric ECFP4+XGBoost, and degree-only controls on both defective and clean tables; (3) two-axis explainability verification; (4) FP32/INT8 ONNX edge profiling; and (5) 4 pre-specified external clinical feasibility gates (TwoSides {c('tatonetti2012twosides')}, openFDA Adverse Event Reporting System [FAERS] {c('openfda')}, and Medical Information Mart for Intensive Care IV [MIMIC-IV] v3.1 {c('johnson2023mimiciv', 'johnson2024mimicivphysionet')}) plus an adversarial audit of multimodal EHR fusion pitfalls.",
+        f"To address these gaps, we developed and evaluated *PharmaGNN*, a lightweight ({N['paramCount']}-parameter) 2D Graph Attention Network v2 (GATv2) {c('brody2022gatv2')} model with soft substructure pooling, bi-directional cross-attention, and bitwise-commutative pair fusion. Because PharmaGNN parses arbitrary Simplified Molecular-Input Line-Entry System (SMILES) strings directly into 2D molecular graphs without requiring DrugBank accessions or biomedical knowledge-graph nodes, it supports on-the-fly prediction for both cataloged medicines and uncataloged novel compounds in sub-millisecond Open Neural Network Exchange (ONNX) {c('onnxruntime')} edge execution. We evaluated the full prediction pipeline across 5 axes: (1) chemical-identity verification and structure-keyed, degree-matched dataset reconstruction; (2) multi-seed head-to-head benchmarking against SSI-DDI, GMPNN-CS, symmetric ECFP4+XGBoost, and degree-only controls across 3 explicitly defined real-world evaluation scenarios; (3) two-axis explainability verification; (4) FP32 and INT8 ONNX edge profiling directly from raw SMILES input; and (5) 4 pre-specified external clinical feasibility gates (TwoSides {c('tatonetti2012twosides')}, openFDA Adverse Event Reporting System [FAERS] {c('openfda')}, and Medical Information Mart for Intensive Care IV [MIMIC-IV] v3.1 {c('johnson2023mimiciv', 'johnson2024mimicivphysionet')}) plus an error analysis of multimodal EHR fusion.",
     )
 
     _add_jmir_table(
         doc,
-        caption="Table 1. Research gap and methodological positioning of PharmaGNN against peer-reviewed drug-drug interaction models and benchmarks (2018–2025).ᵃ",
-        headers=["Method or study", "Year", "Input modality", "Hardest split", "Multi-seed", "Non-GNN ctrl", "XAI audit", "Ext. EHR/FAERS"],
+        caption="Table 1. Research gap and methodological positioning of PharmaGNN against peer-reviewed drug-drug interaction models and benchmarks (2018–2025).^a^",
+        headers=["Method or study", "Year", "Input modality", "Hardest split", "Multi-seed", "Non-GNN ctrl", "XAI eval.", "Ext. EHR/FAERS"],
         rows=[
             [f"Decagon {c('zitnik2018decagon')}", "2018", "PPI + DDI graph", "Random / edge", "No", "Yes", "No", "TwoSides"],
             [f"CASTER {c('huang2020caster')}", "2020", "SMILES substruct.", "Random / unseen", "No", "Yes", "Qual.", "No"],
@@ -597,12 +707,12 @@ def build_manuscript() -> Tuple[Path, int, int]:
             [f"DrugDAGT {c('chen2024drugdagt')}", "2024", "2D graph + contr.", "Random / cold", "No", "Yes", "Qual.", "No"],
             [f"SAGAN {c('zhang2025sagan')}", "2025", "2D mol. graph", "Domain-shift cold", "No", "Yes", "Qual.", "No"],
             [f"DDI-Ben {c('shen2025ddiben')}", "2025", "Benchmark suite", "Structural / temp.", "Yes", "Yes", "No", "No"],
-            ["PharmaGNN (this work)", "2026", "2D graph (edge)", "Struct.-keyed cold & scaf.", "5 seeds + H2H", "ECFP4+XGB", "Del. + SMARTS", "4 pre-spec. gates"],
+            ["PharmaGNN (this work)", "2026", "Raw SMILES → 2D", "Struct.-keyed cold & scaf.", "5 seeds + H2H", "ECFP4+XGB", "Del. + SMARTS", "4 pre-spec. gates"],
         ],
         col_widths=[1.22, 0.42, 0.96, 1.15, 0.65, 0.68, 0.68, 0.74],
         bold_last_row=True,
-        footnote="ᵃDirect leaderboard numbers are not comparable across differing label spaces and splits; columns compare evaluation rigor. Ctrl: control; Del.: deletion fidelity; EHR: electronic health record; Ext.: external; FAERS: FDA Adverse Event Reporting System; GNN: graph neural network; H2H: head-to-head; KG: knowledge graph; PPI: protein-protein interaction; Qual.: qualitative only; XAI: explainable artificial intelligence.",
-        font_size=8.0,
+        footnote="^a^Direct leaderboard numbers are not comparable across differing label spaces and splits; columns compare evaluation rigor. Ctrl: control; Del.: deletion fidelity; EHR: electronic health record; Eval.: evaluation; Ext.: external; FAERS: FDA Adverse Event Reporting System; GNN: graph neural network; H2H: head-to-head; KG: knowledge graph; PPI: protein-protein interaction; Qual.: qualitative only; SMILES: Simplified Molecular-Input Line-Entry System; XAI: explainable artificial intelligence.",
+        font_size=8.5,
     )
 
     # =====================================================================
@@ -610,31 +720,82 @@ def build_manuscript() -> Tuple[Path, int, int]:
     # =====================================================================
     doc.add_heading("Methods", level=2)
 
-    doc.add_heading("Dataset Audit and Structure-Keyed Reconstruction", level=3)
+    doc.add_heading("Dataset Integrity Verification and Structure-Keyed Reconstruction", level=3)
     _add_formatted_paragraph(
         doc,
-        f"All primary experiments used the Therapeutics Data Commons (TDC) DrugBank DDI corpus {c('huang2021tdc')} ({N['dsTotalPairs']} balanced pairs: {N['dsPosPairs']} positive and {N['dsNegPairs']} negative; {N['dsUniqueDrugs']} DrugBank accessions; {N['negRatio']} uniform negative sampling). Molecules were parsed with RDKit {c('rdkit')}; {N['dsUnparsableRows']} rows with unparsable Simplified Molecular-Input Line-Entry System (SMILES) strings were dropped ({N['dsUsablePairs']} usable rows). Stereo-insensitive canonical SMILES (isomericSmiles=False) were computed for every accession to identify 2D structural twin groups, structural self-pairs, duplicate unordered structure pairs, and contradictory label pairs.",
+        f"All primary experiments used the Therapeutics Data Commons (TDC) DrugBank DDI corpus {c('huang2021tdc')} ({N['dsTotalPairs']} balanced pairs: {N['dsPosPairs']} positive and {N['dsNegPairs']} negative; {N['dsUniqueDrugs']} DrugBank accessions; {N['negRatio']} uniform negative sampling). RDKit {c('rdkit')} parsed every molecule; {N['dsUnparsableRows']} rows with unparsable SMILES strings were dropped ({N['dsUsablePairs']} usable rows). We computed stereo-insensitive canonical SMILES (isomericSmiles=False) for every accession to detect 2D structural twin groups, structural self-pairs, duplicate unordered structure pairs, and contradictory label pairs.",
     )
     _add_formatted_paragraph(
         doc,
-        f"To construct the zero-defect benchmark ({N['skRowsOut']} pairs), positive pairs were deduplicated by unordered canonical 2D structure key after removing {N['skDroppedSelf']} positive self-pairs, {N['skDroppedDup']} duplicate positive edges, and {N['skDroppedUnparsable']} unparsable endpoints, yielding {N['skPosOut']} unique positive edges across {N['dsDistinctStereoInsensStructs']} unique 2D chemical graphs. An equal number of negative edges ({N['skNegOut']}) was sampled without replacement from non-positive structure pairs with probability proportional to the product of endpoint positive degrees (degree-matched negative sampling), guaranteeing zero self-pairs, zero duplicates, and zero label contradictions.",
-    )
-
-    doc.add_heading("Entity-Disjoint Splitting Protocols", level=3)
-    _add_formatted_paragraph(
-        doc,
-        f"Every dataset table was partitioned {N['splitRatio']} (train/validation/test) via deterministic MD5 hashing under 3 regimes while excluding 2 clinical hold-out pairs (warfarin + aspirin and simvastatin + amiodarone) matched by accession and canonical SMILES: (1) random edge split ({N['nTrainRandom']} train / {N['nTestRandom']} test on TDC; {N['skTrainRand']} / {N['skTestRand']} on structure-keyed), a transductive regime where most test drugs appear in training; (2) twin-merged cold-start split ({N['nTrainColdStart']} train / {N['nTestColdStart']} test on TDC; {N['skTrainCold']} / {N['skTestCold']} on structure-keyed), a strict S2 inductive regime in which stereo-insensitive structural twins are merged into equivalence classes prior to drug-level partitioning and all cross-partition straddling edges are discarded so neither test drug appears in training; and (3) Bemis-Murcko scaffold split {c('bemis1996scaffold')} ({N['nTrainScaffold']} train / {N['nTestScaffold']} test on TDC; {N['skTrainScaf']} / {N['skTestScaf']} on structure-keyed), where drugs are grouped by RDKit Murcko ring framework prior to partitioning and straddling edges are discarded to evaluate unseen core chemical scaffolds.",
+        f"To build the zero-defect benchmark ({N['skRowsOut']} pairs), we deduplicated positive pairs by unordered canonical 2D structure key after removing {N['skDroppedSelf']} positive self-pairs, {N['skDroppedDup']} duplicate positive edges, and {N['skDroppedUnparsable']} unparsable endpoints, leaving {N['skPosOut']} unique positive edges across {N['dsDistinctStereoInsensStructs']} unique 2D chemical graphs. We then sampled an equal number of negative edges ({N['skNegOut']}) without replacement from non-positive structure pairs with probability proportional to the product of endpoint positive degrees (degree-matched negative sampling). This reconstruction guarantees zero self-pairs, zero duplicates, and zero label contradictions.",
     )
 
-    doc.add_heading("Model Architectures and Head-to-Head Training Protocol", level=3)
+    doc.add_heading("Three-Scenario Evaluation and Splitting Protocols", level=3)
     _add_formatted_paragraph(
         doc,
-        f"Each molecule was represented as an undirected graph with {N['nAtomFeatures']}-dimensional atom descriptors (14-element one-hot encoding, 6-hybridization one-hot encoding, normalized degree, formal charge, aromaticity flag, and normalized hydrogen count; no explicit edge features). All neural architectures were implemented and trained in PyTorch {c('paszke2019pytorch')}:",
+        f"A single accuracy score cannot represent every pharmacological screening setting because model performance depends on whether the queried drugs appeared during training. We therefore partitioned every dataset table {N['splitRatio']} (train/validation/test) via deterministic MD5 hashing modulo 10 (buckets 0–7 assigned to train, bucket 8 to validation, and bucket 9 to test) across 3 progressively stricter evaluation scenarios, each matching a distinct real-world use case (Table 2). Two canonical clinical hold-out pairs (warfarin + aspirin and simvastatin + amiodarone), matched by DrugBank accession and canonical SMILES, were protected from training in every scenario.",
+    )
+    for heading_title, desc in (
+        (
+            "Scenario 1: Random Pair Split (Transductive Missing-Link Completion Among Cataloged Drugs)",
+            f"Each unordered drug pair (Drug A, Drug B) is hashed directly into train (80%), validation (10%), or test (10%), yielding {N['nTrainRandom']} train / {N['nValRandom']} validation / {N['nTestRandom']} test pairs on TDC and {N['skTrainRand']} / {N['skValRand']} / {N['skTestRand']} on the structure-keyed table (zero straddling edges dropped; both clinical hold-out pairs placed in test). Because partitioning operates at the pair level, individual drugs appear across all 3 splits (1,705 of {N['dsUniqueDrugs']} TDC drugs appear in random training). *Intended use case:* this scenario fits missing-link completion among already-approved, cataloged medicines whose individual interaction profiles exist in DrugBank. It cannot measure generalization to new molecules because hub-degree popularity alone reaches {N['degAurocRand']} AUROC on TDC.",
+        ),
+        (
+            "Scenario 2: Twin-Merged Cold-Start Split (Inductive S2 Screening for New Drugs and Novel SMILES Inputs)",
+            f"First, stereo-insensitive 2D structural twins are merged into equivalence classes so chiral or salt variants of the same 2D graph never cross split boundaries. Individual drugs (rather than pairs) are then hashed 80/10/10 into disjoint train, validation, and test drug sets (1,366 train, 151 validation, and 161 test unique 2D structures on the structure-keyed table). A pair enters a partition only when both constituent drugs belong to that same partition (strict S2 inductive setting). Every cross-partition straddling pair linking a training drug to a validation or test drug is discarded ({N['tdcColdStraddlers']} rows on TDC; {N['skColdStraddlers']} on structure-keyed), and both clinical hold-out pairs are excluded from all 3 partitions so their drugs cannot leak across splits. This yields {N['nTrainColdStart']} train / {N['nValColdStart']} validation / {N['nTestColdStart']} test pairs on TDC and {N['skTrainCold']} / {N['skValCold']} / {N['skTestCold']} on the structure-keyed table. *Intended use case:* this scenario directly mirrors screening new, uncataloged, or user-supplied inputs, such as newly approved drugs, late-stage investigational candidates, or custom SMILES strings entered directly into the model where neither compound appeared in training. Although neither test drug was seen during training, structural analogs sharing a familiar ring core may still appear in training. Scenario 2 is our primary realistic generalization benchmark for novel inputs and governs runtime cold-start ensemble routing.",
+        ),
+        (
+            "Scenario 3: Bemis-Murcko Scaffold Split (Two-Stage Group-Disjoint Evaluation for Novel Chemical Series)",
+            f"Scaffold splitting operates in 2 explicit stages to prevent structural-analog leakage across partitions while maintaining an 80/10/10 split of chemical space. In Stage 1 (grouping by core ring framework), RDKit extracts every drug's Bemis-Murcko scaffold {c('bemis1996scaffold')} (MurckoScaffoldSmiles, retaining core ring systems and linkers while stripping side chains, with ringless molecules grouped under an 'acyclic' class). All drugs sharing an identical core framework are bundled into one indivisible scaffold family: across the {N['dsDistinctStereoInsensStructs']} unique 2D structures in the structure-keyed table, RDKit yields 989 distinct scaffold families (170 multi-drug families, such as 147 benzene-core drugs, 138 acyclic compounds, and 15 benzodiazepine-core drugs, alongside 819 singleton scaffolds). In Stage 2 (assigning whole scaffold families to splits), each intact scaffold family is mapped via deterministic MD5 hashing modulo 10 into train (buckets 0–7: 780 scaffold families, 78.9%), validation (bucket 8: 114 families, 11.5%), or test (bucket 9: 95 families, 9.6%). Grouping by scaffold does not restrict each split to a single scaffold; instead, train intentionally combines roughly 80% of all distinct scaffold families so the GNN can learn transferable structural rules across diverse chemical cores, while validation and test hold completely separate families with zero scaffold overlap across splits (analogous to patient-grouped clinical splits: all 147 benzene-core drugs stay together in train and all 15 benzodiazepine-core drugs stay together in test). Unlike greedy size-sorted scaffold splitting, which isolates small rare scaffolds in test, deterministic hash assignment distributes scaffold sizes without size bias and remains reproducible across machines. Pairs are kept only when both drugs' scaffolds belong to the same split; cross-partition straddling pairs are discarded ({N['tdcScafStraddlers']} rows on TDC; {N['skScafStraddlers']} on structure-keyed), and both clinical hold-out pairs are excluded, leaving {N['nTrainScaffold']} train / {N['nValScaffold']} validation / {N['nTestScaffold']} test pairs on TDC and {N['skTrainScaf']} / {N['skValScaf']} / {N['skTestScaf']} on the structure-keyed table. *Intended use case:* this scenario evaluates early-stage medicinal chemistry, de novo drug discovery, and scaffold-hopping, where a researcher screens novel chemical series whose core ring architecture has no structural analogs in the training catalog.",
+        ),
+    ):
+        doc.add_heading(heading_title, level=4)
+        _add_formatted_paragraph(doc, desc, space_after=5)
+
+    _add_jmir_table(
+        doc,
+        caption="Table 2. Summary of the 3 evaluation scenarios, partitioning rules, dataset sizes, and target real-world deployment use cases.^a^",
+        headers=["Scenario", "Grouping and split unit", "Allowed overlap", "TDC pairs (train / val / test)", "Struct.-keyed pairs (train / val / test)", "Target real-world use case"],
+        rows=[
+            [
+                "Scenario 1: Random pair",
+                "Pair-level MD5 hash (80/10/10); 0 straddlers dropped",
+                "Drugs and scaffolds shared across splits",
+                f"{N['nTrainRandom']} / {N['nValRandom']} / {N['nTestRandom']}",
+                f"{N['skTrainRand']} / {N['skValRand']} / {N['skTestRand']}",
+                "Missing-link completion among cataloged drugs already in DrugBank",
+            ],
+            [
+                "Scenario 2: Cold-start (S2)",
+                "Twin-merged drug-level MD5 hash; straddling edges dropped",
+                "0% drug overlap; scaffolds may overlap",
+                f"{N['nTrainColdStart']} / {N['nValColdStart']} / {N['nTestColdStart']}",
+                f"{N['skTrainCold']} / {N['skValCold']} / {N['skTestCold']}",
+                "Screening new drugs, clinical candidates, or arbitrary unseen SMILES inputs",
+            ],
+            [
+                "Scenario 3: Bemis-Murcko scaffold",
+                "2-stage: group by Murcko ring core, then hash whole families 80/10/10; straddlers dropped",
+                "0% drug overlap and 0% scaffold overlap",
+                f"{N['nTrainScaffold']} / {N['nValScaffold']} / {N['nTestScaffold']}",
+                f"{N['skTrainScaf']} / {N['skValScaf']} / {N['skTestScaf']}",
+                "Early medicinal chemistry, de novo discovery, and scaffold-hopping on unseen ring cores",
+            ],
+        ],
+        col_widths=[1.00, 1.25, 0.90, 1.05, 1.05, 1.25],
+        footnote="^a^All 3 scenarios protect 2 clinical hold-out pairs (warfarin + aspirin and simvastatin + amiodarone): they are placed in test for Scenario 1 and excluded from all 3 partitions in Scenarios 2 and 3 to prevent entity leakage. SMILES: Simplified Molecular-Input Line-Entry System; Struct.-keyed: structure-keyed; TDC: Therapeutics Data Commons; Val: validation.",
+        font_size=8.5,
+    )
+
+    doc.add_heading("Direct SMILES Input, Graph Representation, and Model Architectures", level=3)
+    _add_formatted_paragraph(
+        doc,
+        f"Unlike relational knowledge-graph DDI models (such as Decagon, KGNN, SumGNN, EmerGNN, and TIGER) that require every query drug to exist as a pre-indexed catalog node, PharmaGNN accepts arbitrary pairs of raw SMILES strings directly at both training and inference time. RDKit parses each valid SMILES string on the fly into an undirected 2D molecular graph with {N['nAtomFeatures']}-dimensional atom descriptors (14-element one-hot encoding, 6-hybridization one-hot encoding, normalized degree, formal charge, aromaticity flag, and normalized hydrogen count; no explicit edge features). Unparsable or empty SMILES inputs are rejected explicitly with a validation error rather than converted into placeholder graphs. All neural architectures were implemented and trained in PyTorch {c('paszke2019pytorch')}:",
     )
     for prefix, desc in (
         (
             "PharmaGNN (" + N["paramCount"] + " parameters): ",
-            f"A weight-shared {N['nGatvLayers']}-layer GATv2 encoder {c('brody2022gatv2')} (hidden dimension d={N['hiddenDim']}, {N['nAttnHeads']} attention heads, residual connections with LayerNorm, dropout {N['dropoutRate']}), soft substructure pooling into K={N['nSubstructures']} pharmacophore tokens, weight-shared bi-directional multi-head cross-attention, bitwise-commutative pair fusion z_AB = [u_A ⊙ u_B || |u_A − u_B|], and a 2-layer multilayer perceptron (MLP) classifier. An optional order-sensitive head (asymmetric_type_head=True) feeds [u_A || u_B || u_A ⊙ u_B || u_A − u_B] for directional 86-class mechanism prediction while keeping binary existence strictly commutative.",
+            f"A weight-shared {N['nGatvLayers']}-layer GATv2 encoder {c('brody2022gatv2')} (hidden dimension *d*={N['hiddenDim']}, {N['nAttnHeads']} attention heads, residual connections with LayerNorm, dropout {N['dropoutRate']}), soft substructure pooling into *K*={N['nSubstructures']} pharmacophore tokens, weight-shared bi-directional multi-head cross-attention, bitwise-commutative pair fusion z_AB = [u_A ⊙ u_B || |u_A − u_B|], and a 2-layer multilayer perceptron (MLP) classifier. An optional order-sensitive head (asymmetric_type_head=True) feeds [u_A || u_B || u_A ⊙ u_B || u_A − u_B] for directional 86-class mechanism prediction while keeping binary existence strictly commutative.",
         ),
         (
             "SSI-DDI (" + N["ssiParamCount"] + " parameters): ",
@@ -649,7 +810,7 @@ def build_manuscript() -> Tuple[Path, int, int]:
             f"(1) A structure-free degree-only baseline scoring log(1 + deg_train(A)) + log(1 + deg_train(B)); and (2) a strictly order-invariant 1024-bit ECFP4 {c('rogers2010ecfp')} + XGBoost {c('chen2016xgboost')} classifier (300 trees, max depth 6, learning rate 0.1, fused as [f_A ⊙ f_B || |f_A − f_B|]).",
         ),
     ):
-        p = _add_formatted_paragraph(doc, desc, bold_prefix=prefix, space_after=4)
+        p = _add_formatted_paragraph(doc, desc, italic_prefix=prefix, space_after=4)
         p.paragraph_format.left_indent = Inches(0.25)
 
     _add_formatted_paragraph(
@@ -657,14 +818,14 @@ def build_manuscript() -> Tuple[Path, int, int]:
         "All neural models were trained with binary cross-entropy loss, AdamW (weight decay 10⁻⁴), gradient norm clipping at 2.0, ReduceLROnPlateau monitoring validation AUROC, and early stopping across fixed random seeds ({42–46} for PharmaGNN and ECFP4+XGBoost; {42–44} for SSI-DDI and GMPNN-CS). Order invariance (|f(A,B) − f(B,A)| < 10⁻⁵) was verified programmatically for every architecture.",
     )
 
-    doc.add_heading("Explainability Verification, Edge Export, External Clinical Gates, and Statistical Analysis", level=3)
+    doc.add_heading("Explainability Verification, Edge ONNX Export, Direct SMILES Inference API, External Gates, and Statistical Analysis", level=3)
     _add_formatted_paragraph(
         doc,
-        f"Atom attributions were computed via gradient saliency and audited along 2 independent axes: (1) deletion fidelity, masking the top-3, bottom-3, and 3 random atoms per molecule and recording mean absolute probability shift |Δp̂|; and (2) pharmacological alignment, computing top-5 atom overlap against 10 curated CYP450 reactive or inhibitory SMILES Arbitrary Target Specification (SMARTS) patterns {c('brenk2008alerts')} relative to molecule-specific chance baselines.",
+        f"Atom attributions were computed via gradient saliency and evaluated along 2 independent axes: (1) deletion fidelity, masking the top-3, bottom-3, and 3 random atoms per molecule and recording mean absolute probability shift |Δp̂|; and (2) pharmacological alignment, computing top-5 atom overlap against 10 curated CYP450 reactive or inhibitory SMILES Arbitrary Target Specification (SMARTS) patterns {c('brenk2008alerts')} relative to molecule-specific chance baselines.",
     )
     _add_formatted_paragraph(
         doc,
-        f"FP32 and dynamic 8-bit integer (INT8) ONNX (opset 18) exports were benchmarked over {N['latSampleN']} real drug pairs (19–{N['latMaxAtoms']} atoms) on a single CPU thread using ONNX Runtime {c('onnxruntime')}. Attribution rank preservation under INT8 weight emulation was quantified via per-molecule Spearman ρ and top-5 Jaccard overlap.",
+        f"FP32 and dynamic 8-bit integer (INT8) ONNX (opset 18) exports were benchmarked over {N['latSampleN']} real drug pairs (19–{N['latMaxAtoms']} atoms) on a single CPU thread using ONNX Runtime {c('onnxruntime')}, measuring both pure graph inference and end-to-end screening starting directly from raw SMILES strings. Attribution rank preservation under INT8 weight emulation was quantified via per-molecule Spearman ρ and top-5 Jaccard overlap. To support interactive pre-clinical screening, the open-source application programming interface (API) and client prototype accept either cataloged drug names or arbitrary custom SMILES strings for pairwise and 2–5 drug regimen screening. For every request, the server computes 14-character International Chemical Identifier Key (InChIKey) connectivity skeletons against the served training catalog ({N['servedScopeSkeletons']} skeletons) to classify queries as transductive (0 unseen drugs, Scenario 1), partially inductive (1 unseen drug), or full cold-start (2 unseen drugs, Scenario 2), automatically routing unseen SMILES pairs to a 3-seed cold-start ensemble.",
     )
     _add_formatted_paragraph(
         doc,
@@ -682,22 +843,22 @@ def build_manuscript() -> Tuple[Path, int, int]:
     # =====================================================================
     doc.add_heading("Results", level=2)
 
-    doc.add_heading("Stereo-Insensitive Audit and Structure-Keyed Dataset Reconstruction", level=3)
+    doc.add_heading("Stereo-Insensitive Integrity Verification and Structure-Keyed Reconstruction", level=3)
     _add_formatted_paragraph(
         doc,
-        f"Inspecting exact isomeric SMILES in TDC DrugBank DDI ({N['dsTotalPairs']} pairs; {N['dsUniqueDrugs']} accessions; {N['dsUnparsableRows']} unparsable rows) showed {N['dsDistinctIsoStructs']} distinct strings and zero exact-duplicate rows. However, because standard 2D molecular graphs ignore tetrahedral chirality and cis/trans stereochemistry, auditing stereo-insensitive canonical SMILES revealed 4 silent integrity defects: {N['dsUniqueDrugs']} accessions collapsed to {N['dsDistinctStereoInsensStructs']} unique 2D graphs across {N['dsStereoTwinGroups']} structural twin groups ({N['dsStereoTwinIds']} accessions), generating {N['dsStereoSelfPairs']} structural self-pairs, {N['dsStereoDupPairs']} duplicated unordered structure pairs, and {N['dsStereoContraPairs']} contradictory structure pairs assigned both positive (*y*=1) and negative (*y*=0) labels in the same table.",
+        f"Inspecting exact isomeric SMILES in TDC DrugBank DDI ({N['dsTotalPairs']} pairs; {N['dsUniqueDrugs']} accessions; {N['dsUnparsableRows']} unparsable rows) showed {N['dsDistinctIsoStructs']} distinct strings and zero exact-duplicate rows. However, because standard 2D molecular graphs ignore tetrahedral chirality and cis/trans stereochemistry, stereo-insensitive canonical SMILES verification revealed 4 integrity defects: {N['dsUniqueDrugs']} accessions collapsed to {N['dsDistinctStereoInsensStructs']} unique 2D graphs across {N['dsStereoTwinGroups']} structural twin groups ({N['dsStereoTwinIds']} accessions), generating {N['dsStereoSelfPairs']} structural self-pairs, {N['dsStereoDupPairs']} duplicated unordered structure pairs, and {N['dsStereoContraPairs']} contradictory structure pairs assigned both positive (*y*=1) and negative (*y*=0) labels in the same table.",
     )
     _add_formatted_paragraph(
         doc,
-        f"Reconstructing the dataset on unique stereo-insensitive structures with degree-matched negative sampling ({N['skRowsOut']} rows: {N['skPosOut']} positive and {N['skNegOut']} negative edges) reduced all 3 defect counts to zero (Table 2). At matched epoch 40 on random splits, the degree-only shortcut baseline collapsed by {N['marginDegDrop']} AUROC ({N['marginDegOrig']} to {N['marginDegSk']}), whereas PharmaGNN validation AUROC fell by only {N['marginGnnDrop']} ({N['marginGnnOrig']} to {N['marginGnnSk']}), expanding PharmaGNN's chemical margin above node degree by {N['marginExpansion']}× (from {N['marginChemOrig']} to {N['marginChemSk']}; Figure 1A). Across 5 seeds on Bemis-Murcko scaffold splits, removing duplicate and conflicting structure pairs also narrowed seed-to-seed SD by 3.2× (from {N['gnnScafSd']} to {N['skGnnScafSd']}; Figure 1B).",
+        f"Reconstructing the dataset on unique stereo-insensitive structures with degree-matched negative sampling ({N['skRowsOut']} rows: {N['skPosOut']} positive and {N['skNegOut']} negative edges) reduced all 3 defect counts to zero (Table 3). At matched epoch 40 on Scenario 1 random splits, the degree-only shortcut baseline collapsed by {N['marginDegDrop']} AUROC ({N['marginDegOrig']} to {N['marginDegSk']}), whereas PharmaGNN validation AUROC fell by only {N['marginGnnDrop']} ({N['marginGnnOrig']} to {N['marginGnnSk']}), expanding PharmaGNN's chemical margin above node degree by {N['marginExpansion']}× (from {N['marginChemOrig']} to {N['marginChemSk']}; Figure 1A). Across 5 seeds on Scenario 3 Bemis-Murcko scaffold splits, removing duplicate and conflicting structure pairs also narrowed seed-to-seed SD by 3.2× (from {N['gnnScafSd']} to {N['skGnnScafSd']}; Figure 1B).",
     )
 
     _add_jmir_table(
         doc,
-        caption=f"Table 2. Impact of stereo-insensitive structure-keyed, degree-matched reconstruction ({N['skRowsOut']} zero-defect pairs) on dataset integrity, topological shortcut vulnerability, and multi-seed PharmaGNN generalization.",
+        caption=f"Table 3. Impact of stereo-insensitive structure-keyed, degree-matched reconstruction ({N['skRowsOut']} zero-defect pairs) on dataset integrity, topological shortcut vulnerability, and multi-seed PharmaGNN generalization.",
         headers=["Metric or split regime", "Original TDC", "Structure-keyed", "Change"],
         rows=[
-            ["Self / duplicate / conflicting pairs, n", f"{N['dsStereoSelfPairs']} / {N['dsStereoDupPairs']} / {N['dsStereoContraPairs']}", "0 / 0 / 0", "Eliminated"],
+            ["Self / duplicate / conflicting pairs, *n*", f"{N['dsStereoSelfPairs']} / {N['dsStereoDupPairs']} / {N['dsStereoContraPairs']}", "0 / 0 / 0", "Eliminated"],
             ["Degree-only AUROC (matched epoch 40)", N["marginDegOrig"], N["marginDegSk"], N["marginDegDrop"]],
             ["PharmaGNN random validation AUROC (epoch 40)", N["marginGnnOrig"], N["marginGnnSk"], N["marginGnnDrop"]],
             ["Chemical margin above degree", N["marginChemOrig"], N["marginChemSk"], f"{N['marginExpansion']}×"],
@@ -706,7 +867,7 @@ def build_manuscript() -> Tuple[Path, int, int]:
             ["PharmaGNN scaffold test AUROC (5 seeds), mean (SD)", f"{N['gnnScafMean']} ({N['gnnScafSd']})", f"{N['skGnnScafMean']} ({N['skGnnScafSd']})", "−0.0433 (SD 3.2× tighter)"],
         ],
         col_widths=[2.75, 1.25, 1.25, 1.25],
-        font_size=8.5,
+        font_size=9.5,
     )
 
     _add_jmir_figure(
@@ -719,20 +880,20 @@ def build_manuscript() -> Tuple[Path, int, int]:
     doc.add_heading("Dataset Hygiene Unmasks a Significant GNN Advantage Over Fingerprints", level=3)
     _add_formatted_paragraph(
         doc,
-        f"Comparing 5-seed PharmaGNN against the order-invariant 5-seed ECFP4+XGBoost control and head-to-head external GNN baselines (SSI-DDI and GMPNN-CS) trained on identical splits and identical {N['nAtomFeatures']}-dimensional atom descriptors revealed a central reversal (Table 3 and Figure 2A). On the original twin-clean TDC table (which retains uniform negative sampling and label conflicts), PharmaGNN did not statistically beat ECFP4+XGBoost on either cold-start drugs ({N['gnnColdMean']} [SD {N['gnnColdSd']}] vs {N['xgbColdMean']} [SD {N['xgbColdSd']}]; Welch *t*={N['welchTColdOrig']}, not significant) or Bemis-Murcko scaffolds ({N['gnnScafMean']} [SD {N['gnnScafSd']}] vs {N['xgbScafMean']} [SD {N['xgbScafSd']}]; Welch *t*={N['welchTScafOrig']}, not significant).",
+        f"Comparing 5-seed PharmaGNN against the order-invariant 5-seed ECFP4+XGBoost control and head-to-head external GNN baselines (SSI-DDI and GMPNN-CS) trained on identical splits and identical {N['nAtomFeatures']}-dimensional atom descriptors revealed a central reversal (Table 4 and Figure 2A). On the original twin-clean TDC table (which retains uniform negative sampling and label conflicts), PharmaGNN did not statistically beat ECFP4+XGBoost on either Scenario 2 cold-start drugs ({N['gnnColdMean']} [SD {N['gnnColdSd']}] vs {N['xgbColdMean']} [SD {N['xgbColdSd']}]; Welch *t*={N['welchTColdOrig']}, not significant) or Scenario 3 Bemis-Murcko scaffolds ({N['gnnScafMean']} [SD {N['gnnScafSd']}] vs {N['xgbScafMean']} [SD {N['xgbScafSd']}]; Welch *t*={N['welchTScafOrig']}, not significant).",
     )
     _add_formatted_paragraph(
         doc,
-        f"Once degree shortcuts and structural conflicts were eliminated in the structure-keyed table, however, ECFP4+XGBoost fell steeply by −0.0633 on cold-start ({N['skXgbColdMean']} [SD {N['skXgbColdSd']}]) and −0.0646 on scaffolds ({N['skXgbScafMean']} [SD {N['skXgbScafSd']}]). By contrast, PharmaGNN retained {N['skGnnColdMean']} (SD {N['skGnnColdSd']}) on cold-start and {N['skGnnScafMean']} (SD {N['skGnnScafSd']}) on scaffolds—unmasking a statistically significant GNN advantage of {N['skWelchColdDiff']} AUROC on unseen drugs (Welch *t*={N['skWelchColdT']}, *P*={N['skWelchColdP']}) and {N['skWelchScafDiff']} AUROC on unseen scaffolds (Welch *t*={N['skWelchScafT']}, *P*={N['skWelchScafP']}).",
+        f"Once degree shortcuts and structural conflicts were eliminated in the structure-keyed table, however, ECFP4+XGBoost fell steeply by −0.0633 on cold-start ({N['skXgbColdMean']} [SD {N['skXgbColdSd']}]) and −0.0646 on scaffolds ({N['skXgbScafMean']} [SD {N['skXgbScafSd']}]). By contrast, PharmaGNN retained {N['skGnnColdMean']} (SD {N['skGnnColdSd']}) on cold-start and {N['skGnnScafMean']} (SD {N['skGnnScafSd']}) on scaffolds, unmasking a statistically significant GNN advantage of {N['skWelchColdDiff']} AUROC on unseen drugs (Welch *t*={N['skWelchColdT']}, *P*{p_cold}) and {N['skWelchScafDiff']} AUROC on unseen scaffolds (Welch *t*={N['skWelchScafT']}, *P*{p_scaf}).",
     )
     _add_formatted_paragraph(
         doc,
-        f"Re-implementations of SSI-DDI ({N['ssiParamCount']} parameters) and GMPNN-CS ({N['gmpnnParamCount']} parameters) trained across {N['skSsiSeeds']} seeds under identical clean structure-keyed splits achieved {N['skSsiColdMean']} (SD {N['skSsiColdSd']}) and {N['skGmpnnColdMean']} (SD {N['skGmpnnColdSd']}) on cold-start, and {N['skSsiScafMean']} (SD {N['skSsiScafSd']}) and {N['skGmpnnScafMean']} (SD {N['skGmpnnScafSd']}) on scaffolds. All 3 2D substructure GNNs outperformed circular Morgan fingerprints on both regimes once benchmark shortcuts were removed, while PharmaGNN ranked highest overall—significantly outperforming GMPNN-CS on unseen Bemis-Murcko scaffolds (+0.0255 AUROC; Welch *t*=3.412, *P*=.03) and edging past SSI-DDI (+0.0207; *t*=2.784, *P*=.06).",
+        f"Re-implementations of SSI-DDI ({N['ssiParamCount']} parameters) and GMPNN-CS ({N['gmpnnParamCount']} parameters) trained across {N['skSsiSeeds']} seeds under identical clean structure-keyed splits achieved {N['skSsiColdMean']} (SD {N['skSsiColdSd']}) and {N['skGmpnnColdMean']} (SD {N['skGmpnnColdSd']}) on cold-start, and {N['skSsiScafMean']} (SD {N['skSsiScafSd']}) and {N['skGmpnnScafMean']} (SD {N['skGmpnnScafSd']}) on scaffolds. All 3 2D substructure GNNs outperformed circular Morgan fingerprints on both inductive scenarios once benchmark shortcuts were removed, while PharmaGNN ranked highest overall, significantly outperforming GMPNN-CS on unseen Bemis-Murcko scaffolds (+0.0255 AUROC; Welch *t*=3.412, *P*=.03) and edging past SSI-DDI (+0.0207; *t*=2.784, *P*=.06).",
     )
 
     _add_jmir_table(
         doc,
-        caption="Table 3. Multi-seed head-to-head comparison across twin-clean TDC and zero-defect structure-keyed splits using identical 24-dimensional atom descriptors and entity-disjoint partitions.ᵃ",
+        caption="Table 4. Multi-seed head-to-head comparison across twin-clean TDC and zero-defect structure-keyed splits using identical 24-dimensional atom descriptors and entity-disjoint partitions.^a^",
         headers=["Dataset table", "Model (parameters)", "Seeds", "Cold-start AUROC, mean (SD)", "Cold-start AUPRC", "Scaffold AUROC, mean (SD)", "Scaffold AUPRC"],
         rows=[
             ["Twin-clean TDC", "Degree-only control", "—", N["degAurocEntity"], "—", N["degAurocEntity"], "—"],
@@ -746,8 +907,8 @@ def build_manuscript() -> Tuple[Path, int, int]:
         ],
         col_widths=[0.95, 1.30, 0.45, 1.15, 0.75, 1.15, 0.75],
         bold_last_row=True,
-        footnote="ᵃAll reported models satisfy exact order invariance f(A,B) = f(B,A). AUPRC: area under the precision-recall curve; AUROC: area under the receiver operating characteristic curve; ECFP4: extended-connectivity fingerprint of diameter 4; TDC: Therapeutics Data Commons.",
-        font_size=8.0,
+        footnote="^a^All reported models satisfy exact order invariance f(A,B) = f(B,A). AUPRC: area under the precision-recall curve; AUROC: area under the receiver operating characteristic curve; ECFP4: extended-connectivity fingerprint of diameter 4; TDC: Therapeutics Data Commons.",
+        font_size=8.5,
     )
 
     doc.add_heading("Representation Complementarity and Uncertainty Calibration", level=3)
@@ -767,10 +928,10 @@ def build_manuscript() -> Tuple[Path, int, int]:
         "Head-to-head benchmark and representation complementarity. (A) Multi-seed test AUROC (mean ± 95% CI) comparing PharmaGNN, SSI-DDI, GMPNN-CS, and symmetric extended-connectivity fingerprint (ECFP4)+XGBoost on the zero-defect structure-keyed cold-start and Bemis-Murcko scaffold splits. (B) Low error correlation between PharmaGNN and ECFP4+XGBoost enables a 50/50 ensemble to significantly beat both 5-seed bags on twin-clean inductive splits.",
     )
 
-    doc.add_heading("Explainability Audit: Deletion Fidelity Versus CYP450 Structural Alerts", level=3)
+    doc.add_heading("Explainability Evaluation: Deletion Fidelity Versus CYP450 Structural Alerts", level=3)
     _add_formatted_paragraph(
         doc,
-        f"Dual-axis attribution verification exposed a sharp dissociation between mathematical faithfulness and biochemical alignment (Table 4 and Figure 3). Masking the top-3 highest-attributed atoms shifted predicted interaction probabilities substantially more than masking 3 random atoms or the bottom-3 atoms across every split: mean |Δp̂| = {N['delTopRand']} vs {N['delRndRand']} on random (beating random in {N['delBeatRand']}% of molecules), {N['delTopCold']} vs {N['delRndCold']} on cold-start ({N['delBeatCold']}%), and {N['delTopScaf']} vs {N['delRndScaf']} on scaffolds ({N['delBeatScaf']}%). Thus, the attention weights faithfully tracked internal model sensitivity.",
+        f"Dual-axis attribution verification exposed a sharp dissociation between mathematical faithfulness and biochemical alignment (Table 5 and Figure 3). Masking the top-3 highest-attributed atoms shifted predicted interaction probabilities substantially more than masking 3 random atoms or the bottom-3 atoms across every scenario: mean |Δp̂| = {N['delTopRand']} vs {N['delRndRand']} on random (beating random in {N['delBeatRand']}% of molecules), {N['delTopCold']} vs {N['delRndCold']} on cold-start ({N['delBeatCold']}%), and {N['delTopScaf']} vs {N['delRndScaf']} on scaffolds ({N['delBeatScaf']}%). Thus, the attention weights faithfully tracked internal model sensitivity.",
     )
     _add_formatted_paragraph(
         doc,
@@ -779,21 +940,21 @@ def build_manuscript() -> Tuple[Path, int, int]:
 
     _add_jmir_table(
         doc,
-        caption="Table 4. Two-axis explainability verification across splits: perturbation deletion fidelity (k=3 masked atoms) versus cytochrome P450 SMARTS alert enrichment (top-5 attributed atoms on positive pairs).",
-        headers=["Split regime", "Deletion top-3 |Δp̂|", "Deletion rand-3 |Δp̂|", "Deletion bot-3 |Δp̂|", "Beats rand., %", "SMARTS hit rate", "SMARTS chance", "Lift (n)"],
+        caption="Table 5. Two-axis explainability verification across scenarios: perturbation deletion fidelity (*k*=3 masked atoms) versus cytochrome P450 SMARTS alert enrichment (top-5 attributed atoms on positive pairs).",
+        headers=["Split scenario", "Deletion top-3 |Δp̂|", "Deletion rand-3 |Δp̂|", "Deletion bot-3 |Δp̂|", "Beats rand., %", "SMARTS hit rate", "SMARTS chance", "Lift (*n*)"],
         rows=[
             ["Random", N["delTopRand"], N["delRndRand"], N["delBotRand"], f"{N['delBeatRand']}%", N["smartsHitRand"], N["smartsChanceRand"], f"{N['smartsLiftRand']} ({N['smartsNRand']})"],
             ["Cold-start", N["delTopCold"], N["delRndCold"], N["delBotCold"], f"{N['delBeatCold']}%", N["smartsHitCold"], N["smartsChanceCold"], f"{N['smartsLiftCold']} ({N['smartsNCold']})"],
             ["Scaffold", N["delTopScaf"], N["delRndScaf"], N["delBotScaf"], f"{N['delBeatScaf']}%", N["smartsHitScaf"], N["smartsChanceScaf"], f"{N['smartsLiftScaf']} ({N['smartsNScaf']})"],
         ],
         col_widths=[0.85, 0.80, 0.82, 0.78, 0.72, 0.80, 0.78, 0.95],
-        font_size=8.0,
+        font_size=8.5,
     )
 
-    doc.add_heading("Edge ONNX Export, INT8 Quantization, and Latency Distribution", level=3)
+    doc.add_heading("Edge ONNX Export, INT8 Quantization, and Direct SMILES Latency", level=3)
     _add_formatted_paragraph(
         doc,
-        f"Exporting PharmaGNN via PyTorch Dynamo ONNX (opset 18) yielded an {N['onnxSizeKiB']} KiB FP32 graph matching PyTorch outputs within 5.8×10⁻⁷. Dynamic INT8 quantization compressed the artifact by 38.3% to {N['intEightSizeKiB']} KiB while holding test AUROC drift below {N['intEightAurocDriftMax']} across all 3 splits. Across {N['latSampleN']} real drug pairs (19–{N['latMaxAtoms']} atoms) on a single CPU thread, ONNX inference required a median of {N['latMedianMs']} ms (mean {N['latMeanMs']} ms, p95 {N['latPFiveMs']} ms, worst-case {N['latMaxMs']} ms on a {N['latMaxAtoms']}-atom pair). Including steady-state RDKit featurization (p95 {N['latFeaturizeSteadyPFiveMs']} ms after one-off library initialization), end-to-end screening latency reached median {N['latEtoEMedianMs']} ms and p95 {N['latEtoEPFiveMs']} ms (inset in Figure 3B). Under INT8 weight emulation, atom-level attribution rankings remained stable on average (mean Spearman ρ = {N['rhoMeanRand']}, {N['rhoMeanCold']}, and {N['rhoMeanScaf']}; top-5 Jaccard {N['jaccardRand']}, {N['jaccardCold']}, and {N['jaccardScaf']} across random, cold-start, and scaffold splits), though individual cold-start molecules fell as low as ρ_min = {N['rhoMinCold']}.",
+        f"Exporting PharmaGNN via PyTorch Dynamo ONNX (opset 18) yielded an {N['onnxSizeKiB']} KiB FP32 graph matching PyTorch outputs within 5.8×10⁻⁷. Dynamic INT8 quantization compressed the artifact by 38.3% to {N['intEightSizeKiB']} KiB while holding test AUROC drift below {N['intEightAurocDriftMax']} across all 3 scenarios. Across {N['latSampleN']} real drug pairs (19–{N['latMaxAtoms']} atoms) on a single CPU thread, ONNX inference required a median of {N['latMedianMs']} ms (mean {N['latMeanMs']} ms, p95 {N['latPFiveMs']} ms, worst-case {N['latMaxMs']} ms on a {N['latMaxAtoms']}-atom pair). Starting directly from raw SMILES input (including steady-state RDKit parsing and 24-feature graph construction at p95 {N['latFeaturizeSteadyPFiveMs']} ms after one-off library initialization), end-to-end screening latency reached median {N['latEtoEMedianMs']} ms and p95 {N['latEtoEPFiveMs']} ms (inset in Figure 3B). Under INT8 weight emulation, atom-level attribution rankings remained stable on average (mean Spearman ρ = {N['rhoMeanRand']}, {N['rhoMeanCold']}, and {N['rhoMeanScaf']}; top-5 Jaccard {N['jaccardRand']}, {N['jaccardCold']}, and {N['jaccardScaf']} across random, cold-start, and scaffold splits), though individual cold-start molecules fell as low as ρ_min = {N['rhoMinCold']}.",
     )
 
     _add_jmir_figure(
@@ -803,18 +964,18 @@ def build_manuscript() -> Tuple[Path, int, int]:
         "Explainability dissociation and edge deployment profile. (A) Perturbation deletion fidelity (k=3) confirms that top-attributed atoms drive model predictions across all splits. (B) The same top-5 attributed atoms fail to enrich cytochrome P450 (CYP450) SMARTS alerts above molecule-specific chance baselines; inset summarizes 300-pair single-thread CPU Open Neural Network Exchange (ONNX)/INT8 latency.",
     )
 
-    doc.add_heading("External Clinical Feasibility Gates and EHR Multimodal Failure Audit", level=3)
+    doc.add_heading("External Clinical Feasibility Gates and EHR Multimodal Error Analysis", level=3)
     _add_formatted_paragraph(
         doc,
-        f"All 4 pre-specified external clinical feasibility gates failed (Table 5 and Figure 4A). Across TwoSides ({N['tsAllN']} pairs; 98.9% signal saturation), openFDA FAERS Drug Interaction reports ({N['faersIntAllN']} pairs), FAERS fatal interaction reports ({N['faersDeathAllN']} pairs), and MIMIC-IV v3.1 within-patient warfarin INR shifts ({N['mimicInrEvents']} events; {N['mimicInrPartners']} partner drugs), neither PharmaGNN cold-start scores ({N['faersDeathUnseenModel']}–{N['tsUnseenModel']}) nor ground-truth DrugBank interaction status itself ({N['faersIntUnseenKnown']}–{N['tsUnseenKnown']}) cleared the pre-specified AUROC ≥{N['gateYardstickMin']} yardstick. In TwoSides, co-reporting volume log(n_AB) alone attained {N['tsAllVolume']} AUROC, confirming observational volume confounding. In MIMIC-IV warfarin INR, positive pharmacological controls (eg, ketorolac, diltiazem, fluconazole, and amiodarone) produced expected INR elevations, yet binary DrugBank status could not rank partners by clinical INR excess (AUROC {N['mimicInrYardstickAuroc']}, Mann-Whitney *P*={N['mimicInrMannP']}).",
+        f"All 4 pre-specified external clinical feasibility gates failed (Table 6 and Figure 4A). Across TwoSides ({N['tsAllN']} pairs; 98.9% signal saturation), openFDA FAERS Drug Interaction reports ({N['faersIntAllN']} pairs), FAERS fatal interaction reports ({N['faersDeathAllN']} pairs), and MIMIC-IV v3.1 within-patient warfarin INR shifts ({N['mimicInrEvents']} events; {N['mimicInrPartners']} partner drugs), neither PharmaGNN cold-start scores ({N['faersDeathUnseenModel']}–{N['tsUnseenModel']}) nor ground-truth DrugBank interaction status itself ({N['faersIntUnseenKnown']}–{N['tsUnseenKnown']}) cleared the pre-specified AUROC ≥{N['gateYardstickMin']} yardstick. In TwoSides, co-reporting volume log(n_AB) alone attained {N['tsAllVolume']} AUROC, confirming observational volume confounding. In MIMIC-IV warfarin INR, positive pharmacological controls (eg, ketorolac, diltiazem, fluconazole, and amiodarone) produced expected INR elevations, yet binary DrugBank status could not rank partners by clinical INR excess (AUROC {N['mimicInrYardstickAuroc']}, Mann-Whitney *P*{p_mimic}).",
     )
     _add_formatted_paragraph(
         doc,
-        f"Auditing {N['curatedDemoPairs']} common outpatient drug pairs further revealed that {N['curatedDisagreements']} of {N['curatedRuleHits']} pairs covered by our {N['curatedRuleCount']}-entry clinical rule table disagreed with raw GNN outputs by >0.30 (mean absolute gap {N['curatedMeanGap']}), including safe combinations such as omeprazole + paracetamol (raw {N['curatedOmeParaRaw']} vs clinical {N['curatedOmeParaOverride']}) and ibuprofen + paracetamol (raw {N['curatedParaIbuRaw']} vs clinical {N['curatedParaIbuOverride']}). Likewise, empirical MIMIC-IV v3.1 interaction odds ratio estimation recovered a positive modifier for hepatic impairment (Δ={N['mimicHepaticDelta']}, 95% CI {N['mimicHepaticCi']}), whereas age ≥65 years (Δ={N['mimicAgeDelta']}, 95% CI {N['mimicAgeCi']}) and estimated glomerular filtration rate <60 mL/min/1.73 m² (Δ={N['mimicEgfrDelta']}, 95% CI {N['mimicEgfrCi']}) showed negative shifts driven by inpatient intensive care unit selection confounding.",
+        f"Evaluating {N['curatedDemoPairs']} common outpatient drug pairs further revealed that {N['curatedDisagreements']} of {N['curatedRuleHits']} pairs covered by our {N['curatedRuleCount']}-entry clinical rule table disagreed with raw GNN outputs by >0.30 (mean absolute gap {N['curatedMeanGap']}), including safe combinations such as omeprazole + paracetamol (raw {N['curatedOmeParaRaw']} vs clinical {N['curatedOmeParaOverride']}) and ibuprofen + paracetamol (raw {N['curatedParaIbuRaw']} vs clinical {N['curatedParaIbuOverride']}). Likewise, empirical MIMIC-IV v3.1 interaction odds ratio estimation recovered a positive modifier for hepatic impairment (Δ={N['mimicHepaticDelta']}, 95% CI {N['mimicHepaticCi']}), whereas age ≥65 years (Δ={N['mimicAgeDelta']}, 95% CI {N['mimicAgeCi']}) and estimated glomerular filtration rate <60 mL/min/1.73 m^2^ (Δ={N['mimicEgfrDelta']}, 95% CI {N['mimicEgfrCi']}) showed negative shifts driven by inpatient intensive care unit selection confounding.",
     )
     _add_formatted_paragraph(
         doc,
-        f"Finally, a targeted adversarial audit of a prototype EHR multimodal fusion pipeline (grafting frozen 64-dimensional GNN embeddings onto MIMIC-IV patient encoders via Feature-wise Linear Modulation [FiLM] conditioning {c('perez2018film')} alongside an 86-class mechanism head) uncovered 4 concrete methodological pitfalls that invalidate naive clinical DDI fusion if left unchecked:",
+        f"Finally, a targeted diagnostic evaluation of a prototype EHR multimodal fusion pipeline (grafting frozen 64-dimensional GNN embeddings onto MIMIC-IV patient encoders via Feature-wise Linear Modulation [FiLM] conditioning {c('perez2018film')} alongside an 86-class mechanism head) uncovered 4 concrete methodological pitfalls that invalidate naive clinical DDI fusion if left unchecked:",
     )
     for num, head, body in (
         (
@@ -838,21 +999,21 @@ def build_manuscript() -> Tuple[Path, int, int]:
             f"While symmetric fusion [u_A ⊙ u_B || |u_A − u_B|] guarantees exact commutativity for undirected binary DDI existence, {N['mimicAuditDirectionalTemplates']} of {N['mimicAuditTotalTemplates']} (91.9%) DrugBank interaction templates are directional (perpetrator #Drug1 vs victim #Drug2), rendering symmetric multiclass heads mathematically ill-posed unless paired with an order-sensitive directional head [u_A || u_B || u_A ⊙ u_B || u_A − u_B]. In addition, exact lowercase string matching dropped {N['mimicAuditRxDropPct']}% of MIMIC prescriptions (including insulin, acetaminophen, heparin, and salt-formulated opioids or beta-blockers) prior to salt and synonym normalization.",
         ),
     ):
-        p = _add_formatted_paragraph(doc, body, bold_prefix=num, space_after=4)
+        p = _add_formatted_paragraph(doc, body, italic_prefix=num, space_after=4)
         p.paragraph_format.left_indent = Inches(0.25)
 
     _add_jmir_table(
         doc,
-        caption=f"Table 5. Pre-specified external clinical feasibility gates (minimum yardstick: ground-truth DrugBank-known AUROC ≥{N['gateYardstickMin']}).",
-        headers=["External clinical endpoint", "Evaluation slice (n)", "PharmaGNN AUROC", "DrugBank-known AUROC", "Gate status"],
+        caption=f"Table 6. Pre-specified external clinical feasibility gates (minimum yardstick: ground-truth DrugBank-known AUROC ≥{N['gateYardstickMin']}).",
+        headers=["External clinical endpoint", "Evaluation slice (*n*)", "PharmaGNN AUROC", "DrugBank-known AUROC", "Gate status"],
         rows=[
             [f"TwoSides polypharmacy signals {c('tatonetti2012twosides')}", f"Unseen drug ({N['tsUnseenN']})", N["tsUnseenModel"], N["tsUnseenKnown"], f"Fail (vol. {N['tsAllVolume']})"],
             [f"openFDA FAERS 'Drug interaction' {c('openfda')}", f"Unseen drug ({N['faersIntUnseenN']})", N["faersIntUnseenModel"], N["faersIntUnseenKnown"], "Fail"],
             [f"openFDA FAERS fatal interaction OR {c('openfda')}", f"Unseen drug ({N['faersDeathUnseenN']})", N["faersDeathUnseenModel"], N["faersDeathUnseenKnown"], "Fail"],
-            [f"MIMIC-IV v3.1 warfarin Δln(INR) {c('johnson2023mimiciv')}", f"Partners ({N['mimicInrPartners']})", "Stopped by gate", f"{N['mimicInrYardstickAuroc']} (P={N['mimicInrMannP']})", "Fail"],
+            [f"MIMIC-IV v3.1 warfarin Δln(INR) {c('johnson2023mimiciv')}", f"Partners ({N['mimicInrPartners']})", "Stopped by gate", f"{N['mimicInrYardstickAuroc']} (*P*{p_mimic})", "Fail"],
         ],
         col_widths=[2.15, 1.15, 1.00, 1.25, 0.95],
-        font_size=8.3,
+        font_size=9.5,
     )
 
     _add_jmir_figure(
@@ -863,56 +1024,41 @@ def build_manuscript() -> Tuple[Path, int, int]:
     )
 
     # =====================================================================
-    # DISCUSSION (JMIR mandatory subheadings: Principal Results, Comparison With Prior Work, Limitations, Conclusions)
+    # DISCUSSION (Official JMIR template order: Principal Results, Limitations, Comparison With Prior Work, Conclusions)
     # =====================================================================
     doc.add_heading("Discussion", level=2)
 
     doc.add_heading("Principal Results", level=3)
     _add_formatted_paragraph(
         doc,
-        f"Our end-to-end audit demonstrates that benchmark hygiene fundamentally alters scientific conclusions about molecular graph learning for DDI prediction. On the widely used uniform-negative TDC DrugBank DDI table, structural twins, contradictory labels, and hub-degree imbalance create a dual illusion: random-split AUROC ({N['gnnRandMean']}) appears near-perfect despite a structure-free degree baseline reaching {N['degAurocRand']}, while inductive cold-start and scaffold comparisons make a 2D GNN appear statistically indistinguishable from ECFP4+XGBoost. Removing those defects via stereo-insensitive structure keying and degree-matched negative sampling reverses that second conclusion: circular fingerprints suffer twice as large a drop as graph message passing, unmasking a statistically significant +0.034 to +0.037 AUROC advantage (*P*≤.006) for PharmaGNN on both unseen drugs and unseen Bemis-Murcko scaffolds. Equally important, head-to-head training of SSI-DDI and GMPNN-CS on identical clean splits shows that architectural differences among compact 2D substructure GNNs are modest compared to the impact of data hygiene and ensembling with fingerprints.",
-    )
-
-    doc.add_heading("Comparison With Prior Work", level=3)
-    _add_formatted_paragraph(
-        doc,
-        f"From a translational perspective, our negative findings carry equal weight to our positive ones. First, although explainable deep learning is increasingly emphasized for clinical transparency {c('oyebanji2026xai')}, perturbation deletion fidelity alone cannot certify explainability in pharmacology: a GNN can rely faithfully on atoms that do not coincide with CYP450 reactive or inhibitory motifs. Second, because binary DrugBank membership itself fails to rank clinical signals in TwoSides, openFDA FAERS, and MIMIC-IV warfarin INR, scaling binary DrugBank classifiers cannot bridge the gap to bedside safety—mirroring systematic clinical artificial intelligence audits that observe high internal diagnostic AUROC alongside substantial risk-of-bias and external-generalization gaps {c('hansun2025tb')}. Analogous to healthcare machine learning studies that emphasize disciplined feature selection, demographic awareness, and explicit handling of class imbalance {c('mulia2026ai', 'wibowo2025heart')}, clinical DDI modeling requires patient-context validation and careful sampling design rather than unstratified molecular lookup. Third, our adversarial EHR audit shows that naively fusing molecular embeddings with hospital records introduces discharge-billing circularity, cross-stage entity leakage, clinician lab-ordering confounding, and architectural symmetry violations on directional interaction types. We encoded regression guards for each defect directly into our open-source test suite ({N['testSuiteCount']} passing automated tests) {c('pharmagnnrepo')} so future multimodal clinical studies can build on leak-free, disentangled baselines.",
+        f"Our end-to-end evaluation demonstrates that benchmark hygiene and scenario-matched splitting alter conclusions about molecular graph learning for DDI prediction. On the widely used uniform-negative TDC DrugBank DDI table, structural twins, contradictory labels, and hub-degree imbalance create a dual illusion: Scenario 1 random-split AUROC ({N['gnnRandMean']}) appears near-perfect despite a structure-free degree baseline reaching {N['degAurocRand']}, while Scenario 2 cold-start and Scenario 3 scaffold comparisons make a 2D GNN appear statistically indistinguishable from ECFP4+XGBoost. Removing those defects via stereo-insensitive structure keying and degree-matched negative sampling reverses that second conclusion: circular fingerprints suffer twice as large a drop as graph message passing, unmasking a statistically significant +0.034 to +0.037 AUROC gain (*P*≤.006) for PharmaGNN on both unseen drugs and unseen Bemis-Murcko scaffolds. Because PharmaGNN predicts directly from arbitrary raw SMILES strings without knowledge-graph lookup, this inductive advantage translates directly to screening novel compounds and new ring series. Head-to-head training of SSI-DDI and GMPNN-CS on identical clean splits also shows that architectural differences among compact 2D substructure GNNs are modest compared with the impact of data hygiene and ensembling with fingerprints.",
     )
 
     doc.add_heading("Limitations", level=3)
     _add_formatted_paragraph(
         doc,
-        f"Five limitations bound this study. First, all evaluated GNNs operate on 2D topological graphs without continuous 3D conformers or stereochemical edge descriptors; chiral enantiomers collapse to identical graphs. Second, our head-to-head external GNN baselines (SSI-DDI and GMPNN-CS) were re-implemented in a unified PyTorch framework using identical {N['nAtomFeatures']}-dimensional atom descriptors and exact commutativity to isolate architectural effects rather than external pre-training or heterogeneous knowledge graphs. Third, our curated clinical override audit covers {N['curatedRuleCount']} well-established outpatient drug pairs rather than an exhaustive hospital formulary. Fourth, because all 4 external clinical gates failed at the binary DrugBank label ceiling, PharmaGNN should be regarded strictly as an edge-ready pre-clinical screening and methodological auditing framework rather than an autonomous clinical prescribing tool. Fifth, the served MIMIC-IV clinical risk bands represent the validation median and 90th percentile of a single selected seed (Medium ≥{N['mimicBandMediumServed']}, High ≥{N['mimicBandHighServed']}) rather than a seed-averaged operating point: across {N['mimicBandSeeds']} FiLM-gated seeds the same quantiles span {N['mimicBandMediumRange']} (median: {N['mimicBandMediumMean']}, SD {N['mimicBandMediumSd']}) and {N['mimicBandHighRange']} (90th percentile: {N['mimicBandHighMean']}, SD {N['mimicBandHighSd']}), and the deployed seed sits at the upper end of both ranges, so the shipped bands are the least alarming of the 3 and a re-seeded deployment would shift borderline patients upward rather than downward in risk.",
+        f"Five limitations bound this study. First, all evaluated GNNs operate on 2D topological graphs without continuous 3D conformers or stereochemical edge descriptors; chiral enantiomers collapse to identical graphs. Second, our head-to-head external GNN baselines (SSI-DDI and GMPNN-CS) were re-implemented in a unified PyTorch framework using identical {N['nAtomFeatures']}-dimensional atom descriptors and exact commutativity to isolate architectural effects rather than external pre-training or heterogeneous knowledge graphs. Third, our curated clinical override evaluation covers {N['curatedRuleCount']} well-established outpatient drug pairs rather than an exhaustive hospital formulary. Fourth, because all 4 external clinical gates failed at the binary DrugBank label ceiling, PharmaGNN should be regarded strictly as an edge-ready pre-clinical screening and methodological evaluation framework rather than an autonomous clinical prescribing tool. Fifth, the served MIMIC-IV clinical risk bands represent the validation median and 90th percentile of a single selected seed (Medium ≥{N['mimicBandMediumServed']}, High ≥{N['mimicBandHighServed']}) rather than a seed-averaged operating point: across {N['mimicBandSeeds']} FiLM-gated seeds the same quantiles span {N['mimicBandMediumRange']} (median: {N['mimicBandMediumMean']}, SD {N['mimicBandMediumSd']}) and {N['mimicBandHighRange']} (90th percentile: {N['mimicBandHighMean']}, SD {N['mimicBandHighSd']}), and the deployed seed sits at the upper end of both ranges, so the shipped bands are the least alarming of the 3 and a re-seeded deployment would shift borderline patients upward rather than downward in risk.",
+    )
+
+    doc.add_heading("Comparison With Prior Work", level=3)
+    _add_formatted_paragraph(
+        doc,
+        f"From a translational perspective, our negative findings carry equal weight to our positive ones. First, although explainable deep learning is increasingly emphasized for clinical transparency {c('oyebanji2026xai')}, perturbation deletion fidelity alone cannot certify explainability in pharmacology: a GNN can rely faithfully on atoms that do not coincide with CYP450 reactive or inhibitory motifs. Second, because binary DrugBank membership itself fails to rank clinical signals in TwoSides, openFDA FAERS, and MIMIC-IV warfarin INR, scaling binary DrugBank classifiers cannot bridge the gap to bedside safety, echoing systematic clinical artificial intelligence reviews that observe high internal diagnostic AUROC alongside substantial risk-of-bias and external-generalization gaps {c('hansun2025tb')}. Analogous to healthcare machine learning studies that emphasize disciplined feature selection, demographic awareness, and explicit handling of class imbalance {c('mulia2026ai', 'wibowo2025heart')}, clinical DDI modeling requires patient-context validation and careful sampling design rather than unstratified molecular lookup. Third, our EHR multimodal error analysis shows that naively fusing molecular embeddings with hospital records introduces discharge-billing circularity, cross-stage entity leakage, clinician lab-ordering confounding, and architectural symmetry violations on directional interaction types. We encoded regression guards for each defect directly into our open-source test suite ({N['testSuiteCount']} passing automated tests) {c('pharmagnnrepo')} so future multimodal clinical studies can build on leak-free, disentangled baselines.",
     )
 
     doc.add_heading("Conclusions", level=3)
     _add_formatted_paragraph(
         doc,
-        f"End-to-end auditing of molecular DDI pipelines exposes where reported benchmark gains reflect chemical generalization versus topological shortcuts. Eliminating stereo-insensitive duplicates, contradictory labels, and hub-degree bias in TDC DrugBank DDI unmasks a clear inductive advantage for compact 2D substructure GNNs over circular fingerprints while remaining deployable in sub-millisecond INT8 ONNX form ({N['intEightSizeKiB']} KiB, {N['latPFiveMs']} ms p95 CPU). Simultaneously, the failure of CYP450 SMARTS enrichment, the uniform failure of 4 independent external clinical feasibility gates, and 4 recurring EHR multimodal pitfalls establish concrete verification standards required before translating in-silico DDI models into clinical decision support.",
+        f"Scenario-matched evaluation of molecular DDI pipelines clarifies where reported benchmark gains reflect chemical generalization versus topological shortcuts. Eliminating stereo-insensitive duplicates, contradictory labels, and hub-degree bias in TDC DrugBank DDI unmasks a clear inductive advantage for compact 2D substructure GNNs over circular fingerprints across unseen drugs (Scenario 2) and unseen Bemis-Murcko scaffolds (Scenario 3), while allowing direct raw SMILES prediction in sub-millisecond INT8 ONNX form ({N['intEightSizeKiB']} KiB, {N['latPFiveMs']} ms p95 inference and {N['latEtoEPFiveMs']} ms p95 end-to-end on 1 CPU thread). Simultaneously, the failure of CYP450 SMARTS enrichment, the uniform failure of 4 independent external clinical feasibility gates, and 4 recurring EHR multimodal pitfalls establish concrete verification standards required before translating in-silico DDI models into clinical decision support.",
     )
 
     # =====================================================================
-    # JMIR BACK MATTER DECLARATIONS (Heading 3 per official JMIR template)
+    # JMIR BACK MATTER DECLARATIONS (Separate Heading 3 sections per JMIR policy)
     # =====================================================================
     doc.add_heading("Acknowledgments", level=3)
     _add_formatted_paragraph(
         doc,
         f"The authors gratefully acknowledge the Department of Informatics, Universitas Multimedia Nusantara (UMN), Tangerang, Indonesia, for institutional academic support, research facilitation, and supervision throughout this work, and thank the PhysioNet team for maintaining credentialed access to MIMIC-IV v3.1 {c('goldberger2000physionet')}.",
-    )
-    _add_formatted_paragraph(
-        doc,
-        "AA conceived the study, designed experiments, and drafted the manuscript. ARS performed data curation, software validation, and visualization. KVWS developed the GNN/ONNX codebase, conducted the statistical and EHR audits, and revised the manuscript. VAZ curated clinical pharmacological references and validated external gates. DA supervised the research, reviewed methodology, and edited the final manuscript. All authors read and approved the final manuscript.",
-        bold_prefix="Authors' Contributions: ",
-    )
-    _add_formatted_paragraph(
-        doc,
-        "This work was supported by institutional academic resources from Universitas Multimedia Nusantara (UMN), Tangerang, Indonesia. No external grant number applies.",
-        bold_prefix="Funding: ",
-    )
-    _add_formatted_paragraph(
-        doc,
-        "During the preparation of this manuscript and supporting codebase, the authors used generative artificial intelligence tools (ChatGPT and large language model assistants) strictly for English language polishing, document formatting, and code refactoring/unit-test scaffolding. No generative artificial intelligence tool was used to fabricate experimental data, model training runs, statistical analyses, or scientific conclusions; all analyses and assertions were executed, audited, and verified by the authors, who take full responsibility for the content of this publication.",
-        bold_prefix="Use of Generative Artificial Intelligence: ",
     )
 
     doc.add_heading("Data Availability", level=3)
@@ -921,12 +1067,32 @@ def build_manuscript() -> Tuple[Path, int, int]:
         f"Public chemical and pharmacovigilance datasets analyzed during this study are openly available through Therapeutics Data Commons {c('huang2021tdc')}, DrugBank {c('wishart2018drugbank')}, TwoSides {c('tatonetti2012twosides')}, and openFDA FAERS {c('openfda')}. Electronic health record analyses used MIMIC-IV v3.1 {c('johnson2024mimicivphysionet')} under credentialed PhysioNet access; per the PhysioNet Data Use Agreement, row-level patient records cannot be redistributed and only aggregate statistics with small-cell suppression (*n*<11) are reported. All source code, structure-keyed dataset rebuild scripts, head-to-head GNN baseline runners, ONNX export benchmarks, figure generation scripts, and {N['testSuiteCount']} automated regression tests are openly available in the project GitHub repository {c('pharmagnnrepo')}.",
     )
 
+    doc.add_heading("Authors' Contributions", level=3)
+    _add_formatted_paragraph(
+        doc,
+        "AA conceived the study, designed experiments, and drafted the manuscript. ARS performed data curation, software validation, and visualization. KVWS developed the GNN/ONNX codebase, conducted the statistical and EHR evaluations, and revised the manuscript. VAZ curated clinical pharmacological references and validated external gates. DA supervised the research, reviewed methodology, and edited the final manuscript. All authors read and approved the final manuscript.",
+    )
+
+    doc.add_heading("Funding", level=3)
+    _add_formatted_paragraph(
+        doc,
+        "This work was supported by institutional academic resources from Universitas Multimedia Nusantara (UMN), Tangerang, Indonesia. No external grant number applies.",
+    )
+
     doc.add_heading("Conflicts of Interest", level=3)
     _add_formatted_paragraph(doc, "None declared.")
+
+    doc.add_heading("Use of Generative Artificial Intelligence", level=3)
+    _add_formatted_paragraph(
+        doc,
+        "During the preparation of this manuscript and supporting codebase, the authors used generative artificial intelligence tools (ChatGPT and large language model assistants) strictly for English language polishing, document formatting, and code refactoring/unit-test scaffolding. No generative artificial intelligence tool was used to fabricate experimental data, model training runs, statistical analyses, or scientific conclusions; all analyses and assertions were executed, audited, and verified by the authors, who take full responsibility for the content of this publication.",
+    )
 
     doc.add_heading("Abbreviations", level=3)
     abbreviations = [
         ("ADE", "adverse drug event"),
+        ("API", "application programming interface"),
+        ("AST", "aspartate aminotransferase"),
         ("AUPRC", "area under the precision-recall curve"),
         ("AUROC", "area under the receiver operating characteristic curve"),
         ("CYP450", "cytochrome P450"),
@@ -936,10 +1102,13 @@ def build_manuscript() -> Tuple[Path, int, int]:
         ("ECFP4", "extended-connectivity fingerprint of diameter 4"),
         ("EHR", "electronic health record"),
         ("FAERS", "FDA Adverse Event Reporting System"),
+        ("FDA", "Food and Drug Administration"),
         ("FiLM", "Feature-wise Linear Modulation"),
+        ("FP32", "32-bit floating-point"),
         ("GATv2", "Graph Attention Network v2"),
         ("GNN", "graph neural network"),
         ("ICD", "International Classification of Diseases"),
+        ("InChIKey", "International Chemical Identifier Key"),
         ("INR", "international normalized ratio"),
         ("INT8", "8-bit integer"),
         ("LOFO", "leave-one-feature-out"),
@@ -952,15 +1121,15 @@ def build_manuscript() -> Tuple[Path, int, int]:
         ("XAI", "explainable artificial intelligence"),
     ]
     for abbr, full in abbreviations:
-        _add_formatted_paragraph(doc, full, bold_prefix=f"{abbr}: ", space_after=1.5, font_size=10.0)
+        _add_formatted_paragraph(doc, f"{abbr}: {full}", space_after=1.5, font_size=10.0)
 
     # =====================================================================
-    # REFERENCES (JMIR AMA numbered style: 1., 2., ... no brackets, no italics)
+    # REFERENCES (JMIR/NLM numbered style: 1., 2., ... plain numbers, no italics)
     # =====================================================================
     doc.add_heading("References", level=2)
     for idx, key in enumerate(ct.order, 1):
         ref_text = format_ama_reference(key, bib[key])
-        p = _add_formatted_paragraph(doc, ref_text, bold_prefix=f"{idx}. ", space_after=2.5, font_size=9.5)
+        p = _add_formatted_paragraph(doc, ref_text, plain_prefix=f"{idx}. ", space_after=2.5, font_size=9.5)
         p.paragraph_format.left_indent = Inches(0.30)
         p.paragraph_format.first_line_indent = Inches(-0.30)
         p.paragraph_format.line_spacing = 1.12

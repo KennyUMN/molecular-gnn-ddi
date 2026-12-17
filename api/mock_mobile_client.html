@@ -602,12 +602,16 @@ try {
     color: var(--accent);
     font-size: 12px;
     font-weight: 500;
-    padding: 2px 6px;
+    padding: 4px 8px;
     border-radius: 4px;
-    min-height: 26px;
+    min-height: 28px;
   }
   .slot-mode-btn:hover {
     background: var(--accent-tint);
+  }
+  .slot-mode-btn[aria-pressed="true"] {
+    background: var(--accent-tint);
+    font-weight: 600;
   }
 
   .combo-wrap {
@@ -747,6 +751,51 @@ try {
   }
 
   /* ---------- Regimen Screen ---------- */
+  .regimen-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .regimen-field-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+  .regimen-custom-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .regimen-custom-form[hidden] {
+    display: none;
+  }
+  .regimen-hint {
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+  .regimen-err {
+    font-size: 11.5px;
+    color: var(--high-fg);
+    line-height: 1.35;
+  }
+  .regimen-input-invalid {
+    border-color: var(--high-fg);
+    background: var(--high-bg);
+  }
+  .regimen-add-btn {
+    width: 100%;
+    min-height: 36px;
+  }
+  .regimen-chip-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-tint);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
   .regimen-chips {
     display: flex;
     flex-wrap: wrap;
@@ -2131,11 +2180,22 @@ try {
       <div class="panel-head">
         <div>
           <h2 class="panel-title" id="regimenTitle">Regimen Screen</h2>
-          <p class="panel-sub">Check 2–5 drugs at once · every pair scored · uses the patient context below</p>
+          <p class="panel-sub">Check 2–5 drugs at once · catalog or custom SMILES · uses patient context below</p>
         </div>
       </div>
       <div class="panel-body">
-        <div class="combo-wrap">
+        <div class="slot-header">
+          <span class="slot-label">Add compound (2–5)</span>
+          <button
+            type="button"
+            class="slot-mode-btn"
+            id="regimenModeBtn"
+            aria-pressed="false"
+            aria-controls="regimenSearchWrap regimenCustomForm"
+          >Custom SMILES</button>
+        </div>
+        <div class="combo-wrap regimen-field" id="regimenSearchWrap">
+          <label class="regimen-field-label" for="regimenInput">Catalog drug</label>
           <input
             type="text"
             id="regimenInput"
@@ -2144,14 +2204,49 @@ try {
             aria-autocomplete="list"
             aria-expanded="false"
             aria-controls="regimenList"
-            aria-label="Add a drug to the regimen"
             autocomplete="off"
+            autocorrect="off"
             autocapitalize="none"
             spellcheck="false"
             placeholder="Add drug (e.g. Simvastatin)…"
           >
           <ul class="combo-listbox" id="regimenList" role="listbox" aria-label="Regimen drug matches" hidden></ul>
         </div>
+        <form class="regimen-custom-form" id="regimenCustomForm" aria-labelledby="regimenTitle" novalidate hidden>
+          <div class="regimen-field">
+            <label class="regimen-field-label" for="regimenCustomName">Compound label (optional)</label>
+            <input
+              type="text"
+              id="regimenCustomName"
+              name="regimen_custom_name"
+              class="input-field"
+              autocomplete="off"
+              enterkeyhint="next"
+              placeholder="e.g. Candidate-A"
+            >
+          </div>
+          <div class="regimen-field">
+            <label class="regimen-field-label" for="regimenCustomSmiles">Canonical SMILES <span aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="regimenCustomSmiles"
+              name="regimen_custom_smiles"
+              class="input-field mono-input"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="done"
+              required
+              aria-invalid="false"
+              aria-describedby="regimenCustomHint"
+              placeholder="e.g. CC(=O)Nc1ccc(O)cc1"
+            >
+            <span class="regimen-hint" id="regimenCustomHint">Paste any valid 2D SMILES string (validated via RDKit on screen).</span>
+            <span class="regimen-err" id="regimenCustomErr" role="alert" hidden></span>
+          </div>
+          <button type="submit" class="btn-ghost regimen-add-btn" id="regimenAddCustomBtn">Add SMILES to regimen</button>
+        </form>
         <div class="regimen-chips" id="regimenChips" aria-live="polite"></div>
         <button type="button" class="btn-ghost regimen-run" id="regimenBtn" disabled>Add at least 2 drugs</button>
       </div>
@@ -2693,6 +2788,7 @@ try {
     commutativityCheck: null,
     isLoading: false,
     regimen: [],
+    regimenCustomMode: false,
     regimenResult: null,
   };
 
@@ -3304,6 +3400,35 @@ try {
   const REGIMEN_MIN = 2;
   const REGIMEN_MAX = 5;
 
+  function setRegimenCustomError(msg) {
+    const input = $("regimenCustomSmiles");
+    const errEl = $("regimenCustomErr");
+    if (msg) {
+      errEl.textContent = msg;
+      errEl.hidden = false;
+      input.classList.add("regimen-input-invalid");
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", "regimenCustomHint regimenCustomErr");
+    } else {
+      errEl.textContent = "";
+      errEl.hidden = true;
+      input.classList.remove("regimen-input-invalid");
+      input.setAttribute("aria-invalid", "false");
+      input.setAttribute("aria-describedby", "regimenCustomHint");
+    }
+  }
+
+  function setRegimenMode(isCustom, focusInput = false) {
+    state.regimenCustomMode = Boolean(isCustom);
+    $("regimenModeBtn").setAttribute("aria-pressed", String(state.regimenCustomMode));
+    $("regimenSearchWrap").hidden = state.regimenCustomMode;
+    $("regimenCustomForm").hidden = !state.regimenCustomMode;
+    setRegimenCustomError("");
+    if (focusInput && state.regimen.length < REGIMEN_MAX) {
+      $(state.regimenCustomMode ? "regimenCustomSmiles" : "regimenInput").focus();
+    }
+  }
+
   function renderRegimenChips() {
     const host = $("regimenChips");
     host.textContent = "";
@@ -3312,32 +3437,91 @@ try {
     }
     state.regimen.forEach((drug, idx) => {
       const chip = el("span", "regimen-chip", drug.name);
+      chip.title = drug.smiles;
+      if (drug.custom) chip.append(el("span", "regimen-chip-tag", "SMILES"));
       const remove = el("button", null, "×");
       remove.type = "button";
       remove.setAttribute("aria-label", "Remove " + drug.name);
       remove.addEventListener("click", () => {
         state.regimen.splice(idx, 1);
+        setRegimenCustomError("");
         renderRegimenChips();
       });
       chip.append(remove);
       host.append(chip);
     });
     const n = state.regimen.length;
+    const atMax = n >= REGIMEN_MAX;
     const pairs = (n * (n - 1)) / 2;
     const btn = $("regimenBtn");
     btn.disabled = n < REGIMEN_MIN || state.isLoading;
     btn.textContent = n < REGIMEN_MIN
       ? "Add at least 2 drugs"
       : "Screen regimen (" + pairs + (pairs === 1 ? " pair)" : " pairs)");
-    $("regimenInput").disabled = n >= REGIMEN_MAX;
-    $("regimenInput").placeholder = n >= REGIMEN_MAX ? "Maximum 5 drugs" : "Add drug (e.g. Simvastatin)…";
+    $("regimenInput").disabled = atMax;
+    $("regimenInput").placeholder = atMax ? "Maximum 5 drugs" : "Add drug (e.g. Simvastatin)…";
+    $("regimenCustomName").disabled = atMax;
+    $("regimenCustomSmiles").disabled = atMax;
+    $("regimenCustomSmiles").placeholder = atMax ? "Maximum 5 drugs" : "e.g. CC(=O)Nc1ccc(O)cc1";
+    $("regimenAddCustomBtn").disabled = atMax || state.isLoading;
+    $("regimenAddCustomBtn").textContent = atMax ? "Maximum 5 drugs" : "Add SMILES to regimen";
   }
 
   function addRegimenDrug(entry) {
-    if (state.regimen.length >= REGIMEN_MAX) return;
-    if (state.regimen.some((d) => d.smiles === entry.smiles)) return;
-    state.regimen.push({ name: entry.name, smiles: entry.smiles });
+    if (state.regimen.length >= REGIMEN_MAX) return { ok: false, reason: "max" };
+    if (state.regimen.some((d) => d.smiles === entry.smiles)) return { ok: false, reason: "duplicate" };
+    state.regimen.push({
+      name: entry.name,
+      smiles: entry.smiles,
+      custom: Boolean(entry.custom),
+    });
     renderRegimenChips();
+    return { ok: true };
+  }
+
+  function wireRegimenCustomForm() {
+    $("regimenModeBtn").addEventListener("click", () => {
+      setRegimenMode(!state.regimenCustomMode, true);
+    });
+    $("regimenCustomSmiles").addEventListener("input", () => {
+      setRegimenCustomError("");
+    });
+    $("regimenCustomForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (state.regimen.length >= REGIMEN_MAX) return;
+      const smilesEl = $("regimenCustomSmiles");
+      const nameEl = $("regimenCustomName");
+      const smiles = smilesEl.value.trim();
+      if (!smiles) {
+        setRegimenCustomError("Enter a SMILES string before adding to the regimen.");
+        smilesEl.focus();
+        return;
+      }
+      if (/\s/.test(smiles)) {
+        setRegimenCustomError("SMILES strings cannot contain spaces. Remove whitespace and try again.");
+        smilesEl.focus();
+        return;
+      }
+      const nextIndex = state.regimen.filter((d) => d.custom).length + 1;
+      const name = nameEl.value.trim() || ("Custom-" + nextIndex);
+      const res = addRegimenDrug({ name, smiles, custom: true });
+      if (!res.ok) {
+        if (res.reason === "duplicate") {
+          setRegimenCustomError("This SMILES structure is already in the regimen.");
+          smilesEl.focus();
+        }
+        return;
+      }
+      setRegimenCustomError("");
+      nameEl.value = "";
+      smilesEl.value = "";
+      announcer.textContent = "Added " + name + " to regimen.";
+      if (state.regimen.length < REGIMEN_MAX) {
+        smilesEl.focus();
+      } else {
+        $("regimenBtn").focus();
+      }
+    });
   }
 
   function wireRegimenCombobox() {
@@ -3353,7 +3537,7 @@ try {
       activeIdx = -1;
     };
     const selectHit = (entry) => {
-      addRegimenDrug(entry);
+      addRegimenDrug({ name: entry.name, smiles: entry.smiles, custom: false });
       input.value = "";
       closeList();
     };
@@ -3361,7 +3545,7 @@ try {
       hits = searchCatalog(input.value).filter((e) => !state.regimen.some((d) => d.smiles === e.smiles));
       list.textContent = "";
       activeIdx = hits.length ? 0 : -1;
-      if (!hits.length) list.append(el("li", "combo-empty", "No matching drug in catalog."));
+      if (!hits.length) list.append(el("li", "combo-empty", "No matching drug in catalog. Switch to Custom SMILES to add any structure."));
       hits.forEach((entry, idx) => {
         const li = el("li", "combo-option");
         li.id = "optR_" + idx;
@@ -3390,7 +3574,11 @@ try {
     input.addEventListener("keydown", (e) => {
       if (e.key === "ArrowDown") { e.preventDefault(); if (list.hidden) renderHits(); else moveActive(1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); if (!list.hidden) moveActive(-1); }
-      else if (e.key === "Enter" && !list.hidden && hits[activeIdx]) { e.preventDefault(); selectHit(hits[activeIdx]); }
+      else if (e.key === "Enter" && !list.hidden && hits[activeIdx]) {
+        if (e.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        selectHit(hits[activeIdx]);
+      }
       else if (e.key === "Escape") closeList();
     });
     input.addEventListener("blur", () => setTimeout(closeList, 120));
@@ -3402,8 +3590,11 @@ try {
 
   function openRegimenPair(pair) {
     const drugs = state.regimenResult.drugs;
-    setSlotCompound("A", { name: drugs[pair.i].name, smiles: drugs[pair.i].smiles });
-    setSlotCompound("B", { name: drugs[pair.j].name, smiles: drugs[pair.j].smiles });
+    const isCustom = (d) => Boolean(
+      state.regimen.find((r) => r.smiles === d.smiles)?.custom || !state.byKey.has(norm(d.name))
+    );
+    setSlotCompound("A", { name: drugs[pair.i].name, smiles: drugs[pair.i].smiles, custom: isCustom(drugs[pair.i]) });
+    setSlotCompound("B", { name: drugs[pair.j].name, smiles: drugs[pair.j].smiles, custom: isCustom(drugs[pair.j]) });
     state.activeScenario = null;
     updateScenarioChips();
     runPrediction().then(() => {
@@ -3545,6 +3736,7 @@ try {
   }
 
   wireRegimenCombobox();
+  wireRegimenCustomForm();
   renderRegimenChips();
   $("regimenBtn").addEventListener("click", runRegimenScreen);
   $("regimenCsvBtn").addEventListener("click", exportRegimenCsv);

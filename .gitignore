@@ -58,11 +58,14 @@ htmlcov/
 .impeccable/
 .serena/
 
-# Submission bundle, generated: `python build_full_zip.py`
+# Submission bundle, generated: `python build_full_zip.py` / `submission/build_submission_zip.py`
 PharmaGNN_Laporan_Progres_IF542/
 PharmaGNN_Laporan_Progres_IF542.zip
 # Finder's duplicate of the bundle above
 PharmaGNN_Laporan_Progres_IF542 2/
+submission/PharmaGNN_IF542_Final_Submission/
+submission/*.zip
+submission/PharmaGNN_UAS_Presentasi_Canva.pdf
 
 # Scratch reportlab layout probes: not pytest tests (pytest.ini sets testpaths=tests)
 test_render_table.py
@@ -81,3 +84,15 @@ archive/deprecated_scripts/dispatch_presentation_telegram.py
 # Tectonic's output directory: a byte-identical copy of paper/ieee/main.pdf,
 # which is committed. Rebuild with `cd paper/ieee && tectonic -X compile main.tex`.
 paper/ieee/build/
+
+# Local logs and prototype-video render intermediates (regenerate via render_*.py)
+logs/
+presentation/prototype_video/frames_usage/
+presentation/prototype_video/frames_mobile/
+presentation/prototype_video/frames_check/
+presentation/prototype_video/frames_mobile_check/
+presentation/prototype_video/verify_mid_frame.png
+# Campus-only presentation and class submission material (kept local, not published)
+presentation/canva_20_slide/
+presentation/panduan_belajar/
+submission/
