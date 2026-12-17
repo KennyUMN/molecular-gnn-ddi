@@ -1,0 +1,562 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "shots": {
+    "01_initial": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/01_initial.png",
+      "scroll_y": 0,
+      "boxes": {
+        "section:has(#composerTitle)": {
+          "x": 16.0,
+          "y": 73.0,
+          "width": 410.0,
+          "height": 566.0
+        },
+        "#slotA": {
+          "x": 33.0,
+          "y": 158.5,
+          "width": 376.0,
+          "height": 121.2
+        },
+        "#inputA": {
+          "x": 46.0,
+          "y": 203.5,
+          "width": 350.0,
+          "height": 40.0
+        },
+        "#slotB": {
+          "x": 33.0,
+          "y": 331.8,
+          "width": 376.0,
+          "height": 121.2
+        },
+        "#inputB": {
+          "x": 46.0,
+          "y": 376.8,
+          "width": 350.0,
+          "height": 40.0
+        },
+        "#emptyState": {
+          "x": 446.0,
+          "y": 73.0,
+          "width": 818.0,
+          "height": 315.4
+        }
+      }
+    },
+    "02_type_warfarin": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/02_type_warfarin.png",
+      "scroll_y": 0,
+      "boxes": {
+        "#slotA": {
+          "x": 33.0,
+          "y": 158.5,
+          "width": 376.0,
+          "height": 121.2
+        },
+        "#inputA": {
+          "x": 46.0,
+          "y": 203.5,
+          "width": 350.0,
+          "height": 40.0
+        },
+        "#listA": {
+          "x": 46.0,
+          "y": 247.5,
+          "width": 350.0,
+          "height": 64.8
+        },
+        "#listA .combo-option": {
+          "x": 51.0,
+          "y": 252.5,
+          "width": 340.0,
+          "height": 54.8
+        }
+      }
+    },
+    "03_warfarin_selected": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/03_warfarin_selected.png",
+      "scroll_y": 0,
+      "boxes": {
+        "#slotA": {
+          "x": 33.0,
+          "y": 158.5,
+          "width": 376.0,
+          "height": 121.2
+        },
+        "#previewSmilesA": {
+          "x": 46.0,
+          "y": 249.5,
+          "width": 350.0,
+          "height": 17.2
+        },
+        "#slotB": {
+          "x": 33.0,
+          "y": 331.8,
+          "width": 376.0,
+          "height": 121.2
+        },
+        "#inputB": {
+          "x": 46.0,
+          "y": 376.8,
+          "width": 350.0,
+          "height": 40.0
+        }
+      }
+    },
+    "04_type_aspirin": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/04_type_aspirin.png",
+      "scroll_y": 0,
+      "boxes": {
+        "#slotB": {
+          "x": 33.0,
+          "y": 331.8,
+          "width": 376.0,
+          "height": 121.2
+        },
+        "#inputB": {
+          "x": 46.0,
+          "y": 376.8,
+          "width": 350.0,
+          "height": 40.0
+        },
+        "#listB": {
+          "x": 46.0,
+          "y": 420.8,
+          "width": 350.0,
+          "height": 64.8
+        },
+        "#listB .combo-option": {
+          "x": 51.0,
+          "y": 425.8,
+          "width": 340.0,
+          "height": 54.8
+        }
+      }
+    },
+    "05_both_selected": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/05_both_selected.png",
+      "scroll_y": 0,
+      "boxes": {
+        "section:has(#composerTitle)": {
+          "x": 16.0,
+          "y": 73.0,
+          "width": 410.0,
+          "height": 566.0
+        },
+        "#slotA": {
+          "x": 33.0,
+          "y": 158.5,
+          "width": 376.0,
+          "height": 121.2
+        },
+        "#slotB": {
+          "x": 33.0,
+          "y": 331.8,
+          "width": 376.0,
+          "height": 121.2
+        },
+        "#previewSmilesB": {
+          "x": 46.0,
+          "y": 422.8,
+          "width": 220.8,
+          "height": 17.2
+        },
+        "#runBtn": {
+          "x": 33.0,
+          "y": 1169.4,
+          "width": 376.0,
+          "height": 44.0
+        }
+      }
+    },
+    "06_before_predict_unimodal": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/06_before_predict_unimodal.png",
+      "scroll_y": 553,
+      "boxes": {
+        "#modeUnimodal": {
+          "x": 38.0,
+          "y": 443.0,
+          "width": 181.0,
+          "height": 36.0
+        },
+        "#modeMultimodal": {
+          "x": 223.0,
+          "y": 443.0,
+          "width": 181.0,
+          "height": 36.0
+        },
+        "#runBtn": {
+          "x": 33.0,
+          "y": 616.4,
+          "width": 376.0,
+          "height": 44.0
+        },
+        ".action-dock": {
+          "x": 16.0,
+          "y": 603.4,
+          "width": 410.0,
+          "height": 93.2
+        }
+      }
+    },
+    "07_loading_unimodal": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/07_loading_unimodal.png",
+      "scroll_y": 0,
+      "boxes": {
+        "#loadingState": null,
+        "#runBtn": {
+          "x": 33.0,
+          "y": 1169.4,
+          "width": 376.0,
+          "height": 44.0
+        }
+      }
+    },
+    "08_result_unimodal_top": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/08_result_unimodal_top.png",
+      "scroll_y": 0,
+      "boxes": {
+        ".risk-header": {
+          "x": 446.0,
+          "y": 73.0,
+          "width": 818.0,
+          "height": 542.8
+        },
+        "#resPairTitle": {
+          "x": 467.0,
+          "y": 94.0,
+          "width": 553.6,
+          "height": 25.0
+        },
+        "#resBadges": {
+          "x": 467.0,
+          "y": 127.0,
+          "width": 553.6,
+          "height": 25.2
+        },
+        "#resPrimaryProb": {
+          "x": 467.0,
+          "y": 168.2,
+          "width": 102.6,
+          "height": 36.0
+        },
+        "#resSeverity": {
+          "x": 581.6,
+          "y": 184.2,
+          "width": 351.3,
+          "height": 21.0
+        },
+        ".gauge-wrap": {
+          "x": 467.0,
+          "y": 241.2,
+          "width": 776.0,
+          "height": 34.5
+        },
+        "#gFill": {
+          "x": 468.0,
+          "y": 242.2,
+          "width": 727.5,
+          "height": 10.0
+        },
+        "#metricStrip": {
+          "x": 467.0,
+          "y": 291.8,
+          "width": 776.0,
+          "height": 83.2
+        },
+        "#resClinicalMechanism": {
+          "x": 467.0,
+          "y": 391.0,
+          "width": 631.8,
+          "height": 67.8
+        },
+        "article:has(#mechPanelTitle)": {
+          "x": 446.0,
+          "y": 631.8,
+          "width": 818.0,
+          "height": 444.7
+        }
+      }
+    },
+    "09_result_unimodal_mech": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/09_result_unimodal_mech.png",
+      "scroll_y": 372,
+      "boxes": {
+        "#resClinicalMechanism": {
+          "x": 467.0,
+          "y": 19.0,
+          "width": 631.8,
+          "height": 67.8
+        },
+        "article:has(#mechPanelTitle)": {
+          "x": 446.0,
+          "y": 259.8,
+          "width": 818.0,
+          "height": 444.7
+        },
+        "#mechPanelBody": {
+          "x": 447.0,
+          "y": 329.3,
+          "width": 816.0,
+          "height": 374.2
+        },
+        "#mechTopBadge": {
+          "x": 1167.0,
+          "y": 282.0,
+          "width": 80.0,
+          "height": 25.2
+        }
+      }
+    },
+    "10_patient_mode_tab": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/10_patient_mode_tab.png",
+      "scroll_y": 1187,
+      "boxes": {
+        "section:has(#patientTitle)": {
+          "x": 16.0,
+          "y": 354.4,
+          "width": 410.0,
+          "height": 234.9
+        },
+        "#modeUnimodal": {
+          "x": 38.0,
+          "y": 444.9,
+          "width": 181.0,
+          "height": 36.0
+        },
+        "#modeMultimodal": {
+          "x": 223.0,
+          "y": 444.9,
+          "width": 181.0,
+          "height": 36.0
+        },
+        "#runBtn": {
+          "x": 33.0,
+          "y": 618.3,
+          "width": 376.0,
+          "height": 44.0
+        }
+      }
+    },
+    "11_patient_drawer_open": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/11_patient_drawer_open.png",
+      "scroll_y": 1062,
+      "boxes": {
+        "section:has(#patientTitle)": {
+          "x": 16.0,
+          "y": 71.8,
+          "width": 410.0,
+          "height": 642.5
+        },
+        "#modeMultimodal": {
+          "x": 223.0,
+          "y": 162.3,
+          "width": 181.0,
+          "height": 36.0
+        },
+        "#presetElderly": {
+          "x": 136.1,
+          "y": 215.3,
+          "width": 116.8,
+          "height": 32.0
+        },
+        "#patientForm": {
+          "x": 33.0,
+          "y": 215.3,
+          "width": 376.0,
+          "height": 482.0
+        }
+      }
+    },
+    "12_patient_elderly_filled": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/12_patient_elderly_filled.png",
+      "scroll_y": 1062,
+      "boxes": {
+        "section:has(#patientTitle)": {
+          "x": 16.0,
+          "y": 71.8,
+          "width": 410.0,
+          "height": 642.5
+        },
+        "#presetElderly": {
+          "x": 136.1,
+          "y": 215.3,
+          "width": 116.8,
+          "height": 32.0
+        },
+        ".lab-grid": {
+          "x": 33.0,
+          "y": 259.3,
+          "width": 376.0,
+          "height": 392.0
+        },
+        "#fAge": {
+          "x": 33.0,
+          "y": 280.3,
+          "width": 183.0,
+          "height": 36.0
+        },
+        "#fEgfr": {
+          "x": 33.0,
+          "y": 347.3,
+          "width": 183.0,
+          "height": 36.0
+        },
+        "#fInr": {
+          "x": 33.0,
+          "y": 548.3,
+          "width": 376.0,
+          "height": 36.0
+        },
+        "#runBtn": {
+          "x": 33.0,
+          "y": 743.3,
+          "width": 376.0,
+          "height": 44.0
+        }
+      }
+    },
+    "13_before_predict_multimodal": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/13_before_predict_multimodal.png",
+      "scroll_y": 1194,
+      "boxes": {
+        "#patientForm": {
+          "x": 33.0,
+          "y": 83.3,
+          "width": 376.0,
+          "height": 482.0
+        },
+        "#runBtn": {
+          "x": 33.0,
+          "y": 611.3,
+          "width": 376.0,
+          "height": 44.0
+        },
+        ".action-dock": {
+          "x": 16.0,
+          "y": 598.3,
+          "width": 410.0,
+          "height": 93.2
+        },
+        "#dockModeStatus": {
+          "x": 33.0,
+          "y": 661.3,
+          "width": 145.2,
+          "height": 17.2
+        }
+      }
+    },
+    "14_loading_multimodal": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/14_loading_multimodal.png",
+      "scroll_y": 0,
+      "boxes": {
+        "#loadingState": null
+      }
+    },
+    "15_result_multimodal_top": {
+      "file": "/Users/kennyvws/projects/molecular-gnn-ddi/presentation/prototype_video/shots_usage/15_result_multimodal_top.png",
+      "scroll_y": 0,
+      "boxes": {
+        ".risk-header": {
+          "x": 446.0,
+          "y": 73.0,
+          "width": 818.0,
+          "height": 542.8
+        },
+        "#resPairTitle": {
+          "x": 467.0,
+          "y": 94.0,
+          "width": 565.4,
+          "height": 25.0
+        },
+        "#resBadges": {
+          "x": 467.0,
+          "y": 127.0,
+          "width": 565.4,
+          "height": 25.2
+        },
+        "#resPrimaryProb": {
+          "x": 467.0,
+          "y": 168.2,
+          "width": 102.6,
+          "height": 36.0
+        },
+        "#resSeverity": {
+          "x": 581.6,
+          "y": 184.2,
+          "width": 453.8,
+          "height": 21.0
+        },
+        ".gauge-wrap": {
+          "x": 467.0,
+          "y": 241.2,
+          "width": 776.0,
+          "height": 34.5
+        },
+        "#gFill": {
+          "x": 468.0,
+          "y": 242.2,
+          "width": 209.0,
+          "height": 10.0
+        },
+        "#metricStrip": {
+          "x": 467.0,
+          "y": 291.8,
+          "width": 776.0,
+          "height": 83.2
+        },
+        "#resClinicalMechanism": {
+          "x": 467.0,
+          "y": 391.0,
+          "width": 631.8,
+          "height": 67.8
+        },
+        ".composer-rail": {
+          "x": 16.0,
+          "y": 73.0,
+          "width": 410.0,
+          "height": 1584.2
+        },
+        ".output-stage": {
+          "x": 446.0,
+          "y": 73.0,
+          "width": 818.0,
+          "height": 3214.3
+        }
+      }
+    }
+  },
+  "readings": {
+    "unimodal": {
+      "pair_title": "Warfarin + Aspirin",
+      "primary_prob": "94.0%",
+      "severity": "Contraindicated",
+      "outcome_source": "Outcome source: TDC DrugBank molecular interaction probability",
+      "clinical_mechanism": "Severe gastrointestinal and systemic bleeding risk via synergistic platelet inhibition and INR elevation.",
+      "mech_top_badge": "TDC Type 6",
+      "badges": [
+        "High Risk",
+        "Unimodal \u00b7 TDC DrugBank",
+        "Curated Clinical Override",
+        "Transductive (Both Seen)"
+      ]
+    },
+    "multimodal": {
+      "pair_title": "Warfarin + Aspirin",
+      "primary_prob": "27.0%",
+      "severity": "Elevated Clinical ADE Risk (MIMIC-IV)",
+      "outcome_source": "Outcome source: MIMIC-IV proven hospital ADE (frozen 64-dim GNN + patient FiLM)",
+      "clinical_mechanism": "Severe gastrointestinal and systemic bleeding risk via synergistic platelet inhibition and INR elevation.",
+      "mech_top_badge": "TDC Type 6",
+      "badges": [
+        "High Risk",
+        "Multimodal \u00b7 MIMIC-IV FiLM",
+        "Curated Clinical Override",
+        "Transductive (Both Seen)"
+      ]
+    }
+  }
+}
