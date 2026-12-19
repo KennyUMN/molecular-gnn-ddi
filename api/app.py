@@ -59,6 +59,16 @@ _CKPT_CANDIDATES = [os.environ.get("DDI_CHECKPOINT"),
                     os.path.join(PROJECT_ROOT, "runs_kaggle", "random", "best_model.pt")]
 MODEL_CHECKPOINT = next((p for p in _CKPT_CANDIDATES if p and os.path.exists(p)), _CKPT_CANDIDATES[-1])
 
+# The Stage 1 probability is served from the ONNX file exported beside the
+# checkpoint by kaggle_train.py, the artifact bench_onnx_latency.py times.
+# models/molecular_gnn_ddi.onnx is a separate re-export and is not the default.
+# DDI_STAGE1_RUNTIME=torch serves the PyTorch forward pass instead.
+_ONNX_CANDIDATES = [os.environ.get("DDI_ONNX_MODEL"),
+                    os.path.join(os.path.dirname(MODEL_CHECKPOINT), "molecular_gnn_ddi.onnx")]
+STAGE1_ONNX = next((p for p in _ONNX_CANDIDATES if p and os.path.exists(p)), _ONNX_CANDIDATES[-1])
+STAGE1_RUNTIME = os.environ.get("DDI_STAGE1_RUNTIME", "onnx")
+_ONNX_CACHE = {}
+
 _HYBRID_CANDIDATES = [os.environ.get("DDI_HYBRID_CHECKPOINT"),
                       os.path.join(PROJECT_ROOT, "runs_multimodal", "best_hybrid_model.pt")]
 HYBRID_CHECKPOINT = next((p for p in _HYBRID_CANDIDATES if p and os.path.exists(p)), _HYBRID_CANDIDATES[-1])
@@ -507,6 +517,37 @@ def load_stage1_model():
     return model
 
 
+def load_stage1_onnx():
+    """Lazily open the Stage 1 ONNX session, or None to serve PyTorch.
+
+    The session is refused unless it reproduces the loaded checkpoint on a
+    real pair: an ONNX file exported from other weights would otherwise answer
+    every request while the attributions came from the checkpoint.
+    """
+    if "session" in _ONNX_CACHE:
+        return _ONNX_CACHE["session"]
+    session = None
+    model = load_stage1_model()
+    if STAGE1_RUNTIME == "onnx" and model is not None and os.path.exists(STAGE1_ONNX):
+        try:
+            from src.onnx_serving import PARITY_TOLERANCE, open_session, parity_delta
+
+            candidate = open_session(STAGE1_ONNX)
+            delta = parity_delta(candidate, model)
+            if delta <= PARITY_TOLERANCE:
+                session = candidate
+                print(f"🧠 Stage 1 ONNX runtime loaded from {STAGE1_ONNX} "
+                      f"(parity vs checkpoint {delta:.1e})")
+            else:
+                print(f"⚠️  {STAGE1_ONNX} disagrees with {MODEL_CHECKPOINT} by {delta:.4f} "
+                      "- not the same weights, serving PyTorch", file=sys.stderr)
+        except Exception as exc:  # onnxruntime missing, unreadable file, ...
+            print(f"⚠️  Stage 1 ONNX runtime unavailable ({exc}) - serving PyTorch",
+                  file=sys.stderr)
+    _ONNX_CACHE["session"] = session
+    return session
+
+
 def load_hybrid_model():
     """Lazily load the trained HybridMultimodalDDI (frozen 64-dim GNN + MIMIC-IV fusion head)."""
     if "bundle" in _HYBRID_CACHE:
@@ -623,6 +664,7 @@ def stage1_predict(drug1, drug2, smiles1, smiles2, top_k=5, regime=None):
             attribution["prediction_prob"] = bag_prob
             attribution["risk_level"] = likelihood_band(bag_prob)[0]
             attribution["backend"] = "gnn_fp32_cold_start_bag3"
+            attribution["runtime"] = "pytorch"
             regime["ensemble_member_probs"] = [round(p, 4) for p in per_seed]
             return bag_prob, attribution, "gnn_fp32_cold_start_bag3"
 
@@ -630,13 +672,27 @@ def stage1_predict(drug1, drug2, smiles1, smiles2, top_k=5, regime=None):
     if model is not None:
         try:
             import torch
+            g1, g2 = smiles_to_graph(smiles1), smiles_to_graph(smiles2)
             batch = collate_ddi_batch([{
                 "d1_name": drug1, "d2_name": drug2,
-                "d1_graph": smiles_to_graph(smiles1),
-                "d2_graph": smiles_to_graph(smiles2),
+                "d1_graph": g1,
+                "d2_graph": g2,
                 "label": torch.tensor(0.0),
             }])
             attribution = explain_ddi_interaction(model, batch["d1"], batch["d2"], top_k=top_k)
+            attribution["runtime"] = "pytorch"
+            session = load_stage1_onnx()
+            if session is not None:
+                try:
+                    from src.onnx_serving import onnx_probability
+
+                    prob = onnx_probability(session, g1, g2)
+                    attribution["prediction_prob"] = prob
+                    attribution["risk_level"] = likelihood_band(prob)[0]
+                    attribution["runtime"] = "onnxruntime"
+                except Exception as exc:
+                    print(f"⚠️  Stage 1 ONNX inference failed ({exc}) - serving the "
+                          "PyTorch probability", file=sys.stderr)
             return attribution["prediction_prob"], attribution, "gnn_fp32"
         except Exception as exc:
             print(f"⚠️  Stage 1 GNN inference failed ({exc}) - falling back")
@@ -860,6 +916,9 @@ def build_prediction(smiles1, smiles2, patient_profile=None, drug1=None, drug2=N
         "drug1_smiles": smiles1,
         "drug2_smiles": smiles2,
         "stage1_backend": backend,
+        # "onnxruntime" when the probability came from the benchmarked ONNX file,
+        # "pytorch" for the checkpoint's own forward pass, None for curated rules.
+        "stage1_runtime": attribution.get("runtime"),
         # Audit 8.4: a probability without its regime invites the wrong
         # uncertainty. Say whether the model has seen these drugs before, and
         # which weights answered.

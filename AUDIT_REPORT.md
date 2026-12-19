@@ -312,6 +312,68 @@ sudah diterbitkan, melatih ulang jalur yang dilayani beserta koefisien
 Platt-nya, dan menerbitkan ulang setiap PDF — keputusan pemilik proyek, bukan
 keputusan audit. Angkanya sudah lengkap untuk membuat keputusan itu.
 
+#### 2.4.2 Pembatas 3 ternyata mencemari setiap perbandingan scaffold, dan sekarang sudah diperbaiki
+
+Pembatas 3 di atas mencatat bahwa split scaffold berbeda antara lokal
+(199.496/4.840/**8.873**) dan Kaggle (199.369/4.855/**8.871**). Yang tidak ikut
+tercatat saat itu: **setiap baseline dilatih lokal, sedangkan PharmaGNN dilatih
+di Kaggle.** Jadi ketiga uji Welch scaffold yang diterbitkan
+(+0,0340 atas ECFP4+XGBoost, +0,0255 atas GMPNN-CS, +0,0207 atas SSI-DDI)
+membandingkan dua set uji sebanyak mereka membandingkan dua model. Cold-start
+tidak terkena: 255.893/2.050/3.469 persis sama di kedua mesin.
+
+PharmaGNN dilatih ulang lokal 19 Desember 2026 dengan `kaggle_train.py` yang
+sama (`--split scaffold --epochs 60 --patience 10`, seed 42–46, MPS bukan T4)
+ke `runs_local/seeds_structkeyed/`. Per seed: 0,6481 / 0,6266 / 0,6312 / 0,6336
+/ 0,6401, rata-rata **0,6359 ± 0,0084**.
+
+`tools/compare_scaffold_same_split.py` menolak membandingkan sebelum
+membuktikan kesamaan set uji: ia membangun ulang split scaffold lokal lalu
+mencocokkan `y_true`-nya baris per baris dengan prediksi tersimpan setiap seed
+baseline, dan menolak bila ukuran split run PharmaGNN mana pun berbeda.
+Hasilnya di `runs_local/scaffold_same_split_comparison.json`:
+
+| Pembanding | Selisih | Welch t | dof | p |
+|---|---:|---:|---:|---:|
+| ECFP4+XGBoost (5 seed) | +0,0439 | 11,038 | 5,01 | 0,0001 |
+| GMPNN-CS (3 seed) | +0,0355 | 4,792 | 3,41 | 0,0128 |
+| SSI-DDI (3 seed) | +0,0306 | 4,166 | 3,44 | 0,0192 |
+
+Ketiga marjin **melebar**, bukan hilang, dan keunggulan atas SSI-DDI yang
+sebelumnya tidak signifikan (p=0,0567) kini signifikan. Angka lama sudah
+didaftarkan sebagai klaim yang ditarik di `tools/scan_retracted_claims.py`,
+sehingga setiap artefak yang masih memuatnya akan gagal di
+`tests/test_shipped_artifacts_have_no_retracted_claims.py`.
+
+Dua pembatas tetap berlaku. Pertama, PharmaGNN dilatih di MPS sedangkan
+baseline dilatih di CPU/CUDA lokal; yang disamakan adalah data uji, bukan
+perangkat kerasnya. Kedua, baris scaffold di tabel §2.4.1 **tetap** memakai
+0,6260 karena kolom itu membandingkan tabel asli lawan tabel struktur-keyed
+yang keduanya dilatih di Kaggle; menukarnya dengan angka lokal justru akan
+memasukkan selisih lingkungan ke dalam Δ tersebut.
+
+Cacat ini lolos karena tidak ada satu pun berkas yang mencatat build RDKit mana
+yang memotong split mana, sehingga ketidakcocokannya baru terlihat setelah
+angkanya terbit. Dua pemeriksaan sekarang menutup celah itu. `kaggle_train.py`
+menulis `rdkit_version` ke setiap `summary.json`, dan
+`tools/aggregate_seed_runs.py` **menolak** merata-ratakan seed yang tidak
+sepakat soal build atau jumlah baris split — ia keluar dengan galat dan tidak
+menulis artefak apa pun, jadi tidak ada angka yang bisa dikutip dokumen
+(`tests/test_aggregate_seed_runs.py`). Lalu
+`tests/test_scaffold_same_split_comparison_is_live.py` menghitung ulang
+`runs_local/scaffold_same_split_comparison.json` dari `summary.json` per seed
+dan laporan tiap baseline, serta mencocokkan setiap makro `\ss...` di kedua
+`numbers.tex` terhadap artefak itu; melatih ulang satu seed tanpa
+meregenerasi artefak atau membangun ulang manuskrip membuat suite gagal.
+
+Kesamaan test set untuk PharmaGNN juga dibuktikan, tidak sekadar diasumsikan
+dari jumlah baris. Setiap *checkpoint* lokal diskor ulang pada split lokal
+(`tools/score_seed_runs.py` → `test_predictions.npz`). Labelnya cocok baris
+demi baris dengan `y_true` milik baseline, dan AUROC hasil skor ulang
+mereproduksi AUROC yang dicatat saat training sampai empat desimal untuk kelima
+seed (0,6481 / 0,6266 / 0,6312 / 0,6336 / 0,6401). Alat pembanding menolak
+berjalan tanpa bukti itu.
+
 ---
 
 ## 3. Ekspor INT8 tidak pernah benar-benar gagal
@@ -2006,7 +2068,7 @@ ke berkas yatim.
 
 **HYG-03.** Klaim jumlah tes di dokumen tidak akurat (README menyebut 54,
 PROBLEM_LIST menyebut 71). Sudah diperbaiki menjadi angka terverifikasi beserta
-perintah verifikasinya. Jumlah saat ini: 728.
+perintah verifikasinya. Jumlah saat ini: 778.
 
 **HYG-04: cakupan tes tidak pernah diukur, dan tidak ada satu perintah
 verifikasi.** Repositori tidak punya `Makefile` sama sekali, sehingga tidak ada

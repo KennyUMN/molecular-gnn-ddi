@@ -14,6 +14,7 @@ from collections import Counter
 
 import numpy as np
 import pandas as pd
+import rdkit
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
@@ -263,6 +264,14 @@ def main():
         "params": n_params, "gpus": torch.cuda.device_count(), "batch_size": a.batch_size,
         "hidden_dim": a.hidden_dim, "lr": a.lr, "train_rows": len(train_df), "val_rows": len(val_df),
         "test_rows": len(test_df), "split_stats": split_dataset.stats, "onnx_export_ok": onnx_status["fp32"],
+        # Scaffold splits are cut on the RDKit Murcko scaffold, so the row
+        # counts above are a function of the RDKit build: the Kaggle image put
+        # scaffold at 199,369/4,855/8,871 and the local 2023.09.6 at
+        # 199,496/4,840/8,873. Comparing two runs across that boundary compares
+        # the test sets as much as the models, and nothing recorded which build
+        # produced which run until this field existed. tools/aggregate_seed_runs.py
+        # refuses to average seeds that disagree on it.
+        "rdkit_version": rdkit.__version__,
         "onnx_fp32_ok": onnx_status["fp32"], "onnx_int8_ok": onnx_status["int8"],
         "drift_samples": n, "attribution_drift": drift,
         "clinical_panel": clinical, "history": history,

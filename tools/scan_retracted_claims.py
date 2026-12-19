@@ -43,6 +43,15 @@ PATTERNS = {
     # artifact still showing them was built against the old sweep.
     "0.7408 three-seed cold-start": r"0[.,]7408",
     "0.6660 three-seed scaffold": r"0[.,]6660",
+    # Superseded by the same-split scaffold rerun of 19 Dec 2026
+    # (runs_local/scaffold_same_split_comparison.json). PharmaGNN's scaffold
+    # sweep ran on Kaggle, whose RDKit build assigns a few Murcko scaffolds
+    # differently, so it was scored on 8,871 test pairs while every baseline
+    # was scored on 8,873. These margins compared two test sets as much as
+    # two models; retraining PharmaGNN locally widened all three.
+    "+0.0340 cross-split scaffold margin over XGBoost": r"\+\s*0[.,]0340",
+    "+0.0255 cross-split scaffold margin over GMPNN-CS": r"\+\s*0[.,]0255",
+    "+0.0207 cross-split scaffold margin over SSI-DDI": r"\+\s*0[.,]0207",
 }
 
 # Words a corrected document uses when it names the old number deliberately.
