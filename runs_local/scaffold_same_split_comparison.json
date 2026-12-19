@@ -1,0 +1,117 @@
+{
+  "why": "PharmaGNN vs the scaffold baselines with every model scored on one test set.",
+  "rdkit": "2023.09.6",
+  "split_rows": {
+    "train": 199496,
+    "val": 4840,
+    "test": 8873
+  },
+  "test_set_identity": "local scaffold y_true matches every baseline seed's saved y_true row for row; every PharmaGNN checkpoint rescored on it matches its saved labels row for row and reproduces its train-time AUROC to 4 dp",
+  "pharmagnn_rdkit_recorded": [
+    null
+  ],
+  "pharmagnn": {
+    "source": "runs_local/seeds_structkeyed",
+    "per_seed_auroc": {
+      "42": 0.6481,
+      "43": 0.6266,
+      "44": 0.6312,
+      "45": 0.6336,
+      "46": 0.6401
+    },
+    "auroc": {
+      "mean": 0.6359,
+      "sd": 0.0084,
+      "n": 5
+    },
+    "auprc": {
+      "mean": 0.6414,
+      "sd": 0.0138,
+      "n": 5
+    }
+  },
+  "pharmagnn_kaggle_split_reference": {
+    "source": "runs_kaggle/seeds_structkeyed",
+    "split_rows": [
+      {
+        "train": 199369,
+        "val": 4855,
+        "test": 8871
+      }
+    ],
+    "rdkit_recorded": [
+      null
+    ],
+    "per_seed_auroc": {
+      "42": 0.625,
+      "43": 0.6112,
+      "44": 0.6321,
+      "45": 0.6303,
+      "46": 0.6314
+    },
+    "auroc": {
+      "mean": 0.626,
+      "sd": 0.0087,
+      "n": 5
+    },
+    "note": "different test set; superseded for every scaffold comparison by the pharmagnn block"
+  },
+  "baselines": {
+    "gmpnn_cs": {
+      "per_seed_auroc": {
+        "42": 0.6032,
+        "43": 0.5883,
+        "44": 0.6099
+      },
+      "auroc": {
+        "mean": 0.6005,
+        "sd": 0.0111,
+        "n": 3
+      },
+      "pharmagnn_minus_baseline": {
+        "difference": 0.0355,
+        "t": 4.792,
+        "dof": 3.41,
+        "p_two_sided": 0.0128
+      }
+    },
+    "ssi_ddi": {
+      "per_seed_auroc": {
+        "42": 0.6,
+        "43": 0.598,
+        "44": 0.6179
+      },
+      "auroc": {
+        "mean": 0.6053,
+        "sd": 0.011,
+        "n": 3
+      },
+      "pharmagnn_minus_baseline": {
+        "difference": 0.0306,
+        "t": 4.166,
+        "dof": 3.44,
+        "p_two_sided": 0.0192
+      }
+    },
+    "ecfp4_xgb": {
+      "per_seed_auroc": {
+        "42": 0.5972,
+        "43": 0.5907,
+        "44": 0.591,
+        "45": 0.5895,
+        "46": 0.5916
+      },
+      "auroc": {
+        "mean": 0.592,
+        "sd": 0.003,
+        "n": 5
+      },
+      "pharmagnn_minus_baseline": {
+        "difference": 0.0439,
+        "t": 11.038,
+        "dof": 5.01,
+        "p_two_sided": 0.0001
+      }
+    }
+  }
+}

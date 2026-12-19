@@ -42,8 +42,40 @@ def collect(root):
             "train_rows": summary.get("train_rows"),
             "val_rows": summary.get("val_rows"),
             "test_rows": summary.get("test_rows"),
+            # Written by kaggle_train.py since 2026-12-19; older runs have None.
+            "rdkit_version": summary.get("rdkit_version"),
         }
     return runs
+
+
+def provenance_conflicts(runs):
+    """Splits whose seeds were not all cut by the same RDKit build.
+
+    A scaffold split is defined by RDKit's Murcko scaffold, so two RDKit
+    builds produce two different test sets under the same `--split scaffold`.
+    Averaging across that boundary, or Welch-testing against a baseline cut by
+    the other build, reports a split difference as a model difference: the
+    published +0.0255 PharmaGNN-vs-GMPNN-CS scaffold margin was one such
+    comparison (8,871 rows against 8,873) and became +0.0355 once both sides
+    were scored on one set. Row counts catch the same hazard for runs trained
+    before `rdkit_version` was recorded, which is why both are checked.
+    """
+    conflicts = []
+    for split, seeds in sorted(runs.items()):
+        builds = {s: v["rdkit_version"] for s, v in sorted(seeds.items())}
+        if None in builds.values() and len(set(builds.values())) > 1:
+            # Unknown next to known is not agreement: equal row counts can come
+            # from two builds, so the unrecorded seed may not share the split.
+            conflicts.append(
+                f"{split}: some seeds record rdkit_version and others do not "
+                f"({builds}); retrain the unrecorded seeds or aggregate them apart")
+        for field in ("rdkit_version", "train_rows", "val_rows", "test_rows"):
+            seen = {s: v[field] for s, v in sorted(seeds.items()) if v[field] is not None}
+            if len(set(seen.values())) > 1:
+                conflicts.append(
+                    f"{split}: seeds disagree on {field} ({seen}); they were not "
+                    "cut by the same split and must not be averaged together")
+    return conflicts
 
 
 def summarize(values):
@@ -114,6 +146,9 @@ def main():
     runs = collect(a.root)
     if not runs:
         raise SystemExit(f"no <split>_s<seed>/summary.json under {a.root}")
+    conflicts = provenance_conflicts(runs)
+    if conflicts:
+        raise SystemExit("split provenance mismatch:\n  " + "\n  ".join(conflicts))
     base = baseline_aurocs(a.baseline)
 
     report = {}
@@ -123,6 +158,8 @@ def main():
             "train_rows": sorted({v["train_rows"] for v in seeds.values()}),
             "val_rows": sorted({v["val_rows"] for v in seeds.values()}),
             "test_rows": sorted({v["test_rows"] for v in seeds.values()}),
+            "rdkit_version": sorted({v["rdkit_version"] for v in seeds.values()},
+                                    key=str),
             "epochs_run": {s: v["epochs_run"] for s, v in sorted(seeds.items())},
             "per_seed_auroc": {s: round(float(v["test"].get("auroc", float("nan"))), 4)
                                for s, v in sorted(seeds.items())},

@@ -60,7 +60,7 @@
 \newcommand{\nAttnHeads}{4}
 \newcommand{\nSubstructures}{4}
 \newcommand{\dropoutRate}{0.15}
-\newcommand{\testSuiteCount}{728}
+\newcommand{\testSuiteCount}{778}
 
 % =====================================================================
 % 3. ORIGINAL TWIN-CLEAN TDC FIVE-SEED GENERALIZATION
@@ -139,6 +139,29 @@
 \newcommand{\skGmpnnScafSd}{0.0111}
 \newcommand{\skGmpnnScafAuprcMean}{0.6122}
 \newcommand{\skGmpnnSeeds}{3}
+
+% Same-split scaffold head-to-head (verified Dec 19, 2026). The 5-seed
+% PharmaGNN scaffold runs above were trained on Kaggle, whose RDKit build
+% splits a few Murcko scaffolds differently (8,871 test rows); every baseline
+% was trained locally (8,873 rows). PharmaGNN was retrained locally so all 4
+% models are scored on one identical test set; these macros supersede
+% skGnnScaf*/skWelchScaf* for every PharmaGNN-vs-baseline scaffold claim.
+% Artifact: runs_local/scaffold_same_split_comparison.json
+\newcommand{\ssScafTestRows}{8{,}873}
+\newcommand{\ssScafSeeds}{5}
+\newcommand{\ssGnnScafMean}{0.6359}
+\newcommand{\ssGnnScafSd}{0.0084}
+\newcommand{\ssGnnScafCi}{0.0104}
+\newcommand{\ssGnnScafAuprcMean}{0.6414}
+\newcommand{\ssWelchXgbDiff}{+0.0439}
+\newcommand{\ssWelchXgbT}{11.038}
+\newcommand{\ssWelchXgbP}{0.0001}
+\newcommand{\ssWelchGmpnnDiff}{+0.0355}
+\newcommand{\ssWelchGmpnnT}{4.792}
+\newcommand{\ssWelchGmpnnP}{0.0128}
+\newcommand{\ssWelchSsiDiff}{+0.0306}
+\newcommand{\ssWelchSsiT}{4.166}
+\newcommand{\ssWelchSsiP}{0.0192}
 
 % Shortcut margin at matched epoch 40
 \newcommand{\marginDegOrig}{0.8852}

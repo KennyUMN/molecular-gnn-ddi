@@ -141,20 +141,28 @@ def make_fig2() -> None:
     ssi_sk = load_json("runs_kaggle/head_to_head_ssi_ddi_structkeyed.json")
     gmp_sk = load_json("runs_kaggle/head_to_head_gmpnn_cs_structkeyed.json")
     ens = load_json("runs_kaggle/fingerprint_ensemble.json")
+    # PharmaGNN's scaffold sweep in seed_variance_structkeyed.json ran on Kaggle,
+    # whose RDKit build assigns a few Murcko scaffolds differently, so it covers
+    # 8,871 test pairs while all 3 baselines cover 8,873. Panel A would otherwise
+    # compare test sets as much as models, so the scaffold bar comes from the
+    # local retrain instead. Cold-start splits identically everywhere.
+    same = load_json("runs_local/scaffold_same_split_comparison.json")["pharmagnn"]["auroc"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.5), dpi=300)
 
     # Panel A: Head-to-head 4-model benchmark on zero-defect Structure-Keyed splits
-    splits = [("cold_start", "Cold-Start (n = 3,469)"), ("scaffold", "Bemis–Murcko Scaffold (n = 8,871)")]
+    splits = [("cold_start", "Cold-Start (n = 3,469)"), ("scaffold", "Bemis–Murcko Scaffold (n = 8,873)")]
     x = np.arange(len(splits))
     w = 0.19
 
-    # Compute 95% CI half-width = 2.776 * sd / sqrt(5) for XGBoost
+    # 95% CI half-width = 2.776 * sd / sqrt(5) for the 5-seed sweeps.
     t_crit_4 = 2.776 / np.sqrt(5.0)
+
     models = [
         ("PharmaGNN (118k, n=5)", C_BLUE,
-         [sv_sk[s]["auroc"]["mean"] for s, _ in splits],
-         [sv_sk[s]["auroc"]["ci95_half_width"] for s, _ in splits]),
+         [same["mean"] if s == "scaffold" else sv_sk[s]["auroc"]["mean"] for s, _ in splits],
+         [same["sd"] * t_crit_4 if s == "scaffold" else sv_sk[s]["auroc"]["ci95_half_width"]
+          for s, _ in splits]),
         ("SSI-DDI (52k, n=3)", C_GREEN,
          [ssi_sk[s]["ssi_ddi"]["auroc"]["mean"] for s, _ in splits],
          [ssi_sk[s]["ssi_ddi"]["auroc"]["ci95_half_width"] for s, _ in splits]),
