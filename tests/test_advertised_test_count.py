@@ -14,29 +14,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Every place that states a suite size, with the pattern that captures it.
+# Every active place that states a suite size, with the pattern that captures it.
+# Frozen coursework, presentations, and competing-journal drafts live under
+# archive/ and are intentionally excluded from this sweep.
 ADVERTISED = {
     "README.md": re.compile(r"Tests-(\d+)%20Passed"),
     # README.en.md is the English translation of README.md and carries the same badge;
     # tests/test_readme_translations_agree.py compares their figures, but a 3-digit
     # suite size is below that guard's threshold, so it is swept here instead.
     "README.en.md": re.compile(r"Tests-(\d+)%20Passed"),
-    "archive/progress_deliverables/PROBLEM_LIST.md": re.compile(r"Status Test Suite Saat Ini:\*\* (\d+) tes"),
-    "archive/progress_deliverables/PRESENTASI_PROGRESS_DEEP_LEARNING.md": re.compile(r"\*\*(\d+)/\d+ unit tests\*\*"),
-    "paper/PRESENTASI_PROGRESS_DEEP_LEARNING.md": re.compile(r"\*\*(\d+)/\d+ unit tests\*\*"),
-    "archive/progress_deliverables/presentation_slides.html": re.compile(r"(\d+)/\d+ Unit Tests Passed"),
-    "presentation/index.html": re.compile(r"(\d+)/\d+ Unit Tests Passed"),
-    "archive/generators/build_openslide_presentation.py": re.compile(r"(\d+)/\d+ test lulus"),
-    "archive/generators/build_master_notebook.py": re.compile(r"\*\*Unit testing:\*\* (\d+) tes"),
-    "presentation/uts/NASKAH_PRESENTASI.md": re.compile(r"punya (\d+) tes otomatis"),
-    "archive/generators/generate_dataset_catalog_pdf.py": re.compile(r"(\d+) test lulus, ONNX FP32"),
-    "archive/generators/generate_table_only_pdf.py": re.compile(r"(\d+) tes lulus, ekspor ONNX"),
-    "archive/generators/generate_comprehensive_project_guide_pdf.py": re.compile(r"Suite (\d+) tes"),
-    "presentation/uts/build_uts_deck.py": re.compile(r"(\d+) unit test lulus"),
-    # The submitted manuscripts advertise the suite size too, and no sweep
-    # reached them: both still said 705 after the suite grew to 706.
-    "paper/scientific_reports/numbers.tex": re.compile(r"\\newcommand\{\\testSuiteCount\}\{(\d+)\}"),
-    "paper/elsevier/main.tex": re.compile(r"\((\d+) passing tests\)"),
+    "paper/jmir/numbers.tex": re.compile(r"\\newcommand\{\\testSuiteCount\}\{(\d+)\}"),
 }
 
 # The map above was hand-written, and a hand-written map is the same failure
@@ -66,15 +53,16 @@ COUNT_CLAIM = re.compile(
     # The manuscripts state it as a LaTeX macro and as prose in the data
     # availability statement; neither sat next to the word "test".
     r"|\\newcommand\{\\testSuiteCount\}\{(\d{2,4})\}"
-    r"|\((\d{2,4}) passing tests\)",
+    r"|\((\d{2,4}) passing tests\)"
+    # api/mock_mobile_client.html states it in the provenance dialog a reviewer
+    # opens from the header, and it sat at 705 while the suite had 932.
+    r"|\b(\d{2,4})\s+automated\s+tests?\b",
     re.I,
 )
 
 SWEPT_SUFFIXES = (".md", ".py", ".html", ".ipynb", ".tex")
 SWEPT_SKIP_DIRECTORIES = {".venv", ".git", "tests", "htmlcov", "__pycache__",
-                          "node_modules", "scratchpad",
-                          "unrelated_ecg_project", "scratch_probes",
-                          "legacy_bundles", "legacy_runs", "deprecated_scripts"}
+                          "node_modules", "scratchpad", "archive"}
 
 # A document may name an old count on purpose, in a sentence that retracts it
 # or quotes a stale artifact it cannot rebuild.
