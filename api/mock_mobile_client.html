@@ -1994,6 +1994,133 @@ try {
 
     .kbd-hint { display: inline-block; }
   }
+  /* ---------- Deployment Strip ---------- */
+  .deploy-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0 auto;
+    max-width: 1440px;
+    padding: 10px max(var(--space-4), env(safe-area-inset-left));
+    border-bottom: 1px solid var(--border-hairline);
+    background: var(--bg-subtle);
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+  .deploy-badge {
+    flex: none;
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--safe-border);
+    background: var(--safe-bg);
+    color: var(--safe-fg);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .deploy-strip-hosted { background: var(--med-bg); }
+  .deploy-strip-hosted .deploy-badge {
+    border-color: var(--med-border);
+    background: var(--med-bg);
+    color: var(--med-fg);
+  }
+  .deploy-copy { flex: 1 1 260px; margin: 0; min-width: 0; line-height: 1.45; }
+  .deploy-prov { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted); }
+
+  /* ---------- Reviewer Walkthrough ---------- */
+  .verify-guide { padding: 0; overflow: hidden; }
+  .verify-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 14px var(--space-5);
+    cursor: pointer;
+    list-style: none;
+  }
+  .verify-summary::-webkit-details-marker { display: none; }
+  .verify-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .verify-summary-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .verify-summary-text strong { font-size: 15px; color: var(--ink-primary); }
+  .verify-summary-text span { font-size: 12.5px; color: var(--ink-muted); }
+  .verify-chevron { flex: none; color: var(--ink-muted); transition: transform 120ms ease; }
+  .verify-guide[open] .verify-chevron { transform: rotate(180deg); }
+  .verify-body {
+    padding: 0 var(--space-5) var(--space-5);
+    border-top: 1px solid var(--border-hairline);
+  }
+  .verify-steps { margin: var(--space-4) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-3); }
+  .verify-step {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+  }
+  .verify-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-tint);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .verify-step-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .verify-step-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .verify-step-title { font-size: 13.5px; font-weight: 600; color: var(--ink-primary); }
+  .verify-step-expect { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-secondary); }
+  .verify-step-detail {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    overflow-wrap: anywhere;
+  }
+  .verify-step-btn { align-self: flex-start; min-height: 32px; font-size: 12.5px; }
+  .verify-chip {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .verify-chip-pass { border-color: var(--safe-border); background: var(--safe-bg); color: var(--safe-fg); }
+  .verify-chip-fail { border-color: var(--high-border); background: var(--high-bg); color: var(--high-fg); }
+  .verify-chip-running { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
+  .verify-chip-blocked { border-color: var(--med-border); background: var(--med-bg); color: var(--med-fg); }
+  .verify-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+  .verify-overall { font-size: 12.5px; font-weight: 600; color: var(--ink-secondary); }
+  .verify-foot {
+    margin: var(--space-3) 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  .verify-foot code { font-family: var(--font-mono); font-size: 11.5px; }
+  .risk-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+  .control-blocked { opacity: 0.55; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -2019,13 +2146,20 @@ try {
     <nav class="topbar-actions" aria-label="Workstation tools">
       <a class="nav-link" href="/slides" target="_blank" rel="noopener">Slides</a>
       <a class="nav-link" href="/pdf" target="_blank" rel="noopener">PDF</a>
-      <button type="button" class="btn-ghost" id="openProvenance">
+      <button type="button" class="btn-ghost" id="openVerifyGuide" aria-label="Reviewer verification walkthrough">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 11l3 3L22 4"></path>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+        <span class="btn-icon-label">Verify</span>
+      </button>
+      <button type="button" class="btn-ghost" id="openProvenance" aria-label="Benchmarks and model provenance">
         <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 20V10"></path>
           <path d="M18 20V4"></path>
           <path d="M6 20v-4"></path>
         </svg>
-        <span>Benchmarks</span>
+        <span class="btn-icon-label">Benchmarks</span>
       </button>
       <button type="button" class="btn-ghost" id="themeToggle" aria-label="Toggle color theme">
         <span class="theme-state-to-dark">
@@ -2045,6 +2179,13 @@ try {
     </nav>
   </div>
 </header>
+
+<!-- Deployment capability strip, filled from GET /api/capabilities. -->
+<div class="deploy-strip" id="deployStrip" role="status" hidden>
+  <span class="deploy-badge" id="deployBadge">Local API</span>
+  <p class="deploy-copy" id="deployCopy"></p>
+  <button type="button" class="btn-ghost" id="copyProvenanceBtn">Copy provenance</button>
+</div>
 
 <main class="workbench">
   <!-- LEFT COLUMN: Drug Pair Composer + MIMIC-IV Patient Context -->
@@ -2418,6 +2559,27 @@ try {
       <span id="errorText"></span>
     </div>
 
+    <!-- Reviewer Walkthrough: each check runs against this deployment's own API -->
+    <details class="panel verify-guide" id="verifyGuide" open>
+      <summary class="verify-summary">
+        <span class="verify-summary-text">
+          <strong>Verify this model in 60 seconds</strong>
+          <span>Four checks, one button each, with the result each one has to produce</span>
+        </span>
+        <span class="verify-chevron" aria-hidden="true">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </span>
+      </summary>
+      <div class="verify-body">
+        <ol class="verify-steps" id="verifySteps"></ol>
+        <div class="verify-actions">
+          <button type="button" class="btn-ghost" id="verifyRunAllBtn">Run all four checks</button>
+          <span class="verify-overall" id="verifyOverall" aria-live="polite"></span>
+        </div>
+        <p class="verify-foot">Every number below comes from this deployment's own <code>/api/predict</code> response; nothing in this panel is hardcoded. Open <strong>Benchmarks</strong> in the header for the held-out test metrics and the artifact hashes these answers were served from.</p>
+      </div>
+    </details>
+
     <!-- Empty Staging State -->
     <section class="panel empty-stage" id="emptyState">
       <div class="empty-hero">
@@ -2487,6 +2649,7 @@ try {
             <h1 class="risk-pair-title" id="resPairTitle"></h1>
             <div class="badge-row" id="resBadges"></div>
           </div>
+          <div class="risk-actions">
           <button type="button" class="btn-ghost" id="verifyCommuteBtn">
             <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="17 1 21 5 17 9"></polyline>
@@ -2496,6 +2659,14 @@ try {
             </svg>
             <span>Verify f(B, A)</span>
           </button>
+          <button type="button" class="btn-ghost" id="copyResultBtn" title="Copy the full /api/predict response as JSON">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy JSON</span>
+          </button>
+          </div>
         </div>
 
         <div class="commutativity-pill" id="commutativityPill" hidden></div>
@@ -2613,7 +2784,7 @@ try {
       </div>
       <div class="fact-card">
         <dt>Automated Verification</dt>
-        <dd>705 automated tests</dd>
+        <dd>957 automated tests</dd>
       </div>
     </dl>
 
@@ -2790,6 +2961,7 @@ try {
     regimen: [],
     regimenCustomMode: false,
     regimenResult: null,
+    capabilities: null,
   };
 
   /* ---------- Color Scheme Toggle (Modern Web Guidance) ---------- */
@@ -3154,7 +3326,7 @@ try {
     setSlotCompound("A", resolveCompoundSpec(sc.a));
     setSlotCompound("B", resolveCompoundSpec(sc.b));
     updateScenarioChips();
-    runPrediction();
+    return runPrediction();
   }
 
   function swapPair(triggerVerify = false) {
@@ -3168,7 +3340,7 @@ try {
     setSlotCompound("B", prevA);
 
     if (triggerVerify && state.slot.A.smiles && state.slot.B.smiles) {
-      runPrediction({
+      return runPrediction({
         commutativityBaseline: {
           rawGnn: prevScore,
           primary: prevPrimary,
@@ -4194,12 +4366,366 @@ try {
     body.append(caution);
   }
 
+  /* ---------- Deployment Capabilities ---------- */
+  // Three deployments serve this page: a full local checkout, a clone without
+  // checkpoints, and the hosted preview, which replays frozen predictions and
+  // has no PyTorch. The server reports which features it can answer so no
+  // control is offered that would come back 4xx.
+  const FULL_CAPABILITIES = {
+    deployment: "local",
+    features: {
+      custom_smiles: true,
+      patient_context: true,
+      atom_attribution: true,
+      mechanism_head: true,
+      regimen_screen: true,
+      molecule_render: true,
+      stage1_model: true,
+    },
+    catalog: null,
+    provenance: null,
+    notice: null,
+  };
+
+  function can(feature) {
+    const caps = state.capabilities || FULL_CAPABILITIES;
+    return !caps.features || caps.features[feature] !== false;
+  }
+
+  const LOCAL_API_HINT = "Needs the local API: python api/app.py";
+
+  function shortHash(value) {
+    return value ? String(value).slice(0, 8) : "unknown";
+  }
+
+  function provenanceLine(caps, full) {
+    const prov = caps.provenance || {};
+    const parts = [
+      "PharmaGNN " + (caps.deployment === "hosted_preview" ? "hosted preview" : "local API"),
+    ];
+    if (prov.git_commit) parts.push("commit " + (full ? prov.git_commit : shortHash(prov.git_commit)));
+    if (prov.stage1_runtime) parts.push("stage 1 " + prov.stage1_runtime);
+    if (prov.checkpoint_md5) {
+      parts.push("checkpoint md5 " + (full ? prov.checkpoint_md5 : shortHash(prov.checkpoint_md5) + "\u2026"));
+    }
+    // Only the copied line carries every hash; the strip stays one glance long.
+    if (full && prov.stage1_onnx_md5) parts.push("onnx md5 " + prov.stage1_onnx_md5);
+    if (full && prov.hybrid_checkpoint_md5) parts.push("hybrid md5 " + prov.hybrid_checkpoint_md5);
+    if (prov.generated_at) parts.push("fixtures generated " + prov.generated_at);
+    return parts.join(" \u00b7 ");
+  }
+
+  function blockControl(id, reason) {
+    const node = $(id);
+    if (!node) return;
+    node.disabled = true;
+    node.classList.add("control-blocked");
+    node.title = reason;
+    node.setAttribute("aria-disabled", "true");
+  }
+
+  function applyCapabilities() {
+    const caps = state.capabilities || FULL_CAPABILITIES;
+    const hosted = caps.deployment === "hosted_preview";
+    const strip = $("deployStrip");
+    const copy = $("deployCopy");
+
+    $("deployBadge").textContent = hosted ? "Hosted preview" : "Local API";
+    strip.classList.toggle("deploy-strip-hosted", hosted);
+    copy.textContent = "";
+    if (caps.notice) copy.append(document.createTextNode(caps.notice + " "));
+    copy.append(el("span", "deploy-prov", provenanceLine(caps, false)));
+    strip.hidden = false;
+
+    if (!can("custom_smiles")) {
+      const reason = "Custom SMILES is served by the local API only. " + LOCAL_API_HINT;
+      ["modeBtnA", "modeBtnB", "regimenModeBtn"].forEach((id) => blockControl(id, reason));
+    }
+    if (!can("patient_context")) {
+      const reason = "The MIMIC-IV fusion head is not loaded in this deployment. " + LOCAL_API_HINT;
+      blockControl("modeMultimodal", reason);
+      const note = $("unimodalNote");
+      if (note) note.append(el("span", null, " " + reason));
+    }
+    if (!can("regimen_screen")) {
+      blockControl("regimenBtn", "Regimen screening is served by the local API only. " + LOCAL_API_HINT);
+    }
+  }
+
+  async function loadCapabilities() {
+    try {
+      const r = await fetch("/api/capabilities");
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      state.capabilities = await r.json();
+    } catch (err) {
+      // An api/app.py built before this endpoint existed still serves every
+      // feature, so treat a missing report as a full local deployment.
+      state.capabilities = FULL_CAPABILITIES;
+    }
+    applyCapabilities();
+    renderVerifySteps();
+  }
+
+  $("copyProvenanceBtn").addEventListener("click", async (ev) => {
+    const line = provenanceLine(state.capabilities || FULL_CAPABILITIES, true);
+    const ok = await copyText(line);
+    flashButton(ev.currentTarget, ok ? "Copied" : "Copy failed");
+  });
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (err) {
+      // Falls through to the textarea path below.
+    }
+    try {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function flashButton(btn, message) {
+    const label = btn.querySelector("span:last-of-type") || btn;
+    const previous = label.textContent;
+    label.textContent = message;
+    setTimeout(() => { label.textContent = previous; }, 1600);
+  }
+
+  $("copyResultBtn").addEventListener("click", async (ev) => {
+    if (!state.lastResponse) return;
+    const ok = await copyText(JSON.stringify({
+      request: state.lastRequest,
+      response: state.lastResponse,
+      provenance: (state.capabilities || FULL_CAPABILITIES).provenance,
+    }, null, 2));
+    flashButton(ev.currentTarget, ok ? "Copied" : "Copy failed");
+  });
+
+  /* ---------- Reviewer Walkthrough ---------- */
+  async function loadPairByName(nameA, nameB) {
+    state.activeScenario = null;
+    state.commutativityCheck = null;
+    setSlotCompound("A", resolveCompoundSpec({ name: nameA }));
+    setSlotCompound("B", resolveCompoundSpec({ name: nameB }));
+    updateScenarioChips();
+    if (!state.slot.A.smiles || !state.slot.B.smiles) {
+      return "Catalog of this deployment has no entry for " + nameA + " or " + nameB + ".";
+    }
+    await runPrediction();
+    return null;
+  }
+
+  const VERIFY_STEPS = [
+    {
+      id: "curated",
+      title: "A curated contraindication overrides the model",
+      expect: "Warfarin + Aspirin returns 94.0% (Contraindicated) from the author-curated table, and the raw GNN score is reported beside it rather than hidden.",
+      requires: [],
+      async run() {
+        const problem = await loadPairByName("Warfarin", "Aspirin");
+        if (problem) return { ok: false, detail: problem };
+        const d = state.lastResponse;
+        if (!d) return { ok: false, detail: "/api/predict returned no result." };
+        const curated = Boolean(d.clinical_curation_applied);
+        const served = d.molecular_ddi_probability;
+        return {
+          ok: curated && d.raw_in_silico_gnn_prob != null && Math.abs(served - 0.94) < 0.005,
+          detail: "served " + fmtPct(served) + " \u00b7 raw GNN " + fmtPct(d.raw_in_silico_gnn_prob) +
+            " \u00b7 curation " + (curated ? "applied" : "not applied") +
+            " \u00b7 severity " + (d.severity || "\u2014"),
+        };
+      },
+    },
+    {
+      id: "symmetry",
+      title: "The score is symmetric: f(A, B) = f(B, A)",
+      expect: "Swapping the two slots must not move the raw GNN probability at all. Any non-zero difference means the backbone is not order-invariant.",
+      requires: [],
+      async run() {
+        if (!state.lastResponse) {
+          const problem = await loadPairByName("Warfarin", "Aspirin");
+          if (problem) return { ok: false, detail: problem };
+        }
+        await swapPair(true);
+        const check = state.commutativityCheck;
+        if (!check) return { ok: false, detail: "The swap produced no comparison to make." };
+        return {
+          ok: check.deltaRaw <= 1e-6,
+          detail: "|raw f(A,B) \u2212 raw f(B,A)| = " + check.deltaRaw.toExponential(2) +
+            " after swapping " + (check.prevLabel || "the pair"),
+        };
+      },
+    },
+    {
+      id: "raw_visible",
+      title: "A wrong model answer stays visible, not quietly replaced",
+      expect: "Paracetamol + Ibuprofen is a curated-safe pair: the served risk is low while the raw GNN still reports a high one, and the report shows both numbers.",
+      requires: [],
+      async run() {
+        const problem = await loadPairByName("Paracetamol", "Ibuprofen");
+        if (problem) return { ok: false, detail: problem };
+        const d = state.lastResponse;
+        if (!d) return { ok: false, detail: "/api/predict returned no result." };
+        const served = d.molecular_ddi_probability;
+        const raw = d.raw_in_silico_gnn_prob;
+        return {
+          ok: raw != null && served != null && raw - served > 0.2,
+          detail: "served " + fmtPct(served) + " \u00b7 raw GNN " + fmtPct(raw) +
+            " \u00b7 curation source " + (d.curation_source || "\u2014"),
+        };
+      },
+    },
+    {
+      id: "regime",
+      title: "An unseen molecule is routed away from the memorising checkpoint",
+      expect: "A pair whose molecule the served checkpoint never trained on must report a non-transductive regime with its own expected AUROC, and be answered by the 3-seed cold-start ensemble instead of the random-split checkpoint.",
+      requires: [],
+      async run() {
+        if (can("custom_smiles")) {
+          const scenario = SCENARIOS.find((s) => s.id === "novel_cold_start");
+          if (!scenario) return { ok: false, detail: "The cold-start scenario is not in this build." };
+          await applyScenario(scenario);
+        } else {
+          // No live featuriser here, but Lisinopril is absent from the
+          // random-split training set, so its catalog pairs show the same
+          // routing without needing a custom structure.
+          const problem = await loadPairByName("Lisinopril", "Warfarin");
+          if (problem) return { ok: false, detail: problem };
+        }
+        const d = state.lastResponse;
+        const regime = d && d.regime ? d.regime : null;
+        if (!regime) return { ok: false, detail: "No prediction regime was reported." };
+        return {
+          ok: regime.regime !== "transductive" && regime.unseen_drugs > 0,
+          detail: "regime " + regime.regime + " \u00b7 " + regime.unseen_drugs + " unseen drug(s) \u00b7 expected AUROC " +
+            (regime.expected_auroc != null ? regime.expected_auroc.toFixed(4) : "\u2014") +
+            " \u00b7 backend " + (d.stage1_backend || "\u2014"),
+        };
+      },
+    },
+  ];
+
+  const verifyStatus = new Map();
+
+  function verifyChip(status) {
+    const labels = {
+      idle: ["Not run", ""],
+      running: ["Running", " verify-chip-running"],
+      pass: ["Reproduced", " verify-chip-pass"],
+      fail: ["Check failed", " verify-chip-fail"],
+      blocked: ["Local only", " verify-chip-blocked"],
+    };
+    const [text, cls] = labels[status] || labels.idle;
+    return el("span", "verify-chip" + cls, text);
+  }
+
+  function stepBlockedReason(step) {
+    const missing = (step.requires || []).filter((feature) => !can(feature));
+    if (!missing.length) return null;
+    return "This check needs " + missing.join(", ").replace(/_/g, " ") + ". " + LOCAL_API_HINT;
+  }
+
+  function renderVerifySteps() {
+    const host = $("verifySteps");
+    if (!host) return;
+    host.textContent = "";
+    VERIFY_STEPS.forEach((step, index) => {
+      const blocked = stepBlockedReason(step);
+      const current = verifyStatus.get(step.id) || { status: blocked ? "blocked" : "idle", detail: blocked || "" };
+      if (blocked) {
+        current.status = "blocked";
+        current.detail = blocked;
+      }
+
+      const item = el("li", "verify-step");
+      item.append(el("span", "verify-step-num", String(index + 1)));
+
+      const main = el("div", "verify-step-main");
+      const head = el("div", "verify-step-head");
+      head.append(el("span", "verify-step-title", step.title), verifyChip(current.status));
+      main.append(head, el("p", "verify-step-expect", step.expect));
+      if (current.detail) main.append(el("p", "verify-step-detail", current.detail));
+
+      if (!blocked) {
+        const btn = el("button", "btn-ghost verify-step-btn");
+        btn.type = "button";
+        btn.textContent = current.status === "idle" ? "Run this check" : "Run again";
+        btn.addEventListener("click", () => runVerifyStep(step));
+        main.append(btn);
+      }
+      item.append(main);
+      host.append(item);
+    });
+    updateVerifyOverall();
+  }
+
+  function updateVerifyOverall() {
+    const runnable = VERIFY_STEPS.filter((step) => !stepBlockedReason(step));
+    const passed = runnable.filter((step) => (verifyStatus.get(step.id) || {}).status === "pass").length;
+    const failed = runnable.filter((step) => (verifyStatus.get(step.id) || {}).status === "fail").length;
+    const node = $("verifyOverall");
+    if (!node) return;
+    if (!passed && !failed) {
+      node.textContent = runnable.length + " of " + VERIFY_STEPS.length + " checks runnable here";
+      return;
+    }
+    node.textContent = passed + "/" + runnable.length + " reproduced" + (failed ? " \u00b7 " + failed + " failed" : "");
+  }
+
+  async function runVerifyStep(step) {
+    verifyStatus.set(step.id, { status: "running", detail: "running against /api/predict\u2026" });
+    renderVerifySteps();
+    let outcome;
+    try {
+      outcome = await step.run();
+    } catch (err) {
+      outcome = { ok: false, detail: "Threw: " + err.message };
+    }
+    verifyStatus.set(step.id, { status: outcome.ok ? "pass" : "fail", detail: outcome.detail });
+    renderVerifySteps();
+    return outcome.ok;
+  }
+
+  $("verifyRunAllBtn").addEventListener("click", async (ev) => {
+    const btn = ev.currentTarget;
+    btn.disabled = true;
+    btn.textContent = "Running\u2026";
+    for (const step of VERIFY_STEPS) {
+      if (stepBlockedReason(step)) continue;
+      await runVerifyStep(step);
+    }
+    btn.disabled = false;
+    btn.textContent = "Run all four checks";
+  });
+
+  $("openVerifyGuide").addEventListener("click", () => {
+    const guide = $("verifyGuide");
+    guide.open = true;
+    guide.scrollIntoView({ behavior: "smooth", block: "start" });
+    guide.querySelector("summary").focus();
+  });
+
   /* ---------- Bootstrap ---------- */
   wireCombobox("A");
   wireCombobox("B");
   renderScenarios();
+  renderVerifySteps();
   updateDockStatus();
   loadCatalog();
+  loadCapabilities();
 })();
 </script>
 </body>
