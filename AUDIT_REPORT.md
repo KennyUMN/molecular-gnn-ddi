@@ -336,8 +336,8 @@ Hasilnya di `runs_local/scaffold_same_split_comparison.json`:
 | Pembanding | Selisih | Welch t | dof | p |
 |---|---:|---:|---:|---:|
 | ECFP4+XGBoost (5 seed) | +0,0439 | 11,038 | 5,01 | 0,0001 |
-| GMPNN-CS (3 seed) | +0,0355 | 4,792 | 3,41 | 0,0128 |
-| SSI-DDI (3 seed) | +0,0306 | 4,166 | 3,44 | 0,0192 |
+| GMPNN-CS (5 seed) | +0,0420 | 7,605 | 7,95 | 0,0001 |
+| SSI-DDI (5 seed) | +0,0230 | 3,251 | 6,72 | 0,0149 |
 
 Ketiga marjin **melebar**, bukan hilang, dan keunggulan atas SSI-DDI yang
 sebelumnya tidak signifikan (p=0,0567) kini signifikan. Angka lama sudah
@@ -345,12 +345,60 @@ didaftarkan sebagai klaim yang ditarik di `tools/scan_retracted_claims.py`,
 sehingga setiap artefak yang masih memuatnya akan gagal di
 `tests/test_shipped_artifacts_have_no_retracted_claims.py`.
 
-Dua pembatas tetap berlaku. Pertama, PharmaGNN dilatih di MPS sedangkan
-baseline dilatih di CPU/CUDA lokal; yang disamakan adalah data uji, bukan
-perangkat kerasnya. Kedua, baris scaffold di tabel §2.4.1 **tetap** memakai
+Satu pembaruan dan dua pembatas menyertai tabel itu.
+
+**Pembaruan 20 Desember 2026 — baseline dilatih ulang dengan anggaran yang
+sama.** Baris GMPNN-CS dan SSI-DDI di atas berasal dari rerun paritas protokol
+`scripts/run_head_to_head_gnns.py` di Kaggle pada 2× Tesla T4
+(`runs_kaggle/h2h_2xt4_parity/`, 8.356 detik, torch 2.11.0+cu130). Run 26
+November hanya memakai 3 seed dan **berhenti tepat di batas 30 epoch** pada
+setiap run scaffold, sedangkan PharmaGNN mendapat 60 epoch dengan patience 10 —
+jadi marjin lama ikut mengukur anggaran latih, bukan hanya arsitektur. Rerun ini
+memakai protokol PharmaGNN persis (batch 256, lr 1e-3, AdamW weight decay 1e-4,
+`ReduceLROnPlateau(mode=max, factor=0.5, patience=1)`, grad clip 2,0,
+patience 10, maksimum 60 epoch, seed 42–46) dan **setiap run berhenti karena
+early stopping di epoch 14–37**, bukan karena batas. Hasilnya: scaffold
+GMPNN-CS 0,6005 → **0,5939** (marjin melebar ke +0,0420, p=0,0001) dan SSI-DDI
+0,6053 → **0,6130** (marjin menyempit ke +0,0230, p=0,0149); cold-start naik di
+keduanya (GMPNN-CS 0,6745 → 0,6838, SSI-DDI 0,6879 → 0,6957). Ke-20 berkas
+prediksi `.npz` sudah dicocokkan baris per baris dengan split scaffold
+lokal 8.873 baris dan setiap AUROC yang tercatat direproduksi dari berkasnya
+sendiri. Marjin 3-seed yang lama (+0,0355 dan +0,0306) kini terdaftar sebagai
+klaim yang ditarik di `tools/scan_retracted_claims.py`.
+
+Dua pembatas menyertai tabel itu. Pertama, PharmaGNN dilatih di MPS sedangkan
+baseline dilatih di 2× T4; yang disamakan adalah data uji dan protokol latih,
+bukan perangkat kerasnya — pembatas ini sudah ditutup oleh arm T4 bersama di
+bawah. Kedua, baris scaffold di tabel §2.4.1 **tetap** memakai
 0,6260 karena kolom itu membandingkan tabel asli lawan tabel struktur-keyed
 yang keduanya dilatih di Kaggle; menukarnya dengan angka lokal justru akan
 memasukkan selisih lingkungan ke dalam Δ tersebut.
+
+**Pembaruan 20 Desember 2026 — perangkat keras ikut disamakan.** PharmaGNN
+dilatih ulang untuk kelima seed pada Tesla T4 Kaggle
+(`kennyvws/pharmagnn-accel-parity-t4`; kernel dirakit oleh
+`scripts/build_accel_parity_kernel.py`, yang menyisipkan `src/model.py` apa
+adanya dan memakai bundel graf serta array indeks split yang sama persis dengan
+rerun baseline, internet mati). Di satu perangkat yang sama: PharmaGNN
+**0,6363 ± 0,0124** lawan SSI-DDI 0,6130 ± 0,0134 (**+0,0233**, Welch t=2,853,
+dof=7,95, p=0,0215) dan GMPNN-CS 0,5939 ± 0,0091 (**+0,0423**, t=6,162,
+dof=7,33, p=0,0004) — hanya 0,0003–0,0004 dari marjin lintas perangkat di tabel
+atas, dan rata-rata PharmaGNN sendiri cuma bergeser **+0,0004** dari MPS ke T4
+(sekitar 1/20 simpangan antar-seednya). Kelima berkas prediksi `.npz` sudah
+dicocokkan baris per baris dengan `y_true` prediksi baseline pada split
+scaffold 8.873 baris dan setiap AUROC direproduksi dari berkasnya sendiri.
+
+Arm kedua, CPU satu seed, justru menunjukkan kebalikannya dan tetap dilaporkan
+apa adanya: pada seed 42 PharmaGNN turun −0,0242 (2,88× simpangan seednya) dan
+SSI-DDI naik +0,0153 (1,14×), sehingga urutan seed 42 **terbalik** (−0,0112 di
+CPU lawan +0,0283 di perangkat asal); GMPNN-CS tidak dijalankan di CPU (~250
+detik/epoch, dan arm T4 sudah menutup arsitektur itu). Kesimpulannya:
+perbandingan satu seed pada satu perangkat tidak dapat diandalkan, sedangkan
+arm lima seed pada T4 bersama mereproduksi marjin yang diterbitkan. Audit
+tersimpan di `runs_local/accelerator_parity.json`
+(`scripts/audit_accelerator_parity.py`) dan dijaga
+`tests/test_accelerator_parity_is_live.py` plus
+`tests/test_accel_parity_kernel_matches_repo_model.py`.
 
 Cacat ini lolos karena tidak ada satu pun berkas yang mencatat build RDKit mana
 yang memotong split mana, sehingga ketidakcocokannya baru terlihat setelah
@@ -2068,7 +2116,7 @@ ke berkas yatim.
 
 **HYG-03.** Klaim jumlah tes di dokumen tidak akurat (README menyebut 54,
 PROBLEM_LIST menyebut 71). Sudah diperbaiki menjadi angka terverifikasi beserta
-perintah verifikasinya. Jumlah saat ini: 778.
+perintah verifikasinya. Jumlah saat ini: 958.
 
 **HYG-04: cakupan tes tidak pernah diukur, dan tidak ada satu perintah
 verifikasi.** Repositori tidak punya `Makefile` sama sekali, sehingga tidak ada

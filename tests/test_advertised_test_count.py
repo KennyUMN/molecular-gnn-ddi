@@ -17,6 +17,10 @@ ROOT = Path(__file__).resolve().parent.parent
 # Every place that states a suite size, with the pattern that captures it.
 ADVERTISED = {
     "README.md": re.compile(r"Tests-(\d+)%20Passed"),
+    # README.en.md is the English translation of README.md and carries the same badge;
+    # tests/test_readme_translations_agree.py compares their figures, but a 3-digit
+    # suite size is below that guard's threshold, so it is swept here instead.
+    "README.en.md": re.compile(r"Tests-(\d+)%20Passed"),
     "archive/progress_deliverables/PROBLEM_LIST.md": re.compile(r"Status Test Suite Saat Ini:\*\* (\d+) tes"),
     "archive/progress_deliverables/PRESENTASI_PROGRESS_DEEP_LEARNING.md": re.compile(r"\*\*(\d+)/\d+ unit tests\*\*"),
     "paper/PRESENTASI_PROGRESS_DEEP_LEARNING.md": re.compile(r"\*\*(\d+)/\d+ unit tests\*\*"),

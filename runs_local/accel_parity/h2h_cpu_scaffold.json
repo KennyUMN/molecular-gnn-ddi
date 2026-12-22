@@ -1,0 +1,67 @@
+{
+  "scaffold": {
+    "ssi_ddi": {
+      "auroc": {
+        "mean": 0.6351,
+        "sd": 0.0,
+        "n": 1,
+        "ci95_half_width": 0.0
+      },
+      "auprc": {
+        "mean": 0.6165,
+        "sd": 0.0,
+        "n": 1,
+        "ci95_half_width": 0.0
+      },
+      "accuracy": {
+        "mean": 0.5998,
+        "sd": 0.0,
+        "n": 1,
+        "ci95_half_width": 0.0
+      },
+      "f1": {
+        "mean": 0.5493,
+        "sd": 0.0,
+        "n": 1,
+        "ci95_half_width": 0.0
+      },
+      "precision": {
+        "mean": 0.6282,
+        "sd": 0.0,
+        "n": 1,
+        "ci95_half_width": 0.0
+      },
+      "recall": {
+        "mean": 0.488,
+        "sd": 0.0,
+        "n": 1,
+        "ci95_half_width": 0.0
+      },
+      "params": 52166,
+      "seeds": [
+        42
+      ],
+      "epochs_run": {
+        "42": 19
+      },
+      "per_seed": {
+        "42": {
+          "auroc": 0.6351,
+          "auprc": 0.6165,
+          "accuracy": 0.5998,
+          "f1": 0.5493,
+          "precision": 0.6282,
+          "recall": 0.488,
+          "loss": 0.8648
+        }
+      },
+      "per_seed_auroc": {
+        "42": 0.6351
+      },
+      "train_rows": 199496,
+      "val_rows": 4840,
+      "test_rows": 8873,
+      "elapsed_sec": 5118.4
+    }
+  }
+}

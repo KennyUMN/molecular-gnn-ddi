@@ -1,0 +1,309 @@
+{
+ "resampling_unit": "evaluated pair (partner drug for the MIMIC-IV warfarin gate)",
+ "second_resampling_unit": "endpoint drug, two-way dyadic (model_drug_bootstrap keys)",
+ "resamples": 2000,
+ "seed": 42,
+ "gates": {
+  "twosides": {
+   "all_pairs": {
+    "n_pairs": 43363,
+    "n_signal": 42901,
+    "signal_rate": 0.9893,
+    "model": {
+     "auroc": 0.5319,
+     "ci95": [
+      0.5064,
+      0.5562
+     ],
+     "resamples_used": 2000
+    },
+    "drugbank_known": {
+     "auroc": 0.5396,
+     "ci95": [
+      0.5196,
+      0.56
+     ],
+     "resamples_used": 2000
+    },
+    "model_drug_bootstrap": {
+     "auroc": 0.5319,
+     "ci95": [
+      0.4846,
+      0.5812
+     ],
+     "resamples_used": 2000,
+     "n_drugs": 838,
+     "largest_drug_pair_count": 659
+    },
+    "drugbank_known_drug_bootstrap": {
+     "auroc": 0.5396,
+     "ci95": [
+      0.5048,
+      0.5759
+     ],
+     "resamples_used": 2000,
+     "n_drugs": 838,
+     "largest_drug_pair_count": 659
+    }
+   },
+   "unseen_drug": {
+    "n_pairs": 7662,
+    "n_signal": 7556,
+    "signal_rate": 0.9862,
+    "model": {
+     "auroc": 0.5018,
+     "ci95": [
+      0.4498,
+      0.5545
+     ],
+     "resamples_used": 2000
+    },
+    "drugbank_known": {
+     "auroc": 0.5357,
+     "ci95": [
+      0.494,
+      0.5775
+     ],
+     "resamples_used": 2000
+    },
+    "model_drug_bootstrap": {
+     "auroc": 0.5018,
+     "ci95": [
+      0.3982,
+      0.6014
+     ],
+     "resamples_used": 2000,
+     "n_drugs": 738,
+     "largest_drug_pair_count": 659
+    },
+    "drugbank_known_drug_bootstrap": {
+     "auroc": 0.5357,
+     "ci95": [
+      0.4549,
+      0.6049
+     ],
+     "resamples_used": 2000,
+     "n_drugs": 738,
+     "largest_drug_pair_count": 659
+    }
+   }
+  },
+  "faers_fatal_interaction_or": {
+   "all_pairs": {
+    "n_pairs": 28834,
+    "n_signal": 7006,
+    "signal_rate": 0.243,
+    "model": {
+     "auroc": 0.4898,
+     "ci95": [
+      0.4821,
+      0.4977
+     ],
+     "resamples_used": 2000
+    },
+    "drugbank_known": {
+     "auroc": 0.4887,
+     "ci95": [
+      0.4826,
+      0.4949
+     ],
+     "resamples_used": 2000
+    },
+    "model_drug_bootstrap": {
+     "auroc": 0.4898,
+     "ci95": [
+      0.4598,
+      0.5183
+     ],
+     "resamples_used": 2000,
+     "n_drugs": 379,
+     "largest_drug_pair_count": 346
+    },
+    "drugbank_known_drug_bootstrap": {
+     "auroc": 0.4887,
+     "ci95": [
+      0.4704,
+      0.507
+     ],
+     "resamples_used": 2000,
+     "n_drugs": 379,
+     "largest_drug_pair_count": 346
+    }
+   },
+   "unseen_drug": {
+    "n_pairs": 4838,
+    "n_signal": 1233,
+    "signal_rate": 0.2549,
+    "model": {
+     "auroc": 0.4714,
+     "ci95": [
+      0.4528,
+      0.4894
+     ],
+     "resamples_used": 2000
+    },
+    "drugbank_known": {
+     "auroc": 0.4922,
+     "ci95": [
+      0.4779,
+      0.5067
+     ],
+     "resamples_used": 2000
+    },
+    "model_drug_bootstrap": {
+     "auroc": 0.4714,
+     "ci95": [
+      0.4166,
+      0.5316
+     ],
+     "resamples_used": 2000,
+     "n_drugs": 370,
+     "largest_drug_pair_count": 300
+    },
+    "drugbank_known_drug_bootstrap": {
+     "auroc": 0.4922,
+     "ci95": [
+      0.4565,
+      0.5309
+     ],
+     "resamples_used": 2000,
+     "n_drugs": 370,
+     "largest_drug_pair_count": 300
+    }
+   }
+  },
+  "faers_interaction_reports": {
+   "per_pair_scores_archived": true,
+   "per_pair_source": "data/faers_ddi_reports_pairs.csv",
+   "all_pairs": {
+    "n_pairs": 28009,
+    "n_signal": 1914,
+    "signal_rate": 0.0683,
+    "model": {
+     "auroc": 0.5023,
+     "ci95": [
+      0.4891,
+      0.5149
+     ],
+     "resamples_used": 2000
+    },
+    "drugbank_known": {
+     "auroc": 0.5013,
+     "ci95": [
+      0.4904,
+      0.5118
+     ],
+     "resamples_used": 2000
+    },
+    "model_drug_bootstrap": {
+     "auroc": 0.5023,
+     "ci95": [
+      0.4657,
+      0.5361
+     ],
+     "resamples_used": 2000,
+     "n_drugs": 379,
+     "largest_drug_pair_count": 344
+    },
+    "drugbank_known_drug_bootstrap": {
+     "auroc": 0.5013,
+     "ci95": [
+      0.4767,
+      0.5281
+     ],
+     "resamples_used": 2000,
+     "n_drugs": 379,
+     "largest_drug_pair_count": 344
+    },
+    "tier_signal_rate_ci95": {
+     "safe": [
+      0.0631,
+      0.0717
+     ],
+     "medium": [
+      0.0633,
+      0.078
+     ],
+     "high": [
+      0.064,
+      0.0738
+     ]
+    }
+   },
+   "unseen_drug": {
+    "n_pairs": 4753,
+    "n_signal": 287,
+    "signal_rate": 0.0604,
+    "model": {
+     "auroc": 0.489,
+     "ci95": [
+      0.456,
+      0.5221
+     ],
+     "resamples_used": 2000
+    },
+    "drugbank_known": {
+     "auroc": 0.4814,
+     "ci95": [
+      0.4554,
+      0.509
+     ],
+     "resamples_used": 2000
+    },
+    "model_drug_bootstrap": {
+     "auroc": 0.489,
+     "ci95": [
+      0.43,
+      0.5503
+     ],
+     "resamples_used": 2000,
+     "n_drugs": 369,
+     "largest_drug_pair_count": 288
+    },
+    "drugbank_known_drug_bootstrap": {
+     "auroc": 0.4814,
+     "ci95": [
+      0.4336,
+      0.5323
+     ],
+     "resamples_used": 2000,
+     "n_drugs": 369,
+     "largest_drug_pair_count": 288
+    },
+    "tier_signal_rate_ci95": {
+     "safe": [
+      0.0545,
+      0.074
+     ],
+     "medium": [
+      0.0534,
+      0.0862
+     ],
+     "high": [
+      0.0403,
+      0.0629
+     ]
+    }
+   }
+  },
+  "mimic_inr": {
+   "partners": {
+    "n_partners": 143,
+    "n_known": 50,
+    "n_unknown": 93,
+    "drugbank_known_vs_excess": {
+     "auroc": 0.5056,
+     "ci95": [
+      0.4014,
+      0.6049
+     ],
+     "resamples_used": 2000
+    },
+    "model_vs_excess_rank": {
+     "note": "not computed: yardstick failed (pre-specified stop)",
+     "spearman_not_recomputed": true
+    }
+   }
+  }
+ }
+}

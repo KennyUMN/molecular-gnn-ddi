@@ -52,7 +52,6 @@ LIVER_ENZYME_MULTIPLE = 3.0
 BILIRUBIN_MAX = 2.0
 EGFR_IMPAIRED = 60.0
 ELDERLY_AGE = 65
-ADOPTED_STRATA = ("hepatic", "pregnant")
 
 LAB_LABELS = {
     "creatinine": "creatinine",
@@ -228,7 +227,7 @@ def write_calibration(per_pair, df, estimates, path=None):
         "outcome": "in-hospital death (admissions.hospital_expire_flag)",
         "method": "ln OR(stratum->death | pair co-prescribed) - ln OR(stratum->death | one drug only); Woolf SE",
         "adoption_rule": "all 8 cells >= 11 and 95% CI lower bound > 0; else spec placeholder",
-        "adopted_strata": list(ADOPTED_STRATA),
+        "adopted_strata": sorted(name for name, est in estimates.items() if est.get("adopted")),
         "n_exposed_admissions": fmt_count(int(df["exposed"].sum())),
         "n_comparator_admissions": fmt_count(int((~df["exposed"]).sum())),
         "n_admissions_per_pair": {f"{a}+{b}": fmt_count(len(h)) for (a, b), h in per_pair.items()},

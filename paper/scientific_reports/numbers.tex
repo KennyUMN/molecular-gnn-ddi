@@ -59,7 +59,7 @@
 \newcommand{\nAttnHeads}{4}
 \newcommand{\nSubstructures}{4}
 \newcommand{\dropoutRate}{0.15}
-\newcommand{\testSuiteCount}{778}
+\newcommand{\testSuiteCount}{958}
 
 % =====================================================================
 % 3. ORIGINAL TWIN-CLEAN TDC FIVE-SEED GENERALIZATION
@@ -122,22 +122,30 @@
 \newcommand{\skWelchScafT}{8.234}
 \newcommand{\skWelchScafP}{0.00046}
 
-% Head-to-head SSI-DDI & GMPNN-CS on structure-keyed splits (verified Nov 26, 2026)
-\newcommand{\skSsiColdMean}{0.6879}
-\newcommand{\skSsiColdSd}{0.0162}
-\newcommand{\skSsiColdAuprcMean}{0.6853}
-\newcommand{\skSsiScafMean}{0.6053}
-\newcommand{\skSsiScafSd}{0.0110}
-\newcommand{\skSsiScafAuprcMean}{0.6062}
-\newcommand{\skSsiSeeds}{3}
+% Head-to-head SSI-DDI & GMPNN-CS on structure-keyed splits (2x Tesla T4 parity
+% rerun, Dec 20, 2026). The Nov 26 run capped both baselines at 30 epochs and 3
+% seeds while PharmaGNN trained for up to 60 with patience 10, so the margins
+% compared training budgets as much as architectures. Both baselines were
+% retrained with PharmaGNN's protocol (60 epochs, patience 10, seeds 42-46) on
+% the same structure-keyed bundle; scaffold rows are the local 8,873-pair test
+% split, matched row for row against every saved prediction.
+% Artifacts: runs_kaggle/head_to_head_{ssi_ddi,gmpnn_cs}_structkeyed.json
+%            runs_kaggle/h2h_2xt4_parity/ (raw kernel output, gpu_run_meta.json)
+\newcommand{\skSsiColdMean}{0.6957}
+\newcommand{\skSsiColdSd}{0.0176}
+\newcommand{\skSsiColdAuprcMean}{0.6999}
+\newcommand{\skSsiScafMean}{0.6130}
+\newcommand{\skSsiScafSd}{0.0134}
+\newcommand{\skSsiScafAuprcMean}{0.6140}
+\newcommand{\skSsiSeeds}{5}
 
-\newcommand{\skGmpnnColdMean}{0.6745}
-\newcommand{\skGmpnnColdSd}{0.0137}
-\newcommand{\skGmpnnColdAuprcMean}{0.6787}
-\newcommand{\skGmpnnScafMean}{0.6005}
-\newcommand{\skGmpnnScafSd}{0.0111}
-\newcommand{\skGmpnnScafAuprcMean}{0.6122}
-\newcommand{\skGmpnnSeeds}{3}
+\newcommand{\skGmpnnColdMean}{0.6838}
+\newcommand{\skGmpnnColdSd}{0.0156}
+\newcommand{\skGmpnnColdAuprcMean}{0.6863}
+\newcommand{\skGmpnnScafMean}{0.5939}
+\newcommand{\skGmpnnScafSd}{0.0091}
+\newcommand{\skGmpnnScafAuprcMean}{0.5963}
+\newcommand{\skGmpnnSeeds}{5}
 
 % Same-split scaffold head-to-head (verified Dec 19, 2026). The 5-seed
 % PharmaGNN scaffold runs above were trained on Kaggle, whose RDKit build
@@ -155,12 +163,12 @@
 \newcommand{\ssWelchXgbDiff}{+0.0439}
 \newcommand{\ssWelchXgbT}{11.038}
 \newcommand{\ssWelchXgbP}{0.0001}
-\newcommand{\ssWelchGmpnnDiff}{+0.0355}
-\newcommand{\ssWelchGmpnnT}{4.792}
-\newcommand{\ssWelchGmpnnP}{0.0128}
-\newcommand{\ssWelchSsiDiff}{+0.0306}
-\newcommand{\ssWelchSsiT}{4.166}
-\newcommand{\ssWelchSsiP}{0.0192}
+\newcommand{\ssWelchGmpnnDiff}{+0.0420}
+\newcommand{\ssWelchGmpnnT}{7.605}
+\newcommand{\ssWelchGmpnnP}{0.0001}
+\newcommand{\ssWelchSsiDiff}{+0.0230}
+\newcommand{\ssWelchSsiT}{3.251}
+\newcommand{\ssWelchSsiP}{0.0149}
 
 % Shortcut margin at matched epoch 40
 \newcommand{\marginDegOrig}{0.8852}
@@ -249,7 +257,7 @@
 % =====================================================================
 \newcommand{\onnxSizeKiB}{815.4}
 \newcommand{\intEightSizeKiB}{502.7}
-\newcommand{\intEightAurocDriftMax}{2\times10^{-4}}
+\newcommand{\intEightAurocDriftMax}{1.05\times10^{-4}}
 \newcommand{\latMeanMs}{0.2305}
 \newcommand{\latMedianMs}{0.2184}
 \newcommand{\latPFiveMs}{0.3153}

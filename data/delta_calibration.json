@@ -118,8 +118,7 @@
   },
   "mimic_iv": {
     "adopted_strata": [
-      "hepatic",
-      "pregnant"
+      "hepatic"
     ],
     "adoption_rule": "all 8 cells >= 11 and 95% CI lower bound > 0; else spec placeholder",
     "estimates": {

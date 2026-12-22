@@ -23,6 +23,7 @@ import sys
 import numpy as np
 import pandas as pd
 import torch
+from scipy.stats import wilcoxon
 from rdkit import RDLogger
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -127,7 +128,33 @@ def score_split(a, root, df, split_type):
         "mean_abs_prob_change_bottom_k": round(float(bottom_arr.mean()), 5),
         "top_beats_random_ratio": round(float((top_arr > rand_arr).mean()), 4),
         "top_beats_bottom_ratio": round(float((top_arr > bottom_arr).mean()), 4),
+        # Each molecule contributes a matched triple, so the comparison that
+        # answers "is top-k masking more disruptive" is paired, not unpaired.
+        "paired_top_vs_random": paired_contrast(top_arr, rand_arr),
+        "paired_top_vs_bottom": paired_contrast(top_arr, bottom_arr),
     }
+
+
+def paired_contrast(a_arr, b_arr, resamples=2000, seed=42):
+    """Mean paired difference with a percentile bootstrap CI and Wilcoxon P."""
+    diff = a_arr - b_arr
+    if diff.size == 0:
+        return {"n": 0}
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, diff.size, size=(resamples, diff.size))
+    boot = diff[idx].mean(axis=1)
+    out = {
+        "n": int(diff.size),
+        "mean_difference": round(float(diff.mean()), 5),
+        "ci95_lo": round(float(np.percentile(boot, 2.5)), 5),
+        "ci95_hi": round(float(np.percentile(boot, 97.5)), 5),
+        "resamples": int(resamples),
+    }
+    nonzero = diff[diff != 0]
+    if nonzero.size:
+        out["wilcoxon_p_two_sided"] = float(wilcoxon(nonzero, alternative="two-sided").pvalue)
+        out["wilcoxon_n_nonzero"] = int(nonzero.size)
+    return out
 
 
 if __name__ == "__main__":

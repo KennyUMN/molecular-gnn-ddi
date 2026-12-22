@@ -1,6 +1,6 @@
 PYTHON ?= .venv/bin/python
 
-.PHONY: check test coverage docs-deps clean
+.PHONY: check test coverage docs-deps submission clean
 
 # Single verify command for the project.
 check: test
@@ -17,6 +17,15 @@ coverage:
 # "No module named pip". uv installs into it directly via --python.
 docs-deps:
 	uv pip install --python $(PYTHON) -r requirements-docs.txt
+
+# JMIR submission bundle. Every file under paper/jmir/submission_package/ is
+# generated, so a hand edit there is lost on the next rebuild. The guard that
+# follows compares the rebuilt bundle against the manuscript on disk: the DOCX
+# and the PDF proof are not byte-reproducible (their zip and PDF timestamps
+# change on every build), so content is what is checked, not bytes.
+submission:
+	$(PYTHON) paper/jmir/build_jmir_submission.py
+	$(PYTHON) -m pytest -q tests/test_submission_package_is_current.py
 
 clean:
 	rm -rf .coverage .pytest_cache

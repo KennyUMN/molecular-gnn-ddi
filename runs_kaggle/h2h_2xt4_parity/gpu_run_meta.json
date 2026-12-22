@@ -1,0 +1,10 @@
+{
+  "torch_version": "2.11.0+cu130",
+  "cuda_device_count": 2,
+  "gpu_names": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "elapsed_total_sec": 8355.6,
+  "bundle": "/kaggle/input/datasets/kennyvws/pharmagnn-h2h-rdkit2023096/structkeyed_h2h_rdkit2023096.npz"
+}

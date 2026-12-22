@@ -8,6 +8,8 @@ xgboost>=2.0.0
 matplotlib>=3.8.0
 # scipy: bootstrap CIs and Fisher tests in data/validate_*.py
 scipy>=1.11.0
+# statsmodels: independent Holm check against tools/multiplicity_correction.py
+statsmodels>=0.14.0
 onnx>=1.15.0
 onnxruntime>=1.17.0
 onnxscript>=0.7.0

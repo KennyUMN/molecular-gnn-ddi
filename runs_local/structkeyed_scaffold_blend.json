@@ -1,0 +1,74 @@
+{
+  "why": "Whether the twin-clean fingerprint-complementarity result still holds on the structure-keyed rebuild. Same 50/50 blend of seed bags, same paired pair bootstrap, scored on the structure-keyed scaffold test fold.",
+  "data": "data/tdc_drugbank_ddi_structkeyed.csv",
+  "split": "scaffold",
+  "blend_weight": 0.5,
+  "resamples": 2000,
+  "rng_seed": 42,
+  "test_rows": 8873,
+  "test_positives": 4434,
+  "seeds_per_model": {
+    "pharmagnn": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "ecfp4_xgboost": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "per_seed_auroc": {
+    "pharmagnn": {
+      "42": 0.6481,
+      "43": 0.6266,
+      "44": 0.6312,
+      "45": 0.6336,
+      "46": 0.6401
+    },
+    "ecfp4_xgboost": {
+      "42": 0.5972,
+      "43": 0.5907,
+      "44": 0.591,
+      "45": 0.5895,
+      "46": 0.5916
+    }
+  },
+  "bag_metrics": {
+    "pharmagnn_bag": {
+      "auroc": 0.6595,
+      "auprc": 0.6751,
+      "brier": 0.249
+    },
+    "xgb_bag": {
+      "auroc": 0.5947,
+      "auprc": 0.6155,
+      "brier": 0.2437
+    },
+    "blend": {
+      "auroc": 0.6646,
+      "auprc": 0.6867,
+      "brier": 0.2334
+    }
+  },
+  "blend_gain": {
+    "vs_pharmagnn_bag": {
+      "difference": 0.0051,
+      "ci95_lo": 0.0006,
+      "ci95_hi": 0.0094,
+      "share_le_zero": 0.011
+    },
+    "vs_xgb_bag": {
+      "difference": 0.0699,
+      "ci95_lo": 0.0594,
+      "ci95_hi": 0.0804,
+      "share_le_zero": 0.0
+    }
+  },
+  "error_correlation": 0.4523
+}

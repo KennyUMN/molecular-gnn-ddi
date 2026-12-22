@@ -1,0 +1,47 @@
+[head_to_head] device=cpu data=data/tdc_drugbank_ddi_structkeyed.csv bs=256 lr=0.001
+[head_to_head] prebuilt 1678 unique graphs in 0.8s
+   ↳ 158548 straddling pairs dropped (strict entity-disjoint split; includes unparsable rows, exact count in split_dataset.stats)
+📐 Split regime [scaffold] -> Train 199496 | Val 4840 | Test 8873 | dropped: 158547 straddlers, 2 clinical hold-out rows
+
+[split=scaffold] train=199496 (1188 drugs) | val=4840 | test=8873
+    [ssi_ddi|scaffold|s42] ep=01 tr=0.6064 va=0.6489 (169.5s)
+    [ssi_ddi|scaffold|s42] ep=02 tr=0.6644 va=0.6740 (267.2s)
+    [ssi_ddi|scaffold|s42] ep=04 tr=0.7245 va=0.6834 (271.8s)
+    [ssi_ddi|scaffold|s42] ep=05 tr=0.7437 va=0.6903 (420.6s)
+    [ssi_ddi|scaffold|s42] ep=07 tr=0.7712 va=0.6989 (501.0s)
+    [ssi_ddi|scaffold|s42] ep=09 tr=0.7893 va=0.7007 (540.3s)
+    [ssi_ddi|scaffold|s42] ep=10 tr=0.7964 va=0.7004 (366.5s)
+    [ssi_ddi|scaffold|s42] ep=15 tr=0.8259 va=0.6869 (148.8s)
+  [ssi_ddi | scaffold | seed=42] ep=19 best_val=0.7007 test_auroc=0.6351 test_auprc=0.6165 (5117.7s)
+  => SUMMARY [ssi_ddi | scaffold] params=52,166 AUROC=0.6351 +/- 0.0000 (CI +/-0.0000)
+    [gmpnn_cs|scaffold|s42] ep=01 tr=0.6066 va=0.6508 (343.2s)
+    [gmpnn_cs|scaffold|s42] ep=02 tr=0.6776 va=0.6751 (344.3s)
+    [gmpnn_cs|scaffold|s42] ep=03 tr=0.7210 va=0.6802 (287.4s)
+    [gmpnn_cs|scaffold|s42] ep=04 tr=0.7586 va=0.6850 (393.0s)
+    [gmpnn_cs|scaffold|s42] ep=05 tr=0.7899 va=0.6907 (308.9s)
+    [gmpnn_cs|scaffold|s42] ep=06 tr=0.8135 va=0.6920 (257.8s)
+[head_to_head] device=cpu data=data/tdc_drugbank_ddi_structkeyed.csv bs=256 lr=0.001
+[head_to_head] prebuilt 1678 unique graphs in 0.8s
+   ↳ 158548 straddling pairs dropped (strict entity-disjoint split; includes unparsable rows, exact count in split_dataset.stats)
+📐 Split regime [scaffold] -> Train 199496 | Val 4840 | Test 8873 | dropped: 158547 straddlers, 2 clinical hold-out rows
+
+[split=scaffold] train=199496 (1188 drugs) | val=4840 | test=8873
+    [gmpnn_cs|scaffold|s42] ep=01 tr=0.6066 va=0.6530 (261.2s)
+    [gmpnn_cs|scaffold|s42] ep=02 tr=0.6777 va=0.6775 (243.2s)
+    [gmpnn_cs|scaffold|s42] ep=03 tr=0.7212 va=0.6813 (224.6s)
+    [gmpnn_cs|scaffold|s42] ep=04 tr=0.7581 va=0.6908 (227.5s)
+    [gmpnn_cs|scaffold|s42] ep=05 tr=0.7897 va=0.6961 (233.9s)
+    [gmpnn_cs|scaffold|s42] ep=10 tr=0.8724 va=0.6666 (254.0s)
+[head_to_head] device=cpu data=data/tdc_drugbank_ddi_structkeyed.csv bs=256 lr=0.001
+[head_to_head] prebuilt 1678 unique graphs in 1.0s
+   ↳ 158548 straddling pairs dropped (strict entity-disjoint split; includes unparsable rows, exact count in split_dataset.stats)
+📐 Split regime [scaffold] -> Train 199496 | Val 4840 | Test 8873 | dropped: 158547 straddlers, 2 clinical hold-out rows
+
+[split=scaffold] train=199496 (1188 drugs) | val=4840 | test=8873
+    [gmpnn_cs|scaffold|s42] ep=01 tr=0.6066 va=0.6530 (402.2s)
+    [gmpnn_cs|scaffold|s42] ep=02 tr=0.6777 va=0.6775 (361.6s)
+    [gmpnn_cs|scaffold|s42] ep=03 tr=0.7214 va=0.6815 (309.9s)
+    [gmpnn_cs|scaffold|s42] ep=04 tr=0.7581 va=0.6936 (275.3s)
+    [gmpnn_cs|scaffold|s42] ep=05 tr=0.7894 va=0.6926 (303.5s)
+    [gmpnn_cs|scaffold|s42] ep=06 tr=0.8130 va=0.6953 (282.0s)
+    [gmpnn_cs|scaffold|s42] ep=07 tr=0.8324 va=0.6980 (340.1s)

@@ -1,0 +1,205 @@
+{
+  "why": "Replace the single fixed Bemis-Murcko partition behind the scaffold claim with 5 scaffold-disjoint folds, so the GNN-over-fingerprint margin is reported as a paired across-fold distribution instead of one draw.",
+  "dataset": "data/tdc_drugbank_ddi_structkeyed.csv",
+  "folds": 5,
+  "acyclic_protocol": "exclude",
+  "config": {
+    "epochs": 15,
+    "batch_size": 256,
+    "lr": 0.001,
+    "hidden_dim": 64,
+    "layers": 3,
+    "patience": 4,
+    "seed": 42,
+    "max_steps": 0
+  },
+  "scaffold_families": 989,
+  "ringless_families": 1,
+  "rows_eligible": 336163,
+  "rows_dropped": {
+    "unparsable": 0,
+    "holdout": 2,
+    "acyclic_excluded": 35593
+  },
+  "per_fold": [
+    {
+      "test_fold": 0,
+      "val_fold": 1,
+      "n_train": 91307,
+      "n_val": 25906,
+      "n_test": 13647,
+      "test_positive_rate": 0.4937,
+      "straddlers_dropped": 205303,
+      "gnn": {
+        "auroc": 0.634732,
+        "auprc": 0.637828,
+        "accuracy": 0.591265,
+        "f1": 0.524548,
+        "precision": 0.616016,
+        "recall": 0.456731,
+        "loss": 0.746374,
+        "best_val_auroc": 0.658171,
+        "epochs_run": 15.0
+      },
+      "xgb": {
+        "auroc": 0.589808,
+        "auprc": 0.583647,
+        "accuracy": 0.558511,
+        "f1": 0.441043,
+        "precision": 0.588075,
+        "recall": 0.352828
+      },
+      "seconds": 1401.5,
+      "gnn_minus_xgb_auroc": 0.044923
+    },
+    {
+      "test_fold": 1,
+      "val_fold": 2,
+      "n_train": 107118,
+      "n_val": 8440,
+      "n_test": 25906,
+      "test_positive_rate": 0.5103,
+      "straddlers_dropped": 194699,
+      "gnn": {
+        "auroc": 0.640196,
+        "auprc": 0.642286,
+        "accuracy": 0.589748,
+        "f1": 0.557609,
+        "precision": 0.620013,
+        "recall": 0.506618,
+        "loss": 0.726084,
+        "best_val_auroc": 0.633298,
+        "epochs_run": 12.0
+      },
+      "xgb": {
+        "auroc": 0.60906,
+        "auprc": 0.621637,
+        "accuracy": 0.56512,
+        "f1": 0.464493,
+        "precision": 0.625048,
+        "recall": 0.369564
+      },
+      "seconds": 1274.4,
+      "gnn_minus_xgb_auroc": 0.031135
+    },
+    {
+      "test_fold": 2,
+      "val_fold": 3,
+      "n_train": 133711,
+      "n_val": 14931,
+      "n_test": 8440,
+      "test_positive_rate": 0.4995,
+      "straddlers_dropped": 179081,
+      "gnn": {
+        "auroc": 0.626458,
+        "auprc": 0.60761,
+        "accuracy": 0.58827,
+        "f1": 0.576478,
+        "precision": 0.59288,
+        "recall": 0.560958,
+        "loss": 0.706553,
+        "best_val_auroc": 0.68663,
+        "epochs_run": 9.0
+      },
+      "xgb": {
+        "auroc": 0.60086,
+        "auprc": 0.588696,
+        "accuracy": 0.570142,
+        "f1": 0.489158,
+        "precision": 0.601871,
+        "recall": 0.412002
+      },
+      "seconds": 1933.1,
+      "gnn_minus_xgb_auroc": 0.025598
+    },
+    {
+      "test_fold": 3,
+      "val_fold": 4,
+      "n_train": 136456,
+      "n_val": 7792,
+      "n_test": 14931,
+      "test_positive_rate": 0.5361,
+      "straddlers_dropped": 176984,
+      "gnn": {
+        "auroc": 0.694791,
+        "auprc": 0.706912,
+        "accuracy": 0.638202,
+        "f1": 0.651978,
+        "precision": 0.673051,
+        "recall": 0.632184,
+        "loss": 0.654604,
+        "best_val_auroc": 0.64021,
+        "epochs_run": 10.0
+      },
+      "xgb": {
+        "auroc": 0.603545,
+        "auprc": 0.64061,
+        "accuracy": 0.556493,
+        "f1": 0.486348,
+        "precision": 0.641367,
+        "recall": 0.391679
+      },
+      "seconds": 2113.2,
+      "gnn_minus_xgb_auroc": 0.091246
+    },
+    {
+      "test_fold": 4,
+      "val_fold": 0,
+      "n_train": 140603,
+      "n_val": 13647,
+      "n_test": 7792,
+      "test_positive_rate": 0.5403,
+      "straddlers_dropped": 174121,
+      "gnn": {
+        "auroc": 0.620002,
+        "auprc": 0.663211,
+        "accuracy": 0.573024,
+        "f1": 0.552401,
+        "precision": 0.636984,
+        "recall": 0.487648,
+        "loss": 0.772365,
+        "best_val_auroc": 0.63876,
+        "epochs_run": 15.0
+      },
+      "xgb": {
+        "auroc": 0.596437,
+        "auprc": 0.62992,
+        "accuracy": 0.549666,
+        "f1": 0.459738,
+        "precision": 0.653392,
+        "recall": 0.354632
+      },
+      "seconds": 2385.9,
+      "gnn_minus_xgb_auroc": 0.023565
+    }
+  ],
+  "gnn_auroc": {
+    "mean": 0.6432,
+    "sd": 0.0298,
+    "min": 0.62,
+    "max": 0.6948
+  },
+  "xgb_auroc": {
+    "mean": 0.5999,
+    "sd": 0.0073,
+    "min": 0.5898,
+    "max": 0.6091
+  },
+  "gnn_minus_xgb_auroc": {
+    "mean": 0.0433,
+    "sd": 0.0281,
+    "min": 0.0236,
+    "max": 0.0912
+  },
+  "paired_t": {
+    "t": 3.4485,
+    "df": 4,
+    "p_value": 0.02609,
+    "mean_diff": 0.043293,
+    "ci95": [
+      0.008437,
+      0.07815
+    ],
+    "folds_favouring_gnn": 5
+  }
+}

@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.dataset import split_dataset  # noqa: E402
+from src.dataset import canonical_smiles, split_dataset  # noqa: E402
 
 DATASET = ROOT / "data" / "tdc_drugbank_ddi.csv"
 OUTPUT = ROOT / "data" / "served_training_scope.json"
@@ -79,22 +79,29 @@ def main() -> int:
     train, validation, _test = split_dataset(frame, SERVED_SPLIT)
 
     seen: set[str] = set()
-    unparsable = 0
+    unkeyable: set[str] = set()
+    keyed_structures: set[str] = set()
     for part in (train, validation):
         for column in ("drug1_smiles", "drug2_smiles"):
             for smiles in part[column].unique():
-                block = skeleton(str(smiles))
+                text = str(smiles)
+                structure = canonical_smiles(text) or text
+                block = skeleton(text)
                 if block is None:
-                    unparsable += 1
+                    unkeyable.add(structure)
                 else:
                     seen.add(block)
+                    keyed_structures.add(structure)
 
     payload = {
         "checkpoint_split": SERVED_SPLIT,
         "dataset": str(DATASET.relative_to(ROOT)),
         "skeleton_prefix_len": SKELETON_PREFIX_LEN,
         "n_skeletons": len(seen),
-        "unparsable_smiles": unparsable,
+        "unparsable_smiles": len(unkeyable),
+        "unkeyable_smiles": sorted(unkeyable),
+        "keyable_structures": len(keyed_structures),
+        "block_collisions": len(keyed_structures) - len(seen),
         "transductive_auroc": TRANSDUCTIVE_AUROC,
         "inductive_auroc": INDUCTIVE_AUROC,
         "inductive_auroc_sd": INDUCTIVE_AUROC_SD,
@@ -114,7 +121,8 @@ def main() -> int:
     }
     OUTPUT.write_text(json.dumps(payload, indent=1), encoding="utf-8")
     print(f"wrote {OUTPUT} with {len(seen)} skeletons "
-          f"({unparsable} unparsable SMILES skipped)")
+          f"({len(unkeyable)} unkeyable molecules skipped, "
+          f"{len(keyed_structures) - len(seen)} block collisions)")
     return 0
 
 

@@ -1,0 +1,149 @@
+{
+  "family": "pre-specified primary head-to-head AUROC comparisons on the structure-keyed benchmark",
+  "n_tests": 4,
+  "method": "step-down Holm-Bonferroni, 2-sided Welch t tests, alpha=.05",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "scaffold_source": "runs_local/scaffold_same_split_comparison.json (all 4 models on the same 8,873-row fold)",
+  "cold_start_source": "runs_kaggle/seeds_structkeyed + runs_kaggle/baseline_ecfp4_xgb_structkeyed_seeds.json",
+  "tests": {
+    "cold_start_pharmagnn_vs_ecfp4_xgb": {
+      "mean_a": 0.6967,
+      "mean_b": 0.6601,
+      "diff": 0.0366,
+      "t": 4.883,
+      "df": 4.62,
+      "p_raw": 0.005620218728151334,
+      "p_holm": 0.011240437456302668,
+      "holm_rank": 3,
+      "significant_at_05_after_holm": true
+    },
+    "scaffold_pharmagnn_vs_ecfp4_xgb": {
+      "mean_a": 0.6359,
+      "mean_b": 0.592,
+      "diff": 0.0439,
+      "t": 11.041,
+      "df": 5.01,
+      "p_raw": 0.00010428313918720673,
+      "p_holm": 0.0003128494175616202,
+      "holm_rank": 2,
+      "significant_at_05_after_holm": true
+    },
+    "scaffold_pharmagnn_vs_gmpnn_cs": {
+      "mean_a": 0.6359,
+      "mean_b": 0.5939,
+      "diff": 0.042,
+      "t": 7.605,
+      "df": 7.95,
+      "p_raw": 6.495653894195135e-05,
+      "p_holm": 0.0002598261557678054,
+      "holm_rank": 1,
+      "significant_at_05_after_holm": true
+    },
+    "scaffold_pharmagnn_vs_ssi_ddi": {
+      "mean_a": 0.6359,
+      "mean_b": 0.613,
+      "diff": 0.0229,
+      "t": 3.249,
+      "df": 6.71,
+      "p_raw": 0.014909148058312704,
+      "p_holm": 0.014909148058312704,
+      "holm_rank": 4,
+      "significant_at_05_after_holm": true
+    }
+  },
+  "secondary_tests": {
+    "cold_start_pharmagnn_vs_ssi_ddi": {
+      "mean_a": 0.6967,
+      "mean_b": 0.6957,
+      "diff": 0.001,
+      "t": 0.091,
+      "df": 7.94,
+      "p_raw": 0.9293778057498542
+    },
+    "cold_start_pharmagnn_vs_gmpnn_cs": {
+      "mean_a": 0.6967,
+      "mean_b": 0.6838,
+      "diff": 0.0129,
+      "t": 1.288,
+      "df": 7.99,
+      "p_raw": 0.2338220050280789
+    }
+  },
+  "secondary_note": "unadjusted 2-sided Welch t tests, reported as secondary analyses",
+  "auprc": {
+    "cold_start": {
+      "pharmagnn": {
+        "mean": 0.7007,
+        "sd": 0.0124,
+        "n": 5,
+        "source": "runs_kaggle/seeds_structkeyed/cold_start_s*/summary.json"
+      },
+      "ecfp4_xgb": {
+        "mean": 0.6549,
+        "sd": 0.0034,
+        "n": 5,
+        "source": "runs_kaggle/baseline_ecfp4_xgb_structkeyed_seeds.json"
+      },
+      "ssi_ddi": {
+        "mean": 0.6999,
+        "sd": 0.0188,
+        "n": 5,
+        "source": "runs_kaggle/head_to_head_ssi_ddi_structkeyed.json"
+      },
+      "gmpnn_cs": {
+        "mean": 0.6863,
+        "sd": 0.0138,
+        "n": 5,
+        "source": "runs_kaggle/head_to_head_gmpnn_cs_structkeyed.json"
+      }
+    },
+    "scaffold": {
+      "pharmagnn": {
+        "mean": 0.6414,
+        "sd": 0.0138,
+        "n": 5,
+        "source": "runs_local/scaffold_same_split_comparison.json"
+      },
+      "ecfp4_xgb": {
+        "mean": 0.6111,
+        "sd": 0.0022,
+        "n": 5,
+        "source": "runs_kaggle/baseline_ecfp4_xgb_structkeyed_seeds.json"
+      },
+      "ssi_ddi": {
+        "mean": 0.614,
+        "sd": 0.0164,
+        "n": 5,
+        "source": "runs_kaggle/head_to_head_ssi_ddi_structkeyed.json"
+      },
+      "gmpnn_cs": {
+        "mean": 0.5963,
+        "sd": 0.0202,
+        "n": 5,
+        "source": "runs_kaggle/head_to_head_gmpnn_cs_structkeyed.json"
+      }
+    },
+    "twin_clean": {
+      "ecfp4_xgb_cold_start": {
+        "mean": 0.7019,
+        "sd": 0.0026,
+        "n": 5,
+        "source": "runs_kaggle/baseline_ecfp4_xgb_seeds.json"
+      },
+      "ecfp4_xgb_scaffold": {
+        "mean": 0.5904,
+        "sd": 0.0062,
+        "n": 5,
+        "source": "runs_kaggle/baseline_ecfp4_xgb_seeds.json"
+      }
+    }
+  },
+  "all_significant_after_holm": true,
+  "max_p_holm": 0.014909148058312704
+}

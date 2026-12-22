@@ -1,0 +1,222 @@
+{
+  "why": "Share of the scaffold split that is ring-free chemistry, and what every model's scaffold AUROC becomes once ring-free pairs are removed.",
+  "data": "data/tdc_drugbank_ddi_structkeyed.csv",
+  "unique_drugs": 1678,
+  "acyclic_drugs": 138,
+  "pct_acyclic_drugs": 8.2,
+  "distinct_scaffold_keys": 989,
+  "splits": {
+    "train": {
+      "rows": 199496,
+      "rows_with_acyclic_drug": 0,
+      "pct_rows_with_acyclic_drug": 0.0,
+      "rows_acyclic_on_both_sides": 0,
+      "pct_rows_acyclic_on_both_sides": 0.0
+    },
+    "val": {
+      "rows": 4840,
+      "rows_with_acyclic_drug": 0,
+      "pct_rows_with_acyclic_drug": 0.0,
+      "rows_acyclic_on_both_sides": 0,
+      "pct_rows_acyclic_on_both_sides": 0.0
+    },
+    "test": {
+      "rows": 8873,
+      "rows_with_acyclic_drug": 4843,
+      "pct_rows_with_acyclic_drug": 54.6,
+      "rows_acyclic_on_both_sides": 1063,
+      "pct_rows_acyclic_on_both_sides": 12.0
+    }
+  },
+  "ring_bearing_only": {
+    "rows": 4030,
+    "positives": 2089,
+    "pct_positive": 51.8,
+    "models": {
+      "pharmagnn": {
+        "per_seed_auroc": {
+          "42": {
+            "full": 0.6481,
+            "ring_bearing_only": 0.7184
+          },
+          "43": {
+            "full": 0.6266,
+            "ring_bearing_only": 0.7144
+          },
+          "44": {
+            "full": 0.6312,
+            "ring_bearing_only": 0.7145
+          },
+          "45": {
+            "full": 0.6336,
+            "ring_bearing_only": 0.7064
+          },
+          "46": {
+            "full": 0.6401,
+            "ring_bearing_only": 0.7374
+          }
+        },
+        "full_auroc": {
+          "mean": 0.6359,
+          "sd": 0.0084,
+          "n": 5
+        },
+        "ring_bearing_auroc": {
+          "mean": 0.7182,
+          "sd": 0.0116,
+          "n": 5
+        },
+        "delta_mean": 0.0823
+      },
+      "ecfp4_xgboost": {
+        "per_seed_auroc": {
+          "42": {
+            "full": 0.5972,
+            "ring_bearing_only": 0.6583
+          },
+          "43": {
+            "full": 0.5907,
+            "ring_bearing_only": 0.6647
+          },
+          "44": {
+            "full": 0.591,
+            "ring_bearing_only": 0.6538
+          },
+          "45": {
+            "full": 0.5895,
+            "ring_bearing_only": 0.6581
+          },
+          "46": {
+            "full": 0.5916,
+            "ring_bearing_only": 0.6664
+          }
+        },
+        "full_auroc": {
+          "mean": 0.592,
+          "sd": 0.003,
+          "n": 5
+        },
+        "ring_bearing_auroc": {
+          "mean": 0.6603,
+          "sd": 0.0052,
+          "n": 5
+        },
+        "delta_mean": 0.0683
+      },
+      "ssi_ddi": {
+        "per_seed_auroc": {
+          "42": {
+            "full": 0.6198,
+            "ring_bearing_only": 0.7301
+          },
+          "43": {
+            "full": 0.6227,
+            "ring_bearing_only": 0.7432
+          },
+          "44": {
+            "full": 0.6166,
+            "ring_bearing_only": 0.7121
+          },
+          "45": {
+            "full": 0.6163,
+            "ring_bearing_only": 0.7409
+          },
+          "46": {
+            "full": 0.5895,
+            "ring_bearing_only": 0.7093
+          }
+        },
+        "full_auroc": {
+          "mean": 0.613,
+          "sd": 0.0134,
+          "n": 5
+        },
+        "ring_bearing_auroc": {
+          "mean": 0.7271,
+          "sd": 0.0158,
+          "n": 5
+        },
+        "delta_mean": 0.1141
+      },
+      "gmpnn_cs": {
+        "per_seed_auroc": {
+          "42": {
+            "full": 0.5886,
+            "ring_bearing_only": 0.7016
+          },
+          "43": {
+            "full": 0.5863,
+            "ring_bearing_only": 0.7238
+          },
+          "44": {
+            "full": 0.6094,
+            "ring_bearing_only": 0.7325
+          },
+          "45": {
+            "full": 0.5922,
+            "ring_bearing_only": 0.6985
+          },
+          "46": {
+            "full": 0.5931,
+            "ring_bearing_only": 0.715
+          }
+        },
+        "full_auroc": {
+          "mean": 0.5939,
+          "sd": 0.0091,
+          "n": 5
+        },
+        "ring_bearing_auroc": {
+          "mean": 0.7143,
+          "sd": 0.0144,
+          "n": 5
+        },
+        "delta_mean": 0.1203
+      }
+    },
+    "pharmagnn_minus_baseline": {
+      "ecfp4_xgboost": {
+        "full": {
+          "difference": 0.0439,
+          "t": 11.041,
+          "dof": 5.01,
+          "p_two_sided": 0.0001
+        },
+        "ring_bearing_only": {
+          "difference": 0.058,
+          "t": 10.216,
+          "dof": 5.54,
+          "p_two_sided": 0.0001
+        }
+      },
+      "ssi_ddi": {
+        "full": {
+          "difference": 0.0229,
+          "t": 3.249,
+          "dof": 6.71,
+          "p_two_sided": 0.0149
+        },
+        "ring_bearing_only": {
+          "difference": -0.0089,
+          "t": -1.015,
+          "dof": 7.33,
+          "p_two_sided": 0.3423
+        }
+      },
+      "gmpnn_cs": {
+        "full": {
+          "difference": 0.042,
+          "t": 7.605,
+          "dof": 7.95,
+          "p_two_sided": 0.0001
+        },
+        "ring_bearing_only": {
+          "difference": 0.0039,
+          "t": 0.476,
+          "dof": 7.64,
+          "p_two_sided": 0.6472
+        }
+      }
+    }
+  }
+}

@@ -3,7 +3,15 @@
  "dataset": "data/tdc_drugbank_ddi.csv",
  "skeleton_prefix_len": 14,
  "n_skeletons": 1671,
- "unparsable_smiles": 15,
+ "unparsable_smiles": 4,
+ "unkeyable_smiles": [
+  "N->[Pt](<-N)(Cl)Cl",
+  "N->[Pt]1(<-N)OC(=O)C2(CCC2)C(=O)O1",
+  "N->[Pt]1(<-N)OCC(=O)O1",
+  "O=C1O[Pt]2(<-NC3CCCCC3N->2)OC1=O"
+ ],
+ "keyable_structures": 1674,
+ "block_collisions": 3,
  "transductive_auroc": 0.9493,
  "inductive_auroc": 0.734,
  "inductive_auroc_sd": 0.0187,

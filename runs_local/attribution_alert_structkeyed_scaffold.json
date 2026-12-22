@@ -1,0 +1,16 @@
+{
+  "scaffold": {
+    "split": "scaffold",
+    "checkpoint": "runs_local/seeds_structkeyed/scaffold_s42/best_model.pt",
+    "top_k": 5,
+    "positives_only": true,
+    "molecules_scored": 419,
+    "molecules_skipped_no_motif_or_too_small": 381,
+    "mean_alert_hit_rate": 0.3928,
+    "mean_chance_hit_rate": 0.4601,
+    "mean_lift_over_chance": -0.0672,
+    "molecules_above_chance": 137,
+    "molecules_below_chance": 275,
+    "molecules_at_chance": 7
+  }
+}

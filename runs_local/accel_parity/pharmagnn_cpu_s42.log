@@ -1,0 +1,81 @@
+[18:06:13] device=cpu gpus=0 torch=2.16.0
+[18:06:13] dataset data/tdc_drugbank_ddi_structkeyed.csv: (371758, 7) labels={0: 185879, 1: 185879}
+   ↳ 158548 straddling pairs dropped (strict entity-disjoint split; includes unparsable rows, exact count in split_dataset.stats)
+📐 Split regime [scaffold] -> Train 199496 | Val 4840 | Test 8873 | dropped: 158547 straddlers, 2 clinical hold-out rows
+[18:06:19] split[scaffold] train=199496 val=4840 test=8873
+[18:06:20] graph cache: 1678 unique drugs in 0.5s
+[18:06:23] params=118021
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:1101: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:1101: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[18:08:19] epoch 01 train_loss=0.6772 val_loss=0.6622 val_auroc=0.6462 val_auprc=0.6647 val_f1=0.6308 (116s, lr=1.00e-03)
+[18:08:19]   ↳ new best val AUROC 0.6462 -> runs_local/accel_parity/pharmagnn_cpu_s42/best_model.pt
+[18:09:53] epoch 02 train_loss=0.6468 val_loss=0.6594 val_auroc=0.6573 val_auprc=0.6856 val_f1=0.6000 (93s, lr=1.00e-03)
+[18:09:53]   ↳ new best val AUROC 0.6573 -> runs_local/accel_parity/pharmagnn_cpu_s42/best_model.pt
+[18:12:34] epoch 03 train_loss=0.6208 val_loss=0.6771 val_auroc=0.6628 val_auprc=0.6970 val_f1=0.6059 (161s, lr=1.00e-03)
+[18:12:34]   ↳ new best val AUROC 0.6628 -> runs_local/accel_parity/pharmagnn_cpu_s42/best_model.pt
+[18:14:56] epoch 04 train_loss=0.5978 val_loss=0.6773 val_auroc=0.6730 val_auprc=0.6975 val_f1=0.6229 (141s, lr=1.00e-03)
+[18:14:56]   ↳ new best val AUROC 0.6730 -> runs_local/accel_parity/pharmagnn_cpu_s42/best_model.pt
+[18:16:37] epoch 05 train_loss=0.5745 val_loss=0.6633 val_auroc=0.6759 val_auprc=0.7012 val_f1=0.6121 (102s, lr=1.00e-03)
+[18:16:38]   ↳ new best val AUROC 0.6759 -> runs_local/accel_parity/pharmagnn_cpu_s42/best_model.pt
+[18:18:51] epoch 06 train_loss=0.5547 val_loss=0.6897 val_auroc=0.6667 val_auprc=0.6992 val_f1=0.5999 (134s, lr=1.00e-03)
+[18:21:51] epoch 07 train_loss=0.5378 val_loss=0.6823 val_auroc=0.6764 val_auprc=0.7031 val_f1=0.5989 (180s, lr=1.00e-03)
+[18:21:51]   ↳ new best val AUROC 0.6764 -> runs_local/accel_parity/pharmagnn_cpu_s42/best_model.pt
+[18:26:27] epoch 08 train_loss=0.5241 val_loss=0.7100 val_auroc=0.6822 val_auprc=0.7010 val_f1=0.6191 (276s, lr=1.00e-03)
+[18:26:27]   ↳ new best val AUROC 0.6822 -> runs_local/accel_parity/pharmagnn_cpu_s42/best_model.pt
+[18:31:21] epoch 09 train_loss=0.5118 val_loss=0.7294 val_auroc=0.6650 val_auprc=0.6921 val_f1=0.6238 (294s, lr=1.00e-03)
+[18:36:29] epoch 10 train_loss=0.5013 val_loss=0.7358 val_auroc=0.6761 val_auprc=0.6960 val_f1=0.5993 (308s, lr=5.00e-04)
+[18:41:40] epoch 11 train_loss=0.4828 val_loss=0.7588 val_auroc=0.6746 val_auprc=0.6970 val_f1=0.5878 (310s, lr=5.00e-04)
+[18:46:05] epoch 12 train_loss=0.4754 val_loss=0.7697 val_auroc=0.6744 val_auprc=0.6965 val_f1=0.5966 (265s, lr=2.50e-04)
+[18:48:53] epoch 13 train_loss=0.4648 val_loss=0.8263 val_auroc=0.6671 val_auprc=0.6871 val_f1=0.5689 (168s, lr=2.50e-04)
+[18:52:05] epoch 14 train_loss=0.4603 val_loss=0.7875 val_auroc=0.6722 val_auprc=0.6948 val_f1=0.5889 (192s, lr=1.25e-04)
+[18:57:09] epoch 15 train_loss=0.4559 val_loss=0.7884 val_auroc=0.6671 val_auprc=0.6909 val_f1=0.5999 (303s, lr=1.25e-04)
+[19:02:33] epoch 16 train_loss=0.4539 val_loss=0.8056 val_auroc=0.6649 val_auprc=0.6874 val_f1=0.5955 (324s, lr=6.25e-05)
+[19:06:00] epoch 17 train_loss=0.4516 val_loss=0.8031 val_auroc=0.6690 val_auprc=0.6916 val_f1=0.5897 (207s, lr=6.25e-05)
+[19:08:44] epoch 18 train_loss=0.4503 val_loss=0.8114 val_auroc=0.6684 val_auprc=0.6918 val_f1=0.5880 (164s, lr=3.13e-05)
+[19:08:45] early stop at epoch 18 (no val improvement for 10)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:1101: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+python(50243) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+python(50445) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+[19:09:04] TEST[scaffold] auroc=0.6239 auprc=0.6442 acc=0.5862 f1=0.5250
+W1220 19:09:07.327000 9317 .venv/lib/python3.11/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::nms
+W1220 19:09:07.330000 9317 .venv/lib/python3.11/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::roi_align
+W1220 19:09:07.330000 9317 .venv/lib/python3.11/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::roi_pool
+W1220 19:09:07.331000 9317 .venv/lib/python3.11/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::deform_conv2d
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/onnx/_internal/exporter/_onnx_program.py:486: UserWarning: # The axis name: num_atoms_1 will not be used, since it shares the same shape constraints with another axis: num_atoms_1.
+  rename_mapping = _dynamic_shapes.create_rename_mapping(
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/onnx/_internal/exporter/_onnx_program.py:486: UserWarning: # The axis name: num_atoms_2 will not be used, since it shares the same shape constraints with another axis: num_atoms_2.
+  rename_mapping = _dynamic_shapes.create_rename_mapping(
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+Loaded trained weights from runs_local/accel_parity/pharmagnn_cpu_s42/best_model.pt
+Exporting model to ONNX: runs_local/accel_parity/pharmagnn_cpu_s42/molecular_gnn_ddi.onnx...
+[torch.onnx] Obtain model graph for `ONNXExportWrapper([...]` with `torch.export.export(..., strict=False)`...
+[torch.onnx] Obtain model graph for `ONNXExportWrapper([...]` with `torch.export.export(..., strict=False)`... [OK]
+[torch.onnx] Run decompositions...
+[torch.onnx] Run decompositions... [OK]
+[torch.onnx] Translate the graph into ONNX...
+[torch.onnx] Translate the graph into ONNX... [OK]
+[torch.onnx] Optimize the ONNX graph...
+[torch.onnx] Optimize the ONNX graph... [OK]
+✅ Model successfully exported to ONNX: runs_local/accel_parity/pharmagnn_cpu_s42/molecular_gnn_ddi.onnx (FP32 size: 836.9 KB)
+   ONNX parity vs PyTorch: max |delta| = 0.00e+00 -> PASS
+✅ INT8 ONNX (dynamic, per-channel): runs_local/accel_parity/pharmagnn_cpu_s42/molecular_gnn_ddi_int8.onnx (size: 513.92 KB)
+   size budget <= 1024 KB -> PASS
+   INT8 drift vs FP32: 0.0060 -> PASS
+[19:09:20] attribution drift n=40 mean_rho=0.9840 min_rho=0.7012 mean_J5=0.9250
+[19:09:21] clinical panel: {"Warfarin+Aspirin": {"molecular_probability": 0.3671, "tier2_risk": 0.4724, "tier3_risk": 0.6206, "cyp_motifs_drug1": ["CYP2C9_coumarin"], "cyp_motifs_drug2": ["CYP2C9_benzoic_acid", "CYP2C9_carboxylate"], "train_pairs_drug1": 0, "train_pairs_drug2": 581}, "Simvastatin+Amiodarone": {"molecular_probability": 0.9541, "tier2_risk": 0.9697, "tier3_risk": 0.9832, "cyp_motifs_drug1": [], "cyp_motifs_drug2": ["CYP2D6_basic_amine_5_7A", "CYP3A4_benzofuran", "CYP3A4_tertiary_amine"], "train_pairs_drug1": 563, "train_pairs_drug2": 804}}
+[19:09:21] NOTE: Simvastatin+Amiodarone is a transductive prediction — both drugs appear in training (563 and 804 pairs). Only the pair's own rows were held out.
+[19:09:21] summary written to runs_local/accel_parity/pharmagnn_cpu_s42/summary.json
+[19:09:21] DONE

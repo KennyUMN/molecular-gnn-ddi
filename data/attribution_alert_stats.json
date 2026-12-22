@@ -11,7 +11,41 @@
     "mean_lift_over_chance": -0.0078,
     "molecules_above_chance": 280,
     "molecules_below_chance": 298,
-    "molecules_at_chance": 8
+    "molecules_at_chance": 8,
+    "by_mechanism": {
+      "definition": "DDI type template naming metabolism or serum concentration",
+      "pharmacokinetic_type_ids": [
+        "4",
+        "11",
+        "18",
+        "47",
+        "67",
+        "73",
+        "75",
+        "77"
+      ],
+      "pairs_without_type_id": 0,
+      "pharmacokinetic": {
+        "molecules": 211,
+        "mean_alert_hit_rate": 0.3374,
+        "mean_chance_hit_rate": 0.3632,
+        "mean_lift_over_chance": -0.0258,
+        "molecules_above_chance": 92,
+        "molecules_below_chance": 119,
+        "wilcoxon_p_two_sided": 0.04033262925518718
+      },
+      "other": {
+        "molecules": 375,
+        "mean_alert_hit_rate": 0.4005,
+        "mean_chance_hit_rate": 0.3982,
+        "mean_lift_over_chance": 0.0024,
+        "molecules_above_chance": 188,
+        "molecules_below_chance": 179,
+        "wilcoxon_p_two_sided": 0.8864144796271645
+      },
+      "difference_in_lift": -0.0282,
+      "mannwhitney_p_two_sided": 0.09396193554565654
+    }
   },
   "cold_start": {
     "split": "cold_start",
@@ -25,7 +59,41 @@
     "mean_lift_over_chance": -0.0617,
     "molecules_above_chance": 214,
     "molecules_below_chance": 354,
-    "molecules_at_chance": 10
+    "molecules_at_chance": 10,
+    "by_mechanism": {
+      "definition": "DDI type template naming metabolism or serum concentration",
+      "pharmacokinetic_type_ids": [
+        "4",
+        "11",
+        "18",
+        "47",
+        "67",
+        "73",
+        "75",
+        "77"
+      ],
+      "pairs_without_type_id": 0,
+      "pharmacokinetic": {
+        "molecules": 200,
+        "mean_alert_hit_rate": 0.315,
+        "mean_chance_hit_rate": 0.4031,
+        "mean_lift_over_chance": -0.0881,
+        "molecules_above_chance": 61,
+        "molecules_below_chance": 138,
+        "wilcoxon_p_two_sided": 2.0465935218622377e-10
+      },
+      "other": {
+        "molecules": 378,
+        "mean_alert_hit_rate": 0.373,
+        "mean_chance_hit_rate": 0.4208,
+        "mean_lift_over_chance": -0.0478,
+        "molecules_above_chance": 153,
+        "molecules_below_chance": 216,
+        "wilcoxon_p_two_sided": 1.4840055333269925e-05
+      },
+      "difference_in_lift": -0.0403,
+      "mannwhitney_p_two_sided": 0.015798879220431702
+    }
   },
   "scaffold": {
     "split": "scaffold",
@@ -39,6 +107,40 @@
     "mean_lift_over_chance": -0.059,
     "molecules_above_chance": 139,
     "molecules_below_chance": 254,
-    "molecules_at_chance": 8
+    "molecules_at_chance": 8,
+    "by_mechanism": {
+      "definition": "DDI type template naming metabolism or serum concentration",
+      "pharmacokinetic_type_ids": [
+        "4",
+        "11",
+        "18",
+        "47",
+        "67",
+        "73",
+        "75",
+        "77"
+      ],
+      "pairs_without_type_id": 0,
+      "pharmacokinetic": {
+        "molecules": 129,
+        "mean_alert_hit_rate": 0.3457,
+        "mean_chance_hit_rate": 0.4229,
+        "mean_lift_over_chance": -0.0771,
+        "molecules_above_chance": 35,
+        "molecules_below_chance": 87,
+        "wilcoxon_p_two_sided": 1.1962481320281153e-06
+      },
+      "other": {
+        "molecules": 272,
+        "mean_alert_hit_rate": 0.3985,
+        "mean_chance_hit_rate": 0.449,
+        "mean_lift_over_chance": -0.0505,
+        "molecules_above_chance": 104,
+        "molecules_below_chance": 167,
+        "wilcoxon_p_two_sided": 3.5155328838223597e-05
+      },
+      "difference_in_lift": -0.0267,
+      "mannwhitney_p_two_sided": 0.07203184728399814
+    }
   }
 }
