@@ -12,2115 +12,708 @@ try {
   }
 } catch (_) {}
 </script>
-<title>PharmaGNN — Molecular DDI &amp; Clinical Diagnostics Workstation</title>
+<title>PharmaGNN · drug interaction and clinical risk workstation</title>
+<meta name="description" content="PharmaGNN screens a drug pair for interaction risk, names the DrugBank mechanism behind it, and shows which atoms and which patient labs moved the number. Every figure on the page is served by this deployment’s own API.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E5A6D'/%3E%3Cpolygon points='16,5 25,10 25,22 16,27 7,22 7,10' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <style>
-  /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5
-   * Macrostructure: Asymmetric Two-Column Clinical Workstation (Operate Mode)
-   * Tokens: Locked light/dark semantic palette via CSS custom properties + light-dark()
-   */
-  :root {
-    color-scheme: light dark;
 
-    /* Raw palette tokens — Light (Daylight Clinical Paper & Slate) */
-    --bg-canvas-light: #F4F6F9;
-    --bg-surface-light: #FFFFFF;
-    --bg-subtle-light: #EDF1F5;
-    --bg-elevated-light: #FFFFFF;
-    --ink-primary-light: #0F172A;
-    --ink-secondary-light: #3B4758;
-    --ink-muted-light: #566376;
-    --border-hairline-light: #D7DFE9;
-    --border-strong-light: #B3C0D1;
-    --accent-light: #0E5A6D;
-    --accent-hover-light: #094554;
-    --accent-tint-light: #E6F3F6;
-    --accent-on-light: #FFFFFF;
-    --safe-fg-light: #116647;
-    --safe-bg-light: #E7F5EE;
-    --safe-border-light: #9BD4BC;
-    --safe-bar-light: #16805A;
-    --med-fg-light: #8D4F09;
-    --med-bg-light: #FEF4DF;
-    --med-border-light: #E6C37D;
-    --med-bar-light: #C67812;
-    --high-fg-light: #B02218;
-    --high-bg-light: #FDECEB;
-    --high-border-light: #EDA8A2;
-    --high-bar-light: #C82C20;
-    --mask-fg-light: #4C3D8F;
-    --mask-bg-light: #EFEDFA;
-    --mask-bar-light: #6957B8;
-    --shadow-sm-light: 0 1px 2px rgba(15, 23, 42, 0.05);
-    --shadow-md-light: 0 8px 24px rgba(15, 23, 42, 0.09);
-    --backdrop-light: rgba(15, 23, 42, 0.45);
-    --scroll-track-light: #E9EEF4;
-    --scroll-thumb-light: #8D9CB0;
-    --skeleton-a-light: #E7ECF2;
-    --skeleton-b-light: #F3F6FA;
-    --specimen-bg: #FFFFFF;
-    --specimen-border-light: #D7DFE9;
-    --specimen-border-dark: #2B3949;
+/* Hallmark · shape: app screen · genre: editorial · theme: Almanac (deal 2/3, seed reviewer-facing-clinical-research-workstation-f559·1e29f777·2026-12-22·r0)
+ * nav: one top bar, two columns (inputs left, evidence right) · signature: the reproduction ledger, set as a printed check table
+ * states: idle, loading, empty, error, blocked-by-deployment, full
+ * axes: mid/grotesk-sans/chromatic-magenta · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P3 H3 E3 S2 R3 V3 · weakest: S, the ledger carries the one visual signature; everything else is ruled sheets, so the accent is spent only on the primary action and the current check */
+
+/* ============ tokens ============ */
+:root {
+  /* the <meta name="color-scheme"> element carries the scheme so the toggle can rewrite it; declaring it here would outrank the meta and freeze the toggle */
+
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px;
+  --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+
+  --text-xs: 0.75rem; --text-sm: 0.8125rem; --text-md: 0.9375rem;
+  --text-lg: 1.0625rem; --text-xl: 1.1875rem; --text-2xl: 1.375rem;
+  --text-figure: 2.25rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms; --dur-short: 220ms;
+
+  --control-h: 36px; --control-h-sm: 32px; --hit: 44px;
+
+  --color-paper:   light-dark(oklch(84% 0.012 245), oklch(19% 0.014 245));
+  --color-paper-2: light-dark(oklch(81% 0.012 245), oklch(16% 0.014 245));
+  --color-sheet:   light-dark(oklch(93.5% 0.008 245), oklch(23.5% 0.013 245));
+  --color-sheet-2: light-dark(oklch(90% 0.009 245), oklch(27% 0.013 245));
+  --color-ink:     light-dark(oklch(16% 0.020 245), oklch(94% 0.008 245));
+  --color-ink-2:   light-dark(oklch(24% 0.018 245), oklch(86% 0.010 245));
+  --color-muted:   light-dark(oklch(38% 0.016 245), oklch(70% 0.012 245));
+  --color-rule:    light-dark(oklch(73% 0.013 240), oklch(36% 0.016 240));
+  --color-rule-2:  light-dark(oklch(32% 0.018 240), oklch(62% 0.014 240));
+  --color-accent:  light-dark(oklch(45% 0.180 350), oklch(72% 0.150 350));
+  --color-accent-2:light-dark(oklch(37% 0.160 350), oklch(62% 0.150 350));
+  --color-accent-ink: light-dark(oklch(97% 0.006 245), oklch(16% 0.020 245));
+  --color-focus:   light-dark(oklch(46% 0.190 350), oklch(74% 0.150 350));
+
+  /* risk bands: one hue each, readable on the sheet in both schemes */
+  --color-safe:    light-dark(oklch(42% 0.100 158), oklch(74% 0.110 158));
+  --color-medium:  light-dark(oklch(46% 0.110 75), oklch(78% 0.120 80));
+  --color-high:    light-dark(oklch(46% 0.165 27), oklch(74% 0.150 25));
+  --color-error:   var(--color-high);
+  --color-success: var(--color-safe);
+
+  --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Newsreader", ui-serif, Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-card: 0; --radius-pill: 2px;
+  --rule-hair: 1px; --rule-bar: 2px;
+  --tracking-display: -0.02em; --display-weight: 600;
+
+  --rail-w: 23rem;
+  --z-dropdown: 100; --z-sticky: 200; --z-modal: 400;
+}
+
+/* ============ base ============ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: 5rem; scrollbar-color: var(--color-muted) var(--color-paper); }
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--color-accent);
+}
+::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-ink); }
+:focus-visible { outline: var(--rule-bar) solid var(--color-focus); outline-offset: 2px; }
+a { color: inherit; text-underline-offset: 0.16em; text-decoration-thickness: 1px; }
+h1, h2, h3 {
+  margin: 0; font-family: var(--font-display); font-weight: var(--display-weight);
+  font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.15;
+  overflow-wrap: break-word; min-width: 0; text-wrap: balance;
+}
+h1 { font-size: var(--text-xl); }
+h2 { font-size: var(--text-lg); }
+h3 { font-size: var(--text-md); line-height: 1.25; }
+p { margin: 0; text-wrap: pretty; }
+img, video { max-width: 100%; height: auto; display: block; }
+svg { display: block; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+table { border-collapse: collapse; }
+dl, dd, dt, ul, ol, li { margin: 0; padding: 0; }
+li { list-style: none; }
+.mono, .num-col, .figure { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.icon { width: 18px; height: 18px; flex: none; stroke-linecap: round; stroke-linejoin: round; }
+.icon-sm { width: 14px; height: 14px; }
+.icon-lg { width: 26px; height: 26px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}
+
+/* ============ shell ============ */
+.topbar {
+  position: sticky; top: 0; z-index: var(--z-sticky);
+  background: var(--color-sheet);
+  border-bottom: var(--rule-bar) solid var(--color-rule-2);
+}
+.topbar-inner {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-md);
+  padding: var(--space-sm) var(--space-lg); min-height: 56px;
+}
+.brand { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+.brand-mark { color: var(--color-ink); flex: none; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-name {
+  font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg);
+  letter-spacing: var(--tracking-display); line-height: 1.1;
+}
+.brand-catalog {
+  font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.topbar-actions { display: flex; align-items: center; gap: var(--space-xs); }
+.btn-icon-label { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+.theme-state-to-dark, .theme-state-to-light { display: none; }
+@media (prefers-color-scheme: light) { .theme-state-to-dark { display: block; } }
+@media (prefers-color-scheme: dark) { .theme-state-to-light { display: block; } }
+
+.deploy-strip {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm);
+  padding: var(--space-xs) var(--space-lg);
+  background: var(--color-paper-2);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  font-size: var(--text-sm);
+}
+.deploy-badge {
+  font-size: var(--text-xs);
+  padding: var(--space-3xs) var(--space-2xs); border: var(--rule-hair) solid var(--color-rule-2);
+  color: var(--color-ink);
+}
+.deploy-strip-hosted .deploy-badge { border-color: var(--color-accent); color: var(--color-accent); }
+.deploy-copy { color: var(--color-muted); min-width: 0; }
+.deploy-prov { font-family: var(--font-mono); font-size: var(--text-xs); }
+
+.workbench {
+  display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  gap: var(--space-lg); align-items: start;
+  padding: var(--space-lg); max-width: 1500px; margin-inline: auto;
+}
+.composer-rail {
+  position: sticky; top: calc(56px + var(--space-lg));
+  display: flex; flex-direction: column; gap: var(--space-md);
+  max-height: calc(100vh - 56px - var(--space-xl)); overflow-y: auto;
+  padding-right: var(--space-2xs);
+}
+.output-stage { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+.site-footer {
+  display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md);
+  justify-content: space-between; align-items: baseline;
+  padding: var(--space-md) var(--space-lg) var(--space-xl);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  font-size: var(--text-sm); color: var(--color-muted);
+}
+
+/* ============ panels ============ */
+.panel {
+  background: var(--color-sheet);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+.panel-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.panel-title {
+  font-family: var(--font-display); font-weight: 600; font-size: var(--text-md);
+  letter-spacing: var(--tracking-display);
+}
+.panel-sub { font-size: var(--text-xs); color: var(--color-muted); font-family: var(--font-mono); }
+.panel-body { padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-sm); }
+.block-caption {
+  font-size: var(--text-xs); font-weight: 600; color: var(--color-muted);
+}
+
+/* ============ controls ============ */
+.btn-primary, .btn-ghost, .preset-btn, .mode-btn, .tri-btn, .slot-mode-btn,
+.btn-swap, .copy-btn, .regimen-add-btn, .verify-step-btn, .scenario-chip {
+  font-family: var(--font-ui); font-weight: 500; cursor: pointer;
+  border-radius: var(--radius-pill); transition: background-color var(--dur-micro) var(--ease-out),
+  border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.btn-primary {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  min-height: var(--hit); width: 100%; padding-inline: var(--space-md);
+  background: var(--color-accent); color: var(--color-accent-ink);
+  border: var(--rule-hair) solid var(--color-accent);
+  font-size: var(--text-md);
+}
+.btn-primary:hover:not(:disabled) { background: var(--color-accent-2); border-color: var(--color-accent-2); }
+.btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2xs);
+  min-height: var(--control-h); padding: 0 var(--space-sm);
+  background: transparent; color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  font-size: var(--text-sm);
+}
+.btn-ghost:hover:not(:disabled) { background: var(--color-sheet-2); }
+.btn-primary:active:not(:disabled) { background: var(--color-accent-2); }
+.btn-ghost:active:not(:disabled), .preset-btn:active, .scenario-chip:active, .mode-btn:active,
+.tri-btn:active, .copy-btn:active, .btn-swap:active, .regimen-cell:active { background: var(--color-sheet-2); }
+.btn-primary:disabled, .btn-ghost:disabled, button:disabled { cursor: not-allowed; opacity: 0.55; }
+.control-blocked { border-style: dashed; }
+
+.field-group { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; }
+.field-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-xs); }
+.field-label {
+  font-size: var(--text-xs); font-weight: 600; color: var(--color-ink-2);
+}
+.field-hint { font-size: var(--text-xs); color: var(--color-muted); font-family: var(--font-body); line-height: 1.4; }
+.field-err { font-size: var(--text-xs); color: var(--color-high); font-weight: 600; }
+.field-input, .input-field {
+  width: 100%; min-height: var(--control-h); padding: 0 var(--space-xs);
+  background: var(--color-paper-2); color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+}
+textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-xs); line-height: 1.45; resize: vertical; }
+.mono-input { font-family: var(--font-mono); font-size: var(--text-sm); }
+.field-input::placeholder, .input-field::placeholder { color: var(--color-muted); }
+
+/* pair composer */
+.pair-stack { display: flex; flex-direction: column; gap: var(--space-sm); }
+.drug-slot { display: flex; flex-direction: column; gap: var(--space-xs); }
+.slot-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+.slot-label {
+  font-size: var(--text-xs); font-weight: 600; color: var(--color-muted);
+}
+.slot-tag { font-size: var(--text-xs); color: var(--color-muted); }
+.mode-segment { display: inline-flex; border: var(--rule-hair) solid var(--color-rule-2); }
+.mode-btn, .slot-mode-btn {
+  min-height: var(--control-h-sm); padding: 0 var(--space-xs);
+  background: transparent; border: 0; font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.mode-btn + .mode-btn, .slot-mode-btn + .slot-mode-btn { border-left: var(--rule-hair) solid var(--color-rule); }
+.mode-btn[aria-pressed="true"], .slot-mode-btn[aria-pressed="true"] {
+  color: var(--color-ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+.swap-row { display: flex; justify-content: center; }
+.btn-swap {
+  min-height: var(--control-h-sm); padding: 0 var(--space-sm);
+  background: transparent; border: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-muted); font-size: var(--text-xs);
+}
+.btn-swap:hover { color: var(--color-ink); border-color: var(--color-rule-2); }
+.smiles-preview {
+  font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+/* combobox */
+.combo-wrap { position: relative; }
+.combo-listbox {
+  position: absolute; inset-inline: 0; top: calc(100% + 2px); z-index: var(--z-dropdown);
+  max-height: 15rem; overflow-y: auto;
+  background: var(--color-sheet); border: var(--rule-bar) solid var(--color-rule-2);
+}
+.combo-option {
+  display: flex; flex-direction: column; gap: 1px; width: 100%; text-align: left;
+  padding: var(--space-xs); background: transparent; border: 0; cursor: pointer;
+}
+.combo-option + .combo-option { border-top: var(--rule-hair) solid var(--color-rule); }
+.combo-option[aria-selected="true"], .combo-option:hover { background: var(--color-sheet-2); }
+.combo-opt-name { font-size: var(--text-sm); font-weight: 500; }
+.combo-opt-smiles { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted); overflow-wrap: anywhere; }
+.combo-empty { padding: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
+
+/* scenarios and presets */
+.scenarios-block { display: flex; flex-direction: column; gap: var(--space-xs); }
+.scenario-list, .preset-row, .badge-row, .motif-wrap, .regimen-chips {
+  display: flex; flex-wrap: wrap; gap: var(--space-2xs);
+}
+.scenario-chip, .preset-btn {
+  min-height: var(--control-h-sm); padding: 0 var(--space-xs);
+  background: transparent; border: var(--rule-hair) solid var(--color-rule-2);
+  font-size: var(--text-xs); color: var(--color-ink-2);
+}
+.scenario-chip:hover, .preset-btn:hover { background: var(--color-sheet-2); }
+.scenario-chip[aria-pressed="true"], .preset-btn[aria-pressed="true"] {
+  border-color: var(--color-accent); color: var(--color-accent); font-weight: 600;
+}
+
+/* regimen rail */
+.regimen-chip {
+  display: inline-flex; align-items: center; gap: var(--space-2xs);
+  padding: var(--space-3xs) var(--space-2xs) var(--space-3xs) var(--space-xs);
+  border: var(--rule-hair) solid var(--color-rule-2); font-size: var(--text-xs);
+}
+.regimen-chip-tag { color: var(--color-muted); }
+.regimen-chip button {
+  min-width: 20px; min-height: 20px; background: transparent; border: 0;
+  color: var(--color-muted); cursor: pointer; line-height: 1;
+}
+.regimen-chip button:hover { color: var(--color-high); }
+.regimen-add-btn {
+  min-height: var(--control-h-sm); padding: 0 var(--space-xs);
+  background: transparent; border: var(--rule-hair) dashed var(--color-rule-2);
+  font-size: var(--text-xs); color: var(--color-muted);
+}
+.regimen-custom-form { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.regimen-field { display: flex; flex-direction: column; gap: var(--space-3xs); }
+.regimen-field-label { font-size: var(--text-xs); color: var(--color-muted); }
+.regimen-hint { font-size: var(--text-xs); color: var(--color-muted); font-family: var(--font-body); }
+.regimen-err { font-size: var(--text-xs); color: var(--color-high); font-weight: 600; }
+.regimen-empty { font-size: var(--text-xs); color: var(--color-muted); font-family: var(--font-body); }
+.regimen-run { display: flex; }
+.regimen-run .btn-ghost { width: 100%; min-height: var(--hit); }
+
+/* patient drawer */
+.patient-drawer { display: flex; flex-direction: column; gap: var(--space-sm); }
+.lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
+.span-2 { grid-column: 1 / -1; }
+.tri-group { display: inline-flex; border: var(--rule-hair) solid var(--color-rule-2); }
+.tri-btn {
+  min-height: var(--control-h-sm); padding: 0 var(--space-xs); flex: 1;
+  background: transparent; border: 0; font-size: var(--text-xs); color: var(--color-muted);
+}
+.tri-btn + .tri-btn { border-left: var(--rule-hair) solid var(--color-rule); }
+.tri-btn[aria-pressed="true"] { color: var(--color-ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--color-accent); }
+
+/* action dock */
+.action-dock {
+  position: sticky; bottom: 0; z-index: var(--z-dropdown);
+  display: flex; flex-direction: column; gap: var(--space-xs);
+  padding: var(--space-sm) 0;
+  background: var(--color-paper);
+  border-top: var(--rule-bar) solid var(--color-rule-2);
+}
+.dock-meta { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-xs); align-items: baseline;
+  font-size: var(--text-xs); color: var(--color-muted); }
+.kbd-hint { font-family: var(--font-mono); }
+
+/* ============ states ============ */
+.error-banner {
+  display: flex; gap: var(--space-xs); align-items: flex-start;
+  padding: var(--space-sm) var(--space-md);
+  background: color-mix(in oklab, var(--color-high) 10%, var(--color-sheet));
+  border: var(--rule-hair) solid var(--color-high);
+  border-left-width: var(--rule-bar);
+  font-size: var(--text-sm); color: var(--color-ink);
+}
+.empty-stage { padding: var(--space-xl) var(--space-md); text-align: left; }
+.empty-hero { display: flex; flex-direction: column; gap: var(--space-sm); max-width: 54ch; }
+.empty-hero h2 { font-size: var(--text-xl); }
+.empty-hero p { font-family: var(--font-body); color: var(--color-ink-2); }
+.skeleton-wrap { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md); }
+.skel-block {
+  height: 1rem; background: var(--color-sheet-2);
+  animation: skel var(--dur-short) var(--ease-out) infinite alternate;
+}
+@keyframes skel { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* ============ signature: reproduction ledger ============ */
+.verify-guide {
+  background: var(--color-sheet);
+  border: var(--rule-bar) solid var(--color-rule-2);
+}
+.verify-guide > summary {
+  display: flex; align-items: center; gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md); cursor: pointer; list-style: none;
+  min-height: var(--hit);
+}
+.verify-guide > summary::-webkit-details-marker { display: none; }
+.verify-summary { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.verify-summary-text { font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); letter-spacing: var(--tracking-display); }
+.verify-overall { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.verify-chevron { color: var(--color-muted); transition: transform var(--dur-short) var(--ease-out); }
+.verify-guide[open] .verify-chevron { transform: rotate(180deg); }
+.verify-body {
+  display: flex; flex-direction: column; gap: var(--space-md);
+  padding: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule);
+}
+.verify-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.verify-steps { display: flex; flex-direction: column; border-top: var(--rule-hair) solid var(--color-rule); }
+.verify-step {
+  display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: var(--space-sm);
+  padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.verify-step-num {
+  font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-muted);
+  font-variant-numeric: tabular-nums; padding-top: var(--space-3xs);
+}
+.verify-step-main { display: flex; flex-direction: column; gap: var(--space-2xs); align-items: flex-start; min-width: 0; }
+.verify-step-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs); }
+.verify-step-title { font-weight: 600; font-size: var(--text-md); }
+.verify-step-expect { font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-ink-2); }
+.verify-step-detail {
+  font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted);
+  padding-left: var(--space-xs); border-left: var(--rule-bar) solid var(--color-rule);
+  overflow-wrap: anywhere;
+}
+.verify-step-btn { min-height: var(--control-h-sm); }
+.verify-chip {
+  font-size: var(--text-xs);
+  padding: var(--space-3xs) var(--space-2xs);
+  border: var(--rule-hair) solid var(--color-rule-2); color: var(--color-muted);
+}
+.verify-chip-running { border-color: var(--color-accent); color: var(--color-accent); }
+.verify-chip-pass { border-color: var(--color-safe); color: var(--color-safe); }
+.verify-chip-fail { border-color: var(--color-high); color: var(--color-high); }
+.verify-chip-blocked { border-style: dashed; }
+.verify-foot { font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-muted); }
+
+/* ============ report ============ */
+.report-stack { display: flex; flex-direction: column; gap: var(--space-md); }
+.risk-header {
+  display: flex; flex-direction: column; gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--color-sheet); border: var(--rule-hair) solid var(--color-rule);
+  border-top: var(--rule-bar) solid var(--color-rule-2);
+}
+.risk-top-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-xs); }
+.risk-pair-title { font-family: var(--font-display); font-weight: 600; font-size: var(--text-xl); letter-spacing: var(--tracking-display); }
+.risk-actions { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+.score-hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-md); }
+.score-readout { display: flex; align-items: flex-end; gap: var(--space-sm); }
+.score-big {
+  font-family: var(--font-mono); font-size: var(--text-figure); font-weight: 500;
+  font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -0.02em;
+}
+.score-big.safe { color: var(--color-safe); }
+.score-big.medium { color: var(--color-medium); }
+.score-big.high { color: var(--color-high); }
+.score-label-stack { display: flex; flex-direction: column; gap: 1px; }
+.score-label { font-size: var(--text-xs); color: var(--color-muted); }
+.score-severity { font-weight: 600; font-size: var(--text-md); }
+.score-source { font-size: var(--text-xs); color: var(--color-muted); font-family: var(--font-body); }
+.commutativity-pill {
+  font-size: var(--text-xs); padding: var(--space-3xs) var(--space-2xs);
+  border: var(--rule-hair) solid var(--color-rule-2); color: var(--color-muted);
+}
+
+/* risk gauge */
+.gauge-wrap { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.gauge-track { position: relative; height: 10px; background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); }
+.gauge-seg { position: absolute; top: 0; bottom: 0; }
+.gauge-seg.safe { background: color-mix(in oklab, var(--color-safe) 30%, transparent); }
+.gauge-seg.medium { background: color-mix(in oklab, var(--color-medium) 30%, transparent); }
+.gauge-seg.high { background: color-mix(in oklab, var(--color-high) 30%, transparent); }
+.gauge-fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--color-ink); }
+.gauge-marker {
+  position: absolute; top: -4px; bottom: -4px; width: var(--rule-bar);
+  background: var(--color-accent);
+}
+.gauge-scale {
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* metric strip */
+.metric-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: var(--rule-hair) solid var(--color-rule); background: var(--color-sheet);
+}
+.metric-cell { padding: var(--space-sm) var(--space-md); display: flex; flex-direction: column; gap: var(--space-3xs); min-width: 0; }
+.metric-cell + .metric-cell { border-left: var(--rule-hair) solid var(--color-rule); }
+.metric-k { font-size: var(--text-xs); color: var(--color-muted); }
+.metric-v { font-family: var(--font-mono); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.metric-sub { font-size: var(--text-xs); color: var(--color-muted); font-family: var(--font-body); line-height: 1.35; }
+
+/* provenance strip */
+.provenance-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  border: var(--rule-hair) solid var(--color-rule); background: var(--color-sheet);
+}
+.prov-item { padding: var(--space-xs) var(--space-md); min-width: 0; }
+.prov-item + .prov-item { border-left: var(--rule-hair) solid var(--color-rule); }
+.prov-item dt { font-size: var(--text-xs); color: var(--color-muted); }
+.prov-item dd { font-family: var(--font-mono); font-size: var(--text-sm); overflow-wrap: anywhere; }
+
+/* badges */
+.badge {
+  display: inline-flex; align-items: center; gap: var(--space-3xs);
+  font-size: var(--text-xs);
+  padding: var(--space-3xs) var(--space-2xs);
+  border: var(--rule-hair) solid var(--color-rule-2); color: var(--color-ink-2);
+}
+.badge.safe { border-color: var(--color-safe); color: var(--color-safe); }
+.badge.medium { border-color: var(--color-medium); color: var(--color-medium); }
+.badge.high { border-color: var(--color-high); color: var(--color-high); }
+.badge.accent { border-color: var(--color-accent); color: var(--color-accent); }
+.badge.mask { border-style: dashed; }
+.dot { width: 6px; height: 6px; background: currentColor; flex: none; }
+
+/* science notes */
+.sci-note {
+  display: flex; gap: var(--space-xs); align-items: flex-start;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-paper-2); border-left: var(--rule-bar) solid var(--color-rule-2);
+  font-family: var(--font-body); font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2);
+}
+.sci-note.caution { border-left-color: var(--color-medium); }
+.sci-note strong { font-family: var(--font-ui); font-weight: 600; color: var(--color-ink); }
+.unimodal-note { font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-muted); }
+.mechanism-prose { font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; color: var(--color-ink-2); }
+
+/* mechanism classes */
+.type-list { display: flex; flex-direction: column; border-top: var(--rule-hair) solid var(--color-rule); }
+.type-row { display: flex; flex-direction: column; gap: var(--space-3xs); padding: var(--space-xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.type-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-xs); }
+.type-label { font-weight: 600; font-size: var(--text-sm); }
+.type-probs { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.type-desc { font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-muted); }
+
+/* paired bars */
+.dual-bars { display: flex; flex-direction: column; gap: var(--space-xs); }
+.bar-group { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); gap: var(--space-xs); align-items: center; }
+.bar-caption { font-size: var(--text-xs); color: var(--color-muted); }
+.bar-rail { height: 8px; background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); }
+.bar-fill { height: 100%; background: var(--color-ink); }
+.bar-fill.secondary { background: var(--color-muted); }
+
+/* molecules */
+.mol-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-sm); }
+.mol-card { border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); display: flex; flex-direction: column; }
+.mol-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2xs);
+  padding: var(--space-xs) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.mol-name { font-weight: 600; font-size: var(--text-sm); }
+.mol-stage { display: grid; place-items: center; min-height: 12rem; padding: var(--space-xs); }
+.mol-stage img, .mol-stage svg { max-height: 16rem; }
+.mol-stage-msg { font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-muted); text-align: center; }
+.mol-smiles-row { display: flex; align-items: flex-start; gap: var(--space-2xs);
+  padding: var(--space-xs) var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); }
+.mol-smiles-row .mono { font-size: var(--text-xs); color: var(--color-muted); overflow-wrap: anywhere; min-width: 0; }
+.copy-btn { min-height: var(--control-h-sm); padding: 0 var(--space-xs); background: transparent;
+  border: var(--rule-hair) solid var(--color-rule); font-size: var(--text-xs); color: var(--color-muted); flex: none; }
+.copy-btn:hover { color: var(--color-ink); }
+.motif-tag { font-size: var(--text-xs); padding: var(--space-3xs) var(--space-2xs); border: var(--rule-hair) solid var(--color-rule-2); color: var(--color-muted); }
+.motif-tag.cyp { border-color: var(--color-medium); color: var(--color-medium); }
+.motif-tag.brenk { border-color: var(--color-high); color: var(--color-high); }
+
+/* patient-context attribution */
+.modality-bar-wrap { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.modality-legend, .film-stats, .xai-legend {
+  display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-sm);
+  font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted);
+}
+.modality-track { display: flex; height: 10px; border: var(--rule-hair) solid var(--color-rule); }
+.modality-mol { background: var(--color-ink); }
+.modality-pat { background: var(--color-accent); }
+.legend-item { display: inline-flex; align-items: center; gap: var(--space-3xs); }
+.swatch { width: 10px; height: 10px; flex: none; border: var(--rule-hair) solid var(--color-rule-2); }
+.swatch-val-up { background: var(--color-high); }
+.swatch-val-dn { background: var(--color-safe); }
+.swatch-mask { background: var(--color-paper-2); border-style: dashed; }
+.xai-list { display: flex; flex-direction: column; border-top: var(--rule-hair) solid var(--color-rule); }
+.xai-row { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.xai-feat-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-xs); }
+.xai-feat-name { font-weight: 600; font-size: var(--text-sm); }
+.xai-feat-val { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted); margin-left: var(--space-2xs); }
+.xai-deltas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
+.delta-cell { display: flex; flex-direction: column; gap: var(--space-3xs); min-width: 0; }
+.delta-k { font-size: var(--text-xs); color: var(--color-muted); }
+.delta-v { font-family: var(--font-mono); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.delta-v.up { color: var(--color-high); }
+.delta-v.dn { color: var(--color-safe); }
+.delta-v.mask-c { color: var(--color-muted); }
+.delta-v.flat { color: var(--color-muted); }
+.diverge-track { position: relative; height: 6px; background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); }
+.diverge-zero { position: absolute; left: 50%; top: 0; bottom: 0; width: var(--rule-hair); background: var(--color-rule-2); }
+.diverge-fill { position: absolute; top: 0; bottom: 0; }
+.diverge-fill.up { background: var(--color-high); }
+.diverge-fill.dn { background: var(--color-safe); }
+.diverge-fill.mask-c { background: var(--color-muted); }
+.xai-row .badge { align-self: flex-start; }
+
+/* regimen output */
+.regimen-matrix-wrap, .bench-table-wrap { overflow-x: auto; border: var(--rule-hair) solid var(--color-rule); }
+.regimen-matrix, .bench-table { width: 100%; font-size: var(--text-sm); }
+.regimen-matrix th, .bench-table th, .bench-table td {
+  padding: var(--space-2xs) var(--space-xs); text-align: left;
+  border-bottom: var(--rule-hair) solid var(--color-rule); white-space: nowrap;
+}
+.regimen-matrix th { font-size: var(--text-xs); font-weight: 600; color: var(--color-muted); background: var(--color-sheet-2); }
+.regimen-matrix td { padding: var(--space-3xs); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.bench-table thead th { border-bottom: var(--rule-bar) solid var(--color-rule-2); }
+.bench-table tr.is-highlight td { font-weight: 600; background: color-mix(in oklab, var(--color-accent) 8%, transparent); }
+.num-col { text-align: right; }
+.regimen-cell {
+  display: block; width: 100%; min-height: var(--control-h-sm); padding: 0 var(--space-2xs);
+  background: transparent; border: var(--rule-hair) solid var(--color-rule);
+  font-family: var(--font-mono); font-size: var(--text-xs); font-variant-numeric: tabular-nums;
+  color: var(--color-muted); text-align: center; cursor: pointer;
+}
+button.regimen-cell:hover { border-color: var(--color-rule-2); }
+.regimen-cell.safe { border-color: var(--color-safe); color: var(--color-safe); }
+.regimen-cell.medium { border-color: var(--color-medium); color: var(--color-medium); }
+.regimen-cell.high { border-color: var(--color-high); color: var(--color-high); font-weight: 600; }
+.regimen-rank { display: flex; flex-direction: column; border-top: var(--rule-hair) solid var(--color-rule); }
+.regimen-rank-row {
+  display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: var(--space-sm);
+  align-items: center; width: 100%; text-align: left; padding: var(--space-xs) 0;
+  background: transparent; border: 0; border-bottom: var(--rule-hair) solid var(--color-rule); cursor: pointer;
+}
+.regimen-rank-row:hover:not(:disabled) { background: var(--color-sheet-2); }
+.regimen-rank-pair { font-weight: 600; font-size: var(--text-sm); }
+.regimen-rank-meta { font-family: var(--font-body); font-size: var(--text-xs); color: var(--color-muted); }
+.regimen-note { font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-muted); }
+
+/* capability grid */
+.capability-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  border: var(--rule-hair) solid var(--color-rule); }
+.capability-cell { padding: var(--space-xs) var(--space-sm); font-size: var(--text-xs);
+  border-right: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); }
+
+/* ============ provenance dialog ============ */
+.prov-dialog {
+  inline-size: 56rem; max-inline-size: calc(100% - 2 * var(--space-md)); max-block-size: calc(100% - 2 * var(--space-lg));
+  display: none;
+  padding: 0; background: var(--color-sheet); color: var(--color-ink);
+  border: var(--rule-bar) solid var(--color-rule-2); border-radius: var(--radius-card);
+}
+.prov-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.prov-dialog::backdrop { background: color-mix(in oklab, var(--color-ink) 55%, transparent); }
+.dialog-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-sm); padding: var(--space-sm) var(--space-md);
+  background: var(--color-sheet); border-bottom: var(--rule-bar) solid var(--color-rule-2);
+}
+.dialog-head h1 { font-size: var(--text-lg); }
+.dialog-body { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-md); overflow-y: auto; }
+.fact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  border: var(--rule-hair) solid var(--color-rule); }
+.fact-card { padding: var(--space-xs) var(--space-sm); border-right: var(--rule-hair) solid var(--color-rule); }
+.fact-card dt { font-size: var(--text-xs); color: var(--color-muted); }
+.fact-card dd { font-family: var(--font-mono); font-size: var(--text-sm); }
+
+/* ============ responsive ============ */
+@media (max-width: 68rem) {
+  .workbench { grid-template-columns: minmax(0, 1fr); }
+  .composer-rail { position: static; max-height: none; overflow: visible; }
+  .action-dock { position: sticky; bottom: 0; }
+  .metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric-cell:nth-child(3) { border-left: 0; }
+  .metric-cell:nth-child(n+3) { border-top: var(--rule-hair) solid var(--color-rule); }
+}
+@media (max-width: 40rem) {
+  .topbar-inner { flex-wrap: wrap; gap: var(--space-xs); padding: var(--space-xs) var(--space-md); }
+  .brand { flex: 1 1 100%; }
+  .brand-text { flex-direction: row; align-items: baseline; gap: var(--space-xs); flex-wrap: wrap; }
+  .topbar-actions { flex: 1 1 100%; justify-content: flex-start; flex-wrap: wrap; }
+  :root { --text-figure: 1.875rem; }
+  .topbar-inner, .deploy-strip, .workbench, .site-footer { padding-inline: var(--space-sm); }
+  .workbench { padding-block: var(--space-sm); gap: var(--space-sm); }
+  .xai-deltas { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+  .metric-strip { grid-template-columns: minmax(0, 1fr); }
+  .metric-cell + .metric-cell { border-left: 0; border-top: var(--rule-hair) solid var(--color-rule); }
+  .provenance-strip { grid-template-columns: minmax(0, 1fr); }
+  .prov-item + .prov-item { border-left: 0; border-top: var(--rule-hair) solid var(--color-rule); }
+  .bar-group { grid-template-columns: minmax(0, 1fr); gap: var(--space-3xs); }
+  .verify-step { grid-template-columns: 1.5rem minmax(0, 1fr); gap: var(--space-xs); }
+  .lab-grid { grid-template-columns: minmax(0, 1fr); }
+  .score-big { font-size: var(--text-figure); }
+}
+
+/* disclosures in the rail */
+.disclosure > summary { cursor: pointer; list-style: none; min-height: var(--hit); }
+.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure > summary:hover { background: var(--color-sheet-2); }
+.disclosure[open] > summary { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.disclosure[open] > summary .verify-chevron { transform: rotate(180deg); }
+.disclosure > summary .verify-chevron { align-self: center; }
+
+/* scenario dots */
+.dot { border-radius: 50%; }
+.dot-safe { background: var(--color-safe); }
+.dot-high { background: var(--color-high); }
+.dot-novel { background: var(--color-accent); }
+
+/* dialog prose */
+.dialog-prose { font-family: var(--font-body); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); }
+.dialog-section { display: flex; flex-direction: column; gap: var(--space-xs); }
+
+/* a finger needs 44px even where the control is drawn at 32 */
+@media (pointer: coarse) {
+  .btn-ghost, .mode-btn, .tri-btn, .preset-btn, .scenario-chip, .copy-btn,
+  .slot-mode-btn, .regimen-add-btn, .verify-step-btn, .btn-swap, .regimen-cell { min-height: var(--hit); }
+}
 
-    /* Raw palette tokens — Dark (Night-Shift Diagnostics Slate) */
-    --bg-canvas-dark: #0D1218;
-    --bg-surface-dark: #141C25;
-    --bg-subtle-dark: #1B2531;
-    --bg-elevated-dark: #19222D;
-    --ink-primary-dark: #EEF3F8;
-    --ink-secondary-dark: #B5C3D4;
-    --ink-muted-dark: #8E9FB4;
-    --border-hairline-dark: #263445;
-    --border-strong-dark: #3B4E64;
-    --accent-dark: #39B8CB;
-    --accent-hover-dark: #54CADB;
-    --accent-tint-dark: #122E36;
-    --accent-on-dark: #071A1F;
-    --safe-fg-dark: #5AD6A5;
-    --safe-bg-dark: #102B22;
-    --safe-border-dark: #215C47;
-    --safe-bar-dark: #34B584;
-    --med-fg-dark: #F4BE5A;
-    --med-bg-dark: #2C210C;
-    --med-border-dark: #694D16;
-    --med-bar-dark: #E09E2A;
-    --high-fg-dark: #F98076;
-    --high-bg-dark: #321616;
-    --high-border-dark: #7A2F2B;
-    --high-bar-dark: #E3564B;
-    --mask-fg-dark: #B7AAF5;
-    --mask-bg-dark: #201B38;
-    --mask-bar-dark: #8F7EE3;
-    --shadow-sm-dark: 0 1px 2px rgba(0, 0, 0, 0.32);
-    --shadow-md-dark: 0 12px 32px rgba(0, 0, 0, 0.55);
-    --backdrop-dark: rgba(4, 8, 13, 0.72);
-    --scroll-track-dark: #141C25;
-    --scroll-thumb-dark: #4B5F76;
-    --skeleton-a-dark: #1B2531;
-    --skeleton-b-dark: #243140;
-
-    /* Default semantic mappings (fallback for browsers without light-dark()) */
-    --bg-canvas: var(--bg-canvas-light);
-    --bg-surface: var(--bg-surface-light);
-    --bg-subtle: var(--bg-subtle-light);
-    --bg-elevated: var(--bg-elevated-light);
-    --ink-primary: var(--ink-primary-light);
-    --ink-secondary: var(--ink-secondary-light);
-    --ink-muted: var(--ink-muted-light);
-    --border-hairline: var(--border-hairline-light);
-    --border-strong: var(--border-strong-light);
-    --accent: var(--accent-light);
-    --accent-hover: var(--accent-hover-light);
-    --accent-tint: var(--accent-tint-light);
-    --accent-on: var(--accent-on-light);
-    --safe-fg: var(--safe-fg-light);
-    --safe-bg: var(--safe-bg-light);
-    --safe-border: var(--safe-border-light);
-    --safe-bar: var(--safe-bar-light);
-    --med-fg: var(--med-fg-light);
-    --med-bg: var(--med-bg-light);
-    --med-border: var(--med-border-light);
-    --med-bar: var(--med-bar-light);
-    --high-fg: var(--high-fg-light);
-    --high-bg: var(--high-bg-light);
-    --high-border: var(--high-border-light);
-    --high-bar: var(--high-bar-light);
-    --mask-fg: var(--mask-fg-light);
-    --mask-bg: var(--mask-bg-light);
-    --mask-bar: var(--mask-bar-light);
-    --shadow-sm: var(--shadow-sm-light);
-    --shadow-md: var(--shadow-md-light);
-    --backdrop: var(--backdrop-light);
-    --scroll-track: var(--scroll-track-light);
-    --scroll-thumb: var(--scroll-thumb-light);
-    --skeleton-a: var(--skeleton-a-light);
-    --skeleton-b: var(--skeleton-b-light);
-    --specimen-border: var(--specimen-border-light);
-
-    /* Typography & Spacing Tokens */
-    --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 12px;
-    --radius-pill: 999px;
-    --space-1: 4px;
-    --space-2: 8px;
-    --space-3: 12px;
-    --space-4: 16px;
-    --space-5: 20px;
-    --space-6: 24px;
-    --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
-
-    accent-color: var(--accent);
-    scrollbar-color: var(--scroll-thumb) var(--scroll-track);
-  }
-
-  /* Map <meta name="color-scheme"> override back onto :root color-scheme */
-  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
-    color-scheme: dark;
-  }
-  :root:has(> head > meta[name="color-scheme"][content="light"]) {
-    color-scheme: light;
-  }
-
-  /* Fallback for browsers without light-dark() */
-  @media (prefers-color-scheme: dark) {
-    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
-      --bg-canvas: var(--bg-canvas-dark);
-      --bg-surface: var(--bg-surface-dark);
-      --bg-subtle: var(--bg-subtle-dark);
-      --bg-elevated: var(--bg-elevated-dark);
-      --ink-primary: var(--ink-primary-dark);
-      --ink-secondary: var(--ink-secondary-dark);
-      --ink-muted: var(--ink-muted-dark);
-      --border-hairline: var(--border-hairline-dark);
-      --border-strong: var(--border-strong-dark);
-      --accent: var(--accent-dark);
-      --accent-hover: var(--accent-hover-dark);
-      --accent-tint: var(--accent-tint-dark);
-      --accent-on: var(--accent-on-dark);
-      --safe-fg: var(--safe-fg-dark);
-      --safe-bg: var(--safe-bg-dark);
-      --safe-border: var(--safe-border-dark);
-      --safe-bar: var(--safe-bar-dark);
-      --med-fg: var(--med-fg-dark);
-      --med-bg: var(--med-bg-dark);
-      --med-border: var(--med-border-dark);
-      --med-bar: var(--med-bar-dark);
-      --high-fg: var(--high-fg-dark);
-      --high-bg: var(--high-bg-dark);
-      --high-border: var(--high-border-dark);
-      --high-bar: var(--high-bar-dark);
-      --mask-fg: var(--mask-fg-dark);
-      --mask-bg: var(--mask-bg-dark);
-      --mask-bar: var(--mask-bar-dark);
-      --shadow-sm: var(--shadow-sm-dark);
-      --shadow-md: var(--shadow-md-dark);
-      --backdrop: var(--backdrop-dark);
-      --scroll-track: var(--scroll-track-dark);
-      --scroll-thumb: var(--scroll-thumb-dark);
-      --skeleton-a: var(--skeleton-a-dark);
-      --skeleton-b: var(--skeleton-b-dark);
-      --specimen-border: var(--specimen-border-dark);
-    }
-  }
-
-  /* Modern reactive light-dark() resolution following color-scheme */
-  @supports (color: light-dark(white, black)) {
-    :root {
-      --bg-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
-      --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
-      --bg-subtle: light-dark(var(--bg-subtle-light), var(--bg-subtle-dark));
-      --bg-elevated: light-dark(var(--bg-elevated-light), var(--bg-elevated-dark));
-      --ink-primary: light-dark(var(--ink-primary-light), var(--ink-primary-dark));
-      --ink-secondary: light-dark(var(--ink-secondary-light), var(--ink-secondary-dark));
-      --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
-      --border-hairline: light-dark(var(--border-hairline-light), var(--border-hairline-dark));
-      --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
-      --accent: light-dark(var(--accent-light), var(--accent-dark));
-      --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
-      --accent-tint: light-dark(var(--accent-tint-light), var(--accent-tint-dark));
-      --accent-on: light-dark(var(--accent-on-light), var(--accent-on-dark));
-      --safe-fg: light-dark(var(--safe-fg-light), var(--safe-fg-dark));
-      --safe-bg: light-dark(var(--safe-bg-light), var(--safe-bg-dark));
-      --safe-border: light-dark(var(--safe-border-light), var(--safe-border-dark));
-      --safe-bar: light-dark(var(--safe-bar-light), var(--safe-bar-dark));
-      --med-fg: light-dark(var(--med-fg-light), var(--med-fg-dark));
-      --med-bg: light-dark(var(--med-bg-light), var(--med-bg-dark));
-      --med-border: light-dark(var(--med-border-light), var(--med-border-dark));
-      --med-bar: light-dark(var(--med-bar-light), var(--med-bar-dark));
-      --high-fg: light-dark(var(--high-fg-light), var(--high-fg-dark));
-      --high-bg: light-dark(var(--high-bg-light), var(--high-bg-dark));
-      --high-border: light-dark(var(--high-border-light), var(--high-border-dark));
-      --high-bar: light-dark(var(--high-bar-light), var(--high-bar-dark));
-      --mask-fg: light-dark(var(--mask-fg-light), var(--mask-fg-dark));
-      --mask-bg: light-dark(var(--mask-bg-light), var(--mask-bg-dark));
-      --mask-bar: light-dark(var(--mask-bar-light), var(--mask-bar-dark));
-      --backdrop: light-dark(var(--backdrop-light), var(--backdrop-dark));
-      --scroll-track: light-dark(var(--scroll-track-light), var(--scroll-track-dark));
-      --scroll-thumb: light-dark(var(--scroll-thumb-light), var(--scroll-thumb-dark));
-      --skeleton-a: light-dark(var(--skeleton-a-light), var(--skeleton-a-dark));
-      --skeleton-b: light-dark(var(--skeleton-b-light), var(--skeleton-b-dark));
-      --specimen-border: light-dark(var(--specimen-border-light), var(--specimen-border-dark));
-    }
-  }
-
-  /* Non-color shadow overrides when forced dark */
-  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
-    --shadow-sm: var(--shadow-sm-dark);
-    --shadow-md: var(--shadow-md-dark);
-  }
-  :root:has(> head > meta[name="color-scheme"][content="light"]) {
-    --shadow-sm: var(--shadow-sm-light);
-    --shadow-md: var(--shadow-md-light);
-  }
-
-  /* Theme toggle icon/label visibility — pure CSS so it stays synced without JS */
-  .theme-state-to-light { display: none; }
-  .theme-state-to-dark { display: inline-flex; align-items: center; gap: 6px; }
-  @media (prefers-color-scheme: dark) {
-    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-state-to-dark { display: none; }
-    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-state-to-light { display: inline-flex; align-items: center; gap: 6px; }
-  }
-  :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-state-to-dark { display: none; }
-  :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-state-to-light { display: inline-flex; align-items: center; gap: 6px; }
-  :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-state-to-light { display: none; }
-  :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-state-to-dark { display: inline-flex; align-items: center; gap: 6px; }
-
-  /* Legacy scrollbar fallback only where scrollbar-color is unsupported */
-  @supports not (scrollbar-color: auto) {
-    * { scrollbar-width: auto; }
-    ::-webkit-scrollbar { width: 10px; height: 10px; }
-    ::-webkit-scrollbar-track { background: var(--scroll-track); }
-    ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: var(--radius-pill); }
-  }
-
-  *, *::before, *::after { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    overflow-x: clip;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  body {
-    background: var(--bg-canvas);
-    color: var(--ink-primary);
-    font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.5;
-    caret-color: var(--accent);
-    min-height: 100dvh;
-  }
-
-  ::selection {
-    background: var(--accent-tint);
-    color: var(--ink-primary);
-  }
-
-  h1, h2, h3, h4 {
-    margin: 0;
-    font-style: normal;
-    font-weight: 600;
-    color: var(--ink-primary);
-    letter-spacing: -0.015em;
-    overflow-wrap: anywhere;
-    min-width: 0;
-  }
-
-  p { margin: 0; }
-  a {
-    color: var(--accent);
-    text-underline-offset: 3px;
-  }
-
-  button, input, select {
-    font-family: inherit;
-    font-size: inherit;
-    color: inherit;
-  }
-
-  button {
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
-  }
-
-  button:focus-visible,
-  input:focus-visible,
-  select:focus-visible,
-  a:focus-visible,
-  summary:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  .mono {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .num {
-    font-variant-numeric: tabular-nums;
-  }
-
-  .visually-hidden:where(:not(:focus-within, :active)) {
-    position: absolute !important;
-    clip-path: inset(50%) !important;
-    overflow: hidden !important;
-    width: 1px !important;
-    height: 1px !important;
-    margin: -1px !important;
-    padding: 0 !important;
-    border: 0 !important;
-    white-space: nowrap !important;
-  }
-
-  .icon {
-    width: 16px;
-    height: 16px;
-    flex: none;
-    display: inline-block;
-    vertical-align: middle;
-  }
-  .icon-sm { width: 14px; height: 14px; }
-  .icon-lg { width: 20px; height: 20px; }
-
-  /* ---------- Top Workstation Bar ---------- */
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background: var(--bg-surface);
-    border-bottom: 1px solid var(--border-hairline);
-    padding-inline: max(var(--space-4), env(safe-area-inset-left));
-  }
-
-  .topbar-inner {
-    max-width: 1440px;
-    margin: 0 auto;
-    min-height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .brand-mark {
-    width: 30px;
-    height: 30px;
-    border-radius: var(--radius-sm);
-    background: var(--accent);
-    color: var(--accent-on);
-    display: grid;
-    place-items: center;
-    flex: none;
-  }
-
-  .brand-text {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    min-width: 0;
-  }
-
-  .brand-name {
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-  }
-
-  .brand-catalog {
-    display: none;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-muted);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-pill);
-    padding: 2px 8px;
-    white-space: nowrap;
-  }
-
-  .topbar-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex: none;
-  }
-
-  .nav-link {
-    display: none;
-    align-items: center;
-    gap: 5px;
-    min-height: 34px;
-    padding: 0 10px;
-    border-radius: var(--radius-sm);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--ink-secondary);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .nav-link:hover {
-    background: var(--bg-subtle);
-    color: var(--ink-primary);
-  }
-
-  .btn-ghost {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 36px;
-    padding: 0 11px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-hairline);
-    background: var(--bg-surface);
-    color: var(--ink-primary);
-    font-size: 13px;
-    font-weight: 500;
-  }
-  .btn-ghost:hover:not(:disabled) {
-    background: var(--bg-subtle);
-    border-color: var(--border-strong);
-  }
-  .btn-ghost:active:not(:disabled) {
-    opacity: 0.85;
-  }
-  .btn-ghost:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  .btn-icon-label { display: none; }
-
-  /* ---------- Main Asymmetric Workbench ---------- */
-  .workbench {
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: var(--space-4) max(var(--space-4), env(safe-area-inset-left)) var(--space-6);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
-    align-items: start;
-  }
-
-  .composer-rail {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
-  }
-
-  .output-stage {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
-  }
-
-  /* ---------- Surface Panels ---------- */
-  .panel {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    min-width: 0;
-  }
-
-  .panel-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: 14px var(--space-4);
-    border-bottom: 1px solid var(--border-hairline);
-    flex-wrap: wrap;
-  }
-
-  .panel-title {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-
-  .panel-sub {
-    font-size: 12px;
-    color: var(--ink-muted);
-    margin-top: 2px;
-  }
-
-  .panel-body {
-    padding: var(--space-4);
-    min-width: 0;
-  }
-
-  /* ---------- Drug Pair Composer ---------- */
-  .pair-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .drug-slot {
-    position: relative;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    padding: 12px;
-    min-width: 0;
-  }
-
-  .slot-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
-  }
-
-  .slot-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink-secondary);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .slot-tag {
-    display: inline-grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-    background: var(--accent-tint);
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-  }
-
-  .slot-mode-btn {
-    border: none;
-    background: transparent;
-    color: var(--accent);
-    font-size: 12px;
-    font-weight: 500;
-    padding: 4px 8px;
-    border-radius: 4px;
-    min-height: 28px;
-  }
-  .slot-mode-btn:hover {
-    background: var(--accent-tint);
-  }
-  .slot-mode-btn[aria-pressed="true"] {
-    background: var(--accent-tint);
-    font-weight: 600;
-  }
-
-  .combo-wrap {
-    position: relative;
-  }
-
-  .input-field {
-    width: 100%;
-    min-height: 40px;
-    padding: 8px 11px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-strong);
-    background: var(--bg-surface);
-    color: var(--ink-primary);
-    font-size: 14px;
-    line-height: 1.4;
-    transition: border-color var(--transition-fast), background-color var(--transition-fast);
-  }
-  .input-field::placeholder {
-    color: var(--ink-muted);
-  }
-  .input-field:hover:not(:disabled) {
-    border-color: var(--accent);
-  }
-  .input-field.mono-input {
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-  }
-
-  .combo-listbox {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(100% + 4px);
-    z-index: 40;
-    margin: 0;
-    padding: 4px;
-    list-style: none;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-md);
-    max-height: 256px;
-    overflow-y: auto;
-  }
-  .combo-listbox[hidden] { display: none; }
-
-  .combo-option {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 8px 10px;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    min-width: 0;
-  }
-  .combo-option:hover,
-  .combo-option[aria-selected="true"] {
-    background: var(--accent-tint);
-  }
-  .combo-opt-name {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--ink-primary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .combo-opt-smiles {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .combo-empty {
-    padding: 10px;
-    font-size: 12.5px;
-    color: var(--ink-muted);
-  }
-
-  .smiles-preview {
-    margin-top: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: var(--ink-muted);
-    min-width: 0;
-  }
-  .smiles-preview code {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    min-width: 0;
-  }
-
-  .swap-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .swap-row::before,
-  .swap-row::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: var(--border-hairline);
-  }
-
-  .btn-swap {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: 0 12px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--border-strong);
-    background: var(--bg-surface);
-    color: var(--ink-secondary);
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .btn-swap:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: var(--accent-tint);
-  }
-
-  .scenarios-block {
-    margin-top: var(--space-4);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  /* ---------- Regimen Screen ---------- */
-  .regimen-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .regimen-field-label {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--ink-secondary);
-  }
-  .regimen-custom-form {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .regimen-custom-form[hidden] {
-    display: none;
-  }
-  .regimen-hint {
-    font-size: 11px;
-    color: var(--ink-muted);
-    line-height: 1.35;
-  }
-  .regimen-err {
-    font-size: 11.5px;
-    color: var(--high-fg);
-    line-height: 1.35;
-  }
-  .regimen-input-invalid {
-    border-color: var(--high-fg);
-    background: var(--high-bg);
-  }
-  .regimen-add-btn {
-    width: 100%;
-    min-height: 36px;
-  }
-  .regimen-chip-tag {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--accent);
-    background: var(--accent-tint);
-    padding: 1px 5px;
-    border-radius: 3px;
-  }
-  .regimen-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 10px 0;
-  }
-  .regimen-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 32px;
-    padding: 2px 4px 2px 10px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-hairline);
-    background: var(--bg-subtle);
-    font-size: 12.5px;
-    font-weight: 500;
-  }
-  .regimen-chip button {
-    min-width: 26px;
-    min-height: 26px;
-    border-radius: var(--radius-sm);
-    color: var(--ink-muted);
-    font-size: 15px;
-    line-height: 1;
-  }
-  .regimen-chip button:hover { color: var(--high-fg); background: var(--high-bg); }
-  .regimen-empty { font-size: 12px; color: var(--ink-muted); }
-  .regimen-run { width: 100%; }
-  .regimen-matrix-wrap { overflow-x: auto; margin-bottom: var(--space-4); }
-  .regimen-matrix {
-    border-collapse: separate;
-    border-spacing: 4px;
-    font-size: 12px;
-    min-width: 100%;
-  }
-  .regimen-matrix th {
-    font-weight: 600;
-    color: var(--ink-secondary);
-    text-align: left;
-    padding: 4px 6px;
-    white-space: nowrap;
-  }
-  .regimen-matrix td { padding: 0; }
-  .regimen-cell {
-    width: 100%;
-    min-width: 64px;
-    min-height: 44px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-hairline);
-    background: var(--bg-subtle);
-    color: var(--ink-muted);
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-  }
-  .regimen-cell.high { background: var(--high-bg); border-color: var(--high-border); color: var(--high-fg); }
-  .regimen-cell.medium { background: var(--med-bg); border-color: var(--med-border); color: var(--med-fg); }
-  .regimen-cell.safe { background: var(--safe-bg); border-color: var(--safe-border); color: var(--safe-fg); }
-  button.regimen-cell:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .regimen-rank { display: flex; flex-direction: column; gap: 6px; }
-  .regimen-rank-row {
-    display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
-    gap: 10px;
-    align-items: center;
-    padding: 8px 10px;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    text-align: left;
-    width: 100%;
-    min-width: 0;
-    white-space: normal;
-    background: var(--bg-surface);
-    color: var(--ink-primary);
-  }
-  .regimen-rank-row:hover { border-color: var(--accent); background: var(--accent-tint); }
-  .regimen-rank-pair { font-weight: 600; font-size: 13px; }
-  .regimen-rank-meta { font-size: 12px; color: var(--ink-muted); overflow-wrap: anywhere; }
-  .regimen-note { font-size: 12px; color: var(--ink-muted); margin-bottom: var(--space-3); }
-
-  .block-caption {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink-secondary);
-    margin-bottom: 8px;
-  }
-
-  .scenario-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .scenario-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 34px;
-    padding: 4px 10px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-hairline);
-    background: var(--bg-surface);
-    color: var(--ink-primary);
-    font-size: 12.5px;
-    font-weight: 500;
-  }
-  .scenario-chip:hover {
-    border-color: var(--accent);
-    background: var(--accent-tint);
-  }
-  .scenario-chip[aria-pressed="true"] {
-    border-color: var(--accent);
-    background: var(--accent-tint);
-    color: var(--accent);
-    font-weight: 600;
-  }
-
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    flex: none;
-  }
-  .dot-high { background: var(--high-bar); }
-  .dot-safe { background: var(--safe-bar); }
-  .dot-novel { background: var(--accent); }
-
-  /* ---------- Patient Context (MIMIC-IV Multimodal) ---------- */
-  .mode-segment {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 4px;
-    padding: 4px;
-    border-radius: var(--radius-md);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-  }
-
-  .mode-btn {
-    min-height: 36px;
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--ink-secondary);
-    font-size: 12.5px;
-    font-weight: 600;
-    text-align: center;
-  }
-  .mode-btn:hover {
-    color: var(--ink-primary);
-  }
-  .mode-btn[aria-pressed="true"] {
-    background: var(--bg-surface);
-    color: var(--accent);
-    border-color: var(--border-hairline);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .patient-drawer {
-    margin-top: var(--space-3);
-  }
-  .patient-drawer[hidden] { display: none; }
-
-  .preset-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: var(--space-3);
-  }
-
-  .preset-btn {
-    min-height: 32px;
-    padding: 4px 10px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-hairline);
-    background: var(--bg-subtle);
-    color: var(--ink-primary);
-    font-size: 12px;
-    font-weight: 500;
-  }
-  .preset-btn:hover {
-    border-color: var(--accent);
-    background: var(--accent-tint);
-  }
-  .preset-btn[aria-pressed="true"] {
-    background: var(--accent);
-    color: var(--accent-on);
-    border-color: var(--accent);
-  }
-
-  .lab-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .field-group {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-  }
-
-  .field-group.span-2 {
-    grid-column: 1 / -1;
-  }
-
-  .field-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 4px;
-    min-width: 0;
-  }
-
-  .field-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .field-hint {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    color: var(--ink-muted);
-    white-space: nowrap;
-  }
-
-  .field-input {
-    width: 100%;
-    min-height: 36px;
-    padding: 6px 9px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-strong);
-    background: var(--bg-surface);
-    color: var(--ink-primary);
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-  }
-  .field-input::placeholder {
-    color: var(--ink-muted);
-  }
-
-  /* Post-interaction validation only (:user-invalid + fallback) */
-  :is(.field-input:user-invalid, .field-input.user-invalid-fallback) {
-    border-color: var(--high-fg);
-    background: var(--high-bg);
-  }
-
-  .field-err {
-    display: none;
-    font-size: 11.5px;
-    color: var(--high-fg);
-    font-weight: 500;
-    margin-top: 2px;
-  }
-
-  :is(.field-input:user-invalid, .field-input.user-invalid-fallback) + .field-err {
-    display: block;
-  }
-
-  .tri-group {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    padding: 2px;
-  }
-
-  .tri-btn {
-    min-height: 30px;
-    padding: 3px 4px;
-    border-radius: 4px;
-    border: none;
-    background: transparent;
-    color: var(--ink-secondary);
-    font-size: 11.5px;
-    font-weight: 500;
-  }
-  .tri-btn[aria-pressed="true"] {
-    background: var(--bg-surface);
-    color: var(--accent);
-    font-weight: 600;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .unimodal-note {
-    margin-top: var(--space-3);
-    padding: 10px 12px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-subtle);
-    color: var(--ink-secondary);
-    font-size: 12.5px;
-    line-height: 1.45;
-  }
-
-  /* ---------- Primary Action Bar ---------- */
-  .action-dock {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    padding: 12px var(--space-4);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .btn-primary {
-    width: 100%;
-    min-height: 44px;
-    padding: 0 16px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--accent);
-    background: var(--accent);
-    color: var(--accent-on);
-    font-size: 14px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-  }
-  .btn-primary:hover:not(:disabled) {
-    background: var(--accent-hover);
-    border-color: var(--accent-hover);
-  }
-  .btn-primary:disabled {
-    opacity: 0.48;
-    cursor: not-allowed;
-  }
-
-  .kbd-hint {
-    display: none;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    padding: 1px 6px;
-    border-radius: 4px;
-    border: 1px solid currentColor;
-    opacity: 0.72;
-  }
-
-  .dock-meta {
-    margin-top: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 11.5px;
-    color: var(--ink-muted);
-  }
-
-  /* ---------- Inline Error Banner ---------- */
-  .error-banner {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 12px 14px;
-    border-radius: var(--radius-md);
-    background: var(--high-bg);
-    border: 1px solid var(--high-border);
-    color: var(--high-fg);
-    font-size: 13.5px;
-    font-weight: 500;
-  }
-  .error-banner[hidden] { display: none; }
-
-  /* ---------- Empty / Staging State ---------- */
-  .empty-stage {
-    padding: var(--space-6);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
-
-  .empty-hero {
-    max-width: 68ch;
-  }
-
-  .empty-hero h1 {
-    font-size: 1.375rem;
-    line-height: 1.25;
-    margin-bottom: 8px;
-  }
-
-  .empty-hero p {
-    color: var(--ink-secondary);
-    font-size: 14px;
-    line-height: 1.55;
-  }
-
-  .capability-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-    gap: 12px;
-  }
-
-  .capability-cell {
-    padding: 14px;
-    border-radius: var(--radius-md);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-    min-width: 0;
-  }
-  .capability-cell h2 {
-    font-size: 13.5px;
-    margin-bottom: 4px;
-  }
-  .capability-cell p {
-    font-size: 12.5px;
-    color: var(--ink-secondary);
-    line-height: 1.45;
-  }
-
-  /* ---------- Loading Skeleton ---------- */
-  .skeleton-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-  .skeleton-wrap[hidden] { display: none; }
-
-  .skel-block {
-    border-radius: var(--radius-md);
-    background: linear-gradient(90deg, var(--skeleton-a) 25%, var(--skeleton-b) 50%, var(--skeleton-a) 75%);
-    background-size: 200% 100%;
-    animation: skel-shimmer 1.3s ease-in-out infinite;
-  }
-  @keyframes skel-shimmer {
-    from { background-position: 200% 0; }
-    to { background-position: -200% 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .skel-block { animation: none; background: var(--skeleton-a); }
-  }
-
-  /* ---------- Diagnostic Report ---------- */
-  .report-stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
-  }
-  .report-stack[hidden] { display: none; }
-
-  .risk-header {
-    padding: var(--space-5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
-  .risk-top-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
-  .risk-pair-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.25;
-  }
-
-  .badge-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 9px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--border-hairline);
-    background: var(--bg-subtle);
-    color: var(--ink-secondary);
-    font-size: 11.5px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .badge.safe { background: var(--safe-bg); color: var(--safe-fg); border-color: var(--safe-border); }
-  .badge.medium { background: var(--med-bg); color: var(--med-fg); border-color: var(--med-border); }
-  .badge.high { background: var(--high-bg); color: var(--high-fg); border-color: var(--high-border); }
-  .badge.accent { background: var(--accent-tint); color: var(--accent); border-color: var(--border-strong); }
-  .badge.mask { background: var(--mask-bg); color: var(--mask-fg); border-color: var(--border-hairline); }
-
-  .score-hero-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-4);
-  }
-
-  .score-readout {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .score-big {
-    font-family: var(--font-mono);
-    font-size: 2.25rem;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-  }
-  .score-big.safe { color: var(--safe-fg); }
-  .score-big.medium { color: var(--med-fg); }
-  .score-big.high { color: var(--high-fg); }
-
-  .score-label-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .score-severity {
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .score-source {
-    font-size: 12px;
-    color: var(--ink-muted);
-  }
-
-  /* Risk Gauge */
-  .gauge-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .gauge-track {
-    position: relative;
-    height: 12px;
-    border-radius: var(--radius-pill);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-    overflow: visible;
-    display: flex;
-  }
-  .gauge-seg {
-    height: 100%;
-    opacity: 0.35;
-  }
-  .gauge-seg.safe { background: var(--safe-bar); border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
-  .gauge-seg.medium { background: var(--med-bar); }
-  .gauge-seg.high { background: var(--high-bar); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
-
-  .gauge-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    border-radius: var(--radius-pill);
-    transition: width 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .gauge-fill.safe { background: var(--safe-bar); }
-  .gauge-fill.medium { background: var(--med-bar); }
-  .gauge-fill.high { background: var(--high-bar); }
-
-  .gauge-marker {
-    position: absolute;
-    top: -4px;
-    width: 4px;
-    height: 18px;
-    margin-left: -2px;
-    border-radius: 2px;
-    background: var(--ink-primary);
-    box-shadow: 0 0 0 2px var(--bg-surface);
-  }
-
-  .gauge-scale {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-muted);
-  }
-
-  /* 4-metric strip */
-  .metric-strip {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .metric-cell {
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-    min-width: 0;
-  }
-  .metric-k {
-    font-size: 11.5px;
-    color: var(--ink-muted);
-    margin-bottom: 3px;
-  }
-  .metric-v {
-    font-family: var(--font-mono);
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink-primary);
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-  }
-  .metric-sub {
-    font-size: 11px;
-    color: var(--ink-muted);
-    margin-top: 2px;
-  }
-
-  .mechanism-prose {
-    padding: 12px 14px;
-    border-radius: var(--radius-md);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-    font-size: 13.5px;
-    color: var(--ink-secondary);
-    line-height: 1.55;
-    max-width: 78ch;
-  }
-
-  .provenance-strip {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
-    gap: 10px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border-hairline);
-    font-size: 12px;
-  }
-  .prov-item dt {
-    color: var(--ink-muted);
-    font-size: 11px;
-    margin-bottom: 2px;
-  }
-  .prov-item dd {
-    margin: 0;
-    color: var(--ink-primary);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    overflow-wrap: anywhere;
-  }
-
-  .commutativity-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    background: var(--safe-bg);
-    border: 1px solid var(--safe-border);
-    color: var(--safe-fg);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 500;
-  }
-  .commutativity-pill[hidden] { display: none; }
-
-  /* ---------- 86-Class Mechanism Panel ---------- */
-  .type-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .type-row {
-    padding: 12px;
-    border-radius: var(--radius-md);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .type-row.is-top {
-    border-color: var(--border-strong);
-    background: var(--bg-surface);
-  }
-
-  .type-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .type-label {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--accent);
-  }
-
-  .type-probs {
-    display: flex;
-    gap: 12px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--ink-secondary);
-  }
-
-  .type-desc {
-    font-size: 13.5px;
-    color: var(--ink-primary);
-    line-height: 1.45;
-  }
-
-  .dual-bars {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .bar-group {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .bar-caption {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--ink-muted);
-    font-family: var(--font-mono);
-  }
-  .bar-rail {
-    height: 6px;
-    border-radius: var(--radius-pill);
-    background: var(--border-hairline);
-    overflow: hidden;
-  }
-  .bar-fill {
-    height: 100%;
-    border-radius: var(--radius-pill);
-    background: var(--accent);
-  }
-  .bar-fill.secondary {
-    background: var(--ink-muted);
-  }
-
-  /* ---------- 2D Molecular Graph & Atom XAI ---------- */
-  .mol-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-  }
-
-  .mol-card {
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    background: var(--bg-subtle);
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .mol-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-width: 0;
-  }
-
-  .mol-name {
-    font-size: 14px;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-    min-width: 0;
-  }
-
-  /* Crisp white specimen mat keeps RDKit black-bond 2D depictions readable in both themes */
-  .mol-stage {
-    position: relative;
-    background: var(--specimen-bg);
-    border: 1px solid var(--specimen-border);
-    border-radius: var(--radius-sm);
-    aspect-ratio: 4 / 3;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-  }
-
-  .mol-stage img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-  }
-
-  .mol-stage-msg {
-    padding: 12px;
-    text-align: center;
-    font-size: 12.5px;
-    color: var(--ink-muted-light);
-  }
-
-  .mol-smiles-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 6px 8px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-hairline);
-    min-width: 0;
-  }
-
-  .mol-smiles-row code {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-secondary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    min-width: 0;
-  }
-
-  .copy-btn {
-    border: 1px solid var(--border-hairline);
-    background: var(--bg-subtle);
-    color: var(--ink-secondary);
-    font-size: 11px;
-    font-weight: 500;
-    padding: 3px 8px;
-    border-radius: 4px;
-    min-height: 26px;
-    flex: none;
-  }
-  .copy-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  .motif-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-
-  .motif-tag {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    padding: 2px 7px;
-    border-radius: 4px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-hairline);
-    color: var(--ink-secondary);
-  }
-  .motif-tag.cyp {
-    background: var(--med-bg);
-    border-color: var(--med-border);
-    color: var(--med-fg);
-  }
-  .motif-tag.brenk {
-    background: var(--high-bg);
-    border-color: var(--high-border);
-    color: var(--high-fg);
-  }
-
-  /* Scientific notice callout (1px border, never thick border-left) */
-  .sci-note {
-    margin-top: var(--space-3);
-    padding: 12px 14px;
-    border-radius: var(--radius-md);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 12.5px;
-    color: var(--ink-secondary);
-    line-height: 1.5;
-  }
-  .sci-note.caution {
-    background: var(--med-bg);
-    border-color: var(--med-border);
-    color: var(--med-fg);
-  }
-  .sci-note strong {
-    color: inherit;
-    font-weight: 600;
-  }
-
-  /* ---------- Disentangled Multimodal Clinical XAI ---------- */
-  .modality-bar-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: var(--space-4);
-  }
-
-  .modality-legend {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 12.5px;
-    font-weight: 600;
-  }
-
-  .modality-track {
-    height: 10px;
-    border-radius: var(--radius-pill);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-    overflow: hidden;
-    display: flex;
-  }
-  .modality-mol { background: var(--accent); }
-  .modality-pat { background: var(--mask-bar); }
-
-  .film-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: var(--ink-muted);
-  }
-
-  .xai-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin-bottom: 10px;
-    font-size: 12px;
-    color: var(--ink-secondary);
-  }
-  .legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .swatch {
-    width: 10px;
-    height: 10px;
-    border-radius: 2px;
-    display: inline-block;
-  }
-  .swatch-val-up { background: var(--high-bar); }
-  .swatch-val-dn { background: var(--safe-bar); }
-  .swatch-mask { background: var(--mask-bar); }
-
-  .xai-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .xai-row {
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  .xai-feat-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .xai-feat-name {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink-primary);
-  }
-  .xai-feat-val {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--ink-muted);
-    margin-left: 6px;
-  }
-
-  .xai-deltas {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .delta-cell {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    padding: 6px 8px;
-    min-width: 0;
-  }
-  .delta-k {
-    font-size: 10.5px;
-    color: var(--ink-muted);
-    margin-bottom: 2px;
-  }
-  .delta-v {
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .delta-v.up { color: var(--high-fg); }
-  .delta-v.dn { color: var(--safe-fg); }
-  .delta-v.mask-c { color: var(--mask-fg); }
-  .delta-v.flat { color: var(--ink-secondary); }
-
-  .diverge-track {
-    position: relative;
-    height: 6px;
-    margin-top: 5px;
-    border-radius: var(--radius-pill);
-    background: var(--bg-subtle);
-  }
-  .diverge-zero {
-    position: absolute;
-    left: 50%;
-    top: -1px;
-    bottom: -1px;
-    width: 1px;
-    background: var(--border-strong);
-  }
-  .diverge-fill {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    border-radius: var(--radius-pill);
-  }
-  .diverge-fill.up { background: var(--high-bar); }
-  .diverge-fill.dn { background: var(--safe-bar); }
-  .diverge-fill.mask-c { background: var(--mask-bar); }
-
-  /* ---------- Native Provenance Modal (<dialog>) ---------- */
-  dialog.prov-dialog {
-    padding: 0;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    background: var(--bg-surface);
-    color: var(--ink-primary);
-    box-shadow: var(--shadow-md);
-    width: min(760px, calc(100% - 24px));
-    max-height: min(86dvh, 780px);
-    overflow: hidden;
-  }
-  dialog.prov-dialog[open] {
-    display: flex;
-    flex-direction: column;
-  }
-  dialog.prov-dialog:modal {
-    overscroll-behavior: contain;
-  }
-  dialog.prov-dialog::backdrop {
-    background: var(--backdrop);
-    backdrop-filter: blur(3px);
-    overflow: hidden;
-    overscroll-behavior: contain;
-  }
-
-  .dialog-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: 16px var(--space-5);
-    border-bottom: 1px solid var(--border-hairline);
-    flex: none;
-  }
-  .dialog-head h1 {
-    font-size: 1.0625rem;
-    font-weight: 700;
-  }
-
-  .dialog-body {
-    padding: var(--space-5);
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    overscroll-behavior: contain;
-  }
-
-  .bench-table-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-  }
-
-  .bench-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-  .bench-table th,
-  .bench-table td {
-    text-align: left;
-    padding: 9px 12px;
-    border-bottom: 1px solid var(--border-hairline);
-  }
-  .bench-table tr:last-child td { border-bottom: none; }
-  .bench-table th {
-    background: var(--bg-subtle);
-    color: var(--ink-secondary);
-    font-weight: 600;
-    font-size: 12px;
-  }
-  .bench-table td.num-col {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-    white-space: nowrap;
-  }
-  .bench-table tr.is-highlight td {
-    background: var(--accent-tint);
-    font-weight: 600;
-  }
-
-  .fact-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-  .fact-card {
-    padding: 11px 12px;
-    border-radius: var(--radius-md);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-  }
-  .fact-card dt {
-    font-size: 11.5px;
-    color: var(--ink-muted);
-    margin-bottom: 3px;
-  }
-  .fact-card dd {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--ink-primary);
-  }
-
-  /* ---------- Footer ---------- */
-  .site-footer {
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 0 max(var(--space-4), env(safe-area-inset-left)) var(--space-6);
-    font-size: 12px;
-    color: var(--ink-muted);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 16px;
-  }
-
-  /* ---------- Responsive Breakpoints (Mobile-First) ---------- */
-  @media (min-width: 40rem) {
-    .brand-catalog { display: inline-flex; }
-    .btn-icon-label { display: inline; }
-    .nav-link { display: inline-flex; }
-    .mol-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .metric-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .fact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-
-  @media (min-width: 64rem) {
-    .workbench {
-      grid-template-columns: minmax(360px, 410px) minmax(0, 1fr);
-      padding-bottom: var(--space-6);
-      gap: var(--space-5);
-    }
-
-    .composer-rail {
-      position: sticky;
-      top: 72px;
-    }
-
-    .kbd-hint { display: inline-block; }
-  }
-  /* ---------- Deployment Strip ---------- */
-  .deploy-strip {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin: 0 auto;
-    max-width: 1440px;
-    padding: 10px max(var(--space-4), env(safe-area-inset-left));
-    border-bottom: 1px solid var(--border-hairline);
-    background: var(--bg-subtle);
-    font-size: 12.5px;
-    color: var(--ink-secondary);
-  }
-  .deploy-badge {
-    flex: none;
-    padding: 2px 9px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--safe-border);
-    background: var(--safe-bg);
-    color: var(--safe-fg);
-    font-size: 11.5px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-  }
-  .deploy-strip-hosted { background: var(--med-bg); }
-  .deploy-strip-hosted .deploy-badge {
-    border-color: var(--med-border);
-    background: var(--med-bg);
-    color: var(--med-fg);
-  }
-  .deploy-copy { flex: 1 1 260px; margin: 0; min-width: 0; line-height: 1.45; }
-  .deploy-prov { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted); }
-
-  /* ---------- Reviewer Walkthrough ---------- */
-  .verify-guide { padding: 0; overflow: hidden; }
-  .verify-summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: 14px var(--space-5);
-    cursor: pointer;
-    list-style: none;
-  }
-  .verify-summary::-webkit-details-marker { display: none; }
-  .verify-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .verify-summary-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .verify-summary-text strong { font-size: 15px; color: var(--ink-primary); }
-  .verify-summary-text span { font-size: 12.5px; color: var(--ink-muted); }
-  .verify-chevron { flex: none; color: var(--ink-muted); transition: transform 120ms ease; }
-  .verify-guide[open] .verify-chevron { transform: rotate(180deg); }
-  .verify-body {
-    padding: 0 var(--space-5) var(--space-5);
-    border-top: 1px solid var(--border-hairline);
-  }
-  .verify-steps { margin: var(--space-4) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-3); }
-  .verify-step {
-    display: grid;
-    grid-template-columns: 26px minmax(0, 1fr);
-    gap: 10px;
-    padding: 12px;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    background: var(--bg-subtle);
-  }
-  .verify-step-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    border-radius: var(--radius-pill);
-    background: var(--accent-tint);
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .verify-step-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .verify-step-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .verify-step-title { font-size: 13.5px; font-weight: 600; color: var(--ink-primary); }
-  .verify-step-expect { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-secondary); }
-  .verify-step-detail {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    line-height: 1.5;
-    color: var(--ink-muted);
-    overflow-wrap: anywhere;
-  }
-  .verify-step-btn { align-self: flex-start; min-height: 32px; font-size: 12.5px; }
-  .verify-chip {
-    flex: none;
-    padding: 2px 8px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--border-hairline);
-    background: var(--bg-surface);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--ink-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-  }
-  .verify-chip-pass { border-color: var(--safe-border); background: var(--safe-bg); color: var(--safe-fg); }
-  .verify-chip-fail { border-color: var(--high-border); background: var(--high-bg); color: var(--high-fg); }
-  .verify-chip-running { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
-  .verify-chip-blocked { border-color: var(--med-border); background: var(--med-bg); color: var(--med-fg); }
-  .verify-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-top: var(--space-4);
-  }
-  .verify-overall { font-size: 12.5px; font-weight: 600; color: var(--ink-secondary); }
-  .verify-foot {
-    margin: var(--space-3) 0 0;
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--ink-muted);
-  }
-  .verify-foot code { font-family: var(--font-mono); font-size: 11.5px; }
-  .risk-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
-  .control-blocked { opacity: 0.55; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -2144,8 +737,6 @@ try {
     </div>
 
     <nav class="topbar-actions" aria-label="Workstation tools">
-      <a class="nav-link" href="/slides" target="_blank" rel="noopener">Slides</a>
-      <a class="nav-link" href="/pdf" target="_blank" rel="noopener">PDF</a>
       <button type="button" class="btn-ghost" id="openVerifyGuide" aria-label="Reviewer verification walkthrough">
         <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 11l3 3L22 4"></path>
@@ -2193,8 +784,8 @@ try {
     <section class="panel" aria-labelledby="composerTitle">
       <div class="panel-head">
         <div>
-          <h2 class="panel-title" id="composerTitle">Drug Pair Composer</h2>
-          <p class="panel-sub">Search DrugBank catalog or paste canonical SMILES</p>
+          <h2 class="panel-title" id="composerTitle">Drug pair</h2>
+          <p class="panel-sub">Search the catalog, or paste a SMILES string</p>
         </div>
       </div>
 
@@ -2203,7 +794,7 @@ try {
           <!-- Drug A Slot -->
           <div class="drug-slot" id="slotA">
             <div class="slot-header">
-              <label class="slot-label" for="inputA"><span class="slot-tag">A</span> Compound A</label>
+              <label class="slot-label" for="inputA">Drug A</label>
               <button type="button" class="slot-mode-btn" id="modeBtnA" aria-pressed="false">Custom SMILES</button>
             </div>
             <div class="combo-wrap" id="searchWrapA">
@@ -2244,7 +835,7 @@ try {
               >
             </div>
             <div class="smiles-preview">
-              <code id="previewSmilesA" title="">No compound selected</code>
+              <code id="previewSmilesA" title="">No drug selected</code>
             </div>
           </div>
 
@@ -2262,7 +853,7 @@ try {
           <!-- Drug B Slot -->
           <div class="drug-slot" id="slotB">
             <div class="slot-header">
-              <label class="slot-label" for="inputB"><span class="slot-tag">B</span> Compound B</label>
+              <label class="slot-label" for="inputB">Drug B</label>
               <button type="button" class="slot-mode-btn" id="modeBtnB" aria-pressed="false">Custom SMILES</button>
             </div>
             <div class="combo-wrap" id="searchWrapB">
@@ -2303,30 +894,41 @@ try {
               >
             </div>
             <div class="smiles-preview">
-              <code id="previewSmilesB" title="">No compound selected</code>
+              <code id="previewSmilesB" title="">No drug selected</code>
             </div>
           </div>
         </div>
 
-        <!-- Quick Clinical Scenarios -->
+        <p class="field-hint" id="hostedLimitNote" hidden></p>
+
         <div class="scenarios-block">
-          <p class="block-caption">Clinical &amp; Cold-Start Scenarios</p>
+          <p class="block-caption">Start from a scenario</p>
           <div class="scenario-list" id="scenarioList" role="group" aria-label="Quick clinical scenarios"></div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label" id="lblModality">Prediction mode</span>
+          <div class="mode-segment" role="group" aria-labelledby="lblModality">
+            <button type="button" class="mode-btn" id="modeUnimodal" aria-pressed="true">Drugs only</button>
+            <button type="button" class="mode-btn" id="modeMultimodal" aria-pressed="false">With patient context</button>
+          </div>
+          <p class="unimodal-note" id="unimodalNote">Drugs only scores the two molecular graphs through the DrugBank GATv2 backbone, with no patient labs.</p>
         </div>
       </div>
     </section>
 
-    <!-- Regimen Screen (pairwise polypharmacy) -->
-    <section class="panel" aria-labelledby="regimenTitle">
-      <div class="panel-head">
+    <!-- Regimen screen, folded away until a reviewer wants more than one pair -->
+    <details class="panel disclosure" id="regimenDisclosure">
+      <summary class="panel-head">
         <div>
-          <h2 class="panel-title" id="regimenTitle">Regimen Screen</h2>
-          <p class="panel-sub">Check 2–5 drugs at once · catalog or custom SMILES · uses patient context below</p>
+          <h2 class="panel-title" id="regimenTitle">Regimen screen</h2>
+          <p class="panel-sub">Optional · 2 to 5 drugs, every pair at once</p>
         </div>
-      </div>
+        <span class="verify-chevron" aria-hidden="true"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+      </summary>
       <div class="panel-body">
         <div class="slot-header">
-          <span class="slot-label">Add compound (2–5)</span>
+          <span class="slot-label">Add a drug, 2 to 5 total</span>
           <button
             type="button"
             class="slot-mode-btn"
@@ -2391,26 +993,18 @@ try {
         <div class="regimen-chips" id="regimenChips" aria-live="polite"></div>
         <button type="button" class="btn-ghost regimen-run" id="regimenBtn" disabled>Add at least 2 drugs</button>
       </div>
-    </section>
-    <!-- Patient Clinical Context (MIMIC-IV Multimodal FiLM) -->
-    <section class="panel" aria-labelledby="patientTitle">
-      <div class="panel-head">
+    </details>
+    <!-- Patient labs, folded away until the reviewer switches to the fusion head -->
+    <details class="panel disclosure" id="patientDisclosure">
+      <summary class="panel-head">
         <div>
-          <h2 class="panel-title" id="patientTitle">Patient Clinical Context</h2>
-          <p class="panel-sub">Unimodal DrugBank vs. MIMIC-IV Multimodal FiLM</p>
+          <h2 class="panel-title" id="patientTitle">Patient context</h2>
+          <p class="panel-sub">Optional · MIMIC-IV labs for the fusion head</p>
         </div>
-      </div>
+        <span class="verify-chevron" aria-hidden="true"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+      </summary>
 
       <div class="panel-body">
-        <div class="mode-segment" role="group" aria-label="Prediction modality">
-          <button type="button" class="mode-btn" id="modeUnimodal" aria-pressed="true">Drugs Only</button>
-          <button type="button" class="mode-btn" id="modeMultimodal" aria-pressed="false">Patient Context</button>
-        </div>
-
-        <div class="unimodal-note" id="unimodalNote">
-          <strong>Drugs-Only Screening (Unimodal):</strong> Evaluates pure 2D molecular graphs through the TDC DrugBank GATv2 + cross-attention backbone with no patient labs.
-        </div>
-
         <form class="patient-drawer" id="patientForm" novalidate hidden>
           <div class="preset-row" role="group" aria-label="Patient presets">
             <button type="button" class="preset-btn" id="presetHealthy" aria-pressed="false">Healthy Adult</button>
@@ -2422,19 +1016,19 @@ try {
             <div class="field-group">
               <div class="field-top">
                 <label class="field-label" for="fAge">Age</label>
-                <span class="field-hint" id="hAge">18–100 yr</span>
+                <span class="field-hint" id="hAge">18 to 100 yr</span>
               </div>
               <input type="number" id="fAge" class="field-input" inputmode="decimal" min="18" max="120" step="1" placeholder="e.g. 78" aria-describedby="hAge" data-error="errAge">
-              <span class="field-err" id="errAge">Enter age 18–120 yr.</span>
+              <span class="field-err" id="errAge">Enter age 18 to 120 yr.</span>
             </div>
 
             <div class="field-group">
               <div class="field-top">
                 <span class="field-label" id="lblSex">Sex</span>
-                <span class="field-hint">MIMIC-IV</span>
+                <span class="field-hint">as in MIMIC-IV</span>
               </div>
               <div class="tri-group" role="group" aria-labelledby="lblSex" data-tri="is_female">
-                <button type="button" class="tri-btn" data-val="" aria-pressed="true">—</button>
+                <button type="button" class="tri-btn" data-val="" aria-pressed="true">Unset</button>
                 <button type="button" class="tri-btn" data-val="false" aria-pressed="false">Male</button>
                 <button type="button" class="tri-btn" data-val="true" aria-pressed="false">Female</button>
               </div>
@@ -2446,69 +1040,69 @@ try {
                 <span class="field-hint" id="hEgfr">&ge;90 mL/min</span>
               </div>
               <input type="number" id="fEgfr" class="field-input" inputmode="decimal" min="5" max="160" step="1" placeholder="e.g. 24" aria-describedby="hEgfr" data-error="errEgfr">
-              <span class="field-err" id="errEgfr">Enter 5–160 mL/min.</span>
+              <span class="field-err" id="errEgfr">Enter 5 to 160 mL/min.</span>
             </div>
 
             <div class="field-group">
               <div class="field-top">
                 <label class="field-label" for="fCreat">Creatinine</label>
-                <span class="field-hint" id="hCreat">0.6–1.3 mg/dL</span>
+                <span class="field-hint" id="hCreat">0.6 to 1.3 mg/dL</span>
               </div>
               <input type="number" id="fCreat" class="field-input" inputmode="decimal" min="0.1" max="25" step="0.1" placeholder="Auto eGFR" aria-describedby="hCreat" data-error="errCreat">
-              <span class="field-err" id="errCreat">Enter 0.1–25 mg/dL.</span>
+              <span class="field-err" id="errCreat">Enter 0.1 to 25 mg/dL.</span>
             </div>
 
             <div class="field-group">
               <div class="field-top">
                 <label class="field-label" for="fAlt">ALT</label>
-                <span class="field-hint" id="hAlt">7–56 U/L</span>
+                <span class="field-hint" id="hAlt">7 to 56 U/L</span>
               </div>
               <input type="number" id="fAlt" class="field-input" inputmode="decimal" min="0" max="5000" step="1" placeholder="e.g. 165" aria-describedby="hAlt" data-error="errAlt">
-              <span class="field-err" id="errAlt">Enter 0–5000 U/L.</span>
+              <span class="field-err" id="errAlt">Enter 0 to 5000 U/L.</span>
             </div>
 
             <div class="field-group">
               <div class="field-top">
                 <label class="field-label" for="fAst">AST</label>
-                <span class="field-hint" id="hAst">10–40 U/L</span>
+                <span class="field-hint" id="hAst">10 to 40 U/L</span>
               </div>
               <input type="number" id="fAst" class="field-input" inputmode="decimal" min="0" max="5000" step="1" placeholder="e.g. 210" aria-describedby="hAst" data-error="errAst">
-              <span class="field-err" id="errAst">Enter 0–5000 U/L.</span>
+              <span class="field-err" id="errAst">Enter 0 to 5000 U/L.</span>
             </div>
 
             <div class="field-group">
               <div class="field-top">
                 <label class="field-label" for="fBili">Bilirubin</label>
-                <span class="field-hint" id="hBili">0.1–1.2 mg/dL</span>
+                <span class="field-hint" id="hBili">0.1 to 1.2 mg/dL</span>
               </div>
               <input type="number" id="fBili" class="field-input" inputmode="decimal" min="0" max="40" step="0.1" placeholder="e.g. 3.4" aria-describedby="hBili" data-error="errBili">
-              <span class="field-err" id="errBili">Enter 0–40 mg/dL.</span>
+              <span class="field-err" id="errBili">Enter 0 to 40 mg/dL.</span>
             </div>
 
             <div class="field-group">
               <div class="field-top">
                 <label class="field-label" for="fK">Potassium</label>
-                <span class="field-hint" id="hK">3.5–5.1 mEq/L</span>
+                <span class="field-hint" id="hK">3.5 to 5.1 mEq/L</span>
               </div>
               <input type="number" id="fK" class="field-input" inputmode="decimal" min="2" max="8" step="0.1" placeholder="e.g. 5.6" aria-describedby="hK" data-error="errK">
-              <span class="field-err" id="errK">Enter 2.0–8.0 mEq/L.</span>
+              <span class="field-err" id="errK">Enter 2.0 to 8.0 mEq/L.</span>
             </div>
 
             <div class="field-group span-2">
               <div class="field-top">
-                <label class="field-label" for="fInr">INR (PT)</label>
-                <span class="field-hint" id="hInr">0.8–1.2 normal · 2.0–3.0 warfarin</span>
+                <label class="field-label" for="fInr">INR, prothrombin time</label>
+                <span class="field-hint" id="hInr">0.8 to 1.2 normal · 2.0 to 3.0 warfarin</span>
               </div>
               <input type="number" id="fInr" class="field-input" inputmode="decimal" min="0.5" max="15" step="0.1" placeholder="e.g. 3.1" aria-describedby="hInr" data-error="errInr">
-              <span class="field-err" id="errInr">Enter 0.5–15.0 ratio.</span>
+              <span class="field-err" id="errInr">Enter 0.5 to 15.0 ratio.</span>
             </div>
 
             <div class="field-group">
               <div class="field-top">
-                <span class="field-label" id="lblHep">Hepatic Impairment</span>
+                <span class="field-label" id="lblHep">Hepatic impairment</span>
               </div>
               <div class="tri-group" role="group" aria-labelledby="lblHep" data-tri="hepatic_impairment">
-                <button type="button" class="tri-btn" data-val="" aria-pressed="true">—</button>
+                <button type="button" class="tri-btn" data-val="" aria-pressed="true">Unset</button>
                 <button type="button" class="tri-btn" data-val="false" aria-pressed="false">No</button>
                 <button type="button" class="tri-btn" data-val="true" aria-pressed="false">Yes</button>
               </div>
@@ -2519,17 +1113,17 @@ try {
                 <span class="field-label" id="lblPreg">Pregnant</span>
               </div>
               <div class="tri-group" role="group" aria-labelledby="lblPreg" data-tri="is_pregnant">
-                <button type="button" class="tri-btn" data-val="" aria-pressed="true">—</button>
+                <button type="button" class="tri-btn" data-val="" aria-pressed="true">Unset</button>
                 <button type="button" class="tri-btn" data-val="false" aria-pressed="false">No</button>
                 <button type="button" class="tri-btn" data-val="true" aria-pressed="false">Yes</button>
               </div>
             </div>
           </div>
 
-          <p class="panel-sub" style="margin-top:10px">Blank labs are encoded with observation mask = 0. Creatinine derives CKD-EPI 2021 eGFR if eGFR is empty.</p>
+          <p class="field-hint">A blank lab is sent with its observation mask at 0, not as a zero. Creatinine fills in CKD-EPI 2021 eGFR when eGFR is empty.</p>
         </form>
       </div>
-    </section>
+    </details>
 
 
     <!-- Primary Run Dock -->
@@ -2538,11 +1132,11 @@ try {
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon points="5 3 19 12 5 21 5 3"></polygon>
         </svg>
-        <span id="runBtnText">Select Two Compounds</span>
+        <span id="runBtnText">Select two drugs</span>
         <span class="kbd-hint" aria-hidden="true">⌘↵</span>
       </button>
       <div class="dock-meta">
-        <span id="dockModeStatus">Unimodal · TDC DrugBank</span>
+        <span id="dockModeStatus">Drugs only · TDC DrugBank</span>
         <span class="mono" id="dockFieldCount">0 labs</span>
       </div>
     </div>
@@ -2559,12 +1153,12 @@ try {
       <span id="errorText"></span>
     </div>
 
-    <!-- Reviewer Walkthrough: each check runs against this deployment's own API -->
+    <!-- Reviewer Walkthrough: each check runs against this deployment’s own API -->
     <details class="panel verify-guide" id="verifyGuide" open>
-      <summary class="verify-summary">
-        <span class="verify-summary-text">
-          <strong>Verify this model in 60 seconds</strong>
-          <span>Four checks, one button each, with the result each one has to produce</span>
+      <summary>
+        <span class="verify-summary">
+          <span class="verify-summary-text">Reproduce the four claims</span>
+          <span class="verify-overall" id="verifyOverall" aria-live="polite">Four checks, one button each</span>
         </span>
         <span class="verify-chevron" aria-hidden="true">
           <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -2574,30 +1168,29 @@ try {
         <ol class="verify-steps" id="verifySteps"></ol>
         <div class="verify-actions">
           <button type="button" class="btn-ghost" id="verifyRunAllBtn">Run all four checks</button>
-          <span class="verify-overall" id="verifyOverall" aria-live="polite"></span>
         </div>
-        <p class="verify-foot">Every number below comes from this deployment's own <code>/api/predict</code> response; nothing in this panel is hardcoded. Open <strong>Benchmarks</strong> in the header for the held-out test metrics and the artifact hashes these answers were served from.</p>
+        <p class="verify-foot">Each check calls this deployment’s own <code>/api/predict</code> and prints the figure it got back, so nothing in this panel is written in by hand. <strong>Benchmarks</strong> in the header holds the held-out test metrics and the baselines these results are measured against.</p>
       </div>
     </details>
 
     <!-- Empty Staging State -->
     <section class="panel empty-stage" id="emptyState">
       <div class="empty-hero">
-        <h1>Molecular DDI &amp; Clinical ADE Diagnostics</h1>
-        <p>Select two compounds or launch a clinical scenario on the left to inspect calibrated interaction risk, 86-class DrugBank mechanisms, 2D atom saliency maps, and disentangled MIMIC-IV FiLM clinical attributions.</p>
+        <h1>Pick two drugs, or run a scenario</h1>
+        <p>Every answer on this page is served by this deployment’s own API. A result carries the risk it predicts, the DrugBank mechanism it names, the atoms it attributed that risk to, and, when patient labs are supplied, which lab moved the number.</p>
       </div>
       <div class="capability-grid">
         <div class="capability-cell">
-          <h2>Commutative GATv2 Backbone</h2>
-          <p>Enforces exact symmetry f(A, B) = f(B, A) across 2D RDKit graphs, routing unseen molecules to a 3-seed cold-start ensemble.</p>
+          <h2>Drug order cannot change the answer</h2>
+          <p>The GATv2 backbone is symmetric by construction, so f(A, B) = f(B, A) exactly. Drugs it has never seen are routed to a 3-seed cold-start ensemble.</p>
         </div>
         <div class="capability-cell">
-          <h2>86-Class Mechanism Head</h2>
-          <p>Resolves Top-3 DrugBank pharmacodynamic and pharmacokinetic interaction classes harmonized with curated safe controls.</p>
+          <h2>It names the mechanism, not just a score</h2>
+          <p>A second head returns the three most likely DrugBank interaction classes out of 86, pharmacodynamic and pharmacokinetic alike.</p>
         </div>
         <div class="capability-cell">
-          <h2>Disentangled Clinical XAI</h2>
-          <p>Separates physiological lab deviation (value-only, mask = 1) from observational lab-ordering bias (mask-only, mask = 0) in MIMIC-IV.</p>
+          <h2>Lab values and lab ordering stay separate</h2>
+          <p>MIMIC-IV attribution splits what a lab value did (mask = 1) from what merely ordering that lab did (mask = 0), so clinician behaviour is not read as physiology.</p>
         </div>
       </div>
     </section>
@@ -2625,7 +1218,7 @@ try {
     <section class="panel" id="regimenStage" aria-labelledby="regimenStageTitle" hidden>
       <div class="panel-head">
         <div>
-          <h2 class="panel-title" id="regimenStageTitle">Regimen Risk Matrix</h2>
+          <h2 class="panel-title" id="regimenStageTitle">Regimen risk matrix</h2>
           <p class="panel-sub" id="regimenStageSub"></p>
         </div>
         <button type="button" class="btn-ghost" id="regimenCsvBtn">Export CSV</button>
@@ -2708,7 +1301,7 @@ try {
       <article class="panel" aria-labelledby="mechPanelTitle">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title" id="mechPanelTitle">86-Class DrugBank Interaction Mechanism</h2>
+            <h2 class="panel-title" id="mechPanelTitle">Interaction mechanism</h2>
             <p class="panel-sub" id="mechPanelSub"></p>
           </div>
           <span class="badge accent" id="mechTopBadge"></span>
@@ -2720,8 +1313,8 @@ try {
       <article class="panel" aria-labelledby="molPanelTitle">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title" id="molPanelTitle">2D Molecular Graphs &amp; Atom Attribution</h2>
-            <p class="panel-sub">Highlighted atoms and RDKit CYP450 SMARTS / BRENK alerts</p>
+            <h2 class="panel-title" id="molPanelTitle">Molecular graphs and atom attribution</h2>
+            <p class="panel-sub">Attributed atoms, with RDKit CYP450 SMARTS and BRENK alerts</p>
           </div>
           <span class="badge" id="atomMethodBadge"></span>
         </div>
@@ -2734,7 +1327,7 @@ try {
               <line x1="12" y1="8" x2="12.01" y2="8"></line>
             </svg>
             <div>
-              <strong>Two-Axis XAI Dissociation:</strong> Gradient atom saliency passes deletion fidelity across all splits (masking top attributed atoms shifts predicted probability significantly more than random atoms), yet does not enrich CYP450 SMARTS alerts above each molecule's baseline chance rate. Treat highlighted atoms as model-faithful sensitivities, not causal pharmacophores.
+              <strong>Two-axis XAI dissociation:</strong> Gradient atom saliency passes deletion fidelity across all splits (masking top attributed atoms shifts predicted probability significantly more than random atoms), yet does not enrich CYP450 SMARTS alerts above each molecule’s baseline chance rate. Treat highlighted atoms as model-faithful sensitivities, not causal pharmacophores.
             </div>
           </div>
         </div>
@@ -2744,8 +1337,8 @@ try {
       <article class="panel" id="mmXaiPanel" aria-labelledby="mmPanelTitle">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title" id="mmPanelTitle">Disentangled Multimodal Clinical XAI</h2>
-            <p class="panel-sub" id="mmPanelSub">Exact LOFO value-only (mask = 1) vs. lab-ordering mask-only (mask = 0) attribution</p>
+            <h2 class="panel-title" id="mmPanelTitle">Patient-context attribution</h2>
+            <p class="panel-sub" id="mmPanelSub">Leave-one-feature-out: lab value (mask = 1) against lab ordering (mask = 0)</p>
           </div>
           <span class="badge mask" id="mmArmBadge"></span>
         </div>
@@ -2756,14 +1349,14 @@ try {
 </main>
 
 <footer class="site-footer">
-  <span>PharmaGNN Research Workstation · IF542 Deep Learning (UMN) · Pre-clinical screening only, not a medical device.</span>
+  <span>PharmaGNN Research Workstation · Pre-clinical screening only, not a medical device.</span>
   <span>Hybrid GATv2 + Cross-Attention (64-dim frozen bottleneck) + MIMIC-IV FiLM Fusion</span>
 </footer>
 
 <!-- Native Research & Audit Provenance Modal (<dialog>) -->
 <dialog id="provenanceDialog" class="prov-dialog" closedby="any" aria-labelledby="provenanceTitle">
   <div class="dialog-head">
-    <h1 id="provenanceTitle">Research &amp; Audit Provenance</h1>
+    <h1 id="provenanceTitle">Benchmarks and provenance</h1>
     <form method="dialog">
       <button type="submit" class="btn-ghost" autofocus>Close</button>
     </form>
@@ -2775,71 +1368,76 @@ try {
         <dd>PharmaGNN · 118,021 params</dd>
       </div>
       <div class="fact-card">
-        <dt>Edge INT8 ONNX</dt>
-        <dd>502.7 KiB · 0.315 ms p95</dd>
+        <dt>ONNX export</dt>
+        <dd>815.4 KiB FP32 · 502.7 KiB INT8</dd>
       </div>
       <div class="fact-card">
-        <dt>Scaffold Disjoint AUROC</dt>
-        <dd>0.6260 (struct-keyed)</dd>
+        <dt>Inference p95</dt>
+        <dd>0.3153 ms · n = 300</dd>
       </div>
       <div class="fact-card">
-        <dt>Automated Verification</dt>
-        <dd>957 automated tests</dd>
+        <dt>Scaffold-split AUROC</dt>
+        <dd>0.6260 structure-keyed</dd>
+      </div>
+      <div class="fact-card">
+        <dt>Automated tests</dt>
+        <dd>957</dd>
       </div>
     </dl>
 
-    <div>
-      <h2 class="panel-title" style="margin-bottom:8px">Structure-Keyed Cold-Start Benchmark (Unseen Drugs)</h2>
+    <div class="dialog-section">
+      <h2 class="panel-title">Cold-start benchmark on unseen drugs</h2>
+      <p class="dialog-prose">Five seeds per model on the same structure-keyed splits, both baselines retrained on the same 2 × Tesla T4 kernel. Mean ± SD across seeds.</p>
       <div class="bench-table-wrap">
         <table class="bench-table">
           <thead>
             <tr>
               <th>Model</th>
-              <th>Protocol</th>
-              <th style="text-align:right">Cold-Start AUROC</th>
+              <th>Seeds</th>
+              <th class="num-col">Cold-start AUROC</th>
             </tr>
           </thead>
           <tbody>
             <tr class="is-highlight">
               <td>PharmaGNN (ours)</td>
-              <td>Structure-Keyed, 5-seed</td>
-              <td class="num-col">0.6967</td>
+              <td class="num-col">5</td>
+              <td class="num-col">0.6967 ± 0.0162</td>
             </tr>
             <tr>
               <td>SSI-DDI</td>
-              <td>Structure-Keyed Cold-Start</td>
-              <td class="num-col">0.6879</td>
+              <td class="num-col">5</td>
+              <td class="num-col">0.6957 ± 0.0176</td>
             </tr>
             <tr>
               <td>GMPNN-CS</td>
-              <td>Structure-Keyed Cold-Start</td>
-              <td class="num-col">0.6745</td>
+              <td class="num-col">5</td>
+              <td class="num-col">0.6838 ± 0.0156</td>
             </tr>
             <tr>
               <td>ECFP4 + XGBoost</td>
-              <td>Structure-Keyed Cold-Start</td>
-              <td class="num-col">0.6601</td>
+              <td class="num-col">5</td>
+              <td class="num-col">0.6601 ± 0.0045</td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <div>
-      <h2 class="panel-title" style="margin-bottom:6px">External Clinical Validation Gates (4 / 4 Failed Feasibility Gate)</h2>
-      <p style="font-size:13px;color:var(--ink-secondary);line-height:1.55">
+    <div class="dialog-section">
+      <h2 class="panel-title">External clinical validation: 4 of 4 gates failed feasibility</h2>
+      <p class="dialog-prose">
         Under pre-specified external validation (DrugBank-known AUROC &ge; 0.55 required before scoring the model), all <strong>4 external clinical gates</strong> failed feasibility: TwoSides labels are 98.9% saturated and dominated by co-report volume (log n<sub>AB</sub> AUROC 0.8915), while MIMIC-IV warfarin INR partners have sparse DrugBank-known coverage (50/143) despite recovering expected pharmacology for fluconazole, amiodarone, and metronidazole.
       </p>
     </div>
 
-    <div class="sci-note caution" style="margin-top:0">
+    <div class="sci-note caution">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top:1px">
         <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
         <line x1="12" y1="9" x2="12" y2="13"></line>
         <line x1="12" y1="17" x2="12.01" y2="17"></line>
       </svg>
       <div>
-        <strong>Pre-Clinical Screening Disclaimer:</strong> PharmaGNN is a research decision-support prototype. On unseen drug splits, the Safe band (&le;40%) still contains ~31–34% interacting pairs under raw, isotonic, and Platt calibration. Never make clinical prescribing changes without consulting Stockley's, DrugBank, FDA labels, or a qualified clinician.
+        <strong>Pre-clinical screening disclaimer:</strong> PharmaGNN is a research decision-support prototype. On unseen drug splits, the Safe band (&le;40%) still contains ~31 to 34% interacting pairs under raw, isotonic, and Platt calibration. Never make clinical prescribing changes without consulting Stockley’s, DrugBank, FDA labels, or a qualified clinician.
       </div>
     </div>
   </div>
@@ -2858,9 +1456,9 @@ try {
   };
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   const cleanDrugName = (n) => String(n || "").replace(/\s*\(DB\d+\)\s*$/, "").trim();
-  const fmtPct = (v, digits = 1) => (v == null || !Number.isFinite(v) ? "—" : (v * 100).toFixed(digits) + "%");
+  const fmtPct = (v, digits = 1) => (v == null || !Number.isFinite(v) ? "n/a" : (v * 100).toFixed(digits) + "%");
   const fmtSignedPp = (v) => {
-    if (v == null || !Number.isFinite(v)) return "—";
+    if (v == null || !Number.isFinite(v)) return "n/a";
     const pp = v * 100;
     return (pp >= 0 ? "+" : "") + pp.toFixed(2) + " pp";
   };
@@ -2887,7 +1485,7 @@ try {
     egfr: { label: "eGFR", unit: "mL/min" },
     alt: { label: "ALT", unit: "U/L" },
     ast: { label: "AST", unit: "U/L" },
-    bilirubin: { label: "Total Bilirubin", unit: "mg/dL" },
+    bilirubin: { label: "Total bilirubin", unit: "mg/dL" },
     potassium: { label: "Potassium (K+)", unit: "mEq/L" },
     inr: { label: "INR (PT)", unit: "" },
     hepatic_impairment: { label: "Hepatic Impairment", unit: "" },
@@ -3152,7 +1750,7 @@ try {
     state.slot[slotKey].custom = isCustom;
     const btn = $("modeBtn" + slotKey);
     btn.setAttribute("aria-pressed", String(isCustom));
-    btn.textContent = isCustom ? "Catalog Search" : "Custom SMILES";
+    btn.textContent = isCustom ? "Catalog search" : "Custom SMILES";
     $("searchWrap" + slotKey).hidden = isCustom;
     $("customWrap" + slotKey).hidden = !isCustom;
     if (isCustom) {
@@ -3180,7 +1778,7 @@ try {
       code.textContent = "SMILES: " + s.smiles;
       code.title = s.smiles;
     } else {
-      code.textContent = "No compound selected";
+      code.textContent = "No drug selected";
       code.title = "";
     }
   }
@@ -3302,7 +1900,14 @@ try {
       btn.dataset.scenario = sc.id;
       btn.setAttribute("aria-pressed", "false");
       btn.append(el("span", "dot " + sc.dot), el("span", null, sc.label));
-      btn.addEventListener("click", () => applyScenario(sc));
+      // A scenario built from raw SMILES would switch both slots into a mode this
+      // deployment blocks, which dead-ends the reviewer, so block the chip too.
+      const needsCustom = Boolean((sc.a && sc.a.custom) || (sc.b && sc.b.custom));
+      if (needsCustom && !can("custom_smiles")) {
+        blockControl(btn, "This pair is scored from raw SMILES, which only the local API serves. " + LOCAL_API_HINT);
+      } else {
+        btn.addEventListener("click", () => applyScenario(sc));
+      }
       host.append(btn);
     });
   }
@@ -3361,6 +1966,10 @@ try {
     $("modeMultimodal").setAttribute("aria-pressed", String(enabled));
     $("unimodalNote").hidden = enabled;
     $("patientForm").hidden = !enabled;
+    // The labs live behind a disclosure, so switching to the fusion head has to
+    // open it; otherwise the reviewer sees a mode with no fields.
+    const patientDisclosure = $("patientDisclosure");
+    if (patientDisclosure && enabled) patientDisclosure.open = true;
     updateDockStatus();
   }
 
@@ -3472,17 +2081,17 @@ try {
     const modelReady = can("stage1_model");
     btn.disabled = !ready || samePair || !modelReady || state.isLoading;
     if (!modelReady) $("runBtnText").textContent = "Stage 1 checkpoint not loaded";
-    else if (samePair) $("runBtnText").textContent = "Pick two different compounds";
+    else if (samePair) $("runBtnText").textContent = "Pick two different drugs";
     else $("runBtnText").textContent = state.isLoading
       ? "Running Inference…"
-      : (ready ? "Run Interaction Analysis" : "Select Two Compounds");
+      : (ready ? "Run interaction analysis" : "Select two drugs");
 
     const prof = collectPatientProfile();
     const count = prof ? Object.keys(prof).length : 0;
     $("dockFieldCount").textContent = count === 1 ? "1 feature" : count + " features";
     $("dockModeStatus").textContent = state.patientMode && count > 0
-      ? "Multimodal · MIMIC-IV FiLM"
-      : "Unimodal · TDC DrugBank";
+      ? "With patient context · MIMIC-IV FiLM"
+      : "Drugs only · TDC DrugBank";
   }
 
   /* ---------- Error Handling ---------- */
@@ -3554,10 +2163,13 @@ try {
       }
 
       renderReport(data, Boolean(profile));
+      // The ledger above is tall, so a fresh result would otherwise land below the
+      // fold on a laptop. A check run from the ledger keeps its own scroll position.
+      if (!verifyBusy) $("reportStack").scrollIntoView({ behavior: "smooth", block: "start" });
       return true;
     } catch (err) {
-      // A failed call must not leave the previous pair's comparison in place for
-      // the walkthrough to read as if it were this check's own result.
+      // A failed call must not leave the previous pair’s comparison in place for
+      // the walkthrough to read as if it were this check’s own result.
       state.commutativityCheck = null;
       $("loadingState").hidden = true;
       $("emptyState").hidden = Boolean(state.lastResponse);
@@ -3578,7 +2190,7 @@ try {
     }
   });
 
-  /* ---------- Regimen Screen (pairwise, 2–5 drugs) ---------- */
+  /* ---------- Regimen Screen (pairwise, 2 to 5 drugs) ---------- */
   const REGIMEN_MIN = 2;
   const REGIMEN_MAX = 5;
 
@@ -3767,7 +2379,7 @@ try {
   }
 
   function pct(p) {
-    return p == null ? "–" : Math.round(p * 100) + "%";
+    return p == null ? "n/a" : Math.round(p * 100) + "%";
   }
 
   function openRegimenPair(pair) {
@@ -3944,17 +2556,17 @@ try {
     // Badges
     const badges = $("resBadges");
     badges.textContent = "";
-    badges.append(el("span", "badge " + rCls, d.risk_level + " Risk"));
+    badges.append(el("span", "badge " + rCls, d.risk_level + " risk"));
     badges.append(el("span", "badge " + (isMultimodal ? "mask" : "accent"),
-      isMultimodal ? "Multimodal · MIMIC-IV FiLM" : "Unimodal · TDC DrugBank"));
+      isMultimodal ? "With patient context · MIMIC-IV FiLM" : "Drugs only · TDC DrugBank"));
     if (d.clinical_curation_applied) {
-      badges.append(el("span", "badge accent", "Curated Clinical Override"));
+      badges.append(el("span", "badge accent", "Curated clinical override"));
     }
     if (d.regime && d.regime.regime) {
       const regMap = {
-        transductive: "Transductive (Both Seen)",
-        partially_inductive: "Partially Inductive (1 Unseen)",
-        inductive: "Inductive Cold-Start (2 Unseen)",
+        transductive: "Transductive, both drugs seen",
+        partially_inductive: "Partially inductive, one drug unseen",
+        inductive: "Inductive cold start, both drugs unseen",
       };
       badges.append(el("span", "badge", regMap[d.regime.regime] || d.regime.regime));
     }
@@ -4013,11 +2625,11 @@ try {
       {
         k: "Clinical ADE (MIMIC-IV)",
         v: d.clinical_ade_probability != null ? fmtPct(d.clinical_ade_probability, 2) : "N/A",
-        sub: isMultimodal ? (d.multimodal?.fusion_arm || "FiLM fusion") : "Unimodal branch",
+        sub: isMultimodal ? (d.multimodal?.fusion_arm || "FiLM fusion") : "Drugs-only branch",
       },
       {
-        k: "Inference Latency",
-        v: (d.inference_latency_ms != null ? d.inference_latency_ms.toFixed(2) + " ms" : "—"),
+        k: "Inference latency",
+        v: (d.inference_latency_ms != null ? d.inference_latency_ms.toFixed(2) + " ms" : "n/a"),
         sub: "End-to-end API",
       },
     ];
@@ -4047,7 +2659,7 @@ try {
     if (Array.isArray(reg.ensemble_member_probs) && reg.ensemble_member_probs.length) {
       regVal += " · 3-seed [" + reg.ensemble_member_probs.map((p) => (p * 100).toFixed(1) + "%").join(", ") + "]";
     }
-    addProv("Prediction Regime", regVal);
+    addProv("Prediction regime", regVal);
 
     const cal = d.calibration || {};
     const calLabel = cal.method === "seed_bagging"
@@ -4056,8 +2668,8 @@ try {
         ? "Platt on " + (cal.fitted_on || "val") + " (" + fmtPct(cal.calibrated_probability, 2) + ")"
         : "Unavailable";
     addProv("Calibration", calLabel);
-    addProv("Outcome Source", d.outcome_source || "—");
-    addProv("Heuristic Penalties", d.heuristic_penalties_applied ? "Applied" : "Disabled (pure neural / curated)");
+    addProv("Outcome source", d.outcome_source || "n/a");
+    addProv("Heuristic penalties", d.heuristic_penalties_applied ? "Applied" : "Disabled (pure neural / curated)");
 
     // 2. 86-Class Mechanism Panel
     renderMechanismPanel(d);
@@ -4090,7 +2702,7 @@ try {
       " · No-interaction P = " + fmtPct(itp.no_interaction_probability, 1);
 
     if (pred.type_id === 0) {
-      $("mechTopBadge").textContent = "No Interaction";
+      $("mechTopBadge").textContent = "No interaction";
       $("mechTopBadge").className = "badge safe";
       const box = el("div", "type-row");
       box.append(
@@ -4113,7 +2725,7 @@ try {
         el("span", "type-label", "#" + (idx + 1) + " · " + item.label),
         el("span", "type-probs", "Cond " + fmtPct(item.conditional_probability, 1) + " · Joint " + fmtPct(item.joint_probability, 1))
       );
-      row.append(head, el("p", "type-desc", item.description || item.template || "—"));
+      row.append(head, el("p", "type-desc", item.description || item.template || "n/a"));
 
       const bars = el("div", "dual-bars");
       const makeBar = (label, prob, secondary) => {
@@ -4143,8 +2755,8 @@ try {
     const attr = d.atom_attributions || {};
     const cyp = d.matched_cyp_substructures || {};
     $("atomMethodBadge").textContent = attr.method === "curated_ground_truth"
-      ? "Curated Atom Focus"
-      : "Vanilla Gradient Saliency";
+      ? "Curated atom focus"
+      : "Vanilla gradient saliency";
 
     const specs = [
       { name: d.drug1, smiles: d.drug1_smiles, atoms: attr.drug1_top_atoms || [], motifs: cyp.drug1 || {} },
@@ -4217,7 +2829,7 @@ try {
     const isMultimodal = d.prediction_mode === "multimodal";
 
     if (!isMultimodal || !xai || !xai.enabled) {
-      $("mmArmBadge").textContent = "Unimodal Mode";
+      $("mmArmBadge").textContent = "Drugs only";
       $("mmArmBadge").className = "badge";
       if (patientWasSent && d.clinical_curation_applied && d.molecular_ddi_probability <= 0.2) {
         $("mmPanelSub").textContent = "Multimodal MIMIC-IV ADE head intentionally bypassed for curated non-interacting pair";
@@ -4228,9 +2840,9 @@ try {
         ));
         body.append(note);
       } else {
-        $("mmPanelSub").textContent = "Switch Patient Clinical Context to active and supply labs to run MIMIC-IV FiLM fusion";
+        $("mmPanelSub").textContent = "Turn on patient context in the left rail and fill in the labs to run the MIMIC-IV fusion head";
         const p = el("p", "panel-sub",
-          "Currently running Drugs-Only (Unimodal TDC DrugBank). Enable Patient Context in the left rail (or pick the Elderly High-Risk preset) to inspect disentangled value-only vs. mask-only MIMIC-IV feature attributions."
+          "This run scored the two molecular graphs only. Open patient context in the left rail, or load the elderly high-risk preset, to see which lab values and which lab orders moved the number."
         );
         body.append(p);
       }
@@ -4309,7 +2921,7 @@ try {
 
       const vDir = item.value_direction || "neutral";
       const dirBadgeCls = vDir === "increases_risk" ? "high" : (vDir === "decreases_risk" ? "safe" : "");
-      const dirBadgeTxt = vDir === "increases_risk" ? "Value ↑ Risk" : (vDir === "decreases_risk" ? "Value ↓ Risk" : "Value Neutral");
+      const dirBadgeTxt = vDir === "increases_risk" ? "Value ↑ risk" : (vDir === "decreases_risk" ? "Value ↓ risk" : "Value neutral");
       head.append(titleWrap, el("span", "badge " + dirBadgeCls, dirBadgeTxt));
 
       const deltas = el("div", "xai-deltas");
@@ -4429,8 +3041,8 @@ try {
     return parts.join(" \u00b7 ");
   }
 
-  function blockControl(id, reason) {
-    const node = $(id);
+  function blockControl(target, reason) {
+    const node = typeof target === "string" ? $(target) : target;
     if (!node) return;
     node.disabled = true;
     node.classList.add("control-blocked");
@@ -4454,6 +3066,11 @@ try {
     if (!can("custom_smiles")) {
       const reason = "Custom SMILES is served by the local API only. " + LOCAL_API_HINT;
       ["modeBtnA", "modeBtnB", "regimenModeBtn"].forEach((id) => blockControl(id, reason));
+      const limitNote = $("hostedLimitNote");
+      if (limitNote) {
+        limitNote.textContent = reason;
+        limitNote.hidden = false;
+      }
     }
     if (!can("patient_context")) {
       const reason = "The MIMIC-IV fusion head is not loaded in this deployment. " + LOCAL_API_HINT;
@@ -4464,6 +3081,7 @@ try {
     if (!can("regimen_screen")) {
       blockControl("regimenBtn", "Regimen screening is served by the local API only. " + LOCAL_API_HINT);
     }
+    renderScenarios();
     renderVerifySteps();
     updateDockStatus();
     renderRegimenChips();
