@@ -2,6 +2,7 @@ import os
 import sys
 import json
 import math
+import hashlib
 import itertools
 import time
 import traceback
@@ -1009,6 +1010,99 @@ def build_regimen_screen(drugs, patient_profile=None):
     }
 
 
+# --- What this deployment can actually answer ---------------------------------
+# Three deployments serve this client: a full local checkout, a clone with no
+# checkpoints, and the hosted preview (web/api/index.py), which has no PyTorch
+# and replays frozen fixtures. The client asks here what it may offer, so a
+# reviewer is never shown a control whose request would come back 4xx.
+_CAPABILITIES_CACHE = {}
+
+
+def _artifact_md5(path):
+    """md5 of an artifact on disk, or None when it is not there."""
+    digest = hashlib.md5()
+    try:
+        with open(path, "rb") as handle:
+            for chunk in iter(lambda: handle.read(1 << 20), b""):
+                digest.update(chunk)
+    except OSError:
+        return None
+    return digest.hexdigest()
+
+
+def _git_commit():
+    """HEAD of the checkout this process runs from, read without subprocess."""
+    git_dir = os.path.join(PROJECT_ROOT, ".git")
+    try:
+        with open(os.path.join(git_dir, "HEAD"), encoding="utf-8") as handle:
+            head = handle.read().strip()
+        if not head.startswith("ref:"):
+            return head[:40] or None
+        with open(os.path.join(git_dir, head.split(" ", 1)[1].strip()), encoding="utf-8") as handle:
+            return handle.read().strip()[:40] or None
+    except (OSError, IndexError):
+        return None
+
+
+def catalog_counts():
+    """Curated demo drugs, TDC drugs, and the total the catalog endpoint serves."""
+    tdc_path = os.path.join(DATA_DIR, "drugs_tdc.json")
+    tdc = 0
+    if os.path.exists(tdc_path):
+        try:
+            with open(tdc_path, encoding="utf-8") as handle:
+                tdc = len(json.load(handle))
+        except (OSError, ValueError):
+            tdc = 0
+    return {"curated": len(DRUG_DB), "tdc": tdc, "drugs": len(DRUG_DB) + tdc}
+
+
+def build_capabilities():
+    """Feature flags and artifact provenance for this process.
+
+    Every feature is reported from the artifact that serves it, not hardcoded:
+    a clone without `runs_multimodal/best_hybrid_model.pt` reports
+    patient_context false instead of silently answering without the fusion head.
+    """
+    if "payload" in _CAPABILITIES_CACHE:
+        return _CAPABILITIES_CACHE["payload"]
+    counts = catalog_counts()
+    stage1_ready = os.path.exists(MODEL_CHECKPOINT) or os.path.exists(STAGE1_ONNX)
+    payload = {
+        "deployment": "local",
+        "features": {
+            "custom_smiles": True,
+            "patient_context": os.path.exists(HYBRID_CHECKPOINT),
+            "atom_attribution": os.path.exists(MODEL_CHECKPOINT),
+            "mechanism_head": any(os.path.exists(p) for p in MULTICLASS_CHECKPOINTS.values()),
+            "regimen_screen": True,
+            "molecule_render": True,
+            "stage1_model": stage1_ready,
+        },
+        "catalog": {
+            "drugs": counts["drugs"],
+            "curated": counts["curated"],
+            "tdc": counts["tdc"],
+            "pairs": None,
+            "source": "data/drugs_database.json + data/drugs_tdc.json",
+            "local_catalog_drugs": counts["drugs"],
+        },
+        "provenance": {
+            "checkpoint": os.path.relpath(MODEL_CHECKPOINT, PROJECT_ROOT),
+            "checkpoint_md5": _artifact_md5(MODEL_CHECKPOINT),
+            "stage1_onnx": os.path.relpath(STAGE1_ONNX, PROJECT_ROOT),
+            "stage1_onnx_md5": _artifact_md5(STAGE1_ONNX),
+            "hybrid_checkpoint": os.path.relpath(HYBRID_CHECKPOINT, PROJECT_ROOT),
+            "hybrid_checkpoint_md5": _artifact_md5(HYBRID_CHECKPOINT),
+            "stage1_runtime": STAGE1_RUNTIME,
+            "git_commit": _git_commit(),
+        },
+        "notice": None,
+    }
+    _CAPABILITIES_CACHE["payload"] = payload
+    return payload
+
+
 class DDIRequestHandler(SimpleHTTPRequestHandler):
     def _send_json(self, payload, status=200):
         body = json.dumps(payload).encode("utf-8")
@@ -1028,6 +1122,10 @@ class DDIRequestHandler(SimpleHTTPRequestHandler):
                 with open(tdc_file) as f:
                     drug_list.extend({"name": k, "smiles": v} for k, v in json.load(f).items())
             self._send_json({"count": len(drug_list), "drugs": drug_list})
+            return
+
+        elif parsed.path == "/api/capabilities":
+            self._send_json(build_capabilities())
             return
 
         elif parsed.path in ("/api/predict", "/predict"):
