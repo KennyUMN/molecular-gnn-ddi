@@ -115,15 +115,8 @@ paper/*/main.blg
 # Hosted reviewer preview build output (tools/build_web_demo.py). The fixtures are
 # replayed predictions produced from the gitignored checkpoints, and index.html is a
 # verbatim copy of api/mock_mobile_client.html, so both are regenerated rather than
-# tracked; the Vercel CLI uploads them straight from disk.
-web/public/demo/
-web/public/index.html
-web/api/__pycache__/
-
-# Hosted reviewer preview build output (tools/build_web_demo.py). The fixtures are
-# replayed predictions produced from the gitignored checkpoints, and index.html is a
-# verbatim copy of api/mock_mobile_client.html, so both are regenerated rather than
-# tracked; the Vercel CLI uploads them straight from disk.
-web/public/demo/
+# tracked; the Vercel CLI uploads them straight from disk. web/demo/ stays out of
+# web/public/ so the deployment serves it only through the API.
+web/demo/
 web/public/index.html
 web/api/__pycache__/

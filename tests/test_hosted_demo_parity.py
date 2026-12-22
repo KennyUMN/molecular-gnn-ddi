@@ -13,7 +13,7 @@ Verifies that:
      returns the unimodal prediction with multimodal.reason ==
      "hosted_preview_without_torch".
 
-Fixtures under web/public/demo/ and web/public/index.html are local build
+Fixtures under web/demo/ and web/public/index.html are local build
 outputs and not committed to git, so fixture-dependent tests skip cleanly on a
 fresh clone without checkpoints or build outputs.
 """
@@ -47,12 +47,12 @@ HANDLER_PATH = WEB_DIR / "api" / "index.py"
 VERCEL_CONFIG = WEB_DIR / "vercel.json"
 PUBLIC_INDEX = WEB_DIR / "public" / "index.html"
 CLIENT_SOURCE = REPO_ROOT / "api" / "mock_mobile_client.html"
-DEMO_DIR = WEB_DIR / "public" / "demo"
+DEMO_DIR = WEB_DIR / "demo"
 DRUGS_DB_PATH = REPO_ROOT / "data" / "drugs_database.json"
 RANDOM_ONNX = REPO_ROOT / "runs_kaggle" / "random" / "molecular_gnn_ddi.onnx"
 
 DEMO_HINT = (
-    "web/public/demo/ not built; generate it with "
+    "web/demo/ not built; generate it with "
     "`.venv/bin/python tools/build_web_demo.py`"
 )
 INDEX_HINT = (
@@ -60,7 +60,7 @@ INDEX_HINT = (
     "`.venv/bin/python tools/build_web_demo.py`"
 )
 
-requires_demo_fixtures = pytest.mark.skipif(not DEMO_DIR.is_dir(), reason=DEMO_HINT)
+requires_demo_fixtures = pytest.mark.skipif(not (DEMO_DIR / "manifest.json").is_file(), reason=DEMO_HINT)
 requires_public_index = pytest.mark.skipif(not PUBLIC_INDEX.is_file(), reason=INDEX_HINT)
 
 # 26 ordered pairs touching every one of the 20 catalog drugs, covering:
@@ -202,8 +202,8 @@ def test_vercel_config_routes_api_to_single_function() -> None:
         for r in rewrites
     ), f"missing /api/(.*) -> /api/index rewrite in {VERCEL_CONFIG}"
     fn_cfg = (cfg.get("functions") or {}).get("api/index.py") or {}
-    assert "public/demo/**" in str(fn_cfg.get("includeFiles", "")), (
-        "api/index.py must include public/demo/** so frozen fixtures ship in the serverless bundle"
+    assert "demo/**" in str(fn_cfg.get("includeFiles", "")), (
+        "api/index.py must include demo/** so frozen fixtures ship in the serverless bundle"
     )
 
 
@@ -246,6 +246,8 @@ def test_hosted_drugs_endpoint_serves_only_twenty_catalog_drugs(hosted_server) -
 
 @requires_demo_fixtures
 def test_hosted_capabilities_contract_and_manifest_provenance(hosted_server) -> None:
+    import api.app as app
+
     status, raw, _ = _http_request(hosted_server, "GET", "/api/capabilities")
     assert status == 200
     caps = json.loads(raw)
@@ -261,7 +263,7 @@ def test_hosted_capabilities_contract_and_manifest_provenance(hosted_server) -> 
         "drugs": 20,
         "pairs": 380,
         "source": "data/drugs_database.json",
-        "local_catalog_drugs": 1726,
+        "local_catalog_drugs": app.catalog_counts()["drugs"],
     }
     assert caps["provenance"] == manifest
     assert isinstance(caps["notice"], str) and len(caps["notice"]) > 20
