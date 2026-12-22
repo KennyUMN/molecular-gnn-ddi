@@ -3,7 +3,7 @@
 Replays frozen predictions and molecule renders produced by
 tools/export_demo_fixtures.py from the repository's benchmarked checkpoints,
 and runs the trained MIMIC-IV FiLM multimodal fusion head in pure Python when
-web/public/demo/multimodal_head.json and per-pair 64-dim backbone embeddings
+web/demo/multimodal_head.json and per-pair 64-dim backbone embeddings
 are present.
 
 Imports only the Python standard library so the Vercel function stays well
@@ -41,7 +41,8 @@ REGIMEN_SCREEN_NOTE = (
 HOSTED_NOTICE_UNIMODAL = (
     "Hosted reviewer preview serving precomputed predictions for all 380 ordered "
     "pairs of the 20-drug catalog from the repository's benchmarked checkpoints; "
-    "run python api/app.py locally for custom SMILES, the 1,726-drug catalog, "
+    "run python api/app.py locally for custom SMILES, the "
+    f"{LOCAL_CATALOG_DRUGS:,}-drug catalog, "
     "and patient context."
 )
 
@@ -49,10 +50,11 @@ HOSTED_NOTICE_MULTIMODAL = (
     "Hosted reviewer preview serving precomputed molecular predictions and live "
     "MIMIC-IV patient-context fusion for all 380 ordered pairs of the 20-drug "
     "catalog from the repository's benchmarked checkpoints; run python api/app.py "
-    "locally for custom SMILES and the 1,726-drug catalog."
+    "locally for custom SMILES and the "
+    f"{LOCAL_CATALOG_DRUGS:,}-drug catalog."
 )
 
-DEFAULT_DEMO_DIR = Path(__file__).resolve().parent.parent / "public" / "demo"
+DEFAULT_DEMO_DIR = Path(__file__).resolve().parent.parent / "demo"
 
 PATIENT_FEATURE_SPECS: tuple[dict[str, Any], ...] = (
     {"name": "age", "kind": "continuous", "log1p": False, "clip": (18.0, 100.0)},
@@ -584,7 +586,7 @@ def _outside_catalog_error(message: str) -> tuple[int, dict[str, str]]:
 
 
 class HostedDemoStore:
-    """Read-only view over web/public/demo/ fixtures."""
+    """Read-only view over web/demo/ fixtures."""
 
     def __init__(self, demo_dir: Path = DEFAULT_DEMO_DIR):
         self.demo_dir = Path(demo_dir)

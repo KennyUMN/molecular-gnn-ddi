@@ -4,7 +4,7 @@
    local API client stays the single source of truth.
 2. Runs tools/export_demo_fixtures.py to freeze all 380 ordered catalog pairs,
    20-drug catalog, molecule PNG renders, and provenance manifest under
-   web/public/demo/.
+   web/demo/.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ if str(PROJECT_ROOT) not in sys.path:
 CLIENT_SRC = PROJECT_ROOT / "api" / "mock_mobile_client.html"
 WEB_DIR = PROJECT_ROOT / "web"
 PUBLIC_INDEX = WEB_DIR / "public" / "index.html"
-DEMO_DIR = WEB_DIR / "public" / "demo"
+DEMO_DIR = WEB_DIR / "demo"
 
 
 def sync_client_html(src: Path = CLIENT_SRC, dst: Path = PUBLIC_INDEX) -> str:

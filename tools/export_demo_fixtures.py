@@ -3,7 +3,7 @@
 Runs the real local prediction pipeline (api/app.py + src/explain.py) across
 every ordered pair (A, B), A != B, of the 20-drug catalog in
 data/drugs_database.json, freezes the exact responses and highlighted molecule
-PNGs under web/public/demo/, and writes an auditable manifest.json.
+PNGs under web/demo/, and writes an auditable manifest.json.
 
 Re-running produces byte-identical outputs for every file except
 manifest.json's generated_at timestamp.
@@ -27,7 +27,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-DEFAULT_DEMO_DIR = PROJECT_ROOT / "web" / "public" / "demo"
+DEFAULT_DEMO_DIR = PROJECT_ROOT / "web" / "demo"
 DRUGS_DB_PATH = PROJECT_ROOT / "data" / "drugs_database.json"
 RANDOM_CKPT_PATH = PROJECT_ROOT / "runs_kaggle" / "random" / "best_model.pt"
 RANDOM_ONNX_PATH = PROJECT_ROOT / "runs_kaggle" / "random" / "molecular_gnn_ddi.onnx"
@@ -324,7 +324,7 @@ def main(argv: list[str] | None = None) -> int:
         "--output-dir",
         type=Path,
         default=DEFAULT_DEMO_DIR,
-        help="Destination directory for frozen fixtures (default: web/public/demo).",
+        help="Destination directory for frozen fixtures (default: web/demo).",
     )
     parser.add_argument(
         "--generated-at",

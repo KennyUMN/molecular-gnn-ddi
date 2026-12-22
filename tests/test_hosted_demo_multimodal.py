@@ -7,7 +7,7 @@ context) to within 1e-6 across a 25-combination grid spanning elderly, renal
 hyperkalemia/anticoagulation, partial-lab, and healthy-baseline profiles, as
 well as curated-safe bypass and multimodal regimen screening.
 
-Skips cleanly on a fresh clone without web/public/demo/ or the gitignored
+Skips cleanly on a fresh clone without web/demo/ or the gitignored
 hybrid/backbone checkpoints.
 """
 
@@ -23,14 +23,14 @@ from tests._artifacts import SERVED_CHECKPOINT, need_checkpoints
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 HANDLER_PATH = REPO_ROOT / "web" / "api" / "index.py"
-DEMO_DIR = REPO_ROOT / "web" / "public" / "demo"
+DEMO_DIR = REPO_ROOT / "web" / "demo"
 MM_HEAD_PATH = DEMO_DIR / "multimodal_head.json"
 DRUGS_DB_PATH = REPO_ROOT / "data" / "drugs_database.json"
 HYBRID_CKPT = REPO_ROOT / "runs_multimodal" / "best_hybrid_model.pt"
 MULTICLASS_COLD_CKPT = REPO_ROOT / "runs_kaggle_multiclass" / "cold_start" / "best_model.pt"
 
 DEMO_HINT = (
-    "web/public/demo/multimodal_head.json not built; generate it with "
+    "web/demo/multimodal_head.json not built; generate it with "
     "`.venv/bin/python tools/build_web_demo.py`"
 )
 
