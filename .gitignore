@@ -96,3 +96,18 @@ presentation/prototype_video/verify_mid_frame.png
 presentation/canva_20_slide/
 presentation/panduan_belajar/
 submission/
+
+# JMIR submission bundle (paper/jmir/build_jmir_submission.py, or `make submission`).
+# The manuscript DOCX/PDF and the figures are already committed one directory up and
+# rebuild with new zip/PDF timestamps every time, so only the reviewable
+# SUBMISSION_FORM.md is tracked here. tests/test_submission_package_is_current.py
+# checks the bundle against the manuscript on disk.
+paper/jmir/submission_package/*
+!paper/jmir/submission_package/SUBMISSION_FORM.md
+
+# LaTeX build by-products of the sibling manuscripts (main.pdf itself is tracked).
+paper/*/main.aux
+paper/*/main.log
+paper/*/main.out
+paper/*/main.bbl
+paper/*/main.blg

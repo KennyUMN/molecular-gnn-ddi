@@ -1,0 +1,185 @@
+{
+  "generated_utc": "2026-12-20T16:42:12Z",
+  "question": "whether the scaffold head-to-head margin survives when every architecture is trained on one shared device",
+  "split": "scaffold",
+  "protocol": {
+    "batch_size": 256,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "max_epochs": 60,
+    "early_stop_patience": 10,
+    "hidden_dim": 64
+  },
+  "commands": {
+    "pharmagnn_t4": "kaggle kernels push -p kaggle/accel_parity  # kennyvws/pharmagnn-accel-parity-t4, 2x Tesla T4, seeds 42-46 split across both GPUs, scaffold split, src/model.py embedded verbatim (see scripts/build_accel_parity_kernel.py)",
+    "baselines_t4": "kaggle kernels push  # kennyvws/pharmagnn-h2h-2xt4-parity, the Dec 20, 2026 matched-budget rerun that produced runs_kaggle/head_to_head_*_structkeyed.json",
+    "pharmagnn_cpu": "PHARMAGNN_DEVICE=cpu OMP_NUM_THREADS=3 python kaggle_train.py --split scaffold --data data/tdc_drugbank_ddi_structkeyed.csv --epochs 60 --patience 10 --batch_size 256 --hidden_dim 64 --workers 2 --drift_samples 20 --seed 42 --out runs_local/accel_parity/pharmagnn_cpu_s42",
+    "baselines_cpu": "OMP_NUM_THREADS=3 python scripts/run_head_to_head_gnns.py --data data/tdc_drugbank_ddi_structkeyed.csv --dataset_tag structkeyedcpu --archs ssi_ddi gmpnn_cs --splits scaffold --seeds 42 --epochs 60 --patience 10 --batch_size 256 --lr 1e-3 --device cpu --threads 3 --out runs_local/accel_parity/h2h_cpu_scaffold.json --preds_dir runs_local/accel_parity/preds"
+  },
+  "arms": {
+    "shared_tesla_t4": {
+      "available": true,
+      "device": "Tesla T4",
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "per_seed_auroc": {
+        "pharmagnn": {
+          "42": 0.6299,
+          "43": 0.6307,
+          "44": 0.6382,
+          "45": 0.6256,
+          "46": 0.6569
+        },
+        "ssi_ddi": {
+          "42": 0.6198,
+          "43": 0.6227,
+          "44": 0.6166,
+          "45": 0.6163,
+          "46": 0.5895
+        },
+        "gmpnn_cs": {
+          "42": 0.5886,
+          "43": 0.5863,
+          "44": 0.6094,
+          "45": 0.5922,
+          "46": 0.5931
+        }
+      },
+      "summary": {
+        "pharmagnn": {
+          "mean": 0.6363,
+          "sd": 0.0124,
+          "n": 5
+        },
+        "ssi_ddi": {
+          "mean": 0.613,
+          "sd": 0.0134,
+          "n": 5
+        },
+        "gmpnn_cs": {
+          "mean": 0.5939,
+          "sd": 0.0091,
+          "n": 5
+        }
+      },
+      "margin": {
+        "ssi_ddi": {
+          "difference": 0.0233,
+          "t": 2.853,
+          "dof": 7.95,
+          "p_two_sided": 0.0215
+        },
+        "gmpnn_cs": {
+          "difference": 0.0423,
+          "t": 6.162,
+          "dof": 7.33,
+          "p_two_sided": 0.0004
+        }
+      },
+      "cross_device_margin": {
+        "ssi_ddi": {
+          "difference": 0.0229,
+          "t": 3.249,
+          "dof": 6.71,
+          "p_two_sided": 0.0149
+        },
+        "gmpnn_cs": {
+          "difference": 0.042,
+          "t": 7.605,
+          "dof": 7.95,
+          "p_two_sided": 0.0001
+        }
+      },
+      "pharmagnn_device_shift": {
+        "mps": {
+          "mean": 0.6359,
+          "sd": 0.0084,
+          "n": 5
+        },
+        "tesla_t4": {
+          "mean": 0.6363,
+          "sd": 0.0124,
+          "n": 5
+        },
+        "delta_t4_minus_mps": 0.0004
+      },
+      "margin_sign_preserved": true,
+      "significant_at_0.05": {
+        "ssi_ddi": true,
+        "gmpnn_cs": true
+      },
+      "device_shift_within_one_seed_sd": true
+    },
+    "shared_cpu_seed42": {
+      "available": true,
+      "device": "cpu",
+      "seed": 42,
+      "models": {
+        "pharmagnn": {
+          "reference_device": "mps",
+          "reference_auroc": 0.6481,
+          "cpu_auroc": 0.6239,
+          "cpu_epochs_run": 18,
+          "params": 118021,
+          "seed_sd": 0.0084,
+          "delta_cpu_minus_reference": -0.0242,
+          "abs_delta_over_seed_sd": 2.88
+        },
+        "ssi_ddi": {
+          "reference_device": "tesla_t4",
+          "reference_auroc": 0.6198,
+          "reference_epochs_run": 19,
+          "cpu_auroc": 0.6351,
+          "cpu_epochs_run": 19,
+          "params": 52166,
+          "seed_sd": 0.0134,
+          "delta_cpu_minus_reference": 0.0153,
+          "abs_delta_over_seed_sd": 1.14
+        },
+        "gmpnn_cs": {
+          "reference_device": "tesla_t4",
+          "reference_auroc": 0.5886,
+          "cpu_auroc": null,
+          "not_run_on_cpu": "cancelled at ~250 s/epoch on the laptop CPU; the shared_tesla_t4 arm covers this architecture",
+          "seed_sd": 0.0091,
+          "delta_cpu_minus_reference": null,
+          "abs_delta_over_seed_sd": null
+        }
+      },
+      "models_measured": [
+        "pharmagnn",
+        "ssi_ddi"
+      ],
+      "models_not_run": [
+        "gmpnn_cs"
+      ],
+      "seed42_margin": {
+        "shared_device_cpu": {
+          "ssi_ddi": -0.0112,
+          "gmpnn_cs": null
+        },
+        "original_accelerators": {
+          "ssi_ddi": 0.0283,
+          "gmpnn_cs": 0.0595
+        }
+      },
+      "every_device_shift_within_one_seed_sd": false,
+      "margin_sign_preserved_on_one_device": false
+    }
+  },
+  "sources": {
+    "pharmagnn_t4": "runs_kaggle/accel_parity_t4/head_to_head_pharmagnn_structkeyed.json",
+    "pharmagnn_mps": "runs_local/seeds_structkeyed/scaffold_s42/summary.json",
+    "pharmagnn_cpu": "runs_local/accel_parity/pharmagnn_cpu_s42/summary.json",
+    "baselines_cpu": "runs_local/accel_parity/h2h_cpu_scaffold.json",
+    "baselines_t4": {
+      "ssi_ddi": "runs_kaggle/head_to_head_ssi_ddi_structkeyed.json",
+      "gmpnn_cs": "runs_kaggle/head_to_head_gmpnn_cs_structkeyed.json"
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "why": "Whether PharmaGNN's scaffold-split margins survive resampling the test chemistry, not just the training seeds. Pair bootstrap resamples rows; cluster bootstrap resamples Bemis-Murcko scaffold keys two-way (dyadic).",
+  "data": "data/tdc_drugbank_ddi_structkeyed.csv",
+  "replicates": 1000,
+  "rng_seed": 42,
+  "test_rows": 8873,
+  "test_positives": 4434,
+  "scaffold_clusters": 95,
+  "largest_cluster_row_appearances": 5906,
+  "largest_cluster_share_of_endpoints": 0.3328,
+  "seeds_per_model": {
+    "pharmagnn": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "ecfp4_xgboost": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "ssi_ddi": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "gmpnn_cs": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "point_auroc_mean": {
+    "pharmagnn": 0.6359,
+    "ecfp4_xgboost": 0.592,
+    "ssi_ddi": 0.613,
+    "gmpnn_cs": 0.5939
+  },
+  "per_seed_auroc": {
+    "pharmagnn": {
+      "42": 0.6481,
+      "43": 0.6266,
+      "44": 0.6312,
+      "45": 0.6336,
+      "46": 0.6401
+    },
+    "ecfp4_xgboost": {
+      "42": 0.5972,
+      "43": 0.5907,
+      "44": 0.591,
+      "45": 0.5895,
+      "46": 0.5916
+    },
+    "ssi_ddi": {
+      "42": 0.6198,
+      "43": 0.6227,
+      "44": 0.6166,
+      "45": 0.6163,
+      "46": 0.5895
+    },
+    "gmpnn_cs": {
+      "42": 0.5886,
+      "43": 0.5863,
+      "44": 0.6094,
+      "45": 0.5922,
+      "46": 0.5931
+    }
+  },
+  "pharmagnn_minus_baseline": {
+    "ecfp4_xgboost": {
+      "point_difference": 0.0439,
+      "pair_bootstrap": {
+        "replicates_used": 1000,
+        "mean_difference": 0.0441,
+        "sd": 0.0065,
+        "ci95_lo": 0.0312,
+        "ci95_hi": 0.0576,
+        "share_of_replicates_at_or_below_zero": 0.0,
+        "p_two_sided": 0.0,
+        "crosses_zero": false
+      },
+      "cluster_bootstrap": {
+        "replicates_used": 1000,
+        "mean_difference": 0.0488,
+        "sd": 0.0339,
+        "ci95_lo": -0.0158,
+        "ci95_hi": 0.1267,
+        "share_of_replicates_at_or_below_zero": 0.067,
+        "p_two_sided": 0.134,
+        "crosses_zero": true
+      }
+    },
+    "ssi_ddi": {
+      "point_difference": 0.0229,
+      "pair_bootstrap": {
+        "replicates_used": 1000,
+        "mean_difference": 0.023,
+        "sd": 0.003,
+        "ci95_lo": 0.0169,
+        "ci95_hi": 0.0286,
+        "share_of_replicates_at_or_below_zero": 0.0,
+        "p_two_sided": 0.0,
+        "crosses_zero": false
+      },
+      "cluster_bootstrap": {
+        "replicates_used": 1000,
+        "mean_difference": 0.0181,
+        "sd": 0.0235,
+        "ci95_lo": -0.0233,
+        "ci95_hi": 0.0593,
+        "share_of_replicates_at_or_below_zero": 0.271,
+        "p_two_sided": 0.542,
+        "crosses_zero": true
+      }
+    },
+    "gmpnn_cs": {
+      "point_difference": 0.042,
+      "pair_bootstrap": {
+        "replicates_used": 1000,
+        "mean_difference": 0.0421,
+        "sd": 0.0035,
+        "ci95_lo": 0.0354,
+        "ci95_hi": 0.0489,
+        "share_of_replicates_at_or_below_zero": 0.0,
+        "p_two_sided": 0.0,
+        "crosses_zero": false
+      },
+      "cluster_bootstrap": {
+        "replicates_used": 1000,
+        "mean_difference": 0.0318,
+        "sd": 0.0249,
+        "ci95_lo": -0.0209,
+        "ci95_hi": 0.0677,
+        "share_of_replicates_at_or_below_zero": 0.143,
+        "p_two_sided": 0.286,
+        "crosses_zero": true
+      }
+    }
+  }
+}

@@ -34,7 +34,7 @@ PATTERNS = {
     "0.0065 understated sd": r"(±|\+/-)\s*0[.,]0065",
     "INT8 export failed": r"INT8[^.]{0,40}(gagal|fail)",
     "0.0125 below GMPNN-CS": r"0[.,]0125",
-    "0.0291 below SA-DDI": r"0[.,]0291",
+    "0.0291 below SA-DDI": r"0[.,]0291[^.]{0,60}SA-DDI|SA-DDI[^.]{0,60}0[.,]0291",
     "stale test count 54": r"\b54 (tes|test|lulus)",
     "stale test count 71": r"\b71 (tes|test|lulus)",
     "0.6792 pre-fix scaffold": r"0[.,]6792",
@@ -52,6 +52,15 @@ PATTERNS = {
     "+0.0340 cross-split scaffold margin over XGBoost": r"\+\s*0[.,]0340",
     "+0.0255 cross-split scaffold margin over GMPNN-CS": r"\+\s*0[.,]0255",
     "+0.0207 cross-split scaffold margin over SSI-DDI": r"\+\s*0[.,]0207",
+    # Superseded by the 2x T4 protocol-parity rerun of 20 Dec 2026
+    # (runs_kaggle/h2h_2xt4_parity/). The 26 Nov head-to-head gave SSI-DDI and
+    # GMPNN-CS 3 seeds and stopped every scaffold run at a 30-epoch cap while
+    # PharmaGNN trained for up to 60 with patience 10, so these same-split
+    # margins still compared training budgets. Both baselines were retrained
+    # under PharmaGNN's configuration with 5 seeds: the GMPNN-CS margin widened
+    # to +0.0420 and the SSI-DDI margin narrowed to +0.0230.
+    "+0.0355 under-trained-baseline scaffold margin over GMPNN-CS": r"\+\s*0[.,]0355",
+    "+0.0306 under-trained-baseline scaffold margin over SSI-DDI": r"\+\s*0[.,]0306",
 }
 
 # Words a corrected document uses when it names the old number deliberately.

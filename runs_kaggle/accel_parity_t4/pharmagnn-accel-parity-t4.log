@@ -1,0 +1,336 @@
+[{"stream_name":"stdout","time":10.085774628,"data":"[coordinator] torch=2.11.0+cu130 n_gpus=2 gpus=['Tesla T4', 'Tesla T4'] bundle=/kaggle/input/datasets/kennyvws/pharmagnn-h2h-rdkit2023096/structkeyed_h2h_rdkit2023096.npz\n"}
+,{"stream_name":"stdout","time":10.085824808,"data":"[coordinator] arch=pharmagnn seeds=[42, 43, 44, 45, 46] splits=['scaffold']\n"}
+,{"stream_name":"stdout","time":10.085932534,"data":"[coordinator] GPU 0 -\u003e pharmagnn seeds=[42, 44, 46]\n"}
+,{"stream_name":"stdout","time":10.086743891,"data":"[coordinator] GPU 1 -\u003e pharmagnn seeds=[43, 45]\n"}
+,{"stream_name":"stdout","time":25.087935649,"data":"  [worker_pharmagnn_g0] [pharmagnn | split=scaffold] train=199496 (1188 drugs) | val=4840 | test=8873\n"}
+,{"stream_name":"stdout","time":25.08797695,"data":"  [worker_pharmagnn_g1] [pharmagnn | split=scaffold] train=199496 (1188 drugs) | val=4840 | test=8873\n"}
+,{"stream_name":"stdout","time":40.088463165,"data":"  [worker_pharmagnn_g0] [pharmagnn | split=scaffold] train=199496 (1188 drugs) | val=4840 | test=8873\n"}
+,{"stream_name":"stdout","time":40.088526724,"data":"  [worker_pharmagnn_g1] [pharmagnn | split=scaffold] train=199496 (1188 drugs) | val=4840 | test=8873\n"}
+,{"stream_name":"stdout","time":55.089123719,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=01 tr=0.6086 va=0.6657 lr=1.00e-03 (28.5s)\n"}
+,{"stream_name":"stdout","time":55.08918686,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=01 tr=0.5761 va=0.6532 lr=1.00e-03 (28.6s)\n"}
+,{"stream_name":"stdout","time":70.090474869,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=01 tr=0.6086 va=0.6657 lr=1.00e-03 (28.5s)\n"}
+,{"stream_name":"stdout","time":70.090544208,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=01 tr=0.5761 va=0.6532 lr=1.00e-03 (28.6s)\n"}
+,{"stream_name":"stdout","time":85.090283023,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=01 tr=0.6086 va=0.6657 lr=1.00e-03 (28.5s)\n"}
+,{"stream_name":"stdout","time":85.090324522,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=02 tr=0.6560 va=0.6879 lr=1.00e-03 (28.6s)\n"}
+,{"stream_name":"stdout","time":100.090947872,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=01 tr=0.6086 va=0.6657 lr=1.00e-03 (28.5s)\n"}
+,{"stream_name":"stdout","time":100.091041423,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=02 tr=0.6560 va=0.6879 lr=1.00e-03 (28.6s)\n"}
+,{"stream_name":"stdout","time":115.091606237,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=03 tr=0.7206 va=0.6822 lr=1.00e-03 (29.7s)\n"}
+,{"stream_name":"stdout","time":115.091648212,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=03 tr=0.7085 va=0.7022 lr=1.00e-03 (29.7s)\n"}
+,{"stream_name":"stdout","time":130.092016295,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=03 tr=0.7206 va=0.6822 lr=1.00e-03 (29.7s)\n"}
+,{"stream_name":"stdout","time":130.092059051,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=03 tr=0.7085 va=0.7022 lr=1.00e-03 (29.7s)\n"}
+,{"stream_name":"stdout","time":145.092551761,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=04 tr=0.7492 va=0.6950 lr=1.00e-03 (29.7s)\n"}
+,{"stream_name":"stdout","time":145.092606517,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=04 tr=0.7433 va=0.7047 lr=1.00e-03 (29.6s)\n"}
+,{"stream_name":"stdout","time":160.092881245,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=04 tr=0.7492 va=0.6950 lr=1.00e-03 (29.7s)\n"}
+,{"stream_name":"stdout","time":160.092929227,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=04 tr=0.7433 va=0.7047 lr=1.00e-03 (29.6s)\n"}
+,{"stream_name":"stdout","time":175.093300658,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=05 tr=0.7702 va=0.7087 lr=1.00e-03 (29.1s)\n"}
+,{"stream_name":"stdout","time":175.093354371,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=05 tr=0.7674 va=0.7083 lr=1.00e-03 (29.0s)\n"}
+,{"stream_name":"stdout","time":190.093797877,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=05 tr=0.7702 va=0.7087 lr=1.00e-03 (29.1s)\n"}
+,{"stream_name":"stdout","time":190.093912349,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=05 tr=0.7674 va=0.7083 lr=1.00e-03 (29.0s)\n"}
+,{"stream_name":"stdout","time":205.094193846,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=05 tr=0.7702 va=0.7087 lr=1.00e-03 (29.1s)\n"}
+,{"stream_name":"stdout","time":205.094334934,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=05 tr=0.7674 va=0.7083 lr=1.00e-03 (29.0s)\n"}
+,{"stream_name":"stdout","time":220.094701443,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=05 tr=0.7702 va=0.7087 lr=1.00e-03 (29.1s)\n"}
+,{"stream_name":"stdout","time":220.094866669,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=05 tr=0.7674 va=0.7083 lr=1.00e-03 (29.0s)\n"}
+,{"stream_name":"stdout","time":235.095169789,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=05 tr=0.7702 va=0.7087 lr=1.00e-03 (29.1s)\n"}
+,{"stream_name":"stdout","time":235.095275121,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=07 tr=0.7996 va=0.7168 lr=1.00e-03 (29.2s)\n"}
+,{"stream_name":"stdout","time":250.095692068,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=05 tr=0.7702 va=0.7087 lr=1.00e-03 (29.1s)\n"}
+,{"stream_name":"stdout","time":250.095740566,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=07 tr=0.7996 va=0.7168 lr=1.00e-03 (29.2s)\n"}
+,{"stream_name":"stdout","time":265.096093392,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=05 tr=0.7702 va=0.7087 lr=1.00e-03 (29.1s)\n"}
+,{"stream_name":"stdout","time":265.096261881,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=07 tr=0.7996 va=0.7168 lr=1.00e-03 (29.2s)\n"}
+,{"stream_name":"stdout","time":280.096772907,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=05 tr=0.7702 va=0.7087 lr=1.00e-03 (29.1s)\n"}
+,{"stream_name":"stdout","time":280.096826887,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=07 tr=0.7996 va=0.7168 lr=1.00e-03 (29.2s)\n"}
+,{"stream_name":"stdout","time":295.09732504,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=09 tr=0.8281 va=0.7114 lr=5.00e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":295.097364872,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=07 tr=0.7996 va=0.7168 lr=1.00e-03 (29.2s)\n"}
+,{"stream_name":"stdout","time":310.0977385,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=09 tr=0.8281 va=0.7114 lr=5.00e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":310.097811694,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=07 tr=0.7996 va=0.7168 lr=1.00e-03 (29.2s)\n"}
+,{"stream_name":"stdout","time":325.098322059,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=10 tr=0.8338 va=0.7097 lr=5.00e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":325.098362958,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=10 tr=0.8367 va=0.7154 lr=5.00e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":340.098779787,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=10 tr=0.8338 va=0.7097 lr=5.00e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":340.098821786,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=10 tr=0.8367 va=0.7154 lr=5.00e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":355.099188842,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=11 tr=0.8390 va=0.7114 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":355.099224211,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=10 tr=0.8367 va=0.7154 lr=5.00e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":370.099713161,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=11 tr=0.8390 va=0.7114 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":370.099761435,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=10 tr=0.8367 va=0.7154 lr=5.00e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":385.100267926,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=11 tr=0.8390 va=0.7114 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":385.100315162,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=10 tr=0.8367 va=0.7154 lr=5.00e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":400.100787633,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=11 tr=0.8390 va=0.7114 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":400.100838696,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=10 tr=0.8367 va=0.7154 lr=5.00e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":415.101333435,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=11 tr=0.8390 va=0.7114 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":415.101400668,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=10 tr=0.8367 va=0.7154 lr=5.00e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":430.101725667,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=11 tr=0.8390 va=0.7114 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":430.101793454,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=14 tr=0.8564 va=0.7172 lr=1.25e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":445.102357509,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=11 tr=0.8390 va=0.7114 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":445.102437436,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=14 tr=0.8564 va=0.7172 lr=1.25e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":460.102851333,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=15 tr=0.8551 va=0.7127 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":460.102894247,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=15 tr=0.8586 va=0.7115 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":475.103427984,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=15 tr=0.8551 va=0.7127 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":475.10353737,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=15 tr=0.8586 va=0.7115 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":490.103862216,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=15 tr=0.8551 va=0.7127 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":490.103911924,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=15 tr=0.8586 va=0.7115 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":505.104316533,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=15 tr=0.8551 va=0.7127 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":505.10436292,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=15 tr=0.8586 va=0.7115 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":520.104915925,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=15 tr=0.8551 va=0.7127 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":520.105008626,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=15 tr=0.8586 va=0.7115 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":535.105327312,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=15 tr=0.8551 va=0.7127 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":535.10537349,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=15 tr=0.8586 va=0.7115 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":550.105869447,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=15 tr=0.8551 va=0.7127 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":550.105924241,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=15 tr=0.8586 va=0.7115 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":565.106270962,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=15 tr=0.8551 va=0.7127 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":565.106441243,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=15 tr=0.8586 va=0.7115 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":580.106720322,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=15 tr=0.8551 va=0.7127 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":580.106860202,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=15 tr=0.8586 va=0.7115 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":595.107221612,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=15 tr=0.8551 va=0.7127 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":595.107266918,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=15 tr=0.8586 va=0.7115 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":610.107774793,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=20 tr=0.8608 va=0.7101 lr=3.13e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":610.107830841,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=20 tr=0.8630 va=0.7138 lr=1.56e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":625.108201249,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=20 tr=0.8608 va=0.7101 lr=3.13e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":625.108241498,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=20 tr=0.8630 va=0.7138 lr=1.56e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":640.109625581,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=20 tr=0.8608 va=0.7101 lr=3.13e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":640.109687442,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=20 tr=0.8630 va=0.7138 lr=1.56e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":655.109094779,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=20 tr=0.8608 va=0.7101 lr=3.13e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":655.109227621,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=20 tr=0.8630 va=0.7138 lr=1.56e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":670.109669801,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=20 tr=0.8608 va=0.7101 lr=3.13e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":670.109853311,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=20 tr=0.8630 va=0.7138 lr=1.56e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":685.110157214,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=20 tr=0.8608 va=0.7101 lr=3.13e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":685.110213436,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=20 tr=0.8630 va=0.7138 lr=1.56e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":700.110638282,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=20 tr=0.8608 va=0.7101 lr=3.13e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":700.110788235,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=20 tr=0.8630 va=0.7138 lr=1.56e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":715.111370774,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=20 tr=0.8608 va=0.7101 lr=3.13e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":715.111421736,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s43] ep=20 tr=0.8630 va=0.7138 lr=1.56e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":730.111790601,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=20 tr=0.8608 va=0.7101 lr=3.13e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":730.111844739,"data":"  [worker_pharmagnn_g1]   =\u003e [pharmagnn|scaffold|s43] ep=24 (best=14 val=0.7172) test_auroc=0.6307 test_auprc=0.6425 (704.6s)\n"}
+,{"stream_name":"stdout","time":745.11218304,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s42] ep=20 tr=0.8608 va=0.7101 lr=3.13e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":745.112225224,"data":"  [worker_pharmagnn_g1]   =\u003e [pharmagnn|scaffold|s43] ep=24 (best=14 val=0.7172) test_auroc=0.6307 test_auprc=0.6425 (704.6s)\n"}
+,{"stream_name":"stdout","time":760.112657061,"data":"  [worker_pharmagnn_g0]   =\u003e [pharmagnn|scaffold|s42] ep=25 (best=15 val=0.7127) test_auroc=0.6299 test_auprc=0.6357 (734.4s)\n"}
+,{"stream_name":"stdout","time":760.112759433,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=01 tr=0.6055 va=0.6691 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":775.113185575,"data":"  [worker_pharmagnn_g0]   =\u003e [pharmagnn|scaffold|s42] ep=25 (best=15 val=0.7127) test_auroc=0.6299 test_auprc=0.6357 (734.4s)\n"}
+,{"stream_name":"stdout","time":775.113232391,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=01 tr=0.6055 va=0.6691 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":790.113868515,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=01 tr=0.6120 va=0.6613 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":790.113911552,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=02 tr=0.6793 va=0.6858 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":805.114317607,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=01 tr=0.6120 va=0.6613 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":805.114367217,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=02 tr=0.6793 va=0.6858 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":820.114661703,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=02 tr=0.6897 va=0.6860 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":820.114739982,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=02 tr=0.6793 va=0.6858 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":835.115105366,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=02 tr=0.6897 va=0.6860 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":835.115147268,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=02 tr=0.6793 va=0.6858 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":850.115533028,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=03 tr=0.7269 va=0.6968 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":850.115631843,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=04 tr=0.7429 va=0.7000 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":865.115967742,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=03 tr=0.7269 va=0.6968 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":865.116020919,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=04 tr=0.7429 va=0.7000 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":880.116436829,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=04 tr=0.7552 va=0.7017 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":880.116515635,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=05 tr=0.7666 va=0.6984 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":895.116950092,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=04 tr=0.7552 va=0.7017 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":895.117024184,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=05 tr=0.7666 va=0.6984 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":910.11745202,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=05 tr=0.7781 va=0.6979 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":910.11751698,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=06 tr=0.7863 va=0.7084 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":925.117959592,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=05 tr=0.7781 va=0.6979 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":925.118070008,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=06 tr=0.7863 va=0.7084 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":940.11872085,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=05 tr=0.7781 va=0.6979 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":940.118757094,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=07 tr=0.8013 va=0.7113 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":955.119221463,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=05 tr=0.7781 va=0.6979 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":955.119268535,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=07 tr=0.8013 va=0.7113 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":970.119737669,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=05 tr=0.7781 va=0.6979 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":970.119778023,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=07 tr=0.8013 va=0.7113 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":985.12022295,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=05 tr=0.7781 va=0.6979 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":985.120267773,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=07 tr=0.8013 va=0.7113 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1000.12070274,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=05 tr=0.7781 va=0.6979 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1000.120752041,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=09 tr=0.8230 va=0.7142 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1015.121130848,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=05 tr=0.7781 va=0.6979 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1015.121288592,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=09 tr=0.8230 va=0.7142 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1030.121888023,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=05 tr=0.7781 va=0.6979 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1030.121935656,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=10 tr=0.8315 va=0.7147 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1045.122341764,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=05 tr=0.7781 va=0.6979 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1045.122408216,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=10 tr=0.8315 va=0.7147 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1060.122780082,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=10 tr=0.8377 va=0.7059 lr=2.50e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":1060.122960831,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=10 tr=0.8315 va=0.7147 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1075.123239158,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=10 tr=0.8377 va=0.7059 lr=2.50e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":1075.123279765,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=10 tr=0.8315 va=0.7147 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1090.123912477,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=10 tr=0.8377 va=0.7059 lr=2.50e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":1090.123976842,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=12 tr=0.8451 va=0.7160 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1105.124280009,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=10 tr=0.8377 va=0.7059 lr=2.50e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":1105.124324362,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=12 tr=0.8451 va=0.7160 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1120.124707822,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=10 tr=0.8377 va=0.7059 lr=2.50e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":1120.124754315,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=13 tr=0.8519 va=0.7166 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1135.125179446,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=10 tr=0.8377 va=0.7059 lr=2.50e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":1135.125304464,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=13 tr=0.8519 va=0.7166 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1150.125659745,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=10 tr=0.8377 va=0.7059 lr=2.50e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":1150.125824448,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=13 tr=0.8519 va=0.7166 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1165.126220341,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=10 tr=0.8377 va=0.7059 lr=2.50e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":1165.126261035,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=15 tr=0.8610 va=0.7089 lr=5.00e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1180.126702837,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=10 tr=0.8377 va=0.7059 lr=2.50e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":1180.126908352,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=15 tr=0.8610 va=0.7089 lr=5.00e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1195.127455135,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=15 tr=0.8517 va=0.6948 lr=6.25e-05 (29.4s)\n"}
+,{"stream_name":"stdout","time":1195.127506053,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=15 tr=0.8610 va=0.7089 lr=5.00e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1210.127948142,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=15 tr=0.8517 va=0.6948 lr=6.25e-05 (29.4s)\n"}
+,{"stream_name":"stdout","time":1210.127990781,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=15 tr=0.8610 va=0.7089 lr=5.00e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1225.1283809,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=15 tr=0.8517 va=0.6948 lr=6.25e-05 (29.4s)\n"}
+,{"stream_name":"stdout","time":1225.12855579,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=17 tr=0.8756 va=0.7196 lr=5.00e-04 (29.5s)\n"}
+,{"stream_name":"stdout","time":1240.128979914,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=15 tr=0.8517 va=0.6948 lr=6.25e-05 (29.4s)\n"}
+,{"stream_name":"stdout","time":1240.129026167,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=17 tr=0.8756 va=0.7196 lr=5.00e-04 (29.5s)\n"}
+,{"stream_name":"stdout","time":1255.129406897,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=15 tr=0.8517 va=0.6948 lr=6.25e-05 (29.4s)\n"}
+,{"stream_name":"stdout","time":1255.129496526,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=17 tr=0.8756 va=0.7196 lr=5.00e-04 (29.5s)\n"}
+,{"stream_name":"stdout","time":1270.129911206,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=15 tr=0.8517 va=0.6948 lr=6.25e-05 (29.4s)\n"}
+,{"stream_name":"stdout","time":1270.129962019,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=17 tr=0.8756 va=0.7196 lr=5.00e-04 (29.5s)\n"}
+,{"stream_name":"stdout","time":1285.130388421,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=15 tr=0.8517 va=0.6948 lr=6.25e-05 (29.4s)\n"}
+,{"stream_name":"stdout","time":1285.130432498,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=17 tr=0.8756 va=0.7196 lr=5.00e-04 (29.5s)\n"}
+,{"stream_name":"stdout","time":1300.130923956,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=15 tr=0.8517 va=0.6948 lr=6.25e-05 (29.4s)\n"}
+,{"stream_name":"stdout","time":1300.130970071,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=17 tr=0.8756 va=0.7196 lr=5.00e-04 (29.5s)\n"}
+,{"stream_name":"stdout","time":1315.131594446,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=15 tr=0.8517 va=0.6948 lr=6.25e-05 (29.4s)\n"}
+,{"stream_name":"stdout","time":1315.131662489,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=20 tr=0.8843 va=0.7248 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1330.132052382,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s44] ep=15 tr=0.8517 va=0.6948 lr=6.25e-05 (29.4s)\n"}
+,{"stream_name":"stdout","time":1330.132156264,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=20 tr=0.8843 va=0.7248 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1345.132640248,"data":"  [worker_pharmagnn_g0]   =\u003e [pharmagnn|scaffold|s44] ep=20 (best=10 val=0.7059) test_auroc=0.6382 test_auprc=0.6456 (588.4s)\n"}
+,{"stream_name":"stdout","time":1345.132685327,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=20 tr=0.8843 va=0.7248 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1360.133126384,"data":"  [worker_pharmagnn_g0]   =\u003e [pharmagnn|scaffold|s44] ep=20 (best=10 val=0.7059) test_auroc=0.6382 test_auprc=0.6456 (588.4s)\n"}
+,{"stream_name":"stdout","time":1360.13317773,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=20 tr=0.8843 va=0.7248 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1375.133570412,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=01 tr=0.5935 va=0.6563 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1375.13360787,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=20 tr=0.8843 va=0.7248 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1390.134005648,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=01 tr=0.5935 va=0.6563 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1390.134108279,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=20 tr=0.8843 va=0.7248 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1405.134774272,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=02 tr=0.6754 va=0.6897 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1405.134816016,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=20 tr=0.8843 va=0.7248 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1420.135160235,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=02 tr=0.6754 va=0.6897 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1420.135208001,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=20 tr=0.8843 va=0.7248 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1435.135628663,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=03 tr=0.7099 va=0.6965 lr=1.00e-03 (29.6s)\n"}
+,{"stream_name":"stdout","time":1435.135759473,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=20 tr=0.8843 va=0.7248 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1450.136090164,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=03 tr=0.7099 va=0.6965 lr=1.00e-03 (29.6s)\n"}
+,{"stream_name":"stdout","time":1450.13613657,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=20 tr=0.8843 va=0.7248 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1465.136671123,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=04 tr=0.7362 va=0.7040 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1465.136714841,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=25 tr=0.8929 va=0.7156 lr=6.25e-05 (29.3s)\n"}
+,{"stream_name":"stdout","time":1480.137120137,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=04 tr=0.7362 va=0.7040 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1480.137178557,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=25 tr=0.8929 va=0.7156 lr=6.25e-05 (29.3s)\n"}
+,{"stream_name":"stdout","time":1495.137575752,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=05 tr=0.7593 va=0.7056 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1495.137622578,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=25 tr=0.8929 va=0.7156 lr=6.25e-05 (29.3s)\n"}
+,{"stream_name":"stdout","time":1510.138236985,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=05 tr=0.7593 va=0.7056 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1510.138291296,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=25 tr=0.8929 va=0.7156 lr=6.25e-05 (29.3s)\n"}
+,{"stream_name":"stdout","time":1525.138566981,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=05 tr=0.7593 va=0.7056 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1525.138747156,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=25 tr=0.8929 va=0.7156 lr=6.25e-05 (29.3s)\n"}
+,{"stream_name":"stdout","time":1540.139348767,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=05 tr=0.7593 va=0.7056 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1540.139399295,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=25 tr=0.8929 va=0.7156 lr=6.25e-05 (29.3s)\n"}
+,{"stream_name":"stdout","time":1555.139635824,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=07 tr=0.7932 va=0.7117 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1555.139678544,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=25 tr=0.8929 va=0.7156 lr=6.25e-05 (29.3s)\n"}
+,{"stream_name":"stdout","time":1570.14016636,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=07 tr=0.7932 va=0.7117 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1570.140286977,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=25 tr=0.8929 va=0.7156 lr=6.25e-05 (29.3s)\n"}
+,{"stream_name":"stdout","time":1585.140894265,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=07 tr=0.7932 va=0.7117 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1585.140967056,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=25 tr=0.8929 va=0.7156 lr=6.25e-05 (29.3s)\n"}
+,{"stream_name":"stdout","time":1600.141178584,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=07 tr=0.7932 va=0.7117 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1600.141220439,"data":"  [worker_pharmagnn_g1]   [pharmagnn|scaffold|s45] ep=25 tr=0.8929 va=0.7156 lr=6.25e-05 (29.3s)\n"}
+,{"stream_name":"stdout","time":1615.141645671,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=09 tr=0.8167 va=0.7143 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1615.141688213,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1630.142336714,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=09 tr=0.8167 va=0.7143 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1630.142394411,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1645.142886202,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=10 tr=0.8251 va=0.7028 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1645.142916875,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1660.143382429,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=10 tr=0.8251 va=0.7028 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1660.143426079,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1675.143931911,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=10 tr=0.8251 va=0.7028 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1675.143982953,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1690.144477384,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=10 tr=0.8251 va=0.7028 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1690.144529543,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1705.144916985,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=10 tr=0.8251 va=0.7028 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1705.144954418,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1720.145274305,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=10 tr=0.8251 va=0.7028 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1720.145319646,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1735.145692776,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=10 tr=0.8251 va=0.7028 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1735.145739051,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1750.146224862,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=10 tr=0.8251 va=0.7028 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1750.146276167,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1765.146728134,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=10 tr=0.8251 va=0.7028 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1765.146775987,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1780.147216949,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=10 tr=0.8251 va=0.7028 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1780.147258596,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1795.14773484,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=15 tr=0.8624 va=0.6963 lr=1.25e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":1795.147770601,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1810.148198423,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=15 tr=0.8624 va=0.6963 lr=1.25e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":1810.148262974,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1825.148920928,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=15 tr=0.8624 va=0.6963 lr=1.25e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":1825.14896853,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1840.149407385,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=15 tr=0.8624 va=0.6963 lr=1.25e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":1840.149454309,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1855.149814568,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=15 tr=0.8624 va=0.6963 lr=1.25e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":1855.149858783,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1870.150293625,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=15 tr=0.8624 va=0.6963 lr=1.25e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":1870.150344225,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1885.150636085,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=15 tr=0.8624 va=0.6963 lr=1.25e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":1885.150675544,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1900.151128765,"data":"  [worker_pharmagnn_g0]   [pharmagnn|scaffold|s46] ep=15 tr=0.8624 va=0.6963 lr=1.25e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":1900.151172009,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1915.151630786,"data":"  [worker_pharmagnn_g0] === SUMMARY [pharmagnn | scaffold] AUROC=0.6417 +/- 0.0138 AUPRC=0.6493 +/- 0.0158 (1886.9s) ===\n"}
+,{"stream_name":"stdout","time":1915.151678311,"data":"  [worker_pharmagnn_g1] === SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1915.15191799,"data":"\n"}
+,{"stream_name":"stdout","time":1915.151933317,"data":"=== FULL LOG worker_pharmagnn_g0.log ===\n"}
+,{"stream_name":"stdout","time":1915.151996055,"data":"[worker pharmagnn] device=cuda (Tesla T4) bs=256 lr=0.001 epochs=60 patience=10 seeds=[42, 44, 46]\n"}
+,{"stream_name":"stdout","time":1915.152007045,"data":"[pharmagnn | split=scaffold] train=199496 (1188 drugs) | val=4840 | test=8873\n"}
+,{"stream_name":"stdout","time":1915.152012124,"data":"  [pharmagnn|scaffold|s42] ep=01 tr=0.6086 va=0.6657 lr=1.00e-03 (28.5s)\n"}
+,{"stream_name":"stdout","time":1915.152016459,"data":"  [pharmagnn|scaffold|s42] ep=03 tr=0.7206 va=0.6822 lr=1.00e-03 (29.7s)\n"}
+,{"stream_name":"stdout","time":1915.152020645,"data":"  [pharmagnn|scaffold|s42] ep=04 tr=0.7492 va=0.6950 lr=1.00e-03 (29.7s)\n"}
+,{"stream_name":"stdout","time":1915.152024852,"data":"  [pharmagnn|scaffold|s42] ep=05 tr=0.7702 va=0.7087 lr=1.00e-03 (29.1s)\n"}
+,{"stream_name":"stdout","time":1915.152029012,"data":"  [pharmagnn|scaffold|s42] ep=09 tr=0.8281 va=0.7114 lr=5.00e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":1915.152036697,"data":"  [pharmagnn|scaffold|s42] ep=10 tr=0.8338 va=0.7097 lr=5.00e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.15205972,"data":"  [pharmagnn|scaffold|s42] ep=11 tr=0.8390 va=0.7114 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.152062389,"data":"  [pharmagnn|scaffold|s42] ep=15 tr=0.8551 va=0.7127 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":1915.152064715,"data":"  [pharmagnn|scaffold|s42] ep=20 tr=0.8608 va=0.7101 lr=3.13e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":1915.152066974,"data":"  [pharmagnn|scaffold|s42] ep=25 tr=0.8613 va=0.7098 lr=3.91e-06 (29.6s)\n"}
+,{"stream_name":"stdout","time":1915.152069268,"data":"  =\u003e [pharmagnn|scaffold|s42] ep=25 (best=15 val=0.7127) test_auroc=0.6299 test_auprc=0.6357 (734.4s)\n"}
+,{"stream_name":"stdout","time":1915.152071993,"data":"  [pharmagnn|scaffold|s44] ep=01 tr=0.6120 va=0.6613 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1915.152074331,"data":"  [pharmagnn|scaffold|s44] ep=02 tr=0.6897 va=0.6860 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1915.152077043,"data":"  [pharmagnn|scaffold|s44] ep=03 tr=0.7269 va=0.6968 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.152079551,"data":"  [pharmagnn|scaffold|s44] ep=04 tr=0.7552 va=0.7017 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.152081824,"data":"  [pharmagnn|scaffold|s44] ep=05 tr=0.7781 va=0.6979 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.152084069,"data":"  [pharmagnn|scaffold|s44] ep=10 tr=0.8377 va=0.7059 lr=2.50e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":1915.152086321,"data":"  [pharmagnn|scaffold|s44] ep=15 tr=0.8517 va=0.6948 lr=6.25e-05 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.152088662,"data":"  [pharmagnn|scaffold|s44] ep=20 tr=0.8550 va=0.6961 lr=7.81e-06 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.152091129,"data":"  =\u003e [pharmagnn|scaffold|s44] ep=20 (best=10 val=0.7059) test_auroc=0.6382 test_auprc=0.6456 (588.4s)\n"}
+,{"stream_name":"stdout","time":1915.152093474,"data":"  [pharmagnn|scaffold|s46] ep=01 tr=0.5935 va=0.6563 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1915.152095749,"data":"  [pharmagnn|scaffold|s46] ep=02 tr=0.6754 va=0.6897 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1915.152098086,"data":"  [pharmagnn|scaffold|s46] ep=03 tr=0.7099 va=0.6965 lr=1.00e-03 (29.6s)\n"}
+,{"stream_name":"stdout","time":1915.152100339,"data":"  [pharmagnn|scaffold|s46] ep=04 tr=0.7362 va=0.7040 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1915.152103024,"data":"  [pharmagnn|scaffold|s46] ep=05 tr=0.7593 va=0.7056 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1915.152105329,"data":"  [pharmagnn|scaffold|s46] ep=07 tr=0.7932 va=0.7117 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.152107688,"data":"  [pharmagnn|scaffold|s46] ep=09 tr=0.8167 va=0.7143 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1915.152109956,"data":"  [pharmagnn|scaffold|s46] ep=10 tr=0.8251 va=0.7028 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1915.152112215,"data":"  [pharmagnn|scaffold|s46] ep=15 tr=0.8624 va=0.6963 lr=1.25e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":1915.152114498,"data":"  =\u003e [pharmagnn|scaffold|s46] ep=19 (best=09 val=0.7143) test_auroc=0.6569 test_auprc=0.6667 (559.1s)\n"}
+,{"stream_name":"stdout","time":1915.152116944,"data":"=== SUMMARY [pharmagnn | scaffold] AUROC=0.6417 +/- 0.0138 AUPRC=0.6493 +/- 0.0158 (1886.9s) ===\n"}
+,{"stream_name":"stdout","time":1915.152119287,"data":"\n"}
+,{"stream_name":"stdout","time":1915.152121412,"data":"\n"}
+,{"stream_name":"stdout","time":1915.15212358,"data":"=== FULL LOG worker_pharmagnn_g1.log ===\n"}
+,{"stream_name":"stdout","time":1915.152608202,"data":"[worker pharmagnn] device=cuda (Tesla T4) bs=256 lr=0.001 epochs=60 patience=10 seeds=[43, 45]\n"}
+,{"stream_name":"stdout","time":1915.152630069,"data":"[pharmagnn | split=scaffold] train=199496 (1188 drugs) | val=4840 | test=8873\n"}
+,{"stream_name":"stdout","time":1915.152633988,"data":"  [pharmagnn|scaffold|s43] ep=01 tr=0.5761 va=0.6532 lr=1.00e-03 (28.6s)\n"}
+,{"stream_name":"stdout","time":1915.152637205,"data":"  [pharmagnn|scaffold|s43] ep=02 tr=0.6560 va=0.6879 lr=1.00e-03 (28.6s)\n"}
+,{"stream_name":"stdout","time":1915.152640532,"data":"  [pharmagnn|scaffold|s43] ep=03 tr=0.7085 va=0.7022 lr=1.00e-03 (29.7s)\n"}
+,{"stream_name":"stdout","time":1915.15264391,"data":"  [pharmagnn|scaffold|s43] ep=04 tr=0.7433 va=0.7047 lr=1.00e-03 (29.6s)\n"}
+,{"stream_name":"stdout","time":1915.152647286,"data":"  [pharmagnn|scaffold|s43] ep=05 tr=0.7674 va=0.7083 lr=1.00e-03 (29.0s)\n"}
+,{"stream_name":"stdout","time":1915.152650482,"data":"  [pharmagnn|scaffold|s43] ep=07 tr=0.7996 va=0.7168 lr=1.00e-03 (29.2s)\n"}
+,{"stream_name":"stdout","time":1915.152653755,"data":"  [pharmagnn|scaffold|s43] ep=10 tr=0.8367 va=0.7154 lr=5.00e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":1915.152657093,"data":"  [pharmagnn|scaffold|s43] ep=14 tr=0.8564 va=0.7172 lr=1.25e-04 (29.3s)\n"}
+,{"stream_name":"stdout","time":1915.1526605,"data":"  [pharmagnn|scaffold|s43] ep=15 tr=0.8586 va=0.7115 lr=1.25e-04 (29.6s)\n"}
+,{"stream_name":"stdout","time":1915.152664451,"data":"  [pharmagnn|scaffold|s43] ep=20 tr=0.8630 va=0.7138 lr=1.56e-05 (29.6s)\n"}
+,{"stream_name":"stdout","time":1915.152668572,"data":"  =\u003e [pharmagnn|scaffold|s43] ep=24 (best=14 val=0.7172) test_auroc=0.6307 test_auprc=0.6425 (704.6s)\n"}
+,{"stream_name":"stdout","time":1915.152672129,"data":"  [pharmagnn|scaffold|s45] ep=01 tr=0.6055 va=0.6691 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1915.152676138,"data":"  [pharmagnn|scaffold|s45] ep=02 tr=0.6793 va=0.6858 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1915.152680057,"data":"  [pharmagnn|scaffold|s45] ep=04 tr=0.7429 va=0.7000 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1915.152683477,"data":"  [pharmagnn|scaffold|s45] ep=05 tr=0.7666 va=0.6984 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.152686817,"data":"  [pharmagnn|scaffold|s45] ep=06 tr=0.7863 va=0.7084 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.152690162,"data":"  [pharmagnn|scaffold|s45] ep=07 tr=0.8013 va=0.7113 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.152693484,"data":"  [pharmagnn|scaffold|s45] ep=09 tr=0.8230 va=0.7142 lr=1.00e-03 (29.5s)\n"}
+,{"stream_name":"stdout","time":1915.152696827,"data":"  [pharmagnn|scaffold|s45] ep=10 tr=0.8315 va=0.7147 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1915.152700179,"data":"  [pharmagnn|scaffold|s45] ep=12 tr=0.8451 va=0.7160 lr=1.00e-03 (29.3s)\n"}
+,{"stream_name":"stdout","time":1915.152703588,"data":"  [pharmagnn|scaffold|s45] ep=13 tr=0.8519 va=0.7166 lr=1.00e-03 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.15271164,"data":"  [pharmagnn|scaffold|s45] ep=15 tr=0.8610 va=0.7089 lr=5.00e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.152714554,"data":"  [pharmagnn|scaffold|s45] ep=17 tr=0.8756 va=0.7196 lr=5.00e-04 (29.5s)\n"}
+,{"stream_name":"stdout","time":1915.15271683,"data":"  [pharmagnn|scaffold|s45] ep=20 tr=0.8843 va=0.7248 lr=2.50e-04 (29.4s)\n"}
+,{"stream_name":"stdout","time":1915.152719104,"data":"  [pharmagnn|scaffold|s45] ep=25 tr=0.8929 va=0.7156 lr=6.25e-05 (29.3s)\n"}
+,{"stream_name":"stdout","time":1915.152722079,"data":"  [pharmagnn|scaffold|s45] ep=30 tr=0.8948 va=0.7180 lr=7.81e-06 (29.3s)\n"}
+,{"stream_name":"stdout","time":1915.152724357,"data":"  =\u003e [pharmagnn|scaffold|s45] ep=30 (best=20 val=0.7248) test_auroc=0.6256 test_auprc=0.6380 (883.2s)\n"}
+,{"stream_name":"stdout","time":1915.152729968,"data":"=== SUMMARY [pharmagnn | scaffold] AUROC=0.6281 +/- 0.0036 AUPRC=0.6402 +/- 0.0032 (1592.8s) ===\n"}
+,{"stream_name":"stdout","time":1915.15273252,"data":"\n"}
+,{"stream_name":"stdout","time":1915.153864449,"data":"=== MERGED [pharmagnn | scaffold] AUROC=0.6363 +/- 0.0124 over seeds [42, 43, 44, 45, 46] ===\n"}
+,{"stream_name":"stdout","time":1915.153876196,"data":"[coordinator] worker exit codes=[0, 0] total=1905s\n"}
+,{"stream_name":"stderr","time":1918.064152477,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1918.064190275,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1918.294509357,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1918.294535398,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1919.087575578,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1920.190427364,"data":"[NbConvertApp] Writing 502628 bytes to __results__.html\n"}
+]

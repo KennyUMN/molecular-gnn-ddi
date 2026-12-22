@@ -378,7 +378,7 @@ def build_dataset_pdf(output_pdf_path):
             "14",
             "Repositori GitHub PharmaGNN<br/>(Proyek Tim Mahasiswa)",
             "Kode Sumber Terbuka<br/>(MIT License)",
-            "Pipeline lengkap, notebook,<br/>778 test lulus, ONNX FP32",
+            "Pipeline lengkap, notebook,<br/>958 test lulus, ONNX FP32",
             "Implementasi utuh seluruh model, dataset, evaluasi, dan serving",
             "https://github.com/KennyUMN/molecular-gnn-ddi",
             "github.com/KennyUMN/molecular-gnn-ddi"

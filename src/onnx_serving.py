@@ -13,7 +13,7 @@ caller must then refuse it.
 """
 import numpy as np
 
-# Exporter parity on real pairs is <= 3.9e-6 (runs_kaggle/onnx_parity_real.json);
+# Exporter parity on real pairs is <= 3.94e-6 (runs_kaggle/onnx_parity_real.json);
 # a different checkpoint differs by orders of magnitude more.
 PARITY_TOLERANCE = 1e-4
 

@@ -45,8 +45,18 @@ def set_seed(seed=42):
         pass
 
 def get_device():
+    """The training accelerator, fastest available unless PHARMAGNN_DEVICE says.
+
+    The override exists for the accelerator-parity check: PharmaGNN was trained
+    on Apple MPS while the external baselines ran on Tesla T4s, so the same
+    training script has to be re-runnable on one shared device to show the
+    margin is not an artefact of the hardware.
+    """
     try:
         import torch
+        forced = os.environ.get("PHARMAGNN_DEVICE", "").strip().lower()
+        if forced:
+            return torch.device(forced)
         if torch.cuda.is_available():
             return torch.device("cuda")
         elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
