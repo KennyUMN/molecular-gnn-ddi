@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__route=$1"
+    }
+  ],
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "public/demo/**"
+    }
+  }
+}
