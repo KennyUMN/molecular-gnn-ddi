@@ -1192,26 +1192,6 @@ class DDIRequestHandler(SimpleHTTPRequestHandler):
                     self.wfile.write(f.read())
                 return
 
-        if parsed.path in ["/slides", "/presentation", "/presentation_slides.html"]:
-            slides_path = os.path.join(PROJECT_ROOT, "presentation", "index.html")
-            if os.path.exists(slides_path):
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.end_headers()
-                with open(slides_path, "rb") as f:
-                    self.wfile.write(f.read())
-                return
-
-        if parsed.path in ["/pdf", "/slides.pdf"]:
-            pdf_path = os.path.join(PROJECT_ROOT, "presentation", "PharmaGNN_Progress_Presentation_Slides.pdf")
-            if os.path.exists(pdf_path):
-                self.send_response(200)
-                self.send_header("Content-Type", "application/pdf")
-                self.end_headers()
-                with open(pdf_path, "rb") as f:
-                    self.wfile.write(f.read())
-                return
-
         if parsed.path.startswith("/paper/"):
             img_name = os.path.basename(parsed.path)
             if img_name in ("empirical_training_curves.png", "split_generalization_comparison.png", "scaffold_leakage_diagram.png"):
