@@ -1,6 +1,7 @@
 # Hosted reviewer preview
 
-A public, install-free copy of the PharmaGNN client for reviewers. It serves the same
+Live at **https://pharmagnn.vercel.app** — a public, install-free copy of the
+PharmaGNN client for reviewers. It serves the same
 single-file UI as `python api/app.py`, but its backend is a stdlib-only serverless
 function that replays predictions frozen from this repository's benchmarked checkpoints.
 
@@ -58,11 +59,12 @@ Static files come from `web/public/`, every `/api/*` call goes through
 ## Deploy
 
 ```bash
-cd web && npx vercel login      # device code, then a 6-digit code Vercel emails you
 cd web && npx vercel deploy --prod
 ```
 
+`web/` is linked to the Vercel project `pharmagnn` under `kennyumns-projects`
+(`web/.vercel/`, gitignored). A fresh machine needs `npx vercel login` first, which
+asks for a device code and then a 6-digit code Vercel emails the account owner.
+
 Project root is `web/`, output directory `public/`, one Python function at
-`api/index.py`; `vercel.json` rewrites `/api/*` into it. The login step needs the
-identity code Vercel emails to the account owner, so it cannot be automated, and
-temporary (claimable) deployments are refused without it.
+`api/index.py`; `vercel.json` rewrites `/api/*` into it.
