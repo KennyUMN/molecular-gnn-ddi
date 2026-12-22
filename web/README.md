@@ -20,8 +20,8 @@ backend replays fixtures instead of running the model.
 
 ## Build
 
-Fixtures and `public/index.html` are build output, not tracked by git. They need the
-gitignored checkpoints, so build them on a machine that has them:
+Fixtures (`web/demo/`) and `web/public/index.html` are build output, not tracked by
+git. They need the gitignored checkpoints, so build them on a machine that has them:
 
 ```bash
 .venv/bin/python tools/build_web_demo.py              # copy the client, export 380 pairs + renders
@@ -31,6 +31,10 @@ gitignored checkpoints, so build them on a machine that has them:
 `api/mock_mobile_client.html` is the single source of truth for the UI; never edit
 `web/public/index.html`, it is a verbatim copy and `tests/test_hosted_demo_parity.py`
 fails when the two drift.
+
+The fixtures live in `web/demo/`, outside the static root. Vercel ships that directory
+into the function through `includeFiles`, so the replay set and the fusion-head weights
+are reachable only through `/api/*`, never as static downloads.
 
 ## Verify before deploying
 
@@ -42,11 +46,23 @@ These compare each frozen fixture against a fresh `build_prediction()` call and 
 pure-Python fusion head against `multimodal_predict()`. They skip, rather than fail, on
 a clone without checkpoints.
 
+To click through the bundle exactly as the deployment serves it:
+
+```bash
+.venv/bin/python tools/serve_web_demo.py        # http://127.0.0.1:8081
+```
+
+Static files come from `web/public/`, every `/api/*` call goes through
+`web/api/index.py`, and `/demo/...` returns 404 the way it will in production.
+
 ## Deploy
 
 ```bash
+cd web && npx vercel login      # device code, then a 6-digit code Vercel emails you
 cd web && npx vercel deploy --prod
 ```
 
 Project root is `web/`, output directory `public/`, one Python function at
-`api/index.py`; `vercel.json` rewrites `/api/*` into it.
+`api/index.py`; `vercel.json` rewrites `/api/*` into it. The login step needs the
+identity code Vercel emails to the account owner, so it cannot be automated, and
+temporary (claimable) deployments are refused without it.
