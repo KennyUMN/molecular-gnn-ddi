@@ -6,7 +6,7 @@ import hashlib
 import itertools
 import time
 import traceback
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import HTTPServer, SimpleHTTPRequestHandler, ThreadingHTTPServer
 import urllib.parse
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1322,7 +1322,7 @@ def run_server(port=None, host=None):
     # Demo service, no auth, wildcard CORS: loopback by default. Set DDI_HOST=0.0.0.0 to expose it.
     host = host or os.environ.get("DDI_HOST", "127.0.0.1")
     port = int(port or os.environ.get("DDI_PORT", 8080))
-    server = HTTPServer((host, port), DDIRequestHandler)
+    server = ThreadingHTTPServer((host, port), DDIRequestHandler)
     print(f"🚀 Molecular GNN DDI Mobile API Server running at http://{host}:{port}")
     print(f"📱 Open browser to test the IF570 Mobile App Simulator!")
     server.serve_forever()

@@ -3348,6 +3348,7 @@ try {
         },
       });
     }
+    return false;
   }
 
   $("swapBtn").addEventListener("click", () => swapPair(Boolean(state.lastResponse)));
@@ -3467,8 +3468,12 @@ try {
   function updateDockStatus() {
     const ready = Boolean(state.slot.A.smiles && state.slot.B.smiles);
     const btn = $("runBtn");
-    btn.disabled = !ready || state.isLoading;
-    $("runBtnText").textContent = state.isLoading
+    const samePair = Boolean(state.slot.A.smiles) && state.slot.A.smiles === state.slot.B.smiles;
+    const modelReady = can("stage1_model");
+    btn.disabled = !ready || samePair || !modelReady || state.isLoading;
+    if (!modelReady) $("runBtnText").textContent = "Stage 1 checkpoint not loaded";
+    else if (samePair) $("runBtnText").textContent = "Pick two different compounds";
+    else $("runBtnText").textContent = state.isLoading
       ? "Running Inference…"
       : (ready ? "Run Interaction Analysis" : "Select Two Compounds");
 
@@ -3549,11 +3554,16 @@ try {
       }
 
       renderReport(data, Boolean(profile));
+      return true;
     } catch (err) {
+      // A failed call must not leave the previous pair's comparison in place for
+      // the walkthrough to read as if it were this check's own result.
+      state.commutativityCheck = null;
       $("loadingState").hidden = true;
       $("emptyState").hidden = Boolean(state.lastResponse);
       $("reportStack").hidden = !state.lastResponse;
       showError("Prediction failed: " + err.message);
+      return false;
     } finally {
       state.isLoading = false;
       updateDockStatus();
@@ -3626,7 +3636,7 @@ try {
     const atMax = n >= REGIMEN_MAX;
     const pairs = (n * (n - 1)) / 2;
     const btn = $("regimenBtn");
-    btn.disabled = n < REGIMEN_MIN || state.isLoading;
+    btn.disabled = !can("regimen_screen") || n < REGIMEN_MIN || state.isLoading;
     btn.textContent = n < REGIMEN_MIN
       ? "Add at least 2 drugs"
       : "Screen regimen (" + pairs + (pairs === 1 ? " pair)" : " pairs)");
@@ -4388,8 +4398,12 @@ try {
   };
 
   function can(feature) {
-    const caps = state.capabilities || FULL_CAPABILITIES;
-    return !caps.features || caps.features[feature] !== false;
+    // Before /api/capabilities answers, nothing is known to be missing, so
+    // every feature reads as available. Referencing FULL_CAPABILITIES here
+    // would hit its temporal dead zone during the bootstrap render.
+    const caps = state.capabilities;
+    if (!caps || !caps.features) return true;
+    return caps.features[feature] !== false;
   }
 
   const LOCAL_API_HINT = "Needs the local API: python api/app.py";
@@ -4450,6 +4464,9 @@ try {
     if (!can("regimen_screen")) {
       blockControl("regimenBtn", "Regimen screening is served by the local API only. " + LOCAL_API_HINT);
     }
+    renderVerifySteps();
+    updateDockStatus();
+    renderRegimenChips();
   }
 
   async function loadCapabilities() {
@@ -4499,9 +4516,13 @@ try {
 
   function flashButton(btn, message) {
     const label = btn.querySelector("span:last-of-type") || btn;
-    const previous = label.textContent;
+    if (label.dataset.flashRestore === undefined) label.dataset.flashRestore = label.textContent;
+    if (label.dataset.flashTimer) clearTimeout(Number(label.dataset.flashTimer));
     label.textContent = message;
-    setTimeout(() => { label.textContent = previous; }, 1600);
+    label.dataset.flashTimer = String(setTimeout(() => {
+      label.textContent = label.dataset.flashRestore;
+      delete label.dataset.flashTimer;
+    }, 1600));
   }
 
   $("copyResultBtn").addEventListener("click", async (ev) => {
@@ -4516,6 +4537,7 @@ try {
 
   /* ---------- Reviewer Walkthrough ---------- */
   async function loadPairByName(nameA, nameB) {
+    if (state.catalogReady) await state.catalogReady;
     state.activeScenario = null;
     state.commutativityCheck = null;
     setSlotCompound("A", resolveCompoundSpec({ name: nameA }));
@@ -4524,7 +4546,8 @@ try {
     if (!state.slot.A.smiles || !state.slot.B.smiles) {
       return "Catalog of this deployment has no entry for " + nameA + " or " + nameB + ".";
     }
-    await runPrediction();
+    const ok = await runPrediction();
+    if (!ok) return "The /api/predict call for " + nameA + " + " + nameB + " did not return a result.";
     return null;
   }
 
@@ -4533,7 +4556,7 @@ try {
       id: "curated",
       title: "A curated contraindication overrides the model",
       expect: "Warfarin + Aspirin returns 94.0% (Contraindicated) from the author-curated table, and the raw GNN score is reported beside it rather than hidden.",
-      requires: [],
+      requires: ["stage1_model"],
       async run() {
         const problem = await loadPairByName("Warfarin", "Aspirin");
         if (problem) return { ok: false, detail: problem };
@@ -4553,13 +4576,14 @@ try {
       id: "symmetry",
       title: "The score is symmetric: f(A, B) = f(B, A)",
       expect: "Swapping the two slots must not move the raw GNN probability at all. Any non-zero difference means the backbone is not order-invariant.",
-      requires: [],
+      requires: ["stage1_model"],
       async run() {
         if (!state.lastResponse) {
           const problem = await loadPairByName("Warfarin", "Aspirin");
           if (problem) return { ok: false, detail: problem };
         }
-        await swapPair(true);
+        const swapped = await swapPair(true);
+        if (!swapped) return { ok: false, detail: "The swapped /api/predict call did not return a result." };
         const check = state.commutativityCheck;
         if (!check) return { ok: false, detail: "The swap produced no comparison to make." };
         return {
@@ -4573,7 +4597,7 @@ try {
       id: "raw_visible",
       title: "A wrong model answer stays visible, not quietly replaced",
       expect: "Paracetamol + Ibuprofen is a curated-safe pair: the served risk is low while the raw GNN still reports a high one, and the report shows both numbers.",
-      requires: [],
+      requires: ["stage1_model"],
       async run() {
         const problem = await loadPairByName("Paracetamol", "Ibuprofen");
         if (problem) return { ok: false, detail: problem };
@@ -4592,12 +4616,13 @@ try {
       id: "regime",
       title: "An unseen molecule is routed away from the memorising checkpoint",
       expect: "A pair whose molecule the served checkpoint never trained on must report a non-transductive regime with its own expected AUROC, and be answered by the 3-seed cold-start ensemble instead of the random-split checkpoint.",
-      requires: [],
+      requires: ["stage1_model"],
       async run() {
         if (can("custom_smiles")) {
           const scenario = SCENARIOS.find((s) => s.id === "novel_cold_start");
           if (!scenario) return { ok: false, detail: "The cold-start scenario is not in this build." };
-          await applyScenario(scenario);
+          const ran = await applyScenario(scenario);
+          if (!ran) return { ok: false, detail: "The /api/predict call for the cold-start pair did not return a result." };
         } else {
           // No live featuriser here, but Lisinopril is absent from the
           // random-split training set, so its catalog pairs show the same
@@ -4663,6 +4688,7 @@ try {
         const btn = el("button", "btn-ghost verify-step-btn");
         btn.type = "button";
         btn.textContent = current.status === "idle" ? "Run this check" : "Run again";
+        btn.disabled = verifyBusy;
         btn.addEventListener("click", () => runVerifyStep(step));
         main.append(btn);
       }
@@ -4685,7 +4711,11 @@ try {
     node.textContent = passed + "/" + runnable.length + " reproduced" + (failed ? " \u00b7 " + failed + " failed" : "");
   }
 
+  let verifyBusy = false;
+
   async function runVerifyStep(step) {
+    if (verifyBusy) return false;
+    verifyBusy = true;
     verifyStatus.set(step.id, { status: "running", detail: "running against /api/predict\u2026" });
     renderVerifySteps();
     let outcome;
@@ -4693,6 +4723,8 @@ try {
       outcome = await step.run();
     } catch (err) {
       outcome = { ok: false, detail: "Threw: " + err.message };
+    } finally {
+      verifyBusy = false;
     }
     verifyStatus.set(step.id, { status: outcome.ok ? "pass" : "fail", detail: outcome.detail });
     renderVerifySteps();
@@ -4724,7 +4756,7 @@ try {
   renderScenarios();
   renderVerifySteps();
   updateDockStatus();
-  loadCatalog();
+  state.catalogReady = loadCatalog();
   loadCapabilities();
 })();
 </script>
