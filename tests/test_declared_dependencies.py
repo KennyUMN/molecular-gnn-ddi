@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import ast
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -46,7 +47,31 @@ MODULE_TO_DISTRIBUTION = {
 LOCAL_PACKAGES = {"src", "api", "data", "tests", "paper", "docs", "presentation"}
 
 
+def _git_visible_python_files() -> list[Path] | None:
+    """Python files a fresh clone would receive, or None when git cannot answer.
+
+    Gitignored scratch directories (local deck experiments, scraped assets) ship
+    with nobody, so an import of theirs cannot be a missing dependency for
+    anyone but their author. Untracked-but-not-ignored files are included: they
+    are about to become part of the clone.
+    """
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "ls-files", "-z", "--cached", "--others",
+             "--exclude-standard", "--", "*.py"],
+            capture_output=True, text=True, timeout=30, check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    paths = [REPO_ROOT / name for name in done.stdout.split("\0") if name]
+    visible = [p for p in paths if p.is_file()]
+    return visible or None
+
+
 def _python_files() -> list[Path]:
+    visible = _git_visible_python_files()
+    if visible is not None:
+        return visible
     files = []
     for path in REPO_ROOT.rglob("*.py"):
         if any(part in SKIP_DIRS for part in path.parts):

@@ -58,11 +58,14 @@ htmlcov/
 .impeccable/
 .serena/
 
-# Submission bundle, generated: `python build_full_zip.py`
+# Submission bundle, generated: `python build_full_zip.py` / `submission/build_submission_zip.py`
 PharmaGNN_Laporan_Progres_IF542/
 PharmaGNN_Laporan_Progres_IF542.zip
 # Finder's duplicate of the bundle above
 PharmaGNN_Laporan_Progres_IF542 2/
+submission/PharmaGNN_IF542_Final_Submission/
+submission/*.zip
+submission/PharmaGNN_UAS_Presentasi_Canva.pdf
 
 # Scratch reportlab layout probes: not pytest tests (pytest.ini sets testpaths=tests)
 test_render_table.py
@@ -81,3 +84,39 @@ archive/deprecated_scripts/dispatch_presentation_telegram.py
 # Tectonic's output directory: a byte-identical copy of paper/ieee/main.pdf,
 # which is committed. Rebuild with `cd paper/ieee && tectonic -X compile main.tex`.
 paper/ieee/build/
+
+# Local logs and prototype-video render intermediates (regenerate via render_*.py)
+logs/
+presentation/prototype_video/frames_usage/
+presentation/prototype_video/frames_mobile/
+presentation/prototype_video/frames_check/
+presentation/prototype_video/frames_mobile_check/
+presentation/prototype_video/verify_mid_frame.png
+# Campus-only presentation and class submission material (kept local, not published)
+presentation/canva_20_slide/
+presentation/panduan_belajar/
+submission/
+
+# JMIR submission bundle (paper/jmir/build_jmir_submission.py, or `make submission`).
+# The manuscript DOCX/PDF and the figures are already committed one directory up and
+# rebuild with new zip/PDF timestamps every time, so only the reviewable
+# SUBMISSION_FORM.md is tracked here. tests/test_submission_package_is_current.py
+# checks the bundle against the manuscript on disk.
+paper/jmir/submission_package/*
+!paper/jmir/submission_package/SUBMISSION_FORM.md
+
+# LaTeX build by-products of the sibling manuscripts (main.pdf itself is tracked).
+paper/*/main.aux
+paper/*/main.log
+paper/*/main.out
+paper/*/main.bbl
+paper/*/main.blg
+
+# Hosted reviewer preview build output (tools/build_web_demo.py). The fixtures are
+# replayed predictions produced from the gitignored checkpoints, and index.html is a
+# verbatim copy of api/mock_mobile_client.html, so both are regenerated rather than
+# tracked; the Vercel CLI uploads them straight from disk. web/demo/ stays out of
+# web/public/ so the deployment serves it only through the API.
+web/demo/
+web/public/index.html
+web/api/__pycache__/

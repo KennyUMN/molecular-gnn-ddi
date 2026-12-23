@@ -1,0 +1,138 @@
+{
+  "why": "Whether the cold-start margins survive resampling the test drugs, not just the training seeds. Pair bootstrap resamples rows; cluster bootstrap resamples unique stereo-insensitive drugs two-way (dyadic).",
+  "data": "data/tdc_drugbank_ddi_structkeyed.csv",
+  "replicates": 1000,
+  "rng_seed": 42,
+  "test_rows": 3469,
+  "test_positives": 1735,
+  "drug_clusters": 152,
+  "largest_cluster_row_appearances": 106,
+  "largest_cluster_share_of_endpoints": 0.0153,
+  "pharmagnn_per_row_predictions_available": false,
+  "pharmagnn_note": "The five structure-keyed cold-start Kaggle runs saved summary.json only, so no per-row PharmaGNN predictions exist for this fold.",
+  "seeds_per_model": {
+    "ecfp4_xgboost": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "ssi_ddi": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "gmpnn_cs": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "point_auroc_mean": {
+    "ecfp4_xgboost": 0.6601,
+    "ssi_ddi": 0.6957,
+    "gmpnn_cs": 0.6838
+  },
+  "per_seed_auroc": {
+    "ecfp4_xgboost": {
+      "42": 0.6594,
+      "43": 0.6579,
+      "44": 0.6565,
+      "45": 0.6679,
+      "46": 0.6588
+    },
+    "ssi_ddi": {
+      "42": 0.7146,
+      "43": 0.7045,
+      "44": 0.6851,
+      "45": 0.7038,
+      "46": 0.6707
+    },
+    "gmpnn_cs": {
+      "42": 0.6846,
+      "43": 0.6942,
+      "44": 0.6776,
+      "45": 0.7014,
+      "46": 0.6612
+    }
+  },
+  "contrasts": {
+    "ssi_ddi_minus_ecfp4_xgboost": {
+      "contrast": "ssi_ddi minus ecfp4_xgboost",
+      "point_difference": 0.0356,
+      "pair_bootstrap": {
+        "replicates_used": 1000,
+        "mean_difference": 0.0358,
+        "sd": 0.0083,
+        "ci95_lo": 0.019,
+        "ci95_hi": 0.0526,
+        "share_of_replicates_at_or_below_zero": 0.0,
+        "p_two_sided": 0.0,
+        "crosses_zero": false
+      },
+      "cluster_bootstrap": {
+        "replicates_used": 1000,
+        "mean_difference": 0.0341,
+        "sd": 0.0234,
+        "ci95_lo": -0.0121,
+        "ci95_hi": 0.0809,
+        "share_of_replicates_at_or_below_zero": 0.073,
+        "p_two_sided": 0.146,
+        "crosses_zero": true
+      }
+    },
+    "gmpnn_cs_minus_ecfp4_xgboost": {
+      "contrast": "gmpnn_cs minus ecfp4_xgboost",
+      "point_difference": 0.0237,
+      "pair_bootstrap": {
+        "replicates_used": 1000,
+        "mean_difference": 0.024,
+        "sd": 0.0085,
+        "ci95_lo": 0.0075,
+        "ci95_hi": 0.0406,
+        "share_of_replicates_at_or_below_zero": 0.002,
+        "p_two_sided": 0.004,
+        "crosses_zero": false
+      },
+      "cluster_bootstrap": {
+        "replicates_used": 1000,
+        "mean_difference": 0.0219,
+        "sd": 0.0253,
+        "ci95_lo": -0.0291,
+        "ci95_hi": 0.0706,
+        "share_of_replicates_at_or_below_zero": 0.192,
+        "p_two_sided": 0.384,
+        "crosses_zero": true
+      }
+    },
+    "ssi_ddi_minus_gmpnn_cs": {
+      "contrast": "ssi_ddi minus gmpnn_cs",
+      "point_difference": 0.0119,
+      "pair_bootstrap": {
+        "replicates_used": 1000,
+        "mean_difference": 0.0119,
+        "sd": 0.0046,
+        "ci95_lo": 0.0032,
+        "ci95_hi": 0.0208,
+        "share_of_replicates_at_or_below_zero": 0.011,
+        "p_two_sided": 0.022,
+        "crosses_zero": false
+      },
+      "cluster_bootstrap": {
+        "replicates_used": 1000,
+        "mean_difference": 0.0121,
+        "sd": 0.0135,
+        "ci95_lo": -0.0152,
+        "ci95_hi": 0.0381,
+        "share_of_replicates_at_or_below_zero": 0.181,
+        "p_two_sided": 0.362,
+        "crosses_zero": true
+      }
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "scaffold": {
+    "pharmagnn": {
+      "auroc": {
+        "mean": 0.6417,
+        "sd": 0.0138,
+        "n": 3,
+        "ci95_half_width": 0.0344
+      },
+      "auprc": {
+        "mean": 0.6493,
+        "sd": 0.0158,
+        "n": 3,
+        "ci95_half_width": 0.0393
+      },
+      "accuracy": {
+        "mean": 0.6026,
+        "sd": 0.0182,
+        "n": 3,
+        "ci95_half_width": 0.0452
+      },
+      "f1": {
+        "mean": 0.5158,
+        "sd": 0.0329,
+        "n": 3,
+        "ci95_half_width": 0.0816
+      },
+      "precision": {
+        "mean": 0.6584,
+        "sd": 0.0198,
+        "n": 3,
+        "ci95_half_width": 0.0492
+      },
+      "recall": {
+        "mean": 0.4244,
+        "sd": 0.0365,
+        "n": 3,
+        "ci95_half_width": 0.0906
+      },
+      "params": 118021,
+      "seeds": [
+        42,
+        44,
+        46
+      ],
+      "epochs_run": {
+        "42": 25,
+        "44": 20,
+        "46": 19
+      },
+      "best_epoch": {
+        "42": 15,
+        "44": 10,
+        "46": 9
+      },
+      "protocol": {
+        "batch_size": 256,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "scheduler": "ReduceLROnPlateau(mode=max, factor=0.5, patience=1)",
+        "early_stop_patience": 10,
+        "max_epochs": 60,
+        "grad_clip": 2.0,
+        "rdkit_split_version": "2023.09.6",
+        "gpu": "Tesla T4"
+      },
+      "per_seed": {
+        "42": {
+          "auroc": 0.6299,
+          "auprc": 0.6357,
+          "accuracy": 0.5859,
+          "f1": 0.4825,
+          "precision": 0.6425,
+          "recall": 0.3863,
+          "loss": 0.8349
+        },
+        "44": {
+          "auroc": 0.6382,
+          "auprc": 0.6456,
+          "accuracy": 0.6,
+          "f1": 0.5167,
+          "precision": 0.6521,
+          "recall": 0.4278,
+          "loss": 0.8212
+        },
+        "46": {
+          "auroc": 0.6569,
+          "auprc": 0.6667,
+          "accuracy": 0.622,
+          "f1": 0.5482,
+          "precision": 0.6806,
+          "recall": 0.459,
+          "loss": 0.7757
+        }
+      },
+      "per_seed_auroc": {
+        "42": 0.6299,
+        "44": 0.6382,
+        "46": 0.6569
+      },
+      "train_rows": 199496,
+      "val_rows": 4840,
+      "test_rows": 8873,
+      "elapsed_sec": 1886.9
+    }
+  }
+}

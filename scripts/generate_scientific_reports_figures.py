@@ -37,6 +37,10 @@ plt.rcParams.update({
     "axes.facecolor": "white",
 })
 
+# Two-sided 95% Student t quantiles by sample size, matching the ci95_half_width
+# convention in the seed-variance artefacts.
+T95 = {3: 4.303, 4: 3.182, 5: 2.776}
+
 C_BLUE = "#0072B2"
 C_ORANGE = "#D55E00"
 C_GREEN = "#009E73"
@@ -44,6 +48,13 @@ C_PURPLE = "#CC79A7"
 C_SKY = "#56B4E9"
 C_YELLOW = "#E69F00"
 C_GRAY = "#6B7280"
+
+
+def _sci_unicode(value: float, digits: int = 3) -> str:
+    """Render a float as mantissa x 10^exp with unicode superscripts."""
+    mantissa, exponent = f"{value:.{digits - 1}e}".split("e")
+    sup = str(int(exponent)).translate(str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"))
+    return f"{mantissa}×10{sup}"
 
 
 def load_json(rel: str) -> dict:
@@ -105,8 +116,14 @@ def make_fig1() -> None:
     sk_m = [sv_sk[k]["auroc"]["mean"] for k, _ in regimes]
     sk_ci = [sv_sk[k]["auroc"]["ci95_half_width"] for k, _ in regimes]
 
-    r1 = ax2.bar(xr - w / 2, orig_m, w, yerr=orig_ci, capsize=3.5, color=C_SKY, edgecolor=C_BLUE, lw=0.9, label="Twin-Clean TDC (5-seed, 95% CI)")
-    r2 = ax2.bar(xr + w / 2, sk_m, w, yerr=sk_ci, capsize=3.5, color=C_BLUE, label="Structure-Keyed (5-seed, 95% CI)")
+    # The structure-keyed scaffold bar reports the shared same-split rebuild
+    # (RDKit 2023.09.6) that every head-to-head model in Table 4 was scored on.
+    ss_seeds = list(load_json("runs_local/scaffold_same_split_comparison.json")["pharmagnn"]["per_seed_auroc"].values())
+    sk_m[2] = float(np.mean(ss_seeds))
+    sk_ci[2] = float(T95[len(ss_seeds)] * np.std(ss_seeds, ddof=1) / np.sqrt(len(ss_seeds)))
+
+    r1 = ax2.bar(xr - w / 2, orig_m, w, yerr=orig_ci, capsize=3.5, color=C_SKY, edgecolor=C_BLUE, lw=0.9, label="Twin-Clean TDC (3-5 seeds, 95% CI)")
+    r2 = ax2.bar(xr + w / 2, sk_m, w, yerr=sk_ci, capsize=3.5, color=C_BLUE, label="Structure-Keyed (3-5 seeds, 95% CI)")
     ax2.axhline(0.50, color=C_GRAY, ls=":", lw=1.0, label="Chance / Degree on Entity Splits (0.50)")
 
     for bars, cis in ((r1, orig_ci), (r2, sk_ci)):
@@ -141,24 +158,32 @@ def make_fig2() -> None:
     ssi_sk = load_json("runs_kaggle/head_to_head_ssi_ddi_structkeyed.json")
     gmp_sk = load_json("runs_kaggle/head_to_head_gmpnn_cs_structkeyed.json")
     ens = load_json("runs_kaggle/fingerprint_ensemble.json")
+    # PharmaGNN's scaffold sweep in seed_variance_structkeyed.json ran on Kaggle,
+    # whose RDKit build assigns a few Murcko scaffolds differently, so it covers
+    # 8,871 test pairs while all 3 baselines cover 8,873. Panel A would otherwise
+    # compare test sets as much as models, so the scaffold bar comes from the
+    # local retrain instead. Cold-start splits identically everywhere.
+    same = load_json("runs_local/scaffold_same_split_comparison.json")["pharmagnn"]["auroc"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.5), dpi=300)
 
     # Panel A: Head-to-head 4-model benchmark on zero-defect Structure-Keyed splits
-    splits = [("cold_start", "Cold-Start (n = 3,469)"), ("scaffold", "Bemis–Murcko Scaffold (n = 8,871)")]
+    splits = [("cold_start", "Cold-Start (n = 3,469)"), ("scaffold", "Bemis–Murcko Scaffold (n = 8,873)")]
     x = np.arange(len(splits))
     w = 0.19
 
-    # Compute 95% CI half-width = 2.776 * sd / sqrt(5) for XGBoost
+    # 95% CI half-width = 2.776 * sd / sqrt(5) for the 5-seed sweeps.
     t_crit_4 = 2.776 / np.sqrt(5.0)
+
     models = [
         ("PharmaGNN (118k, n=5)", C_BLUE,
-         [sv_sk[s]["auroc"]["mean"] for s, _ in splits],
-         [sv_sk[s]["auroc"]["ci95_half_width"] for s, _ in splits]),
-        ("SSI-DDI (52k, n=3)", C_GREEN,
+         [same["mean"] if s == "scaffold" else sv_sk[s]["auroc"]["mean"] for s, _ in splits],
+         [same["sd"] * t_crit_4 if s == "scaffold" else sv_sk[s]["auroc"]["ci95_half_width"]
+          for s, _ in splits]),
+        (f"SSI-DDI (52k, n={ssi_sk['scaffold']['ssi_ddi']['auroc']['n']})", C_GREEN,
          [ssi_sk[s]["ssi_ddi"]["auroc"]["mean"] for s, _ in splits],
          [ssi_sk[s]["ssi_ddi"]["auroc"]["ci95_half_width"] for s, _ in splits]),
-        ("GMPNN-CS (168k, n=3)", C_YELLOW,
+        (f"GMPNN-CS (168k, n={gmp_sk['scaffold']['gmpnn_cs']['auroc']['n']})", C_YELLOW,
          [gmp_sk[s]["gmpnn_cs"]["auroc"]["mean"] for s, _ in splits],
          [gmp_sk[s]["gmpnn_cs"]["auroc"]["ci95_half_width"] for s, _ in splits]),
         ("ECFP4+XGB (n=5)", C_ORANGE,
@@ -236,6 +261,8 @@ def make_fig3() -> None:
     del_s = load_json("data/attribution_deletion_stats.json")
     alt_s = load_json("data/attribution_alert_stats.json")
     lat = load_json("runs_kaggle/latency_distribution.json")
+    int8 = load_json("runs_local/onnx_int8_drift.json")
+    int8_any = next(iter(int8["splits"].values()))
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 4.4), dpi=300)
 
@@ -286,7 +313,8 @@ def make_fig3() -> None:
     # Compact edge latency callout box on Panel B top-left
     edge_txt = (
         f"Edge ONNX (n={lat['inference_ms']['n']} pairs, 1-thread CPU):\n"
-        f"FP32 815.4 KiB | INT8 502.7 KiB (ΔAUROC < 2e-4)\n"
+        f"FP32 {int8_any['fp32_size_kib']:.1f} KiB | INT8 {int8_any['int8_size_kib']:.1f} KiB "
+        f"(max ΔAUROC {_sci_unicode(int8['max_auroc_abs_drift'])})\n"
         f"Infer p50={lat['inference_ms']['median_ms']:.2f} ms, p95={lat['inference_ms']['p95_ms']:.2f} ms\n"
         f"End-to-end p95={lat['end_to_end_ms']['p95_ms']:.2f} ms (budget 15 ms)"
     )
@@ -348,7 +376,7 @@ def make_fig4() -> None:
 
     # Annotate TwoSides report volume shortcut
     ax1.annotate(
-        f"TwoSides volume log(n_AB)\nshortcut = {ts['yardstick_all_pairs']['auroc_volume']:.4f}",
+        f"TwoSides volume log(n_AB)\nshortcut = {ts['primary_unseen_drug']['auroc_volume']:.4f}",
         xy=(0, 0.54), xytext=(1.3, 0.67),
         arrowprops=dict(arrowstyle="->", color=C_ORANGE, lw=1.0),
         fontsize=7.8, fontweight="bold", color="#9A3412",
@@ -377,7 +405,7 @@ def make_fig4() -> None:
         ax2.text(xl[i], u + 0.65, f"{u:.1f}%", ha="center", va="bottom", fontsize=8, fontweight="bold", color="#9A3412")
 
     ax2.annotate(
-        "3.5× ADE jump driven by\nclinician lab-ordering acuity\n(AST/Bili value corr. < 0)",
+        "3.2× ADE jump driven by\nclinician lab-ordering acuity\n(AST/Bili value corr. < 0)",
         xy=(3.95, 19.4), xytext=(0.15, 19.2),
         arrowprops=dict(arrowstyle="->", color="#374151", lw=1.0, connectionstyle="arc3,rad=-0.12"),
         fontsize=7.8, fontweight="bold", color="#1F2937",

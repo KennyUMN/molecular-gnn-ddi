@@ -1,0 +1,21 @@
+{
+  "id": "kennyvws/pharmagnn-accel-parity-t4",
+  "title": "pharmagnn-accel-parity-t4",
+  "code_file": "pharmagnn-accel-parity-t4.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "kennyvws/pharmagnn-h2h-rdkit2023096"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4",
+  "keywords": [
+    "gpu"
+  ]
+}

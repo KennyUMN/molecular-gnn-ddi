@@ -136,3 +136,110 @@ def test_main_refuses_a_directory_with_no_runs(tmp_path):
             agg.main()
     finally:
         sys.argv = argv
+
+
+def _write_provenance_run(root: Path, seed: int, *, rdkit_version=None,
+                          rows=(199496, 4840, 8873), auroc=0.6359):
+    """A scaffold run that records which RDKit build cut its split."""
+    run = root / f"scaffold_s{seed}"
+    run.mkdir(parents=True)
+    summary = {"split": "scaffold", "best_val_auroc": auroc - 0.01,
+               "epochs_run": 24, "train_rows": rows[0], "val_rows": rows[1],
+               "test_rows": rows[2],
+               "test": {"auroc": auroc, "auprc": auroc - 0.02}}
+    if rdkit_version is not None:
+        summary["rdkit_version"] = rdkit_version
+    (run / "summary.json").write_text(json.dumps(summary))
+    return run
+
+
+def _run_main(root, out_path):
+    import sys
+    argv = sys.argv
+    sys.argv = ["aggregate_seed_runs.py", str(root), "--out", str(out_path)]
+    try:
+        agg.main()
+    finally:
+        sys.argv = argv
+
+
+def test_seeds_cut_by_two_rdkit_builds_are_never_averaged(tmp_path):
+    """The defect this field exists for, reproduced end to end.
+
+    A scaffold split is RDKit's Murcko scaffold, so two builds give two test
+    sets under one `--split scaffold`. Averaging them, or Welch-testing the
+    average against a baseline cut by only one of them, reports a split
+    difference as a model difference.
+    """
+    _write_provenance_run(tmp_path, 42, rdkit_version="2023.09.6")
+    _write_provenance_run(tmp_path, 43, rdkit_version="2024.03.5",
+                          rows=(199369, 4855, 8871))
+
+    with pytest.raises(SystemExit) as exit_info:
+        _run_main(tmp_path, tmp_path / "out.json")
+
+    message = str(exit_info.value)
+    assert "rdkit_version" in message and "test_rows" in message, message
+    assert not (tmp_path / "out.json").exists(), (
+        "a mismatched sweep must leave no artifact behind for a document to "
+        "quote; refusing to write is the point")
+
+
+def test_matching_row_counts_alone_do_not_excuse_a_build_mismatch(tmp_path):
+    """Two builds can agree on the counts and still cut different pairs.
+
+    8,873 rows from one build and 8,873 from another are not the same 8,873
+    rows, so the sizes are necessary evidence and not sufficient evidence.
+    """
+    _write_provenance_run(tmp_path, 42, rdkit_version="2023.09.6")
+    _write_provenance_run(tmp_path, 43, rdkit_version="2024.03.5")
+
+    with pytest.raises(SystemExit, match="rdkit_version"):
+        _run_main(tmp_path, tmp_path / "out.json")
+
+
+def test_an_unrecorded_seed_cannot_vouch_for_a_recorded_one(tmp_path):
+    """Mixed provenance: equal counts, one build known, one unknown.
+
+    Ignoring the unknown seed would leave only the row counts, which the test
+    above shows two builds can share.
+    """
+    _write_provenance_run(tmp_path, 42)
+    _write_provenance_run(tmp_path, 43, rdkit_version="2023.09.6")
+
+    with pytest.raises(SystemExit, match="some seeds record rdkit_version"):
+        _run_main(tmp_path, tmp_path / "out.json")
+    assert not (tmp_path / "out.json").exists()
+
+def test_runs_predating_the_field_still_aggregate(tmp_path):
+    """Every sweep already on disk lacks `rdkit_version`; None is not a conflict."""
+    _write_provenance_run(tmp_path, 42, auroc=0.6481)
+    _write_provenance_run(tmp_path, 43, auroc=0.6266)
+    out_path = tmp_path / "out.json"
+
+    _run_main(tmp_path, out_path)
+
+    report = json.loads(out_path.read_text())["scaffold"]
+    assert report["rdkit_version"] == [None], (
+        "an unrecorded build must be reported as unknown rather than silently "
+        "omitted, so a reader can see the provenance is missing")
+    assert report["auroc"]["n"] == 2
+
+
+def test_one_recorded_build_passes_through_to_the_report(tmp_path):
+    _write_provenance_run(tmp_path, 42, rdkit_version="2023.09.6", auroc=0.6481)
+    _write_provenance_run(tmp_path, 43, rdkit_version="2023.09.6", auroc=0.6266)
+    out_path = tmp_path / "out.json"
+
+    _run_main(tmp_path, out_path)
+
+    assert json.loads(out_path.read_text())["scaffold"]["rdkit_version"] == \
+        ["2023.09.6"]
+
+
+def test_the_trainer_records_the_build_that_cut_the_split():
+    """Without this line in kaggle_train.py the guard above can never fire."""
+    source = (ROOT / "kaggle_train.py").read_text(encoding="utf-8")
+    assert '"rdkit_version": rdkit.__version__' in source, (
+        "kaggle_train.py must write rdkit_version into summary.json; the "
+        "aggregator's split-provenance guard reads nothing else")

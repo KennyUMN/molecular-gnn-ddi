@@ -2,10 +2,11 @@ import os
 import sys
 import json
 import math
+import hashlib
 import itertools
 import time
 import traceback
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import HTTPServer, SimpleHTTPRequestHandler, ThreadingHTTPServer
 import urllib.parse
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -58,6 +59,16 @@ SAMPLE_DDI_FILE = os.path.join(DATA_DIR, "sample_ddi.csv")
 _CKPT_CANDIDATES = [os.environ.get("DDI_CHECKPOINT"),
                     os.path.join(PROJECT_ROOT, "runs_kaggle", "random", "best_model.pt")]
 MODEL_CHECKPOINT = next((p for p in _CKPT_CANDIDATES if p and os.path.exists(p)), _CKPT_CANDIDATES[-1])
+
+# The Stage 1 probability is served from the ONNX file exported beside the
+# checkpoint by kaggle_train.py, the artifact bench_onnx_latency.py times.
+# models/molecular_gnn_ddi.onnx is a separate re-export and is not the default.
+# DDI_STAGE1_RUNTIME=torch serves the PyTorch forward pass instead.
+_ONNX_CANDIDATES = [os.environ.get("DDI_ONNX_MODEL"),
+                    os.path.join(os.path.dirname(MODEL_CHECKPOINT), "molecular_gnn_ddi.onnx")]
+STAGE1_ONNX = next((p for p in _ONNX_CANDIDATES if p and os.path.exists(p)), _ONNX_CANDIDATES[-1])
+STAGE1_RUNTIME = os.environ.get("DDI_STAGE1_RUNTIME", "onnx")
+_ONNX_CACHE = {}
 
 _HYBRID_CANDIDATES = [os.environ.get("DDI_HYBRID_CHECKPOINT"),
                       os.path.join(PROJECT_ROOT, "runs_multimodal", "best_hybrid_model.pt")]
@@ -507,6 +518,37 @@ def load_stage1_model():
     return model
 
 
+def load_stage1_onnx():
+    """Lazily open the Stage 1 ONNX session, or None to serve PyTorch.
+
+    The session is refused unless it reproduces the loaded checkpoint on a
+    real pair: an ONNX file exported from other weights would otherwise answer
+    every request while the attributions came from the checkpoint.
+    """
+    if "session" in _ONNX_CACHE:
+        return _ONNX_CACHE["session"]
+    session = None
+    model = load_stage1_model()
+    if STAGE1_RUNTIME == "onnx" and model is not None and os.path.exists(STAGE1_ONNX):
+        try:
+            from src.onnx_serving import PARITY_TOLERANCE, open_session, parity_delta
+
+            candidate = open_session(STAGE1_ONNX)
+            delta = parity_delta(candidate, model)
+            if delta <= PARITY_TOLERANCE:
+                session = candidate
+                print(f"🧠 Stage 1 ONNX runtime loaded from {STAGE1_ONNX} "
+                      f"(parity vs checkpoint {delta:.1e})")
+            else:
+                print(f"⚠️  {STAGE1_ONNX} disagrees with {MODEL_CHECKPOINT} by {delta:.4f} "
+                      "- not the same weights, serving PyTorch", file=sys.stderr)
+        except Exception as exc:  # onnxruntime missing, unreadable file, ...
+            print(f"⚠️  Stage 1 ONNX runtime unavailable ({exc}) - serving PyTorch",
+                  file=sys.stderr)
+    _ONNX_CACHE["session"] = session
+    return session
+
+
 def load_hybrid_model():
     """Lazily load the trained HybridMultimodalDDI (frozen 64-dim GNN + MIMIC-IV fusion head)."""
     if "bundle" in _HYBRID_CACHE:
@@ -623,6 +665,7 @@ def stage1_predict(drug1, drug2, smiles1, smiles2, top_k=5, regime=None):
             attribution["prediction_prob"] = bag_prob
             attribution["risk_level"] = likelihood_band(bag_prob)[0]
             attribution["backend"] = "gnn_fp32_cold_start_bag3"
+            attribution["runtime"] = "pytorch"
             regime["ensemble_member_probs"] = [round(p, 4) for p in per_seed]
             return bag_prob, attribution, "gnn_fp32_cold_start_bag3"
 
@@ -630,13 +673,27 @@ def stage1_predict(drug1, drug2, smiles1, smiles2, top_k=5, regime=None):
     if model is not None:
         try:
             import torch
+            g1, g2 = smiles_to_graph(smiles1), smiles_to_graph(smiles2)
             batch = collate_ddi_batch([{
                 "d1_name": drug1, "d2_name": drug2,
-                "d1_graph": smiles_to_graph(smiles1),
-                "d2_graph": smiles_to_graph(smiles2),
+                "d1_graph": g1,
+                "d2_graph": g2,
                 "label": torch.tensor(0.0),
             }])
             attribution = explain_ddi_interaction(model, batch["d1"], batch["d2"], top_k=top_k)
+            attribution["runtime"] = "pytorch"
+            session = load_stage1_onnx()
+            if session is not None:
+                try:
+                    from src.onnx_serving import onnx_probability
+
+                    prob = onnx_probability(session, g1, g2)
+                    attribution["prediction_prob"] = prob
+                    attribution["risk_level"] = likelihood_band(prob)[0]
+                    attribution["runtime"] = "onnxruntime"
+                except Exception as exc:
+                    print(f"⚠️  Stage 1 ONNX inference failed ({exc}) - serving the "
+                          "PyTorch probability", file=sys.stderr)
             return attribution["prediction_prob"], attribution, "gnn_fp32"
         except Exception as exc:
             print(f"⚠️  Stage 1 GNN inference failed ({exc}) - falling back")
@@ -860,6 +917,9 @@ def build_prediction(smiles1, smiles2, patient_profile=None, drug1=None, drug2=N
         "drug1_smiles": smiles1,
         "drug2_smiles": smiles2,
         "stage1_backend": backend,
+        # "onnxruntime" when the probability came from the benchmarked ONNX file,
+        # "pytorch" for the checkpoint's own forward pass, None for curated rules.
+        "stage1_runtime": attribution.get("runtime"),
         # Audit 8.4: a probability without its regime invites the wrong
         # uncertainty. Say whether the model has seen these drugs before, and
         # which weights answered.
@@ -950,6 +1010,117 @@ def build_regimen_screen(drugs, patient_profile=None):
     }
 
 
+# --- What this deployment can actually answer ---------------------------------
+# Three deployments serve this client: a full local checkout, a clone with no
+# checkpoints, and the hosted preview (web/api/index.py), which has no PyTorch
+# and replays frozen fixtures. The client asks here what it may offer, so a
+# reviewer is never shown a control whose request would come back 4xx.
+_CAPABILITIES_CACHE = {}
+
+
+def _artifact_digest(path, factory):
+    """Hex digest of an artifact on disk, or None when it is not there."""
+    digest = factory()
+    try:
+        with open(path, "rb") as handle:
+            for chunk in iter(lambda: handle.read(1 << 20), b""):
+                digest.update(chunk)
+    except OSError:
+        return None
+    return digest.hexdigest()
+
+
+def _artifact_md5(path):
+    """md5 of an artifact, which is what the fixture manifests record."""
+    return _artifact_digest(path, hashlib.md5)
+
+
+def _artifact_sha256(path):
+    """sha256 of an artifact.
+
+    md5 alone is enough to spot a swapped file by accident; a reviewer
+    checking the served weights against the repository wants the digest their
+    own `shasum -a 256` prints.
+    """
+    return _artifact_digest(path, hashlib.sha256)
+
+
+def _git_commit():
+    """HEAD of the checkout this process runs from, read without subprocess."""
+    git_dir = os.path.join(PROJECT_ROOT, ".git")
+    try:
+        with open(os.path.join(git_dir, "HEAD"), encoding="utf-8") as handle:
+            head = handle.read().strip()
+        if not head.startswith("ref:"):
+            return head[:40] or None
+        with open(os.path.join(git_dir, head.split(" ", 1)[1].strip()), encoding="utf-8") as handle:
+            return handle.read().strip()[:40] or None
+    except (OSError, IndexError):
+        return None
+
+
+def catalog_counts():
+    """Curated demo drugs, TDC drugs, and the total the catalog endpoint serves."""
+    tdc_path = os.path.join(DATA_DIR, "drugs_tdc.json")
+    tdc = 0
+    if os.path.exists(tdc_path):
+        try:
+            with open(tdc_path, encoding="utf-8") as handle:
+                tdc = len(json.load(handle))
+        except (OSError, ValueError):
+            tdc = 0
+    return {"curated": len(DRUG_DB), "tdc": tdc, "drugs": len(DRUG_DB) + tdc}
+
+
+def build_capabilities():
+    """Feature flags and artifact provenance for this process.
+
+    Every feature is reported from the artifact that serves it, not hardcoded:
+    a clone without `runs_multimodal/best_hybrid_model.pt` reports
+    patient_context false instead of silently answering without the fusion head.
+    """
+    if "payload" in _CAPABILITIES_CACHE:
+        return _CAPABILITIES_CACHE["payload"]
+    counts = catalog_counts()
+    stage1_ready = os.path.exists(MODEL_CHECKPOINT) or os.path.exists(STAGE1_ONNX)
+    payload = {
+        "deployment": "local",
+        "features": {
+            "custom_smiles": True,
+            "patient_context": os.path.exists(HYBRID_CHECKPOINT),
+            "atom_attribution": os.path.exists(MODEL_CHECKPOINT),
+            "mechanism_head": any(os.path.exists(p) for p in MULTICLASS_CHECKPOINTS.values()),
+            "regimen_screen": True,
+            "molecule_render": True,
+            "stage1_model": stage1_ready,
+        },
+        "catalog": {
+            "drugs": counts["drugs"],
+            "curated": counts["curated"],
+            "tdc": counts["tdc"],
+            "pairs": None,
+            "source": "data/drugs_database.json + data/drugs_tdc.json",
+            "local_catalog_drugs": counts["drugs"],
+        },
+        "provenance": {
+            "checkpoint": os.path.relpath(MODEL_CHECKPOINT, PROJECT_ROOT),
+            "checkpoint_md5": _artifact_md5(MODEL_CHECKPOINT),
+            "checkpoint_sha256": _artifact_sha256(MODEL_CHECKPOINT),
+            "stage1_onnx": os.path.relpath(STAGE1_ONNX, PROJECT_ROOT),
+            "stage1_onnx_md5": _artifact_md5(STAGE1_ONNX),
+            "stage1_onnx_sha256": _artifact_sha256(STAGE1_ONNX),
+            "hybrid_checkpoint": os.path.relpath(HYBRID_CHECKPOINT, PROJECT_ROOT),
+            "hybrid_checkpoint_md5": _artifact_md5(HYBRID_CHECKPOINT),
+            "hybrid_checkpoint_sha256": _artifact_sha256(HYBRID_CHECKPOINT),
+            "stage1_runtime": STAGE1_RUNTIME,
+            "git_commit": _git_commit(),
+        },
+        "notice": None,
+    }
+    _CAPABILITIES_CACHE["payload"] = payload
+    return payload
+
+
 class DDIRequestHandler(SimpleHTTPRequestHandler):
     def _send_json(self, payload, status=200):
         body = json.dumps(payload).encode("utf-8")
@@ -969,6 +1140,10 @@ class DDIRequestHandler(SimpleHTTPRequestHandler):
                 with open(tdc_file) as f:
                     drug_list.extend({"name": k, "smiles": v} for k, v in json.load(f).items())
             self._send_json({"count": len(drug_list), "drugs": drug_list})
+            return
+
+        elif parsed.path == "/api/capabilities":
+            self._send_json(build_capabilities())
             return
 
         elif parsed.path in ("/api/predict", "/predict"):
@@ -1032,26 +1207,6 @@ class DDIRequestHandler(SimpleHTTPRequestHandler):
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.end_headers()
                 with open(client_path, "rb") as f:
-                    self.wfile.write(f.read())
-                return
-
-        if parsed.path in ["/slides", "/presentation", "/presentation_slides.html"]:
-            slides_path = os.path.join(PROJECT_ROOT, "presentation", "index.html")
-            if os.path.exists(slides_path):
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.end_headers()
-                with open(slides_path, "rb") as f:
-                    self.wfile.write(f.read())
-                return
-
-        if parsed.path in ["/pdf", "/slides.pdf"]:
-            pdf_path = os.path.join(PROJECT_ROOT, "presentation", "PharmaGNN_Progress_Presentation_Slides.pdf")
-            if os.path.exists(pdf_path):
-                self.send_response(200)
-                self.send_header("Content-Type", "application/pdf")
-                self.end_headers()
-                with open(pdf_path, "rb") as f:
                     self.wfile.write(f.read())
                 return
 
@@ -1165,7 +1320,7 @@ def run_server(port=None, host=None):
     # Demo service, no auth, wildcard CORS: loopback by default. Set DDI_HOST=0.0.0.0 to expose it.
     host = host or os.environ.get("DDI_HOST", "127.0.0.1")
     port = int(port or os.environ.get("DDI_PORT", 8080))
-    server = HTTPServer((host, port), DDIRequestHandler)
+    server = ThreadingHTTPServer((host, port), DDIRequestHandler)
     print(f"🚀 Molecular GNN DDI Mobile API Server running at http://{host}:{port}")
     print(f"📱 Open browser to test the IF570 Mobile App Simulator!")
     server.serve_forever()

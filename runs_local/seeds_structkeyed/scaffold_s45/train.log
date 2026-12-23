@@ -1,0 +1,140 @@
+[05:57:22] device=mps gpus=0 torch=2.16.0
+[05:57:22] dataset data/tdc_drugbank_ddi_structkeyed.csv: (371758, 7) labels={0: 185879, 1: 185879}
+   ↳ 158548 straddling pairs dropped (strict entity-disjoint split; includes unparsable rows, exact count in split_dataset.stats)
+📐 Split regime [scaffold] -> Train 199496 | Val 4840 | Test 8873 | dropped: 158547 straddlers, 2 clinical hold-out rows
+[05:57:28] split[scaffold] train=199496 val=4840 test=8873
+[05:57:28] graph cache: 1678 unique drugs in 0.5s
+[05:57:31] params=118021
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[05:58:42] epoch 01 train_loss=0.6715 val_loss=0.6440 val_auroc=0.6821 val_auprc=0.6923 val_f1=0.6206 (70s, lr=1.00e-03)
+[05:58:42]   ↳ new best val AUROC 0.6821 -> runs_local/seeds_structkeyed/scaffold_s45/best_model.pt
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[05:59:45] epoch 02 train_loss=0.6416 val_loss=0.6523 val_auroc=0.6835 val_auprc=0.6977 val_f1=0.6175 (64s, lr=1.00e-03)
+[05:59:45]   ↳ new best val AUROC 0.6835 -> runs_local/seeds_structkeyed/scaffold_s45/best_model.pt
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:00:41] epoch 03 train_loss=0.6171 val_loss=0.6594 val_auroc=0.6881 val_auprc=0.7001 val_f1=0.6398 (56s, lr=1.00e-03)
+[06:00:41]   ↳ new best val AUROC 0.6881 -> runs_local/seeds_structkeyed/scaffold_s45/best_model.pt
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:01:46] epoch 04 train_loss=0.5953 val_loss=0.6373 val_auroc=0.7047 val_auprc=0.7232 val_f1=0.6677 (65s, lr=1.00e-03)
+[06:01:46]   ↳ new best val AUROC 0.7047 -> runs_local/seeds_structkeyed/scaffold_s45/best_model.pt
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:02:46] epoch 05 train_loss=0.5771 val_loss=0.6740 val_auroc=0.7041 val_auprc=0.7246 val_f1=0.6127 (59s, lr=1.00e-03)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:03:42] epoch 06 train_loss=0.5586 val_loss=0.6539 val_auroc=0.6996 val_auprc=0.7198 val_f1=0.6662 (57s, lr=5.00e-04)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:04:38] epoch 07 train_loss=0.5351 val_loss=0.6953 val_auroc=0.7125 val_auprc=0.7287 val_f1=0.5955 (56s, lr=5.00e-04)
+[06:04:38]   ↳ new best val AUROC 0.7125 -> runs_local/seeds_structkeyed/scaffold_s45/best_model.pt
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:06:01] epoch 08 train_loss=0.5251 val_loss=0.6826 val_auroc=0.6968 val_auprc=0.7170 val_f1=0.6269 (83s, lr=5.00e-04)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:07:09] epoch 09 train_loss=0.5153 val_loss=0.6851 val_auroc=0.7050 val_auprc=0.7237 val_f1=0.6273 (68s, lr=2.50e-04)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:08:04] epoch 10 train_loss=0.5047 val_loss=0.6963 val_auroc=0.6946 val_auprc=0.7150 val_f1=0.6272 (56s, lr=2.50e-04)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:08:59] epoch 11 train_loss=0.4997 val_loss=0.7008 val_auroc=0.6987 val_auprc=0.7215 val_f1=0.6259 (55s, lr=1.25e-04)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:09:53] epoch 12 train_loss=0.4925 val_loss=0.7021 val_auroc=0.7016 val_auprc=0.7245 val_f1=0.6355 (54s, lr=1.25e-04)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:10:51] epoch 13 train_loss=0.4902 val_loss=0.7135 val_auroc=0.6993 val_auprc=0.7200 val_f1=0.6129 (59s, lr=6.25e-05)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:11:49] epoch 14 train_loss=0.4868 val_loss=0.7083 val_auroc=0.7001 val_auprc=0.7236 val_f1=0.6248 (58s, lr=6.25e-05)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:13:00] epoch 15 train_loss=0.4852 val_loss=0.7074 val_auroc=0.6973 val_auprc=0.7220 val_f1=0.6327 (71s, lr=3.13e-05)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:14:07] epoch 16 train_loss=0.4845 val_loss=0.7146 val_auroc=0.6982 val_auprc=0.7221 val_f1=0.6240 (67s, lr=3.13e-05)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:15:06] epoch 17 train_loss=0.4838 val_loss=0.7141 val_auroc=0.6984 val_auprc=0.7224 val_f1=0.6247 (59s, lr=1.56e-05)
+[06:15:06] early stop at epoch 17 (no val improvement for 10)
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/utils/data/dataloader.py:758: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+[06:15:08] TEST[scaffold] auroc=0.6336 auprc=0.6403 acc=0.5912 f1=0.4634
+Loaded trained weights from runs_local/seeds_structkeyed/scaffold_s45/best_model.pt
+Exporting model to ONNX: runs_local/seeds_structkeyed/scaffold_s45/molecular_gnn_ddi.onnx...
+W1219 06:15:09.259000 6249 .venv/lib/python3.11/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::nms
+W1219 06:15:09.260000 6249 .venv/lib/python3.11/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::roi_align
+W1219 06:15:09.260000 6249 .venv/lib/python3.11/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::roi_pool
+W1219 06:15:09.260000 6249 .venv/lib/python3.11/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::deform_conv2d
+[torch.onnx] Obtain model graph for `ONNXExportWrapper([...]` with `torch.export.export(..., strict=False)`...
+[torch.onnx] Obtain model graph for `ONNXExportWrapper([...]` with `torch.export.export(..., strict=False)`... [OK]
+[torch.onnx] Run decompositions...
+[torch.onnx] Run decompositions... [OK]
+[torch.onnx] Translate the graph into ONNX...
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+Attribute type is ambiguous because it is an empty sequence. Please create an Attr with an explicit type. Defaulted to INTS
+[torch.onnx] Translate the graph into ONNX... [OK]
+[torch.onnx] Optimize the ONNX graph...
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+[torch.onnx] Optimize the ONNX graph... [OK]
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/onnx/_internal/exporter/_onnx_program.py:486: UserWarning: # The axis name: num_atoms_1 will not be used, since it shares the same shape constraints with another axis: num_atoms_1.
+  rename_mapping = _dynamic_shapes.create_rename_mapping(
+/Users/kennyvws/projects/molecular-gnn-ddi/.venv/lib/python3.11/site-packages/torch/onnx/_internal/exporter/_onnx_program.py:486: UserWarning: # The axis name: num_atoms_2 will not be used, since it shares the same shape constraints with another axis: num_atoms_2.
+  rename_mapping = _dynamic_shapes.create_rename_mapping(
+✅ Model successfully exported to ONNX: runs_local/seeds_structkeyed/scaffold_s45/molecular_gnn_ddi.onnx (FP32 size: 836.9 KB)
+   ONNX parity vs PyTorch: max |delta| = 0.00e+00 -> PASS
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+✅ INT8 ONNX (dynamic, per-channel): runs_local/seeds_structkeyed/scaffold_s45/molecular_gnn_ddi_int8.onnx (size: 513.92 KB)
+   size budget <= 1024 KB -> PASS
+   INT8 drift vs FP32: 0.0144 -> PASS
+[06:15:20] attribution drift n=400 mean_rho=0.9803 min_rho=0.4118 mean_J5=0.8985
+[06:15:20] clinical panel: {"Warfarin+Aspirin": {"molecular_probability": 0.9576, "tier2_risk": 0.9721, "tier3_risk": 0.9845, "cyp_motifs_drug1": ["CYP2C9_coumarin"], "cyp_motifs_drug2": ["CYP2C9_benzoic_acid", "CYP2C9_carboxylate"], "train_pairs_drug1": 0, "train_pairs_drug2": 581}, "Simvastatin+Amiodarone": {"molecular_probability": 0.8911, "tier2_risk": 0.9266, "tier3_risk": 0.9585, "cyp_motifs_drug1": [], "cyp_motifs_drug2": ["CYP2D6_basic_amine_5_7A", "CYP3A4_benzofuran", "CYP3A4_tertiary_amine"], "train_pairs_drug1": 563, "train_pairs_drug2": 804}}
+[06:15:20] NOTE: Simvastatin+Amiodarone is a transductive prediction — both drugs appear in training (563 and 804 pairs). Only the pair's own rows were held out.
+[06:15:20] summary written to runs_local/seeds_structkeyed/scaffold_s45/summary.json
+[06:15:20] DONE

@@ -134,7 +134,7 @@ class TestCalibrateRerun(unittest.TestCase):
 class TestApiHostAndCuration(unittest.TestCase):
     def test_server_binds_loopback_by_default_and_env_overrides(self):
         import api.app as app
-        with mock.patch.object(app, "HTTPServer") as srv, mock.patch.dict(os.environ, {}, clear=False):
+        with mock.patch.object(app, "ThreadingHTTPServer") as srv, mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("DDI_HOST", None)
             app.run_server(port=9999)
             self.assertEqual(srv.call_args[0][0], ("127.0.0.1", 9999))

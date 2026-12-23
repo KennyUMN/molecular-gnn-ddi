@@ -1,0 +1,74 @@
+{
+  "why": "Measure what INT8 quantization actually costs the shipped ONNX graphs.\n\nThe manuscripts claim a test AUROC drift below 2e-4 for the 502.7 KiB INT8\nexports, but that figure only ever existed as hand-typed prose in\nAUDIT_REPORT.md and a comment in src/export_onnx.py: every\nruns_kaggle/{split}/summary.json records onnx_int8_ok = false, so no artifact\nbacked it, and the one live INT8 JSON (runs_kaggle/shipped_onnx_real_scores.json)\nmeasures a different file on 400-pair samples of the served random checkpoint.\n\nThis rescales that probe to the claim: each split's own FP32 and INT8 export,\nscored pair by pair on that split's own full test fold, batch size 1 because the\nexported graph pools by the batch vector.",
+  "dataset": "data/tdc_drugbank_ddi.csv",
+  "seed": 42,
+  "batch_size": 1,
+  "band_cuts": [
+    0.4,
+    0.5,
+    0.7
+  ],
+  "max_auroc_abs_drift": 0.000105,
+  "splits": {
+    "random": {
+      "test_pairs_scored": 38488,
+      "test_pairs_skipped": 0,
+      "fp32_artifact": "runs_kaggle/random/molecular_gnn_ddi.onnx",
+      "int8_artifact": "runs_kaggle/random/molecular_gnn_ddi_int8.onnx",
+      "fp32_size_kib": 815.4,
+      "int8_size_kib": 502.7,
+      "size_reduction_pct": 38.4,
+      "auroc_fp32": 0.94925,
+      "auroc_int8": 0.949249,
+      "auroc_abs_drift": 1e-06,
+      "max_abs_prob_delta": 0.075787,
+      "mean_abs_prob_delta": 0.003768,
+      "band_flip_rate": {
+        "0.4": 0.0032737476616088133,
+        "0.5": 0.0032477655373103305,
+        "0.7": 0.003949282893369362
+      },
+      "seconds": 19.3
+    },
+    "cold_start": {
+      "test_pairs_scored": 3333,
+      "test_pairs_skipped": 0,
+      "fp32_artifact": "runs_kaggle/cold_start/molecular_gnn_ddi.onnx",
+      "int8_artifact": "runs_kaggle/cold_start/molecular_gnn_ddi_int8.onnx",
+      "fp32_size_kib": 815.4,
+      "int8_size_kib": 502.7,
+      "size_reduction_pct": 38.4,
+      "auroc_fp32": 0.758972,
+      "auroc_int8": 0.758921,
+      "auroc_abs_drift": 5.2e-05,
+      "max_abs_prob_delta": 0.095169,
+      "mean_abs_prob_delta": 0.005232,
+      "band_flip_rate": {
+        "0.4": 0.009000900090009001,
+        "0.5": 0.0051005100510051,
+        "0.7": 0.004800480048004801
+      },
+      "seconds": 1.8
+    },
+    "scaffold": {
+      "test_pairs_scored": 10979,
+      "test_pairs_skipped": 0,
+      "fp32_artifact": "runs_kaggle/scaffold/molecular_gnn_ddi.onnx",
+      "int8_artifact": "runs_kaggle/scaffold/molecular_gnn_ddi_int8.onnx",
+      "fp32_size_kib": 815.4,
+      "int8_size_kib": 502.7,
+      "size_reduction_pct": 38.4,
+      "auroc_fp32": 0.660529,
+      "auroc_int8": 0.660635,
+      "auroc_abs_drift": 0.000105,
+      "max_abs_prob_delta": 0.037959,
+      "mean_abs_prob_delta": 0.002424,
+      "band_flip_rate": {
+        "0.4": 0.0034611531104836507,
+        "0.5": 0.0027324892977502505,
+        "0.7": 0.0014573276254668003
+      },
+      "seconds": 4.8
+    }
+  }
+}

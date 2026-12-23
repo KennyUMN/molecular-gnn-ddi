@@ -1468,15 +1468,16 @@
                   <tr><td>ECFP4 + XGBoost</td><td class="num">5</td><td class="num">0.6601 ± 0.0045</td><td class="num">0.5920 ± 0.0030</td></tr>
                   <tr><td>GMPNN-CS (168k)</td><td class="num">3</td><td class="num">0.6745 ± 0.0137</td><td class="num">0.6005 ± 0.0111</td></tr>
                   <tr><td>SSI-DDI (52k)</td><td class="num">3</td><td class="num">0.6879 ± 0.0162</td><td class="num">0.6053 ± 0.0110</td></tr>
-                  <tr class="row-highlight"><td>PharmaGNN (118k)</td><td class="num">5</td><td class="num">0.6967 ± 0.0162</td><td class="num">0.6260 ± 0.0087</td></tr>
+                  <tr class="row-highlight"><td>PharmaGNN (118k)</td><td class="num">5</td><td class="num">0.6967 ± 0.0162</td><td class="num">0.6359 ± 0.0084</td></tr>
                 </tbody>
               </table>
 
               <div class="card card--tinted-teal card--teal">
                 <h3>Uji Signifikansi (Welch <em>t</em>-test) &amp; Ensemble</h3>
                 <ul class="clean-list">
-                  <li><strong>vs ECFP4+XGBoost:</strong> Cold-start <code>+0.0366</code> (<em>p</em> = 0.0056); Scaffold <code>+0.0340</code> (<em>p</em> = 0.00046).</li>
-                  <li><strong>vs GMPNN-CS (Scaffold):</strong> <code>+0.0255</code> (<em>p</em> = 0.0328); vs SSI-DDI <code>+0.0207</code> (<em>p</em> = 0.0567).</li>
+                  <li><strong>vs ECFP4+XGBoost:</strong> Cold-start <code>+0.0366</code> (<em>p</em> = 0.0056); Scaffold <code>+0.0439</code> (<em>p</em> = 0.0001).</li>
+                  <li><strong>vs GMPNN-CS (Scaffold):</strong> <code>+0.0355</code> (<em>p</em> = 0.0128); vs SSI-DDI <code>+0.0306</code> (<em>p</em> = 0.0192).</li>
+                  <li><strong>Catatan split:</strong> angka lama scaffold (<code>+0.0340</code>, <code>+0.0255</code>, <code>+0.0207</code>) digantikan — PharmaGNN dulu dilatih di Kaggle (8.871 baris uji) sedangkan semua baseline di lokal (8.873 baris). Setelah PharmaGNN dilatih ulang lokal 5 seed, keempat model diuji pada satu set uji identik dan setiap margin justru melebar.</li>
                   <li><strong>Blend 50/50 GNN + XGBoost:</strong> Korelasi galat rendah (<em>r</em> = 0.58) → Cold-start naik ke <strong>0.7711</strong> &amp; Scaffold <strong>0.7069</strong> (1.000-bootstrap CI signifikan), ECE turun &gt;2×.</li>
                 </ul>
               </div>

@@ -7,7 +7,25 @@
     "mean_abs_prob_change_random_k": 0.13437,
     "mean_abs_prob_change_bottom_k": 0.12182,
     "top_beats_random_ratio": 0.6533,
-    "top_beats_bottom_ratio": 0.6985
+    "top_beats_bottom_ratio": 0.6985,
+    "paired_top_vs_random": {
+      "n": 199,
+      "mean_difference": 0.07701,
+      "ci95_lo": 0.04686,
+      "ci95_hi": 0.10648,
+      "resamples": 2000,
+      "wilcoxon_p_two_sided": 1.3310759979777531e-06,
+      "wilcoxon_n_nonzero": 199
+    },
+    "paired_top_vs_bottom": {
+      "n": 199,
+      "mean_difference": 0.08956,
+      "ci95_lo": 0.0579,
+      "ci95_hi": 0.12212,
+      "resamples": 2000,
+      "wilcoxon_p_two_sided": 2.680071135723326e-09,
+      "wilcoxon_n_nonzero": 199
+    }
   },
   "cold_start": {
     "split": "cold_start",
@@ -17,7 +35,25 @@
     "mean_abs_prob_change_random_k": 0.16016,
     "mean_abs_prob_change_bottom_k": 0.15031,
     "top_beats_random_ratio": 0.59,
-    "top_beats_bottom_ratio": 0.575
+    "top_beats_bottom_ratio": 0.575,
+    "paired_top_vs_random": {
+      "n": 200,
+      "mean_difference": 0.05666,
+      "ci95_lo": 0.02825,
+      "ci95_hi": 0.08734,
+      "resamples": 2000,
+      "wilcoxon_p_two_sided": 0.0017279553519462519,
+      "wilcoxon_n_nonzero": 200
+    },
+    "paired_top_vs_bottom": {
+      "n": 200,
+      "mean_difference": 0.06651,
+      "ci95_lo": 0.03532,
+      "ci95_hi": 0.09763,
+      "resamples": 2000,
+      "wilcoxon_p_two_sided": 0.0003860000242884437,
+      "wilcoxon_n_nonzero": 200
+    }
   },
   "scaffold": {
     "split": "scaffold",
@@ -25,8 +61,26 @@
     "molecules_scored": 186,
     "mean_abs_prob_change_top_k": 0.15436,
     "mean_abs_prob_change_random_k": 0.11357,
-    "mean_abs_prob_change_bottom_k": 0.11081,
+    "mean_abs_prob_change_bottom_k": 0.11077,
     "top_beats_random_ratio": 0.6774,
-    "top_beats_bottom_ratio": 0.672
+    "top_beats_bottom_ratio": 0.672,
+    "paired_top_vs_random": {
+      "n": 186,
+      "mean_difference": 0.04079,
+      "ci95_lo": 0.02255,
+      "ci95_hi": 0.05883,
+      "resamples": 2000,
+      "wilcoxon_p_two_sided": 3.257729596891191e-07,
+      "wilcoxon_n_nonzero": 186
+    },
+    "paired_top_vs_bottom": {
+      "n": 186,
+      "mean_difference": 0.04359,
+      "ci95_lo": 0.02083,
+      "ci95_hi": 0.06794,
+      "resamples": 2000,
+      "wilcoxon_p_two_sided": 2.74201100188909e-05,
+      "wilcoxon_n_nonzero": 186
+    }
   }
 }
