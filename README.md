@@ -17,7 +17,7 @@
 [![Architecture Diagram](https://img.shields.io/badge/Architecture-Animated%20Trace-8B5CF6?style=for-the-badge&logo=github-actions)](docs/architecture.gif)
 [![Documentation PDF](https://img.shields.io/badge/Project%20Guide-PDF%20Download-0284C7?style=for-the-badge&logo=adobe-acrobat-reader)](PharmaGNN_Comprehensive_Project_Guide.pdf)
 [![Slide Deck PDF](https://img.shields.io/badge/Slides-PDF%20Deck-059669?style=for-the-badge&logo=adobe-acrobat-reader)](PharmaGNN_Progress_Presentation_Slides.pdf)
-[![Test Suite](https://img.shields.io/badge/Tests-957%20Passed-10B981?style=for-the-badge&logo=pytest)](tests/)
+[![Test Suite](https://img.shields.io/badge/Tests-960%20Passed-10B981?style=for-the-badge&logo=pytest)](tests/)
 
 ---
 
@@ -198,7 +198,7 @@ molecular-gnn-ddi/
     └── test_audit_stage2_fixes.py       # Regresi perbaikan audit Stage 2 / API (17 tes)
 ```
 
-> Total 957 unit test (`make check` / `pytest -q`): seluruh tes lulus bila artefak lokal (checkpoint `runs_kaggle/random/best_model.pt`, dataset penuh) ada. Pada *clone* segar dari GitHub (artefak di-*gitignore*), tes yang membutuhkan checkpoint lokal otomatis di-*skip* dengan alasan jelas.
+> Total 960 unit test (`make check` / `pytest -q`): seluruh tes lulus bila artefak lokal (checkpoint `runs_kaggle/random/best_model.pt`, dataset penuh) ada. Pada *clone* segar dari GitHub (artefak di-*gitignore*), tes yang membutuhkan checkpoint lokal otomatis di-*skip* dengan alasan jelas.
 
 ---
 

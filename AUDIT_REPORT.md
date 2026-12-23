@@ -2116,7 +2116,7 @@ ke berkas yatim.
 
 **HYG-03.** Klaim jumlah tes di dokumen tidak akurat (README menyebut 54,
 PROBLEM_LIST menyebut 71). Sudah diperbaiki menjadi angka terverifikasi beserta
-perintah verifikasinya. Jumlah saat ini: 957.
+perintah verifikasinya. Jumlah saat ini: 960.
 
 **HYG-04: cakupan tes tidak pernah diukur, dan tidak ada satu perintah
 verifikasi.** Repositori tidak punya `Makefile` sama sekali, sehingga tidak ada
