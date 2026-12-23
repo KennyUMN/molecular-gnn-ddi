@@ -436,6 +436,10 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
 .verify-chip-fail { border-color: var(--color-high); color: var(--color-high); }
 .verify-chip-blocked { border-style: dashed; }
 .verify-foot { font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-muted); }
+.verify-step-actions { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+.bench-table .path-col, .bench-table .hash-col { font-family: var(--font-mono); font-size: var(--text-xs);
+  overflow-wrap: anywhere; }
+.hash-line + .hash-line { margin-top: var(--space-3xs); }
 
 /* ============ report ============ */
 .report-stack { display: flex; flex-direction: column; gap: var(--space-md); }
@@ -1169,7 +1173,7 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
         <div class="verify-actions">
           <button type="button" class="btn-ghost" id="verifyRunAllBtn">Run all four checks</button>
         </div>
-        <p class="verify-foot">Each check calls this deployment’s own <code>/api/predict</code> and prints the figure it got back, so nothing in this panel is written in by hand. <strong>Benchmarks</strong> in the header holds the held-out test metrics and the baselines these results are measured against.</p>
+        <p class="verify-foot">Each check calls this deployment’s own <code>/api/predict</code> and prints the figure it got back, so nothing in this panel is written in by hand. Once a check has run, its second button copies that exact request as a <code>curl</code> command you can paste into a terminal. <strong>Benchmarks</strong> in the header holds the held-out test metrics, the baselines these results are measured against, and the checksum of every artifact this deployment loaded.</p>
       </div>
     </details>
 
@@ -1380,10 +1384,30 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
         <dd>0.6260 structure-keyed</dd>
       </div>
       <div class="fact-card">
-        <dt>Automated tests</dt>
-        <dd>957</dd>
+        <dt>Verification</dt>
+        <dd>960 automated tests</dd>
       </div>
     </dl>
+
+    <div class="dialog-section">
+      <h2 class="panel-title">Artifacts this deployment loaded</h2>
+      <p class="dialog-prose">Read from <code>/api/capabilities</code> when the page loaded, so these are the files this server answered with. Hash a clone of the repository with <code>md5sum</code>, or with <code>shasum -a 256</code> where a sha256 digest is listed, and the digests must match.</p>
+      <div class="bench-table-wrap">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Artifact</th>
+              <th>Path in the repository</th>
+              <th>Checksum</th>
+            </tr>
+          </thead>
+          <tbody id="artifactRows"></tbody>
+        </table>
+      </div>
+      <div class="verify-step-actions">
+        <button type="button" class="btn-ghost" id="copyArtifactHashesBtn">Copy the artifact hashes</button>
+      </div>
+    </div>
 
     <div class="dialog-section">
       <h2 class="panel-title">Cold-start benchmark on unseen drugs</h2>
@@ -2138,6 +2162,7 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
     $("loadingState").hidden = false;
 
     try {
+      recordApiCall("/api/predict", payload);
       const resp = await fetch("/api/predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -3083,9 +3108,60 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
     }
     renderScenarios();
     renderVerifySteps();
+    renderArtifacts();
     updateDockStatus();
     renderRegimenChips();
   }
+
+  const ARTIFACT_ROWS = [
+    { label: "Stage 1 checkpoint", path: "checkpoint", digests: [["md5", "checkpoint_md5"], ["sha256", "checkpoint_sha256"]] },
+    { label: "Stage 1 ONNX export", path: "stage1_onnx", digests: [["md5", "stage1_onnx_md5"], ["sha256", "stage1_onnx_sha256"]] },
+    { label: "Stage 2 fusion checkpoint", path: "hybrid_checkpoint", digests: [["md5", "hybrid_checkpoint_md5"], ["sha256", "hybrid_checkpoint_sha256"]] },
+  ];
+
+  function artifactEntries() {
+    const prov = (state.capabilities || FULL_CAPABILITIES).provenance || {};
+    return ARTIFACT_ROWS
+      .map((row) => ({
+        label: row.label,
+        path: prov[row.path] || "n/a",
+        digests: row.digests.filter((pair) => prov[pair[1]]).map((pair) => pair[0] + " " + prov[pair[1]]),
+      }))
+      .filter((row) => row.digests.length);
+  }
+
+  function renderArtifacts() {
+    const host = $("artifactRows");
+    if (!host) return;
+    host.textContent = "";
+    const rows = artifactEntries();
+    if (!rows.length) {
+      const empty = el("tr");
+      const cell = el("td", null, "This deployment reported no artifact checksums.");
+      cell.colSpan = 3;
+      empty.append(cell);
+      host.append(empty);
+      return;
+    }
+    rows.forEach((row) => {
+      const tr = el("tr");
+      tr.append(el("td", null, row.label), el("td", "path-col", row.path));
+      const digestCell = el("td", "hash-col");
+      row.digests.forEach((digest) => digestCell.append(el("div", "hash-line", digest)));
+      tr.append(digestCell);
+      host.append(tr);
+    });
+  }
+
+  $("copyArtifactHashesBtn").addEventListener("click", async (ev) => {
+    const btn = ev.currentTarget;
+    const rows = artifactEntries();
+    const text = rows.length
+      ? rows.map((row) => row.path + "  " + row.digests.join("  ")).join("\n")
+      : "This deployment reported no artifact checksums.";
+    const ok = await copyText(text);
+    flashButton(btn, ok ? "Copied" : "Copy failed");
+  });
 
   async function loadCapabilities() {
     try {
@@ -3102,9 +3178,10 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
   }
 
   $("copyProvenanceBtn").addEventListener("click", async (ev) => {
+    const btn = ev.currentTarget;
     const line = provenanceLine(state.capabilities || FULL_CAPABILITIES, true);
     const ok = await copyText(line);
-    flashButton(ev.currentTarget, ok ? "Copied" : "Copy failed");
+    flashButton(btn, ok ? "Copied" : "Copy failed");
   });
 
   async function copyText(text) {
@@ -3145,12 +3222,13 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
 
   $("copyResultBtn").addEventListener("click", async (ev) => {
     if (!state.lastResponse) return;
+    const btn = ev.currentTarget;
     const ok = await copyText(JSON.stringify({
       request: state.lastRequest,
       response: state.lastResponse,
       provenance: (state.capabilities || FULL_CAPABILITIES).provenance,
     }, null, 2));
-    flashButton(ev.currentTarget, ok ? "Copied" : "Copy failed");
+    flashButton(btn, ok ? "Copied" : "Copy failed");
   });
 
   /* ---------- Reviewer Walkthrough ---------- */
@@ -3167,6 +3245,23 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
     const ok = await runPrediction();
     if (!ok) return "The /api/predict call for " + nameA + " + " + nameB + " did not return a result.";
     return null;
+  }
+
+  // Each check's own /api/predict calls, recorded verbatim while it runs, so
+  // the curl a reviewer copies is the request that produced the figure on
+  // screen rather than a hand-written example that can drift from it.
+  let apiCallLog = null;
+
+  function recordApiCall(path, payload) {
+    if (apiCallLog) apiCallLog.push({ path: path, payload: payload });
+  }
+
+  function curlForCalls(calls) {
+    return calls
+      .map((call) => "curl -sS -X POST '" + location.origin + call.path + "' \\\n" +
+        "  -H 'content-type: application/json' \\\n" +
+        "  -d '" + JSON.stringify(call.payload).replace(/'/g, "'\\''") + "'")
+      .join("\n\n");
   }
 
   const VERIFY_STEPS = [
@@ -3199,6 +3294,12 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
         if (!state.lastResponse) {
           const problem = await loadPairByName("Warfarin", "Aspirin");
           if (problem) return { ok: false, detail: problem };
+        } else {
+          // An earlier check already served the baseline half of this
+          // comparison. Replay its request here so the copied curl carries
+          // both sides of the equality this check reports, whatever order the
+          // reviewer clicked the buttons in.
+          recordApiCall("/api/predict", state.lastRequest);
         }
         const swapped = await swapPair(true);
         if (!swapped) return { ok: false, detail: "The swapped /api/predict call did not return a result." };
@@ -3303,12 +3404,26 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
       if (current.detail) main.append(el("p", "verify-step-detail", current.detail));
 
       if (!blocked) {
+        const actions = el("div", "verify-step-actions");
         const btn = el("button", "btn-ghost verify-step-btn");
         btn.type = "button";
         btn.textContent = current.status === "idle" ? "Run this check" : "Run again";
         btn.disabled = verifyBusy;
         btn.addEventListener("click", () => runVerifyStep(step));
-        main.append(btn);
+        actions.append(btn);
+        if (current.requests && current.requests.length) {
+          const curlBtn = el("button", "btn-ghost verify-step-btn");
+          curlBtn.type = "button";
+          curlBtn.textContent = current.requests.length > 1
+            ? "Copy the " + current.requests.length + " requests as curl"
+            : "Copy this request as curl";
+          curlBtn.addEventListener("click", async () => {
+            const ok = await copyText(curlForCalls(current.requests));
+            flashButton(curlBtn, ok ? "Copied" : "Copy failed");
+          });
+          actions.append(curlBtn);
+        }
+        main.append(actions);
       }
       item.append(main);
       host.append(item);
@@ -3334,6 +3449,7 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
   async function runVerifyStep(step) {
     if (verifyBusy) return false;
     verifyBusy = true;
+    apiCallLog = [];
     verifyStatus.set(step.id, { status: "running", detail: "running against /api/predict\u2026" });
     renderVerifySteps();
     let outcome;
@@ -3344,7 +3460,9 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
     } finally {
       verifyBusy = false;
     }
-    verifyStatus.set(step.id, { status: outcome.ok ? "pass" : "fail", detail: outcome.detail });
+    const calls = apiCallLog || [];
+    apiCallLog = null;
+    verifyStatus.set(step.id, { status: outcome.ok ? "pass" : "fail", detail: outcome.detail, requests: calls });
     renderVerifySteps();
     return outcome.ok;
   }

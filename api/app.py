@@ -1018,9 +1018,9 @@ def build_regimen_screen(drugs, patient_profile=None):
 _CAPABILITIES_CACHE = {}
 
 
-def _artifact_md5(path):
-    """md5 of an artifact on disk, or None when it is not there."""
-    digest = hashlib.md5()
+def _artifact_digest(path, factory):
+    """Hex digest of an artifact on disk, or None when it is not there."""
+    digest = factory()
     try:
         with open(path, "rb") as handle:
             for chunk in iter(lambda: handle.read(1 << 20), b""):
@@ -1028,6 +1028,21 @@ def _artifact_md5(path):
     except OSError:
         return None
     return digest.hexdigest()
+
+
+def _artifact_md5(path):
+    """md5 of an artifact, which is what the fixture manifests record."""
+    return _artifact_digest(path, hashlib.md5)
+
+
+def _artifact_sha256(path):
+    """sha256 of an artifact.
+
+    md5 alone is enough to spot a swapped file by accident; a reviewer
+    checking the served weights against the repository wants the digest their
+    own `shasum -a 256` prints.
+    """
+    return _artifact_digest(path, hashlib.sha256)
 
 
 def _git_commit():
@@ -1090,10 +1105,13 @@ def build_capabilities():
         "provenance": {
             "checkpoint": os.path.relpath(MODEL_CHECKPOINT, PROJECT_ROOT),
             "checkpoint_md5": _artifact_md5(MODEL_CHECKPOINT),
+            "checkpoint_sha256": _artifact_sha256(MODEL_CHECKPOINT),
             "stage1_onnx": os.path.relpath(STAGE1_ONNX, PROJECT_ROOT),
             "stage1_onnx_md5": _artifact_md5(STAGE1_ONNX),
+            "stage1_onnx_sha256": _artifact_sha256(STAGE1_ONNX),
             "hybrid_checkpoint": os.path.relpath(HYBRID_CHECKPOINT, PROJECT_ROOT),
             "hybrid_checkpoint_md5": _artifact_md5(HYBRID_CHECKPOINT),
+            "hybrid_checkpoint_sha256": _artifact_sha256(HYBRID_CHECKPOINT),
             "stage1_runtime": STAGE1_RUNTIME,
             "git_commit": _git_commit(),
         },

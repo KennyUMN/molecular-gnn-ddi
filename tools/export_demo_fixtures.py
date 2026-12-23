@@ -55,14 +55,23 @@ def render_filename(render_key: str) -> str:
     return f"{hashlib.sha1(render_key.encode('utf-8')).hexdigest()}.png"
 
 
-def _file_md5(path: Path) -> str | None:
+def _file_digest(path: Path, factory) -> str | None:
     if not path.is_file():
         return None
-    digest = hashlib.md5()
+    digest = factory()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _file_md5(path: Path) -> str | None:
+    return _file_digest(path, hashlib.md5)
+
+
+def _file_sha256(path: Path) -> str | None:
+    """The digest a reviewer's own `shasum -a 256` prints for a served artifact."""
+    return _file_digest(path, hashlib.sha256)
 
 
 def _git_head_commit() -> str | None:
@@ -298,10 +307,12 @@ def export_demo_fixtures(
         "catalog_drugs": len(catalog),
         "checkpoint": str(RANDOM_CKPT_PATH.relative_to(PROJECT_ROOT)),
         "checkpoint_md5": _file_md5(RANDOM_CKPT_PATH),
+        "checkpoint_sha256": _file_sha256(RANDOM_CKPT_PATH),
         "generated_at": timestamp,
         "git_commit": _git_head_commit(),
         "hybrid_checkpoint": str(HYBRID_CKPT_PATH.relative_to(PROJECT_ROOT)),
         "hybrid_checkpoint_md5": _file_md5(HYBRID_CKPT_PATH),
+        "hybrid_checkpoint_sha256": _file_sha256(HYBRID_CKPT_PATH),
         "multimodal_head_exported": multimodal_exported,
         "pair_count": pair_count,
         "python_version": ".".join(str(x) for x in sys.version_info[:3]),
@@ -310,6 +321,7 @@ def export_demo_fixtures(
         "stage1_backends": dict(sorted(backends_observed.items())),
         "stage1_onnx": str(RANDOM_ONNX_PATH.relative_to(PROJECT_ROOT)),
         "stage1_onnx_md5": _file_md5(RANDOM_ONNX_PATH),
+        "stage1_onnx_sha256": _file_sha256(RANDOM_ONNX_PATH),
         "stage1_runtime": runtime_summary,
         "stage1_runtimes": dict(sorted(runtimes_observed.items())),
         "torch_version": str(torch.__version__),
