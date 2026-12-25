@@ -15,7 +15,10 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 KERNEL = ROOT / "kaggle" / "accel_parity" / "pharmagnn-accel-parity-t4.py"
 MODEL_SRC = ROOT / "src" / "model.py"
-BEGIN_MARK = "# === BEGIN verbatim src/model.py (regenerate: python scripts/build_accel_parity_kernel.py) ==="
+BEGIN_MARK = (
+    "# === BEGIN verbatim src/model.py (regenerate: python scripts/build_accel_parity_kernel.py "
+    "--arch pharmagnn --splits cold_start) ==="
+)
 END_MARK = "# === END verbatim src/model.py ==="
 
 
