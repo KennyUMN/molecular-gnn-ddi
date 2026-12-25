@@ -1,11 +1,41 @@
-# Archive
+# Archive (Frozen — Do Not Edit)
 
-Folder ini menampung berkas yang sudah selesai dipakai (laporan progres/deliverable sebelumnya beserta generatornya), sudah digantikan oleh versi lebih baru, atau berasal dari proyek lain. Tidak ada berkas yang dihapus; semuanya dipindahkan agar akar repositori tetap ringkas dan fokus pada kode serta riset aktif.
+> **Catatan untuk agent & kontributor:** Seluruh isi folder `archive/` berstatus **beku (frozen)**. Mata kuliah IF542 (UTS/UAS) sudah selesai; fokus aktif repositori ini hanya pada penyusunan, verifikasi, submisi, dan publikasi manuskrip **JMIR Bioinformatics and Biotechnology** di [`paper/jmir/`](../paper/jmir/). **Jangan menyunting, memperbaiki, menyinkronkan jumlah tes, atau membangun ulang berkas di dalam `archive/`** kecuali diminta secara eksplisit oleh pemilik proyek.
+
+Folder ini menampung seluruh artefak non-aktif (presentasi progres ke dosen, slide UTS/UAS, pengumpulan tugas kuliah, laporan progres, generator sekali pakai, dan draf jurnal pesaing yang sudah tidak dipakai). Tidak ada berkas yang dihapus; semuanya dipindahkan agar ruang kerja tetap rapi dan terfokus pada publikasi JMIR.
 
 ## Struktur
 
+### `presentation/`
+Seluruh slide presentasi kelas, presentasi progres ke dosen, naskah presentasi, panduan belajar, dan video demo (asal: `presentation/`):
+- `progress_pak_david/` — dek presentasi progres & skrip 1-on-1 untuk Dr. David Agustriawan
+- `uts/` — slide, PDF, PPTX, naskah, dan demo UTS
+- `uas/`, `uas_kelas/`, `uas_kelas_html/` — dek presentasi UAS dan versi kelas HTML
+- `prototype_video/` — skrip render dan video demo prototipe (direktori `frames_*` dan `verify_mid_frame.png` di-*gitignore*)
+- `canva_20_slide/`, `panduan_belajar/` *(gitignored)* — skrip slide Canva 20-slide dan panduan belajar UAS lokal
+- `index.html`, `PharmaGNN_Progress_Presentation_Slides.pdf`
+
+### `uas_submission/` *(gitignored)*
+Bundel pengumpulan akhir UAS mata kuliah IF542 beserta generator dan evaluasi *peer review* lokal (asal: `submission/`):
+- `PharmaGNN_IF542_Final_Submission/`, `PharmaGNN_IF542_Final_Submission.zip`
+- `Peer_Review_Evaluation_Kelompok5_PharmaGNN.{docx,pdf}`, `PharmaGNN_UAS_Final_Pipeline.ipynb`, `PharmaGNN_UAS_Presentasi_Canva.pdf`
+- `build_peer_review_docx.py`, `build_submission_zip.py`, `build_uas_notebook.py`
+
+### `progress_parts/`
+Tujuh bagian laporan progres IF542 beserta PDF dan skrip generatornya (asal: `docs/progress_parts/`):
+- `01_dataset_eda` hingga `07_table_riset_gap` (`.md`, `.pdf`, `generate_*.py`, `eval_curves_chart.png`)
+
+### `legacy_papers/`
+Draf manuskrip untuk venue lain yang sudah tidak dikejar (target tunggal sekarang adalah `paper/jmir/`) beserta dokumen/gambar lama di `paper/`:
+- `csbj/` — draf *Computational and Structural Biotechnology Journal*
+- `elsevier/` — draf *Computational Biology and Chemistry* (Elsevier) & `AUDIT_AND_VENUE_BRIEF.md`
+- `ieee/` — draf konferensi IEEE
+- `scientific_reports/` — draf *Scientific Reports*
+- `draft_manuscript.md`, `PRESENTASI_PROGRESS_DEEP_LEARNING.md`, `Q1_DDI_BENCHMARK_COMPILATION_AND_COMPARISON.md`, `PharmaGNN_Q1_Comparative_Benchmark_Report.pdf`, `validasi_eksternal.html`
+- `empirical_training_curves.png`, `scaffold_leakage_diagram.png`, `split_generalization_comparison.png`
+
 ### `progress_deliverables/`
-Laporan progres, PDF, PPTX, HTML, notebook, dan dokumen pengumpulan yang sudah selesai dipakai:
+Laporan progres, PDF, PPTX, HTML, notebook, dan dokumen pengumpulan IF542 sebelumnya:
 - `LAPORAN_PROGRES_IF542_DEEP_LEARNING_PHARMAGNN.{md,pdf}`
 - `PRESENTASI_PROGRESS_DEEP_LEARNING.md`, `presentation_slides.html`
 - `PharmaGNN_Comprehensive_Project_Guide.pdf`
