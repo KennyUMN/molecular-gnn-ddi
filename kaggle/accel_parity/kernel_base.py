@@ -84,8 +84,9 @@ class FastGATv2Layer(nn.Module):
         n_nodes = x.size(0)
         h_src = self.lin_src(x).view(n_nodes, self.heads, self.head_dim)
         h_dst = self.lin_dst(x).view(n_nodes, self.heads, self.head_dim)
+        flat_src = h_src.view(n_nodes, self.out_dim)
         if edge_index.numel() == 0:
-            return h_src.view(n_nodes, self.out_dim)
+            return flat_src
         src, dst = edge_index[0], edge_index[1]
         score = self.leaky_relu(h_src[src] + h_dst[dst])
         alpha = torch.clamp((score * self.att).sum(dim=-1), -10.0, 10.0)
@@ -93,7 +94,16 @@ class FastGATv2Layer(nn.Module):
         denom = torch.zeros(n_nodes, self.heads, device=x.device, dtype=x.dtype).index_add(0, dst, exp_alpha) + 1e-9
         norm_alpha = self.dropout(exp_alpha / denom[dst])
         msg = (h_src[src] * norm_alpha.unsqueeze(-1)).reshape(-1, self.out_dim)
-        return torch.zeros(n_nodes, self.out_dim, device=x.device, dtype=x.dtype).index_add(0, dst, msg)
+        out = torch.zeros(n_nodes, self.out_dim, device=x.device, dtype=x.dtype).index_add(0, dst, msg)
+        # Atoms with no incoming edge receive no message, so index_add leaves their
+        # row at exactly zero and erases their identity. Fall back to the node's own
+        # transformed features, matching the per-node fallback in src/model.py:73-76.
+        # The batch-level guard above only fires for an all-edgeless batch, so inside
+        # a packed batch a lone atom was silently zeroed.
+        ones = torch.ones(dst.size(0), dtype=x.dtype, device=x.device)
+        in_degree = torch.zeros(n_nodes, dtype=x.dtype, device=x.device).index_add(0, dst, ones)
+        isolated = (in_degree == 0).to(out.dtype).unsqueeze(-1)
+        return out + flat_src * isolated
 
 
 def _attention_pool_fast(h: torch.Tensor, att_lin: nn.Linear, batch_idx: torch.Tensor, num_graphs: int) -> torch.Tensor:
@@ -180,7 +190,10 @@ class FastGatedMPLayer(nn.Module):
 
     def forward(self, h: torch.Tensor, edge_index: torch.Tensor, inv_deg: torch.Tensor) -> torch.Tensor:
         if edge_index.numel() == 0:
-            return h
+            # The batched path still runs a learned self-update on an isolated atom
+            # (agg is zero, not skipped), so returning h unchanged here made a lone
+            # edgeless graph disagree with the same graph inside a packed batch.
+            return self.norm(h + self.gru_cell(torch.zeros_like(h), h))
         src, dst = edge_index[0], edge_index[1]
         h_src, h_dst = h[src], h[dst]
         edge_gate = torch.sigmoid(self.lin_gate(torch.cat([h_src, h_dst], dim=-1)))

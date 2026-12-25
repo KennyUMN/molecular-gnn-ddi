@@ -11,6 +11,7 @@ Regenerate after any src/model.py change:
 """
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +19,10 @@ BASE = ROOT / "kaggle" / "accel_parity" / "kernel_base.py"
 MODEL = ROOT / "src" / "model.py"
 OUT = ROOT / "kaggle" / "accel_parity" / "pharmagnn-accel-parity-t4.py"
 
-BEGIN_MARK = "# === BEGIN verbatim src/model.py (regenerate: python scripts/build_accel_parity_kernel.py) ==="
+BEGIN_MARK = (
+    "# === BEGIN verbatim src/model.py (regenerate: python scripts/build_accel_parity_kernel.py "
+    "--arch pharmagnn --splits cold_start) ==="
+)
 END_MARK = "# === END verbatim src/model.py ==="
 
 ADAPTER = '''
@@ -60,9 +64,10 @@ class PharmaGNNStatic(nn.Module):
 
 MAIN = '''
 
-# Kaggle script kernels take no command line, so the run scope lives here: scaffold is the
-# split the margin claims rest on, and one split per run stays inside the session time limit.
-DEFAULT_SPLITS = ("scaffold",)
+# Kaggle script kernels take no command line, so the run scope lives here. It is
+# whatever --splits the regenerate command above passed; one split per run stays
+# inside the session time limit.
+DEFAULT_SPLITS = (__SPLITS__)
 
 
 def merge_worker_jsons(arch: str, out_dir: Path, parts: list[Path]) -> dict:
@@ -97,7 +102,7 @@ def merge_worker_jsons(arch: str, out_dir: Path, parts: list[Path]) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--worker_arch", choices=["ssi_ddi", "gmpnn_cs", "pharmagnn"], default=None)
-    ap.add_argument("--arch", choices=["ssi_ddi", "gmpnn_cs", "pharmagnn"], default="pharmagnn")
+    ap.add_argument("--arch", choices=["ssi_ddi", "gmpnn_cs", "pharmagnn"], default="__ARCH__")
     ap.add_argument("--bundle", default=None)
     ap.add_argument("--out_dir", default="/kaggle/working" if Path("/kaggle/working").exists() else ".")
     ap.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44, 45, 46])
@@ -199,7 +204,7 @@ PATCHES = [
 ]
 
 
-def build() -> str:
+def build(arch: str, splits: tuple[str, ...]) -> str:
     base = BASE.read_text(encoding="utf-8")
     head = base.split("def main() -> None:")[0].rstrip() + "\n"
     for old, new in PATCHES:
@@ -215,13 +220,24 @@ def build() -> str:
         END_MARK,
         ADAPTER.rstrip(),
         "",
-        MAIN.lstrip("\n"),
+        MAIN.lstrip("\n").replace("__ARCH__", arch).replace(
+            "__SPLITS__", ", ".join(f'"{s}"' for s in splits) + ("," if len(splits) == 1 else "")
+        ),
     ]
     return "\n".join(parts)
 
 
 if __name__ == "__main__":
-    text = build()
+    ap = argparse.ArgumentParser(description=__doc__)
+    # Kaggle script kernels take no command line, so the run scope has to be baked
+    # into the generated file. Passing it here keeps the scope in the build command
+    # and in shell history, rather than as a default somebody edits and forgets.
+    ap.add_argument("--arch", choices=["ssi_ddi", "gmpnn_cs", "pharmagnn"], required=True)
+    # No default: the committed kernel bakes one scope in, and a default here
+    # silently replaces it the next time anybody regenerates after a model change.
+    ap.add_argument("--splits", nargs="+", choices=["cold_start", "scaffold"], required=True)
+    opts = ap.parse_args()
+    text = build(opts.arch, tuple(opts.splits))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(text, encoding="utf-8")
-    print(f"wrote {OUT.relative_to(ROOT)} ({len(text)} chars)")
+    print(f"wrote {OUT.relative_to(ROOT)} ({len(text)} chars) arch={opts.arch} splits={opts.splits}")

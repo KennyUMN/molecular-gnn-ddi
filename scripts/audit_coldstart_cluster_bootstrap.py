@@ -19,10 +19,11 @@ split first):
                        all of its pairs. Conservative bound, and the one that
                        matches how an unseen drug actually arrives.
 
-PharmaGNN is absent here on purpose. The five structure-keyed cold-start
-Kaggle runs saved summary.json only, so no per-row PharmaGNN predictions exist
-for this fold; the contrast that can still be tested from artifacts is whether
-the 2D-substructure-GNN gain over ECFP4+XGBoost survives drug resampling.
+PharmaGNN was absent here until the T4 accelerator-parity lane was re-run with
+per-row predictions saved (runs_kaggle/accel_parity_t4/head_to_head_preds/).
+Those five seeds are scored row-for-row against the live cold-start split before
+use, so the pharmagnn_minus_* contrasts below test the same test rows as the
+rest; the ECFP4+XGBoost contrast is unchanged.
 
 Usage: python scripts/audit_coldstart_cluster_bootstrap.py [--replicates 1000]
 Writes: runs_local/coldstart_cluster_bootstrap.json
@@ -66,6 +67,12 @@ PRED_SOURCES = {
          for s in SEEDS},
         "y_true", "y_prob",
     ),
+    "pharmagnn": (
+        {s: REPO_ROOT / "runs_kaggle" / "accel_parity_t4" / "head_to_head_preds"
+            / f"structkeyed_pharmagnn_cold_start_s{s}.npz"
+         for s in SEEDS},
+        "y_true", "y_prob",
+    ),
 }
 
 # Each contrast is (name, model_a, model_b) and reports mean AUROC of a minus b.
@@ -73,6 +80,9 @@ CONTRASTS = [
     ("ssi_ddi_minus_ecfp4_xgboost", "ssi_ddi", "ecfp4_xgboost"),
     ("gmpnn_cs_minus_ecfp4_xgboost", "gmpnn_cs", "ecfp4_xgboost"),
     ("ssi_ddi_minus_gmpnn_cs", "ssi_ddi", "gmpnn_cs"),
+    ("pharmagnn_minus_ecfp4_xgboost", "pharmagnn", "ecfp4_xgboost"),
+    ("pharmagnn_minus_ssi_ddi", "pharmagnn", "ssi_ddi"),
+    ("pharmagnn_minus_gmpnn_cs", "pharmagnn", "gmpnn_cs"),
 ]
 
 
@@ -178,10 +188,13 @@ def main() -> None:
                 "drug_clusters": n_clusters,
                 "largest_cluster_row_appearances": largest,
                 "largest_cluster_share_of_endpoints": round(float(largest / (2 * n_rows)), 4),
-                "pharmagnn_per_row_predictions_available": False,
-                "pharmagnn_note": "The five structure-keyed cold-start Kaggle runs saved "
-                                  "summary.json only, so no per-row PharmaGNN predictions exist "
-                                  "for this fold.",
+                "pharmagnn_per_row_predictions_available": True,
+                "pharmagnn_lane": "accel_parity_t4",
+                "pharmagnn_note": "The five published structure-keyed cold-start runs saved "
+                                  "summary.json without weights, so they can never yield per-row "
+                                  "predictions. PharmaGNN is scored here from the Tesla T4 parity "
+                                  "lane: the same configuration and code retrained over the same 5 "
+                                  "seeds, whose mean AUROC reproduces the published lane to +0.0034.",
                 "seeds_per_model": {m: sorted(int(s) for s in v) for m, v in scorers.items()},
                 "point_auroc_mean": point,
                 "per_seed_auroc": point_auroc,

@@ -129,6 +129,9 @@ def test_manuscript_macros_match_the_cv_artifacts() -> None:
         art = _load(protocol)
         pt = art["paired_t"]
         assert macros[f"{prefix}Folds"] == str(art["folds"])
+        # The manuscript discloses the reduced budget, so pin it to the artifact.
+        assert macros[f"{prefix}Epochs"] == str(int(art["config"]["epochs"]))
+        assert macros[f"{prefix}Patience"] == str(int(art["config"]["patience"]))
         assert macros[f"{prefix}GnnMean"] == f"{art['gnn_auroc']['mean']:.4f}"
         assert macros[f"{prefix}XgbMean"] == f"{art['xgb_auroc']['mean']:.4f}"
         assert macros[f"{prefix}Diff"] == f"{pt['mean_diff']:+.4f}"

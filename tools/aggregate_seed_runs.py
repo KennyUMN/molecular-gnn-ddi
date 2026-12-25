@@ -58,7 +58,8 @@ def provenance_conflicts(runs):
     published +0.0255 PharmaGNN-vs-GMPNN-CS scaffold margin was one such
     comparison (8,871 rows against 8,873) and became +0.0355 once both sides
     were scored on one set, then +0.0420 once the baseline was also retrained
-    on PharmaGNN's own 60-epoch budget. Row counts catch the same hazard for runs trained
+    on PharmaGNN's own 60-epoch budget, and +0.0384 once both baseline encoders
+    stopped dropping isolated atoms. Row counts catch the same hazard for runs trained
     before `rdkit_version` was recorded, which is why both are checked.
     """
     conflicts = []

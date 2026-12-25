@@ -1,8 +1,7 @@
-"""Generate 300-DPI publication-grade figures for the Scientific Reports manuscript.
+"""Generate 300-DPI publication-grade figures for the JMIR manuscript.
 
 Reads ALL numbers directly from verified repository JSON artefacts (zero hardcoded
-performance numbers). Outputs 4 multi-panel figures into `paper/scientific_reports/`
-and also refreshes the summary figure in `paper/split_generalization_comparison.png`.
+performance numbers). Outputs 4 multi-panel figures directly into `paper/jmir/`.
 """
 from __future__ import annotations
 
@@ -15,7 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "paper" / "scientific_reports"
+OUT_DIR = ROOT / "paper" / "jmir"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Clean Nature / Scientific Reports styling (Okabe-Ito colorblind-safe palette)
@@ -105,7 +104,7 @@ def make_fig1() -> None:
     ax1.set_xticklabels(cats)
     ax1.set_ylim(0.50, 1.07)
     ax1.set_ylabel("AUROC")
-    ax1.set_title("a  Degree-Shortcut Removal & 3.64× Margin Expansion", loc="left", pad=8)
+    ax1.set_title("A  Degree-Shortcut Removal & 3.64× Margin Expansion", loc="left", pad=8)
     ax1.legend(loc="lower left", fontsize=8)
 
     # Panel B: 5-seed generalization across splits (Original Twin-Clean vs Structure-Keyed)
@@ -139,14 +138,12 @@ def make_fig1() -> None:
     ax2.set_xticklabels([lbl for _, lbl in regimes])
     ax2.set_ylim(0.45, 1.06)
     ax2.set_ylabel("Test AUROC (mean ± 95% CI)")
-    ax2.set_title("b  Multi-Seed Generalization Across Split Regimes", loc="left", pad=8)
+    ax2.set_title("B  Multi-Seed Generalization Across Split Regimes", loc="left", pad=8)
     ax2.legend(loc="upper right", fontsize=7.8)
 
     plt.tight_layout(w_pad=2.2)
     out = OUT_DIR / "fig1_dataset_shortcut_and_splits.png"
     fig.savefig(out, dpi=300, bbox_inches="tight")
-    # Also refresh legacy path so older drafts benefit from 5-seed data
-    fig.savefig(ROOT / "paper" / "split_generalization_comparison.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
     print(f"Saved {out}")
 
@@ -206,7 +203,7 @@ def make_fig2() -> None:
     ax1.set_xticklabels([lbl for _, lbl in splits])
     ax1.set_ylim(0.50, 0.79)
     ax1.set_ylabel("Test AUROC (mean ± 95% CI)")
-    ax1.set_title("a  Head-to-Head Multi-Seed Benchmark (Structure-Keyed)", loc="left", pad=8)
+    ax1.set_title("A  Head-to-Head Multi-Seed Benchmark (Structure-Keyed)", loc="left", pad=8)
     ax1.legend(loc="upper right", fontsize=7.4, ncol=2)
 
     # Panel B: Representation Complementarity (Twin-Clean 5-seed bags + 50/50 Blend)
@@ -246,7 +243,7 @@ def make_fig2() -> None:
     ax2.set_xticklabels([lbl for _, lbl in esplits])
     ax2.set_ylim(0.58, 0.86)
     ax2.set_ylabel("Test AUROC (Twin-Clean TDC)")
-    ax2.set_title("b  GNN–Fingerprint Complementarity (Bootstrap 95% CI)", loc="left", pad=8)
+    ax2.set_title("B  GNN–Fingerprint Complementarity (Bootstrap 95% CI)", loc="left", pad=8)
     ax2.legend(loc="lower left", fontsize=7.8)
 
     plt.tight_layout(w_pad=2.2)
@@ -287,7 +284,7 @@ def make_fig3() -> None:
     ax1.set_xticklabels([f"{lbl}\n(beats rand {del_s[s]['top_beats_random_ratio']*100:.1f}%)" for s, lbl in splits])
     ax1.set_ylim(0.0, 0.28)
     ax1.set_ylabel("Mean Probability Shift |Δp| (k = 3)")
-    ax1.set_title("a  Perturbation Deletion Fidelity (Model-Faithful)", loc="left", pad=8)
+    ax1.set_title("A  Perturbation Deletion Fidelity (Model-Faithful)", loc="left", pad=8)
     ax1.legend(loc="upper right", fontsize=7.8)
 
     # Panel B: CYP450 SMARTS Hit Rate vs Per-Molecule Chance + Edge Summary Inset
@@ -307,7 +304,7 @@ def make_fig3() -> None:
     ax2.set_xticklabels([f"{lbl}\n(n = {alt_s[s]['molecules_scored']})" for s, lbl in splits])
     ax2.set_ylim(0.0, 0.56)
     ax2.set_ylabel("Top-5 Atom Overlap with CYP450 SMARTS")
-    ax2.set_title("b  CYP450 Structural Alert Hit Rate (At/Below Chance)", loc="left", pad=8)
+    ax2.set_title("B  CYP450 Structural Alert Hit Rate (At/Below Chance)", loc="left", pad=8)
     ax2.legend(loc="lower right", fontsize=7.8)
 
     # Compact edge latency callout box on Panel B top-left
@@ -387,7 +384,7 @@ def make_fig4() -> None:
     ax1.set_xticklabels(gates, fontsize=8.3)
     ax1.set_ylim(0.38, 0.76)
     ax1.set_ylabel("External Endpoint AUROC")
-    ax1.set_title("a  Four Pre-Specified External Clinical Feasibility Gates", loc="left", pad=8)
+    ax1.set_title("A  Four Pre-Specified External Clinical Feasibility Gates", loc="left", pad=8)
     ax1.legend(loc="lower left", fontsize=7.5)
 
     # Panel B: MIMIC-IV v3.1 Empirical EHR Audit — Clinical Ordering Confounding
@@ -417,7 +414,7 @@ def make_fig4() -> None:
     ax2.set_ylim(0, 25.0)
     ax2.set_ylabel("Documented Inpatient ADE Rate (%)")
     ax2.set_xlabel("Baseline Pre-Overlap Lab Panels Ordered (of 6)")
-    ax2.set_title("b  MIMIC-IV Ordering Confounding (Multimodal Audit)", loc="left", pad=8)
+    ax2.set_title("B  MIMIC-IV Ordering Confounding (Multimodal Audit)", loc="left", pad=8)
     ax2.legend(loc="lower right", fontsize=7.8)
 
     plt.tight_layout(w_pad=2.2)
@@ -432,4 +429,4 @@ if __name__ == "__main__":
     make_fig2()
     make_fig3()
     make_fig4()
-    print("All Scientific Reports figures generated cleanly.")
+    print("All JMIR manuscript figures generated cleanly.")

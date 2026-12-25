@@ -18,7 +18,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "data" / "mimic_multimodal_results.json"
-NUMBERS = ROOT / "paper" / "scientific_reports" / "numbers.tex"
+NUMBERS = ROOT / "paper" / "jmir" / "numbers.tex"
 
 # The arm whose head is actually served by api/app.py.
 SERVED_ARM = "hybrid_gated"

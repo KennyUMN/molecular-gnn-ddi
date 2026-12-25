@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-20T16:42:12Z",
+  "generated_utc": "2026-12-25T14:15:21Z",
   "question": "whether the scaffold head-to-head margin survives when every architecture is trained on one shared device",
   "split": "scaffold",
   "protocol": {
@@ -36,18 +36,18 @@
           "46": 0.6569
         },
         "ssi_ddi": {
-          "42": 0.6198,
-          "43": 0.6227,
-          "44": 0.6166,
-          "45": 0.6163,
-          "46": 0.5895
+          "42": 0.6091,
+          "43": 0.6006,
+          "44": 0.587,
+          "45": 0.6095,
+          "46": 0.5822
         },
         "gmpnn_cs": {
-          "42": 0.5886,
-          "43": 0.5863,
-          "44": 0.6094,
-          "45": 0.5922,
-          "46": 0.5931
+          "42": 0.6083,
+          "43": 0.5958,
+          "44": 0.606,
+          "45": 0.5798,
+          "46": 0.5977
         }
       },
       "summary": {
@@ -57,42 +57,42 @@
           "n": 5
         },
         "ssi_ddi": {
-          "mean": 0.613,
-          "sd": 0.0134,
+          "mean": 0.5977,
+          "sd": 0.0126,
           "n": 5
         },
         "gmpnn_cs": {
-          "mean": 0.5939,
-          "sd": 0.0091,
+          "mean": 0.5975,
+          "sd": 0.0112,
           "n": 5
         }
       },
       "margin": {
         "ssi_ddi": {
-          "difference": 0.0233,
-          "t": 2.853,
-          "dof": 7.95,
-          "p_two_sided": 0.0215
+          "difference": 0.0386,
+          "t": 4.886,
+          "dof": 8.0,
+          "p_two_sided": 0.0012
         },
         "gmpnn_cs": {
-          "difference": 0.0423,
-          "t": 6.162,
-          "dof": 7.33,
-          "p_two_sided": 0.0004
+          "difference": 0.0387,
+          "t": 5.177,
+          "dof": 7.92,
+          "p_two_sided": 0.0009
         }
       },
       "cross_device_margin": {
         "ssi_ddi": {
-          "difference": 0.0229,
-          "t": 3.249,
-          "dof": 6.71,
-          "p_two_sided": 0.0149
+          "difference": 0.0382,
+          "t": 5.661,
+          "dof": 6.96,
+          "p_two_sided": 0.0008
         },
         "gmpnn_cs": {
-          "difference": 0.042,
-          "t": 7.605,
-          "dof": 7.95,
-          "p_two_sided": 0.0001
+          "difference": 0.0384,
+          "t": 6.128,
+          "dof": 7.39,
+          "p_two_sided": 0.0004
         }
       },
       "pharmagnn_device_shift": {
@@ -132,21 +132,21 @@
         },
         "ssi_ddi": {
           "reference_device": "tesla_t4",
-          "reference_auroc": 0.6198,
-          "reference_epochs_run": 19,
+          "reference_auroc": 0.6091,
+          "reference_epochs_run": 26,
           "cpu_auroc": 0.6351,
           "cpu_epochs_run": 19,
           "params": 52166,
-          "seed_sd": 0.0134,
-          "delta_cpu_minus_reference": 0.0153,
-          "abs_delta_over_seed_sd": 1.14
+          "seed_sd": 0.0126,
+          "delta_cpu_minus_reference": 0.026,
+          "abs_delta_over_seed_sd": 2.06
         },
         "gmpnn_cs": {
           "reference_device": "tesla_t4",
-          "reference_auroc": 0.5886,
+          "reference_auroc": 0.6083,
           "cpu_auroc": null,
           "not_run_on_cpu": "cancelled at ~250 s/epoch on the laptop CPU; the shared_tesla_t4 arm covers this architecture",
-          "seed_sd": 0.0091,
+          "seed_sd": 0.0112,
           "delta_cpu_minus_reference": null,
           "abs_delta_over_seed_sd": null
         }
@@ -164,8 +164,8 @@
           "gmpnn_cs": null
         },
         "original_accelerators": {
-          "ssi_ddi": 0.0283,
-          "gmpnn_cs": 0.0595
+          "ssi_ddi": 0.039,
+          "gmpnn_cs": 0.0398
         }
       },
       "every_device_shift_within_one_seed_sd": false,

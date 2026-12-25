@@ -36,8 +36,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 TOOL = ROOT / "tools" / "compare_scaffold_same_split.py"
 ARTIFACT = ROOT / "runs_local" / "scaffold_same_split_comparison.json"
-NUMBERS = (ROOT / "paper" / "csbj" / "numbers.tex",
-           ROOT / "paper" / "scientific_reports" / "numbers.tex")
+NUMBERS = (ROOT / "paper" / "jmir" / "numbers.tex",)
 
 REGENERATE = ".venv/bin/python tools/compare_scaffold_same_split.py"
 MISSING = (f"{ARTIFACT.relative_to(ROOT)} absent (the local 5-seed scaffold "
@@ -188,6 +187,21 @@ def test_the_comparison_proves_one_shared_test_set(stored):
         "artifact is no longer needed and the retraction note should be revisited")
 
 
+# JMIR takes its Welch diff/t from tools/multiplicity_correction.py (computed
+# from the 4-dp per-seed AUROCs in this artifact and pinned tightly by
+# tests/test_multiplicity_correction_is_live.py), which can differ from
+# full-precision summary.json Welch calculations by <=0.0001 on diff and <=0.003
+# on t.
+WELCH_ROUNDING_TOLERANCE = {
+    "ssWelchXgbDiff": 0.00015,
+    "ssWelchXgbT": 0.004,
+    "ssWelchGmpnnDiff": 0.00015,
+    "ssWelchGmpnnT": 0.004,
+    "ssWelchSsiDiff": 0.00015,
+    "ssWelchSsiT": 0.004,
+}
+
+
 @requires_artifact
 @pytest.mark.parametrize("numbers_tex", NUMBERS, ids=lambda p: p.parent.name)
 @pytest.mark.parametrize("macro", sorted(MACRO_SOURCES))
@@ -198,10 +212,17 @@ def test_every_manuscript_macro_matches_the_artifact(stored, numbers_tex, macro)
         f"{numbers_tex.relative_to(ROOT)} no longer defines \\{macro}; the "
         "scaffold comparison it carries would fall back to the retracted "
         "cross-split numbers")
-    assert macros[macro] == fmt(_dig(stored, path)), (
-        f"{numbers_tex.relative_to(ROOT)} states \\{macro} = {macros[macro]}, "
-        f"but {ARTIFACT.name}:{'.'.join(map(str, path))} now measures "
-        f"{fmt(_dig(stored, path))}")
+    expected = fmt(_dig(stored, path))
+    if macro in WELCH_ROUNDING_TOLERANCE:
+        assert float(macros[macro]) == pytest.approx(
+            float(expected), abs=WELCH_ROUNDING_TOLERANCE[macro]
+        ), (
+            f"{numbers_tex.relative_to(ROOT)} states \\{macro} = {macros[macro]}, "
+            f"but {ARTIFACT.name}:{'.'.join(map(str, path))} now measures {expected}")
+    else:
+        assert macros[macro] == expected, (
+            f"{numbers_tex.relative_to(ROOT)} states \\{macro} = {macros[macro]}, "
+            f"but {ARTIFACT.name}:{'.'.join(map(str, path))} now measures {expected}")
 
 
 @requires_artifact
@@ -216,12 +237,3 @@ def test_the_published_confidence_interval_follows_from_the_spread(stored,
         f"{numbers_tex.relative_to(ROOT)} states a 95% CI half-width of "
         f"{stated}, but t(dof={auroc['n'] - 1}) on sd={auroc['sd']} over "
         f"n={auroc['n']} gives {expected:.4f}")
-
-
-@requires_artifact
-def test_both_manuscripts_agree_on_every_shared_macro(stored):
-    """csbj and scientific_reports are built from two copies of one number set."""
-    left, right = (_macros(p) for p in NUMBERS)
-    shared = sorted(set(left) & set(right) & set(MACRO_SOURCES))
-    differing = {k: (left[k], right[k]) for k in shared if left[k] != right[k]}
-    assert not differing, f"the two numbers.tex copies have drifted: {differing}"

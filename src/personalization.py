@@ -44,8 +44,14 @@ def _load_table(name):
 
 _HERBAL_DB = _load_table("herbal_interactions").get("herbals", {})
 # Lowercase drug names that CredibleMeds lists as Known or Possible QT risk.
+_QT_RISK_CATEGORIES = _load_table("crediblemeds_qtc").get("risk_categories", {})
 _QT_DRUGS = {d for cat in ("known_risk", "possible_risk")
-             for d in _load_table("crediblemeds_qtc").get("risk_categories", {}).get(cat, {}).get("drugs", [])}
+             for d in _QT_RISK_CATEGORIES.get(cat, {}).get("drugs", [])}
+# AZCERT licenses the QTdrugs list per registered user, so a clone may legitimately
+# ship without it. An empty set makes every drug look QT-safe, which would zero the
+# cardiac penalty below for every patient, so callers must be able to tell "screened,
+# no QT drug" apart from "never screened".
+QT_TABLE_AVAILABLE = bool(_QT_DRUGS)
 
 
 MIN_HERBAL_NAME_LEN = 3
@@ -313,9 +319,15 @@ class PatientRiskAdjustment:
                 delta_cardiac = self.DELTA_CARDIAC_QTC
                 detail["cardiac_qtc_risk"] = "clinical_high_risk"
 
-            if delta_cardiac and drugs is not None and not is_qt_prolonging(drugs):
-                detail["cardiac_penalty_skipped"] = "no QT-prolonging drug in pair"
-                delta_cardiac = 0.0
+            if delta_cardiac and drugs is not None:
+                if not QT_TABLE_AVAILABLE:
+                    # Retain the penalty rather than drop it: an unscreened pair is
+                    # unknown risk, not cleared risk.
+                    detail["qt_screening_unavailable"] = (
+                        "CredibleMeds QTdrugs list absent; cardiac penalty retained unscreened")
+                elif not is_qt_prolonging(drugs):
+                    detail["cardiac_penalty_skipped"] = "no QT-prolonging drug in pair"
+                    delta_cardiac = 0.0
 
             # Herbal-Drug & Indonesian Jamu Interactions (KNApSAcK / Supp.AI)
             herbals = p.get("herbal_supplements") or p.get("jamu") or p.get("supplements")

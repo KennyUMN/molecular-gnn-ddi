@@ -6,10 +6,12 @@ when test rows are resampled but widens to include zero once whole drugs are
 resampled two-way. The manuscript reads the stored numbers, so a stale artifact
 silently publishes old statistics.
 
-PharmaGNN is deliberately absent from that artifact because its five
-structure-keyed cold-start runs saved summary metrics only. If per-row
-PharmaGNN predictions for this fold ever appear, the artifact is incomplete and
-must be regenerated, which is what the last test here enforces.
+PharmaGNN's published structure-keyed cold-start runs saved summary metrics
+without model weights, so they can never yield per-row predictions. It is
+therefore scored from the Tesla T4 parity lane: the same configuration and code
+retrained over the same five seeds. The last two tests here keep that
+substitution honest, so the artifact can never present a parity-lane rerun as
+the published lane.
 """
 from __future__ import annotations
 
@@ -28,6 +30,13 @@ PHARMAGNN_COLD_PREDS = [
     ROOT / "runs_kaggle" / "seeds_structkeyed" / f"cold_start_s{s}" / "test_predictions.npz"
     for s in (42, 43, 44, 45, 46)
 ]
+PHARMAGNN_T4_COLD_PREDS = [
+    ROOT / "runs_kaggle" / "accel_parity_t4" / "head_to_head_preds"
+    / f"structkeyed_pharmagnn_cold_start_s{s}.npz"
+    for s in (42, 43, 44, 45, 46)
+]
+PHARMAGNN_T4_SUMMARY = (ROOT / "runs_kaggle" / "accel_parity_t4"
+                        / "head_to_head_pharmagnn_structkeyed.json")
 
 REGENERATE = ".venv/bin/python scripts/audit_coldstart_cluster_bootstrap.py"
 MISSING = (f"{ARTIFACT.relative_to(ROOT)} absent (the cold-start resampling sweep is "
@@ -110,13 +119,36 @@ def test_point_auroc_matches_the_manuscript_macros(boot):
 
 
 @requires_artifact
-def test_pharmagnn_absence_is_still_true(boot):
-    """If the missing Kaggle predictions ever land, this bootstrap is incomplete."""
-    assert boot["pharmagnn_per_row_predictions_available"] is False
+def test_pharmagnn_is_scored_from_the_declared_parity_lane(boot):
+    """The PharmaGNN arm must name the lane it came from and ship that lane's files."""
+    assert boot["pharmagnn_per_row_predictions_available"] is True
+    assert boot["pharmagnn_lane"] == "accel_parity_t4"
+    missing = [p for p in PHARMAGNN_T4_COLD_PREDS if not p.is_file()]
+    assert not missing, (
+        "the artifact claims a parity-lane PharmaGNN arm but these prediction files are "
+        "absent (" + ", ".join(str(p.relative_to(ROOT)) for p in missing)
+        + f"); regenerate with `{REGENERATE}` once the Tesla T4 cold-start run is restored"
+    )
+    note = boot["pharmagnn_note"]
+    assert "Tesla T4" in note and "per-row predictions" in note, (
+        "pharmagnn_note must still state that the published cold-start runs carry no "
+        f"per-row predictions and that this arm is the T4 retrain; got: {note!r}"
+    )
+
+
+@requires_artifact
+def test_the_published_cold_start_lane_is_not_silently_substituted(boot):
+    """The parity arm is a stand-in; if the published lane ever lands, prefer it."""
     found = [p for p in PHARMAGNN_COLD_PREDS if p.is_file()]
     assert not found, (
-        "per-row PharmaGNN cold-start predictions now exist ("
+        "per-row predictions from the published cold-start lane now exist ("
         + ", ".join(str(p.relative_to(ROOT)) for p in found)
-        + f"); rerun `{REGENERATE}` with PharmaGNN included and drop the disclosure "
-          "sentence from Results"
+        + f"); rerun `{REGENERATE}` against that lane instead of the Tesla T4 parity "
+          "lane and reword the Results sentence that names the substitution"
+    )
+    t4 = json.loads(PHARMAGNN_T4_SUMMARY.read_text(encoding="utf-8"))
+    lane_mean = t4["cold_start"]["pharmagnn"]["auroc"]["mean"]
+    assert boot["point_auroc_mean"]["pharmagnn"] == pytest.approx(lane_mean, abs=5e-4), (
+        "the bootstrap's PharmaGNN point AUROC must come from the Tesla T4 cold-start "
+        f"summary ({lane_mean}), not from the published lane"
     )
