@@ -23,7 +23,7 @@ class PreviewHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(PUBLIC_DIR), **kwargs)
 
-    def _dispatch(self, method, body=b""):
+    def _dispatch(self, method, body=b"", send_body=True):
         headers = {key: value for key, value in self.headers.items()}
         status, content_type, payload, extra = hosted.dispatch_request(
             method, self.path, body_bytes=body, headers=headers
@@ -34,7 +34,7 @@ class PreviewHandler(SimpleHTTPRequestHandler):
             self.send_header(key, value)
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
-        if payload:
+        if payload and send_body:
             self.wfile.write(payload)
 
     def do_GET(self):
@@ -43,8 +43,29 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
-        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return self._dispatch("POST", b"")
         return self._dispatch("POST", self.rfile.read(length) if length else b"")
+
+    def do_HEAD(self):
+        # HEAD is GET with the body suppressed; dispatch_request has no HEAD branch.
+        if self.path.startswith("/api/"):
+            return self._dispatch("GET", send_body=False)
+        return super().do_HEAD()
+
+    def do_OPTIONS(self):
+        return self._dispatch("OPTIONS")
+
+    def do_PUT(self):
+        return self._dispatch("PUT")
+
+    def do_DELETE(self):
+        return self._dispatch("DELETE")
+
+    def do_PATCH(self):
+        return self._dispatch("PATCH")
 
 
 def main():

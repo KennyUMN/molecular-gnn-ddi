@@ -1,12 +1,26 @@
 PYTHON ?= .venv/bin/python
 
-.PHONY: check test coverage docs-deps submission clean
+.PHONY: check check-live check-layout test coverage docs-deps submission clean
 
 # Single verify command for the project.
 check: test
 
 test:
 	$(PYTHON) -m pytest -q
+
+# Opt-in network check: does https://pharmagnn.vercel.app still match this
+# checkout? Nothing fails when a deploy is forgotten, so the stale build keeps
+# serving its own fixtures and claim numbers to JMIR reviewers. Run after every
+# deploy, and before pointing a reviewer at the URL.
+check-live:
+	PHARMAGNN_CHECK_LIVE_DEMO=1 $(PYTHON) -m pytest -q tests/test_live_demo_matches_repo.py
+
+# Opt-in browser check: does the built bundle still lay out? Static tests cannot
+# see a box tree, so a selector that matches nothing or an unbreakable SMILES
+# string tearing a card open both pass review. Needs the cra CLI; it skips
+# without one. Run before pointing a JMIR reviewer at the hosted URL.
+check-layout:
+	PHARMAGNN_CHECK_DEMO_LAYOUT=1 $(PYTHON) -m pytest -q tests/test_demo_layout_is_sound.py
 
 coverage:
 	$(PYTHON) -m coverage run --source=src,api -m pytest -q

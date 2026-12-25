@@ -89,7 +89,12 @@ def resolve_route(
     raw_path: str,
     headers: dict[str, str] | None = None,
 ) -> tuple[str, dict[str, list[str]]]:
-    """Normalize direct paths and Vercel /api/(.*) -> /api/index?__route=$1 rewrites."""
+    """Normalize direct paths and Vercel /api/(.*) -> /api/index?__route=$1 rewrites.
+
+    Raises ValueError when raw_path is not parseable as a URL, which callers answer
+    with 400: an unclosed IPv6 bracket in an absolute-URI request-target is a
+    malformed request, not a server fault.
+    """
     parsed = urllib.parse.urlparse(raw_path)
     qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
     path = parsed.path
@@ -136,7 +141,8 @@ def _parse_finite_float(val: Any) -> float | None:
         return None
     try:
         out = float(val)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
+        # OverflowError: a JSON integer wider than a float64 (>=309 digits).
         return None
     return out if math.isfinite(out) else None
 
@@ -147,9 +153,13 @@ def _parse_bool_flag(val: Any) -> float | None:
     if isinstance(val, bool):
         return 1.0 if val else 0.0
     if isinstance(val, (int, float)):
-        if not math.isfinite(float(val)):
+        try:
+            as_float = float(val)
+        except OverflowError:
             return None
-        return 1.0 if float(val) > 0 else 0.0
+        if not math.isfinite(as_float):
+            return None
+        return 1.0 if as_float > 0 else 0.0
     if isinstance(val, str):
         s = val.strip().lower()
         if s in ("true", "1", "yes", "ya", "f", "female", "perempuan", "wanita"):
@@ -530,7 +540,20 @@ def _validate_patient_profile(patient_profile: Any) -> tuple[int, dict[str, Any]
     if not isinstance(patient_profile, dict):
         return 400, {"error": "patient_profile must be a JSON object."}
     for key, val in patient_profile.items():
-        if isinstance(val, (int, float)) and not isinstance(val, bool) and not math.isfinite(val):
+        if isinstance(val, (list, dict, tuple)):
+            # No parser below can ever read a container, so accepting one means
+            # silently answering from the unimodal branch while the caller thinks
+            # patient context was applied.
+            return 422, {"error": f"patient_profile.{key} must be a number, a string, or null"}
+        if not isinstance(val, (int, float)) or isinstance(val, bool):
+            continue
+        try:
+            finite = math.isfinite(val)
+        except OverflowError:
+            # A JSON integer wider than a float64 (>=309 digits) is out of range,
+            # not a server fault.
+            finite = False
+        if not finite:
             return 422, {"error": f"patient_profile.{key} must be a finite number"}
     return None
 
@@ -841,7 +864,14 @@ def dispatch_request(
 ) -> tuple[int, str, bytes, dict[str, str]]:
     """Pure HTTP dispatcher returning (status, content_type, body_bytes, extra_headers)."""
     active_store = store or get_store()
-    path, qs = resolve_route(raw_path, headers=headers)
+    try:
+        path, qs = resolve_route(raw_path, headers=headers)
+    except ValueError as exc:
+        # urlparse rejects a malformed absolute-URI request-target, e.g. an
+        # unclosed IPv6 bracket. That is a bad request, not a server fault, and
+        # guarding here covers every entry point rather than each handler.
+        body = json.dumps({"error": f"Malformed request target: {exc}"}).encode("utf-8")
+        return (400, "application/json", body, {"Cache-Control": "no-store"})
 
     def json_resp(status: int, payload: Any) -> tuple[int, str, bytes, dict[str, str]]:
         return (
@@ -913,6 +943,10 @@ def dispatch_request(
             payload = json.loads(body_bytes or b"{}")
         except ValueError as exc:
             return json_resp(400, {"error": f"Invalid JSON payload: {exc}"})
+        except RecursionError:
+            # Nesting deep enough to exhaust the C stack inside json.loads, which
+            # fits well under MAX_REQUEST_BODY_BYTES. Not a server fault.
+            return json_resp(400, {"error": "JSON payload is nested too deeply."})
         if not isinstance(payload, dict):
             return json_resp(400, {"error": "Request body must be a JSON object."})
 
@@ -948,6 +982,7 @@ class handler(BaseHTTPRequestHandler):
         content_type: str,
         body: bytes,
         extra_headers: dict[str, str],
+        send_body: bool = True,
     ) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
@@ -956,7 +991,9 @@ class handler(BaseHTTPRequestHandler):
             self.send_header(key, value)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        if body:
+        # A HEAD reply carries the Content-Length a GET would, and no body. Writing
+        # one desynchronises a keep-alive connection.
+        if body and send_body:
             self.wfile.write(body)
 
     def _read_body(self) -> tuple[bytes | None, tuple[int, str, bytes, dict[str, str]] | None]:
@@ -975,26 +1012,45 @@ class handler(BaseHTTPRequestHandler):
             return None, (413, "application/json", err, {})
         return self.rfile.read(length) if length else b"", None
 
-    def do_OPTIONS(self) -> None:
-        self._send_dispatched(*dispatch_request("OPTIONS", self.path, store=self.store))
-
-    def do_GET(self) -> None:
+    def _dispatch(self, method: str, body: bytes = b"", send_body: bool = True) -> None:
         hdrs = {k: v for k, v in self.headers.items()}
         self._send_dispatched(
-            *dispatch_request("GET", self.path, headers=hdrs, store=self.store)
+            *dispatch_request(
+                method, self.path, body_bytes=body, headers=hdrs, store=self.store
+            ),
+            send_body=send_body,
         )
+
+    def do_OPTIONS(self) -> None:
+        self._dispatch("OPTIONS")
+
+    def do_GET(self) -> None:
+        self._dispatch("GET")
 
     def do_POST(self) -> None:
         body, err = self._read_body()
         if err is not None:
             self._send_dispatched(*err)
             return
-        hdrs = {k: v for k, v in self.headers.items()}
-        self._send_dispatched(
-            *dispatch_request(
-                "POST", self.path, body_bytes=body or b"", headers=hdrs, store=self.store
-            )
-        )
+        self._dispatch("POST", body or b"")
+
+    # HEAD is GET without the body: dispatch_request knows no HEAD, so routing it
+    # verbatim answered 405 where GET answers 200, which reads as a broken API to
+    # an uptime monitor or a reviewer running curl -I.
+    def do_HEAD(self) -> None:
+        self._dispatch("GET", send_body=False)
+
+    # Without these, BaseHTTPRequestHandler answers 501 in HTML and the 405 JSON
+    # branch in dispatch_request is unreachable.
+
+    def do_PUT(self) -> None:
+        self._dispatch("PUT")
+
+    def do_DELETE(self) -> None:
+        self._dispatch("DELETE")
+
+    def do_PATCH(self) -> None:
+        self._dispatch("PATCH")
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         return

@@ -47,6 +47,19 @@ These compare each frozen fixture against a fresh `build_prediction()` call and 
 pure-Python fusion head against `multimodal_predict()`. They skip, rather than fail, on
 a clone without checkpoints.
 
+Then check that the page still lays out, in a real browser:
+
+```bash
+make check-layout
+```
+
+This drives all four scenarios at 390, 768 and 1280 px and fails on any element that
+overflows horizontally or any descendant rule that matches nothing. Check 1280 px in
+particular: a reviewer opens the demo on a laptop, and that is the width where an
+over-long SMILES string once pushed `body` itself 158 px into horizontal scroll while
+the narrow layouts looked fine. Pair it with a 390 px pass, since the two widths break
+in different ways.
+
 To click through the bundle exactly as the deployment serves it:
 
 ```bash

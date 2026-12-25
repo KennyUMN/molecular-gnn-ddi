@@ -336,6 +336,54 @@ def test_unknown_pair_or_custom_smiles_returns_422_with_local_hint(hosted_server
     assert "interaction_probability" not in body
 
 
+def _http_post_raw(address, path: str, body: bytes):
+    """POST a body the json module built for us, bypassing json.dumps on the way out."""
+    conn = http.client.HTTPConnection(*address, timeout=30)
+    try:
+        conn.request(
+            "POST", path, body=body, headers={"Content-Type": "application/json"}
+        )
+        response = conn.getresponse()
+        return response.status, response.read()
+    finally:
+        conn.close()
+
+
+@requires_demo_fixtures
+@pytest.mark.parametrize("path", ["/api/predict", "/api/screen"])
+def test_deeply_nested_json_is_rejected_not_crashed(hosted_server, path) -> None:
+    """20k nested arrays fit under the 64 KiB cap but blow json.loads' C stack."""
+    depth = 20_000
+    body = b'{"drug1_smiles":' + b"[" * depth + b"1" + b"]" * depth + b"}"
+    assert len(body) < 65536
+    status, raw = _http_post_raw(hosted_server, path, body)
+    assert status == 400, raw[:200]
+    assert "nested too deeply" in json.loads(raw)["error"]
+
+
+@requires_demo_fixtures
+@pytest.mark.parametrize("path", ["/api/predict", "/api/screen"])
+@pytest.mark.parametrize("field", ["age", "egfr", "alt", "is_female"])
+def test_oversized_integer_in_patient_profile_is_rejected_not_crashed(
+    hosted_server, path, field
+) -> None:
+    """A JSON integer wider than float64 must not reach math.isfinite unguarded."""
+    payload = {
+        "drug1_smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+        "drug2_smiles": "CC(=O)CC(C1=CC=CC=C1)C2=C(O)C3=CC=CC=C3OC2=O",
+        "drugs": [
+            {"name": "Aspirin", "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O"},
+            {"name": "Warfarin", "smiles": "CC(=O)CC(C1=CC=CC=C1)C2=C(O)C3=CC=CC=C3OC2=O"},
+        ],
+        "patient_profile": {field: int("9" * 400)},
+    }
+    status, raw = _http_post_raw(
+        hosted_server, path, json.dumps(payload).encode("utf-8")
+    )
+    assert status == 422, raw[:200]
+    assert "finite number" in json.loads(raw)["error"]
+
+
 @requires_demo_fixtures
 def test_hosted_request_with_patient_profile_stays_unimodal_without_multimodal_head(
     hosted_module, tmp_path
@@ -487,3 +535,73 @@ def test_hosted_render_matches_live_draw_highlighted_molecule(hosted_server) -> 
             assert draw_highlighted_molecule(db["Warfarin"], sorted(set(atoms)), tmp.name)
             expected_png = Path(tmp.name).read_bytes()
         assert png == expected_png
+
+
+@requires_demo_fixtures
+@pytest.mark.parametrize("path", ["/api/predict", "/api/screen"])
+@pytest.mark.parametrize("bad", [[82], {"years": 82}])
+def test_container_in_patient_profile_is_rejected_not_silently_dropped(
+    hosted_server, path, bad
+) -> None:
+    """No parser can read a list or an object, so accepting one would answer from
+    the unimodal branch while the caller believes patient context was applied."""
+    payload = {
+        "drug1_smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+        "drug2_smiles": "CC(=O)CC(C1=CC=CC=C1)C2=C(O)C3=CC=CC=C3OC2=O",
+        "drugs": [
+            {"name": "Aspirin", "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O"},
+            {"name": "Warfarin", "smiles": "CC(=O)CC(C1=CC=CC=C1)C2=C(O)C3=CC=CC=C3OC2=O"},
+        ],
+        "patient_profile": {"age": bad},
+    }
+    status, raw = _http_post_raw(hosted_server, path, json.dumps(payload).encode("utf-8"))
+    assert status == 422, raw[:200]
+    assert "patient_profile.age" in json.loads(raw)["error"]
+
+
+@requires_demo_fixtures
+def test_head_answers_like_get_with_no_body(hosted_server) -> None:
+    """A reviewer checking the API with curl -I, or any uptime monitor, sends HEAD.
+    dispatch_request knows only OPTIONS, GET and POST, so routing HEAD verbatim
+    answered 405 where GET answers 200 — and wrote the error body onto a HEAD
+    response, which desynchronises a keep-alive connection."""
+    conn = http.client.HTTPConnection(*hosted_server, timeout=10)
+    try:
+        conn.request("HEAD", "/api/capabilities")
+        resp = conn.getresponse()
+        body = resp.read()
+        status, length = resp.status, resp.getheader("Content-Length")
+    finally:
+        conn.close()
+    assert status == 200, body[:200]
+    assert body == b"", f"HEAD must not carry a body, got {body[:80]!r}"
+    assert length and int(length) > 0, (
+        "HEAD must report the Content-Length a GET would, not zero"
+    )
+
+
+@requires_demo_fixtures
+@pytest.mark.parametrize("method", ["PUT", "DELETE", "PATCH"])
+def test_unsupported_methods_answer_405_json_not_501_html(hosted_server, method) -> None:
+    """The handler used to define only GET/POST/OPTIONS, so BaseHTTPRequestHandler
+    answered 501 in HTML and the dispatcher's 405 branch was unreachable."""
+    conn = http.client.HTTPConnection(*hosted_server, timeout=10)
+    try:
+        conn.request(method, "/api/predict", body=b"{}", headers={"Content-Type": "application/json"})
+        resp = conn.getresponse()
+        body = resp.read()
+    finally:
+        conn.close()
+    assert resp.status == 405, body[:200]
+    assert resp.getheader("Content-Type") == "application/json", body[:200]
+
+
+@requires_demo_fixtures
+def test_malformed_request_target_is_rejected_not_crashed() -> None:
+    """urlparse raises ValueError on an unclosed IPv6 bracket in an absolute-URI
+    request-target, which used to escape dispatch_request and kill the connection."""
+    status, _, body, _ = _load_hosted_module().dispatch_request(
+        "POST", "http://[::1/api/predict", body_bytes=b"{}", headers={}
+    )
+    assert status == 400, body[:200]
+    assert "Malformed request target" in json.loads(body)["error"]
