@@ -47,10 +47,15 @@ def scan():
 
 
 def test_the_scanner_still_reads_every_artifact(scan):
-    assert scan["scanned"] >= 40, (
-        f"only {scan['scanned']} artifacts were readable; a broken PDF reader "
-        "would make this test pass by finding nothing"
+    # Coursework deliverables, presentations, and competing-journal drafts are
+    # frozen under archive/; the active tree holds the JMIR manuscript PDF(s),
+    # READMEs, specification/gap docs, architecture HTML, and API mock client.
+    assert scan["scanned"] >= 10, (
+        f"only {scan['scanned']} active artifacts were readable; a broken PDF "
+        "reader would make this test pass by finding nothing"
     )
+    jmir_pdf = ROOT / "paper" / "jmir" / "PharmaGNN_JMIR_Bioinformatics_and_Biotechnology.pdf"
+    assert jmir_pdf.is_file(), "JMIR manuscript PDF missing from active tree"
     unreadable = [name for name, hits in scan["hits"].items()
                   if "unreadable" in hits]
     assert not unreadable, f"unreadable artifacts: {unreadable}"
@@ -78,35 +83,42 @@ def test_no_exception_is_listed_without_a_live_blocker(scan):
 
 
 def test_the_latex_sources_hold_no_live_superseded_number():
-    """The IEEE paper keys every result to a macro, so staleness hides upstream.
+    """The JMIR manuscript keys every result to paper/jmir/numbers.tex.
 
-    `main.tex` contains no hard-coded numbers by design; they all live in
-    `numbers.tex`. A superseded value there would reappear in the PDF on the
-    next build, with nothing in the rendered text to show which sweep it came
-    from, so the three-seed macros must stay renamed to a `...Three` suffix and
-    the live `...Long` macros must hold the five-seed sweep.
+    A superseded three-seed value in numbers.tex would reappear in the rebuilt
+    DOCX/PDF with nothing in the rendered text to show which sweep it came
+    from, so the live macros must hold the five-seed sweep and neither
+    numbers.tex nor build_jmir_docx.py may reintroduce retracted three-seed
+    numbers.
     """
-    numbers = ROOT / "paper" / "ieee" / "numbers.tex"
-    if not numbers.exists():
-        pytest.skip("paper/ieee/numbers.tex is not in this tree")
+    numbers = ROOT / "paper" / "jmir" / "numbers.tex"
+    assert numbers.exists(), "paper/jmir/numbers.tex is missing"
     text = numbers.read_text(encoding="utf-8")
 
-    for macro, value in (("aurocColdStartMeanLong", "0.7340"),
-                         ("aurocColdStartSdLong", "0.0187"),
-                         ("aurocScaffoldMeanLong", "0.6693"),
-                         ("aurocScaffoldSdLong", "0.0281"),
-                         ("aurocColdStartCiLong", "0.0232")):
+    for macro, value in (("gnnColdMean", "0.7340"),
+                         ("gnnColdSd", "0.0187"),
+                         ("gnnScafMean", "0.6693"),
+                         ("gnnScafSd", "0.0281"),
+                         ("gnnColdCi", "0.0232")):
         line = f"\\newcommand{{\\{macro}}}{{{value}}}"
         assert line in text, f"{macro} must hold the five-seed value {value}"
 
-    for superseded in ("0.7408", "0.6660", "0.0366", "0.0167"):
+    # 0.0366 reads two ways: it is the retracted three-seed scaffold sd, and with a
+    # sign it is the live Welch cold-start difference (\skWelchColdDiff{+0.0366}).
+    # Dropping the pin over that collision would let the retracted value return
+    # unnoticed, so the signed form is what gets exempted, not the number.
+    LIVE_WHEN_SIGNED = {"0.0366"}
+    for superseded in ("0.7408", "0.6660", "0.0167", "0.0366"):
         for line in text.splitlines():
-            if superseded in line and not line.lstrip().startswith("%"):
-                assert "Three" in line, (
-                    f"numbers.tex states {superseded} in a live macro: "
-                    f"{line.strip()}")
+            if superseded not in line or line.lstrip().startswith("%"):
+                continue
+            if superseded in LIVE_WHEN_SIGNED and f"+{superseded}" in line:
+                continue
+            assert "Three" in line, (
+                f"numbers.tex states {superseded} in a live macro: "
+                f"{line.strip()}")
 
-    main = (ROOT / "paper" / "ieee" / "main.tex").read_text(encoding="utf-8")
-    assert "0.7408" not in main and "0.0909" not in main, (
-        "main.tex must carry no hard-coded result numbers; they belong in "
-        "numbers.tex")
+    builder = (ROOT / "paper" / "jmir" / "build_jmir_docx.py").read_text(encoding="utf-8")
+    assert "0.7408" not in builder and "0.0909" not in builder, (
+        "build_jmir_docx.py must carry no hard-coded superseded three-seed "
+        "numbers; live metrics belong in paper/jmir/numbers.tex")

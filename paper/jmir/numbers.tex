@@ -1,5 +1,5 @@
-% Numeric macros for the PharmaGNN CSBJ (AAAS Science Partner Journal) manuscript
-% Target journal: Computational and Structural Biotechnology Journal (CSBJ)
+% Numeric macros for the PharmaGNN JMIR Bioinformatics and Biotechnology manuscript
+% Target journal: JMIR Bioinformatics and Biotechnology
 % Every value is transcribed verbatim from verified repository JSON artefacts.
 
 % =====================================================================
@@ -61,7 +61,7 @@
 \newcommand{\nAttnHeads}{4}
 \newcommand{\nSubstructures}{4}
 \newcommand{\dropoutRate}{0.15}
-\newcommand{\testSuiteCount}{960}
+\newcommand{\testSuiteCount}{1037}
 
 % =====================================================================
 % 3. ORIGINAL TWIN-CLEAN TDC FIVE-SEED GENERALIZATION
@@ -93,7 +93,9 @@
 \newcommand{\xgbScafMean}{0.6566}
 \newcommand{\xgbScafSd}{0.0071}
 \newcommand{\welchTColdOrig}{1.255}
+\newcommand{\welchPColdOrig}{0.2753}
 \newcommand{\welchTScafOrig}{0.979}
+\newcommand{\welchPScafOrig}{0.3772}
 \newcommand{\welchTCrit}{2.776}
 
 % =====================================================================
@@ -135,20 +137,20 @@
 % split, matched row for row against every saved prediction.
 % Artifacts: runs_kaggle/head_to_head_{ssi_ddi,gmpnn_cs}_structkeyed.json
 %            runs_kaggle/h2h_2xt4_parity/ (raw kernel output, gpu_run_meta.json)
-\newcommand{\skSsiColdMean}{0.6957}
-\newcommand{\skSsiColdSd}{0.0176}
-\newcommand{\skSsiColdAuprcMean}{0.6999}
-\newcommand{\skSsiScafMean}{0.6130}
-\newcommand{\skSsiScafSd}{0.0134}
-\newcommand{\skSsiScafAuprcMean}{0.6140}
+\newcommand{\skSsiColdMean}{0.6978}
+\newcommand{\skSsiColdSd}{0.0221}
+\newcommand{\skSsiColdAuprcMean}{0.7010}
+\newcommand{\skSsiScafMean}{0.5977}
+\newcommand{\skSsiScafSd}{0.0126}
+\newcommand{\skSsiScafAuprcMean}{0.6044}
 \newcommand{\skSsiSeeds}{5}
 
-\newcommand{\skGmpnnColdMean}{0.6838}
-\newcommand{\skGmpnnColdSd}{0.0156}
-\newcommand{\skGmpnnColdAuprcMean}{0.6863}
-\newcommand{\skGmpnnScafMean}{0.5939}
-\newcommand{\skGmpnnScafSd}{0.0091}
-\newcommand{\skGmpnnScafAuprcMean}{0.5963}
+\newcommand{\skGmpnnColdMean}{0.6794}
+\newcommand{\skGmpnnColdSd}{0.0092}
+\newcommand{\skGmpnnColdAuprcMean}{0.6771}
+\newcommand{\skGmpnnScafMean}{0.5975}
+\newcommand{\skGmpnnScafSd}{0.0112}
+\newcommand{\skGmpnnScafAuprcMean}{0.6046}
 \newcommand{\skGmpnnSeeds}{5}
 
 % Same-split scaffold head-to-head (verified Dec 19, 2026). The 5-seed
@@ -167,12 +169,12 @@
 \newcommand{\ssWelchXgbDiff}{+0.0439}
 \newcommand{\ssWelchXgbT}{11.041}
 \newcommand{\ssWelchXgbP}{0.0001}
-\newcommand{\ssWelchGmpnnDiff}{+0.0420}
-\newcommand{\ssWelchGmpnnT}{7.605}
-\newcommand{\ssWelchGmpnnP}{0.0001}
-\newcommand{\ssWelchSsiDiff}{+0.0229}
-\newcommand{\ssWelchSsiT}{3.249}
-\newcommand{\ssWelchSsiP}{0.0149}
+\newcommand{\ssWelchGmpnnDiff}{+0.0384}
+\newcommand{\ssWelchGmpnnT}{6.128}
+\newcommand{\ssWelchGmpnnP}{0.0004}
+\newcommand{\ssWelchSsiDiff}{+0.0382}
+\newcommand{\ssWelchSsiT}{5.661}
+\newcommand{\ssWelchSsiP}{0.0008}
 
 % Shortcut margin at matched epoch 40
 \newcommand{\marginDegOrig}{0.8852}
@@ -390,6 +392,23 @@
 \newcommand{\envOs}{macOS 27.3}
 \newcommand{\envH2hWallSec}{8356}
 \newcommand{\holmScafXgbP}{<.001}
-\newcommand{\holmScafGmpnnP}{<.001}
-\newcommand{\holmColdXgbP}{=.011}
-\newcommand{\holmScafSsiP}{=.015}
+\newcommand{\holmScafGmpnnP}{=.001}
+\newcommand{\holmColdXgbP}{=.006}
+\newcommand{\holmScafSsiP}{=.002}
+
+% Secondary (unadjusted) cold-start GNN-vs-GNN contrasts. These are the only
+% figures the hosted reviewer client quotes that the primary Holm family does
+% not cover, and they are what stops the client's cold-start table being read
+% as a win over SSI-DDI and GMPNN-CS.
+% Artifact: runs_kaggle/multiplicity_correction.json (secondary_tests)
+% Guard: tests/test_client_benchmarks_match_numbers_tex.py
+% The P copies carry the *Text suffix because welch_macros() already owns
+% secColdSsiP/secColdGmpnnP as raw float strings for _fmt_jmir_p().
+\newcommand{\secColdSsiAbsDiff}{0.0011}
+\newcommand{\secColdSsiT}{-0.087}
+\newcommand{\secColdSsiDf}{7.33}
+\newcommand{\secColdSsiPText}{=.93}
+\newcommand{\secColdGmpnnAbsDiff}{0.0173}
+\newcommand{\secColdGmpnnT}{2.083}
+\newcommand{\secColdGmpnnDf}{6.33}
+\newcommand{\secColdGmpnnPText}{=.08}

@@ -15,9 +15,9 @@
 > **Repository:** https://github.com/KennyUMN/molecular-gnn-ddi  
 
 [![Architecture Diagram](https://img.shields.io/badge/Architecture-Animated%20Trace-8B5CF6?style=for-the-badge&logo=github-actions)](docs/architecture.gif)
-[![Documentation PDF](https://img.shields.io/badge/Project%20Guide-PDF%20Download-0284C7?style=for-the-badge&logo=adobe-acrobat-reader)](PharmaGNN_Comprehensive_Project_Guide.pdf)
-[![Slide Deck PDF](https://img.shields.io/badge/Slides-PDF%20Deck-059669?style=for-the-badge&logo=adobe-acrobat-reader)](PharmaGNN_Progress_Presentation_Slides.pdf)
-[![Test Suite](https://img.shields.io/badge/Tests-960%20Passed-10B981?style=for-the-badge&logo=pytest)](tests/)
+[![JMIR Manuscript PDF](https://img.shields.io/badge/JMIR%20Manuscript-PDF%20Proof-0284C7?style=for-the-badge&logo=adobe-acrobat-reader)](paper/jmir/PharmaGNN_JMIR_Bioinformatics_and_Biotechnology.pdf)
+[![Coursework Archive](https://img.shields.io/badge/Archive-Slides%20%26%20Coursework-64748B?style=for-the-badge)](archive/README.md)
+[![Test Suite](https://img.shields.io/badge/Tests-1037%20Passed-10B981?style=for-the-badge&logo=pytest)](tests/)
 
 > This English README is the reference version for readers of the manuscript submitted to
 > *JMIR Bioinformatics and Biotechnology*; [README.md](README.md) is the Indonesian
@@ -196,8 +196,8 @@ molecular-gnn-ddi/
 │   ├── app.py                           # REST API microservice (PyTorch GNN Stage 1 + Stage 2 personalization)
 │   └── mock_mobile_client.html          # IF570 smartphone-app simulator
 ├── paper/
-│   ├── draft_manuscript.md              # IEEE / Scopus manuscript draft (with the Q1 comparison table)
-│   └── scaffold_leakage_diagram.png     # Empirical scaffold-leakage evidence diagram
+│   └── jmir/                            # Active JMIR Bioinformatics and Biotechnology manuscript (builder, macros, figures, upload bundle)
+├── archive/                             # Frozen presentations, progress reports, UAS coursework, and competing-venue drafts (see archive/README.md)
 └── tests/
     ├── test_full_suite.py               # Unit tests & overfit learning-capacity checks
     ├── test_pipeline.py                 # Pipeline integration & adversarial tests
@@ -205,7 +205,7 @@ molecular-gnn-ddi/
     └── test_audit_stage2_fixes.py       # Regression tests for the Stage 2 / API audit fixes
 ```
 
-> 960 unit tests in total (`make check` / `pytest -q`): all of them pass when the local artefacts (the `runs_kaggle/random/best_model.pt` checkpoint, the full dataset) are present. On a fresh clone from GitHub (those artefacts are gitignored), the tests that need a local checkpoint skip themselves with an explicit reason.
+> 1037 unit tests in total (`make check` / `pytest -q`): all of them pass when the local artefacts (the `runs_kaggle/random/best_model.pt` checkpoint, the full dataset) are present. On a fresh clone from GitHub (those artefacts are gitignored), the tests that need a local checkpoint skip themselves with an explicit reason.
 
 ---
 

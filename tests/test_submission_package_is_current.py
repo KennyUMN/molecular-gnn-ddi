@@ -61,19 +61,42 @@ def test_every_required_upload_exists() -> None:
     assert not missing, f"submission package is missing: {', '.join(missing)}"
 
 
-def test_uploaded_figures_are_flattened_and_full_size() -> None:
-    """JMIR rejects transparent PNGs, and a resized upload loses panel labels."""
+def test_uploaded_figures_are_flattened_and_within_jmir_limits() -> None:
+    """JMIR rejects transparent PNGs and caps standalone uploads at 1200x1200 px and 5 MB.
+
+    High-resolution originals in paper/jmir/fig*.png must stay untouched so the
+    figures embedded in the DOCX manuscript remain sharp during peer review.
+    """
     for source_name, uploaded_name in submission.FIGURES:
-        with PIL_image.open(JMIR_DIR / source_name) as source:
-            source_size = source.size
-        with PIL_image.open(PKG_DIR / uploaded_name) as uploaded:
+        source_path = JMIR_DIR / source_name
+        uploaded_path = PKG_DIR / uploaded_name
+        with PIL_image.open(source_path) as source:
+            src_w, src_h = source.size
+        with PIL_image.open(uploaded_path) as uploaded:
+            up_w, up_h = uploaded.size
             assert uploaded.mode == "RGB", (
                 f"{uploaded_name} is mode {uploaded.mode}; JMIR figure uploads reject "
                 "an alpha channel (build_jmir_submission.flatten_to_rgb)"
             )
-            assert uploaded.size == source_size, (
-                f"{uploaded_name} is {uploaded.size} but {source_name} is {source_size}"
+            assert up_w <= submission.MAX_UPLOAD_DIM_PX and up_h <= submission.MAX_UPLOAD_DIM_PX, (
+                f"{uploaded_name} is {up_w}x{up_h}, exceeding JMIR's "
+                f"{submission.MAX_UPLOAD_DIM_PX}x{submission.MAX_UPLOAD_DIM_PX} px cap"
             )
+            assert max(src_w, src_h) > submission.MAX_UPLOAD_DIM_PX, (
+                f"source {source_name} was downscaled to {src_w}x{src_h}; keep paper/jmir/*.png high-res"
+            )
+            assert max(up_w, up_h) == submission.MAX_UPLOAD_DIM_PX, (
+                f"{uploaded_name} long edge is {max(up_w, up_h)}, expected {submission.MAX_UPLOAD_DIM_PX}"
+            )
+            src_ratio = src_w / src_h
+            up_ratio = up_w / up_h
+            assert abs(src_ratio - up_ratio) < 0.02, (
+                f"{uploaded_name} aspect ratio drifted: source {src_ratio:.4f} vs upload {up_ratio:.4f}"
+            )
+        size_bytes = uploaded_path.stat().st_size
+        assert size_bytes < submission.MAX_UPLOAD_BYTES, (
+            f"{uploaded_name} is {size_bytes:,} bytes, exceeding JMIR's 5 MB limit"
+        )
 
 
 def test_uploaded_manuscript_matches_the_built_manuscript() -> None:

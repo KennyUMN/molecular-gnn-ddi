@@ -29,6 +29,7 @@ SKIP_DIRS = {
     "__pycache__",
     "runs_kaggle",
     "runs2",
+    "archive",
 }
 
 # Import names that differ from their distribution name on PyPI.
@@ -44,7 +45,7 @@ MODULE_TO_DISTRIBUTION = {
 }
 
 # Modules provided by this repository rather than by a package.
-LOCAL_PACKAGES = {"src", "api", "data", "tests", "paper", "docs", "presentation"}
+LOCAL_PACKAGES = {"src", "api", "data", "tests", "paper", "docs"}
 
 
 def _git_visible_python_files() -> list[Path] | None:
@@ -64,7 +65,10 @@ def _git_visible_python_files() -> list[Path] | None:
     except (OSError, subprocess.SubprocessError):
         return None
     paths = [REPO_ROOT / name for name in done.stdout.split("\0") if name]
-    visible = [p for p in paths if p.is_file()]
+    visible = [
+        p for p in paths
+        if p.is_file() and not any(part in SKIP_DIRS for part in p.parts)
+    ]
     return visible or None
 
 
@@ -83,11 +87,16 @@ def _python_files() -> list[Path]:
 def _repo_module_names() -> set[str]:
     """Modules satisfied by a .py file in this repository.
 
-    Tests and generators import repo-root helpers such as `train` and
-    `validate_twosides` after extending sys.path, so a module that exists as a
-    file anywhere in the tree is local, not a missing dependency.
+    Tests and generators import repo-root (and archived generator) helpers such
+    as `train`, `validate_twosides`, and `generate_threshold_validation_pdf`
+    after extending sys.path, so any .py stem in the repo tree is local, not a
+    missing third-party dependency.
     """
-    return {p.stem for p in _python_files()}
+    names = {p.stem for p in _python_files()}
+    archive_dir = REPO_ROOT / "archive"
+    if archive_dir.is_dir():
+        names.update(p.stem for p in archive_dir.rglob("*.py"))
+    return names
 
 
 def _top_level_imports(path: Path) -> set[str]:

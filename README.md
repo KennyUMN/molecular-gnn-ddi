@@ -15,9 +15,9 @@
 > **Repositori:** https://github.com/KennyUMN/molecular-gnn-ddi  
 
 [![Architecture Diagram](https://img.shields.io/badge/Architecture-Animated%20Trace-8B5CF6?style=for-the-badge&logo=github-actions)](docs/architecture.gif)
-[![Documentation PDF](https://img.shields.io/badge/Project%20Guide-PDF%20Download-0284C7?style=for-the-badge&logo=adobe-acrobat-reader)](PharmaGNN_Comprehensive_Project_Guide.pdf)
-[![Slide Deck PDF](https://img.shields.io/badge/Slides-PDF%20Deck-059669?style=for-the-badge&logo=adobe-acrobat-reader)](PharmaGNN_Progress_Presentation_Slides.pdf)
-[![Test Suite](https://img.shields.io/badge/Tests-960%20Passed-10B981?style=for-the-badge&logo=pytest)](tests/)
+[![JMIR Manuscript PDF](https://img.shields.io/badge/JMIR%20Manuscript-PDF%20Proof-0284C7?style=for-the-badge&logo=adobe-acrobat-reader)](paper/jmir/PharmaGNN_JMIR_Bioinformatics_and_Biotechnology.pdf)
+[![Coursework Archive](https://img.shields.io/badge/Archive-Slides%20%26%20Coursework-64748B?style=for-the-badge)](archive/README.md)
+[![Test Suite](https://img.shields.io/badge/Tests-1037%20Passed-10B981?style=for-the-badge&logo=pytest)](tests/)
 
 ---
 
@@ -189,8 +189,8 @@ molecular-gnn-ddi/
 │   ├── app.py                           # Microservice REST API (PyTorch GNN Stage 1 + personalisasi Stage 2)
 │   └── mock_mobile_client.html          # Simulator aplikasi smartphone IF570
 ├── paper/
-│   ├── draft_manuscript.md              # Draf manuskrip publikasi IEEE / Scopus (dengan tabel komparasi Q1)
-│   └── scaffold_leakage_diagram.png     # Diagram bukti empiris scaffold leakage
+│   └── jmir/                            # Manuskrip aktif JMIR Bioinformatics and Biotechnology (builder, angka, figur, paket submit)
+├── archive/                             # Arsip beku presentasi, laporan progres, UAS, dan draf jurnal lama (lihat archive/README.md)
 └── tests/
     ├── test_full_suite.py               # Unit test & overfit learning capacity (12 tes)
     ├── test_pipeline.py                 # Pengujian integrasi pipeline & adversarial (36 tes)
@@ -198,7 +198,7 @@ molecular-gnn-ddi/
     └── test_audit_stage2_fixes.py       # Regresi perbaikan audit Stage 2 / API (17 tes)
 ```
 
-> Total 960 unit test (`make check` / `pytest -q`): seluruh tes lulus bila artefak lokal (checkpoint `runs_kaggle/random/best_model.pt`, dataset penuh) ada. Pada *clone* segar dari GitHub (artefak di-*gitignore*), tes yang membutuhkan checkpoint lokal otomatis di-*skip* dengan alasan jelas.
+> Total 1037 unit test (`make check` / `pytest -q`): seluruh tes lulus bila artefak lokal (checkpoint `runs_kaggle/random/best_model.pt`, dataset penuh) ada. Pada *clone* segar dari GitHub (artefak di-*gitignore*), tes yang membutuhkan checkpoint lokal otomatis di-*skip* dengan alasan jelas.
 
 ---
 

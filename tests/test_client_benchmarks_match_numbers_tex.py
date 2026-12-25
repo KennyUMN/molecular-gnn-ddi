@@ -81,7 +81,9 @@ def test_fact_cards_match_numbers_tex():
         "Architecture": "PharmaGNN \u00b7 " + macros["paramCount"].replace("{,}", ",") + " params",
         "ONNX export": macros["onnxSizeKiB"] + " KiB FP32 \u00b7 " + macros["intEightSizeKiB"] + " KiB INT8",
         "Inference p95": macros["latPFiveMs"] + " ms \u00b7 n = 300",
-        "Scaffold-split AUROC": macros["skGnnScafMean"] + " structure-keyed",
+        # ssGnnScaf* supersedes skGnnScaf* for every PharmaGNN-vs-baseline scaffold
+        # claim (numbers.tex), because all four models share one test set there.
+        "Scaffold-split AUROC": macros["ssGnnScafMean"] + " structure-keyed",
     }
     for label, value in expected.items():
         assert cards.get(label) == value, (
@@ -103,3 +105,41 @@ def test_dialog_quotes_no_four_decimal_figure_the_macros_lack():
     assert not unknown, (
         "The Benchmarks dialog quotes figures that no numbers.tex macro carries: " + ", ".join(unknown)
     )
+
+
+def test_secondary_cold_start_macros_match_their_artifact():
+    """The dialog's "read the top 3 rows as a tie" claim rests on these two
+    unadjusted Welch tests, which numbers.tex copies out of the artifact."""
+    import json
+    import pytest
+
+    def _fmt_jmir_p(value: float) -> str:
+        """Mirrors _fmt_jmir_p in paper/jmir/build_jmir_docx.py."""
+        if value < 0.001:
+            return "<.001"
+        if value < 0.01:
+            return f"={value:.3f}".replace("0.", ".")
+        return f"={value:.2f}".replace("0.", ".")
+
+    artifact = REPO_ROOT / "runs_kaggle" / "multiplicity_correction.json"
+    if not artifact.exists():
+        pytest.skip("multiplicity_correction.json not built")
+    secondary = json.loads(artifact.read_text(encoding="utf-8"))["secondary_tests"]
+    macros = _macros()
+    for key, prefix in (
+        ("cold_start_pharmagnn_vs_ssi_ddi", "secColdSsi"),
+        ("cold_start_pharmagnn_vs_gmpnn_cs", "secColdGmpnn"),
+    ):
+        test = secondary[key]
+        assert macros[prefix + "AbsDiff"] == f"{abs(test['diff']):.4f}", prefix
+        assert macros[prefix + "T"] == f"{test['t']:.3f}", prefix
+        assert macros[prefix + "Df"] == f"{test['df']:.2f}", prefix
+        assert macros[prefix + "PText"] == _fmt_jmir_p(test["p_raw"]), prefix
+        # The dialog prints t, df and P as plain text, which FOUR_DECIMALS cannot see.
+        quoted = CLIENT.read_text(encoding="utf-8")
+        assert f"<i>t</i><sub>{macros[prefix + 'Df']}</sub> = {macros[prefix + 'T']}" in quoted, (
+            f"the dialog no longer prints {prefix} as t({macros[prefix + 'Df']}) = {macros[prefix + 'T']}"
+        )
+        assert f"<i>P</i> = {macros[prefix + 'PText'].lstrip('=')}" in quoted, (
+            f"the dialog no longer prints {prefix} as P {macros[prefix + 'PText']}"
+        )

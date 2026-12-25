@@ -10,23 +10,28 @@ Usage: .venv/bin/python paper/jmir/build_jmir_submission.py
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 from pathlib import Path
-from typing import List, Tuple
+from typing import Dict, List, Tuple
 
 from docx import Document
 from PIL import Image
 from docx.shared import Pt
 
 from build_jmir_docx import HERE, OUT_DOCX, build_manuscript
+from word_count import JMIR_BODY_WORD_GUIDELINE, body_word_count
 
 PKG_DIR = HERE / "submission_package"
+MAX_UPLOAD_DIM_PX = 1200
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 TITLE = (
     "Predicting Drug-Drug Interactions With Graph Neural Networks: Evaluation of "
     "Structural Generalization, Explainability Faithfulness, and Clinical Transfer"
 )
 REPO_URL = "https://github.com/KennyUMN/molecular-gnn-ddi"
+DEMO_URL = "https://pharmagnn.vercel.app"
 FIGURES: List[Tuple[str, str]] = [
     ("fig1_dataset_shortcut_and_splits.png", "Figure1.png"),
     ("fig2_head_to_head_and_complementarity.png", "Figure2.png"),
@@ -41,6 +46,51 @@ AUTHORS: List[Tuple[str, str]] = [
     ("David Agustriawan", "DA (corresponding author)"),
 ]
 AFFILIATION = "Department of Informatics, Universitas Multimedia Nusantara, Tangerang, Indonesia"
+# Registered ORCID iDs by author name; names absent here keep the [ORCID] placeholder.
+ORCIDS: Dict[str, str] = {
+    "Kenny Valent Winalda Sembiring": "0009-0009-6355-9817",
+    "Aisha Reissani Sopyan": "0009-0007-6551-0203",
+    "Vaurolla Az Zahra": "0009-0007-6106-690X",
+    "Amanda Aliyah": "0009-0004-6951-0700",
+    "David Agustriawan": "0000-0003-1185-1145",
+}
+
+# Verified against each record on orcid.org. The corresponding author's address,
+# phone, degrees and email are copied from his own corresponding-author block in
+# JMIR Form Res 2026;10:e82587 (PMC13086062).
+#
+# The 4 student addresses are the ones the same 4 authors declared together on
+# their UMN copyright filing (06. Data Pengusul). Personal addresses are used on
+# purpose: @student.umn.ac.id accounts are deactivated at graduation, and these
+# authors graduate while the manuscript is still in review, so an institutional
+# student address would bounce exactly when the editor needs to reach them.
+# The corresponding author's address is already public: it is copied from his own
+# corresponding-author block in JMIR Form Res 2026;10:e82587 (PMC13086062), so it
+# can stay in a file this repository publishes.
+PUBLIC_EMAILS: Dict[str, str] = {
+    'David Agustriawan': 'david.agustriawan@umn.ac.id',
+}
+
+# The 4 student addresses are the ones the same 4 authors declared together on
+# their UMN copyright filing (06. Data Pengusul). Personal addresses are used on
+# purpose: their university accounts are deactivated at graduation, and these
+# authors graduate while the manuscript is still in review, so an institutional
+# student address would bounce exactly when the editor needs to reach them.
+#
+# They consented to giving those addresses to JMIR, not to publishing them, so
+# they live in this untracked file and never in a committed artifact. Anyone
+# rebuilding the bundle without it gets the pointer below instead.
+CONTACTS_FILE = HERE / "author_contacts.local.json"
+CONTACTS_POINTER = "see paper/jmir/author_contacts.local.json"
+
+
+def load_emails() -> Dict[str, str]:
+    """Every author's address: the public one, plus the private ones when the
+    local file is present."""
+    merged = dict(PUBLIC_EMAILS)
+    if CONTACTS_FILE.is_file():
+        merged.update(json.loads(CONTACTS_FILE.read_text(encoding="utf-8")))
+    return merged
 
 COVER_LETTER_PARAGRAPHS = [
     "Dear Editor,",
@@ -51,27 +101,43 @@ COVER_LETTER_PARAGRAPHS = [
     "3. The ONNX export ran in about 1.1 ms (p95) end to end from raw SMILES on a single CPU thread, and dynamic INT8 quantization compressed it to 502.7 KiB with negligible AUROC drift.",
     "4. All 4 external clinical transfer gates (TwoSides, openFDA FAERS, and MIMIC-IV v3.1 warfarin INR) failed, and an EHR fusion audit identified 4 concrete methodological pitfalls (code circularity, cross-stage leakage, lab-ordering confounding, and symmetry violations) that can invalidate naive clinical DDI models.",
     "Because the study combines molecular machine learning, reproducible benchmarking, and clinical data transfer, we believe it fits the journal's scope at the intersection of bioinformatics and health informatics. All code, dataset rebuild scripts, and regression tests are openly available, and MIMIC-IV results are reported only in aggregate under the PhysioNet Data Use Agreement.",
-    "[APF STATEMENT - CONFIRM BEFORE SUBMISSION: state here whether the authors agree to pay the article processing fee on acceptance or are requesting a waiver.]",
+    f"For reviewers who would rather see the model than read about it, a hosted demonstration is available at {DEMO_URL} with no login and nothing to install. It replays the stage 1 molecular scores for every ordered pair of a 20-drug catalog alongside the checksums of the checkpoint and ONNX export that produced them, and runs the MIMIC-IV patient-context fusion head and the regimen screen live on top of those replayed scores, so each number on the page can be traced back to a file in the repository. Scoring arbitrary SMILES strings and the full 1,726-drug catalog require the local API in the repository.",
+    "The article processing fee of US $1500 will be covered by Universitas Multimedia "
+    "Nusantara, the authors' institution, should the manuscript be accepted, as stated "
+    "in the Funding section. No APF waiver or discount is requested.",
+    "The manuscript body exceeds the journal's 10,000-word guideline by roughly 900 words because full reproducibility of this audit requires describing 4 pre-specified external clinical feasibility gates alongside our electronic health record multimodal error analysis, reporting 2 dataset builds side by side (the twin-clean TDC build behind the served checkpoints and the zero-defect structure-keyed rebuild behind the head-to-head comparison) so every reported artifact remains traceable to its training table, and detailing the complete multiplicity-correction family together with dyadic cluster-bootstrap and 5-fold scaffold cross-validation sensitivity analyses. The manuscript also includes 7 main tables rather than the journal's 5-table readability recommendation (each summarizing a distinct benchmark, audit, or the verbatim 10-motif CYP450 SMARTS panel); we respectfully ask the assigned editor to confirm whether all 7 tables should remain in the main manuscript.",
     "This manuscript is original, has not been published previously, and is not under consideration by any other journal. It has not been posted as a preprint. All authors have read and approved the final manuscript and agree with its submission to JMIR Bioinformatics and Biotechnology. The authors declare no conflicts of interest. If the editors consider the manuscript a better fit for another JMIR Publications journal, we agree to its transfer under the journal's cascading peer-review policy.",
     "Thank you for considering our work. We look forward to hearing from you.",
     "Sincerely,",
-    f"David Agustriawan (corresponding author), on behalf of all authors\n{AFFILIATION}\nEmail: [CORRESPONDING AUTHOR EMAIL]",
+    f"David Agustriawan, PhD (corresponding author), on behalf of all authors\n{AFFILIATION}\nEmail: david.agustriawan@umn.ac.id",
 ]
 
 
 def flatten_to_rgb(src: Path, dst: Path) -> None:
-    """Copy a figure with its alpha channel flattened onto white.
+    """Copy a figure as RGB onto white and cap its long edge for JMIR uploads.
 
-    JMIR figure uploads reject transparent PNGs.
+    JMIR standalone figure uploads reject transparent PNGs and enforce a hard
+    1200 x 1200 px, 5 MB limit. High-resolution originals in paper/jmir/*.png
+    stay untouched so figures embedded in the manuscript DOCX remain sharp.
     """
     with Image.open(src) as img:
+        dpi = img.info.get("dpi", (300, 300))
         if img.mode == "RGB":
-            shutil.copy2(src, dst)
-            return
-        rgba = img.convert("RGBA")
-        canvas = Image.new("RGB", rgba.size, (255, 255, 255))
-        canvas.paste(rgba, mask=rgba.split()[3])
-        canvas.save(dst, dpi=img.info.get("dpi", (300, 300)))
+            rgb = img.copy()
+        else:
+            rgba = img.convert("RGBA")
+            rgb = Image.new("RGB", rgba.size, (255, 255, 255))
+            rgb.paste(rgba, mask=rgba.split()[3])
+        width, height = rgb.size
+        long_edge = max(width, height)
+        if long_edge > MAX_UPLOAD_DIM_PX:
+            scale = MAX_UPLOAD_DIM_PX / long_edge
+            new_size = (
+                min(MAX_UPLOAD_DIM_PX, max(1, round(width * scale))),
+                min(MAX_UPLOAD_DIM_PX, max(1, round(height * scale))),
+            )
+            rgb = rgb.resize(new_size, Image.LANCZOS)
+        rgb.save(dst, dpi=dpi, optimize=True)
 
 
 def build_cover_letter(path: Path) -> None:
@@ -106,13 +172,36 @@ def docx_to_pdf(docx_path: Path, out_dir: Path) -> Path:
     return out_dir / (docx_path.stem + ".pdf")
 
 
-def build_form_markdown(abstract: List[str], keywords: str) -> str:
+def build_form_markdown(abstract: List[str], keywords: str, body_words: int,
+                        body_sections: Dict[str, int]) -> str:
     author_rows = "\n".join(
-        f"| {i} | {name} ({initials}) | {AFFILIATION} | [email] | [ORCID] |"
+        f"| {i} | {name} ({initials}) | {AFFILIATION} | "
+        f"{PUBLIC_EMAILS.get(name, CONTACTS_POINTER)} | "
+        f"{ORCIDS.get(name, '[ORCID]')} |"
         for i, (name, initials) in enumerate(AUTHORS, 1)
     )
-    figure_rows = "\n".join(f"- {new} (from paper/jmir/{old}), 300 dpi PNG" for old, new in FIGURES)
+    figure_rows = "\n".join(
+        f"- {new} (from paper/jmir/{old}), RGB PNG capped at <={MAX_UPLOAD_DIM_PX} px long edge (<5 MB)"
+        for old, new in FIGURES
+    )
     abstract_block = "\n\n".join(abstract)
+    body_rows = "\n".join(f"| {name} | {n} |" for name, n in body_sections.items())
+    over = body_words - JMIR_BODY_WORD_GUIDELINE
+    body_verdict = (
+        f"**{over} words over the guideline.** Trim before submitting, or say in the "
+        f"cover letter why the length is needed. Largest section: "
+        f"{max(body_sections, key=body_sections.get)} "
+        f"({max(body_sections.values())} words, "
+        f"{max(body_sections.values()) / body_words:.1%} of the body)."
+        if over > 0
+        else "Within the guideline."
+    )
+    body_checklist = (
+        f"\n- [ ] Body is {over} words over the {JMIR_BODY_WORD_GUIDELINE}-word guideline: "
+        "trim it or justify the length in the cover letter"
+        if over > 0
+        else ""
+    )
     return f"""# JMIR Bioinformatics and Biotechnology submission form
 
 Generated by paper/jmir/build_jmir_submission.py. Paste each field into the JMIR form.
@@ -123,11 +212,19 @@ Generated by paper/jmir/build_jmir_submission.py. Paste each field into the JMIR
 - **Title:** {TITLE}
 - **Keywords:** {keywords}
 
+## Body length ({body_words} words; JMIR guideline {JMIR_BODY_WORD_GUIDELINE})
+
+{body_verdict}
+
+| Section | Words |
+|---------|-------|
+{body_rows}
+
 ## Abstract (structured, {sum(len(p.split()) for p in abstract)} words; limit 450)
 
 {abstract_block}
 
-## Authors (fill in [email] and [ORCID]; ORCID is required for all authors before publication)
+## Authors (every ORCID iD and email is on record)
 
 | # | Name | Affiliation | Email | ORCID |
 |---|------|-------------|-------|-------|
@@ -146,22 +243,26 @@ Generated by paper/jmir/build_jmir_submission.py. Paste each field into the JMIR
 - **Transfer to another JMIR journal:** accepted (stated in the cover letter; remove that sentence to opt out).
 - **Conflicts of interest:** none declared.
 - **Funding:** institutional resources of Universitas Multimedia Nusantara; no grant number.
-- **Ethics:** secondary analysis of public data and de-identified MIMIC-IV v3.1 under the PhysioNet DUA; no IRB approval required (Methods, Ethical Considerations).
-- **Data availability:** {REPO_URL}
+- **Ethics:** secondary analysis of public data and de-identified MIMIC-IV v3.1 (Beth Israel Deaconess Medical Center IRB approved with waiver of informed consent) under the PhysioNet DUA; exempt from additional local IRB review under institutional policy and 45 CFR 46.102(e) (Methods, Ethical Considerations).
+- **Generative AI:** Yes. During preparation of this manuscript and supporting codebase, the authors used Claude (Opus 5 via Claude Code 2.1, from Anthropic, 2026), Gemini (Gemini 4 via Google Antigravity 1.6, from Google, 2026), and ChatGPT (GPT-5 via chatgpt.com, from OpenAI, 2026) strictly for English language polishing, document formatting, and code refactoring and unit-test scaffolding. No generative AI tool was used to fabricate experimental data, model training runs, statistical analyses, or scientific conclusions; all outputs were executed, audited, and verified by the authors, who take full responsibility for the content.
+- **Data availability:** {REPO_URL} (code under MIT License; third-party data provenance in data/THIRD_PARTY_DATA.md)
+- **Reviewer demonstration:** {DEMO_URL} (frozen 20-drug catalog with artifact checksums; no login, nothing to install)
 
 ## Fees
 - No submission fee. The article processing fee of US $1500 is charged only on acceptance (https://bioinform.jmir.org/about-journal/article-processing-fees, checked 2026-12-20). Non-card payment adds a 7% surcharge.
+- **Payer:** Universitas Multimedia Nusantara, stated in the cover letter and the manuscript's Funding section.
+- **No JMIR-side agreement exists to draw on.** UMN is not on JMIR's institutional partner list (https://www.jmir.org/fees/institutional-partners, checked 2026-12-25), and no Indonesian institution or consortium is. Naming UMN as the affiliation does not route the invoice anywhere: JMIR will bill the corresponding author, and UMN has to pay or reimburse it through its own process. Confirm in writing before submitting that UMN will release the funds, because the cover letter and Funding section now both assert it.
+- **Waiver:** not available, so nothing is lost by committing to pay. JMIR grants full waivers only where every author is in a low-income economy, and states it cannot waive for upper-middle-income economies; Indonesia is upper-middle-income in the World Bank FY2026 and FY2027 classifications.
+- **If UMN funding falls through:** the only remaining route is a capped discount, and it bypasses the editors entirely. JMIR assesses APF support by staff through its application form (https://support.jmir.org/hc/en-us/articles/115001312147, checked 2026-12-25) and states that requests by email or other communication are not considered. File it at submission at the latest, never after.
+- **Worth referring UMN:** JMIR takes membership referrals from librarians and administrators (https://landingpage.jmirpublications.com/membershipreferral). A flat-fee partnership waives the APF for every UMN author, not just this paper.
 
 ## Before pressing Submit
 - [ ] Written approval from Dr. David Agustriawan that the final version may be submitted, and that Kenny submits it
 - [ ] Every author has seen the final version and agrees
-- [ ] Who pays the APF is settled
-- [ ] Emails and ORCID iDs filled in above
-- [ ] Corresponding-author email filled in the cover letter
-- [ ] Title page placeholders replaced in the manuscript DOCX: [DEGREES], [STREET ADDRESS], [POSTAL CODE], [PHONE, INTERNATIONAL FORMAT], [CORRESPONDING AUTHOR EMAIL]
-- [ ] APF statement placeholder replaced in the cover letter with the pay-or-waiver sentence
-- [ ] Confirm the manuscript is not under review at any other journal (CSBJ, Scientific Reports, IEEE drafts exist in paper/)
-- [ ] Generative AI statement names the tools actually used
+- [ ] Written confirmation from UMN that it will pay the US $1500 APF on acceptance; the cover letter and the Funding section both now name UMN as the payer
+- [ ] Each author confirms the email listed for them above is the one they want JMIR to use
+- [ ] Confirm the manuscript is not under review at any other journal (older competing-venue drafts are archived in archive/legacy_papers/)
+- [ ] Generative AI statement confirms the exact model versions (Claude, Gemini, and ChatGPT) actually used by all authors{body_checklist}
 - [ ] After submitting, forward the JMIR confirmation email (with the manuscript number) to Dr. David
 """
 
@@ -176,8 +277,17 @@ def main() -> None:
         flatten_to_rgb(HERE / old, PKG_DIR / new)
     build_cover_letter(PKG_DIR / "Cover_Letter_JMIR_Bioinformatics_and_Biotechnology.docx")
     abstract, keywords = read_abstract_and_keywords(OUT_DOCX)
-    (PKG_DIR / "SUBMISSION_FORM.md").write_text(build_form_markdown(abstract, keywords), encoding="utf-8")
+    body_words, body_sections = body_word_count(manuscript)
+    (PKG_DIR / "SUBMISSION_FORM.md").write_text(
+        build_form_markdown(abstract, keywords, body_words, body_sections), encoding="utf-8"
+    )
     print(f"Wrote submission package to {PKG_DIR}")
+    if body_words > JMIR_BODY_WORD_GUIDELINE:
+        print(
+            f"WARNING: body is {body_words} words, "
+            f"{body_words - JMIR_BODY_WORD_GUIDELINE} over the JMIR guideline "
+            f"of {JMIR_BODY_WORD_GUIDELINE}"
+        )
 
 
 if __name__ == "__main__":

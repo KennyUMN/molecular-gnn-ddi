@@ -1,8 +1,8 @@
 """Build the JMIR Bioinformatics and Biotechnology Original Paper (.docx).
 
-Reads numeric macros directly from ``paper/csbj/numbers.tex``, verified split
+Reads numeric macros directly from ``paper/jmir/numbers.tex``, verified split
 summary counts from ``runs_kaggle/``, and verified citations from
-``paper/csbj/references.bib`` so every number and DOI stays in sync with the
+``paper/jmir/references.bib`` so every number and DOI stays in sync with the
 audited repository artifacts. Follows the official JMIR Word template
 (``InstructionsForAuthorsOfJMIR.docx``) and AMA Manual of Style (11th ed.):
 built-in Heading 1/2/3/4 styles, continuous line numbering, structured
@@ -10,8 +10,8 @@ abstract (<=450 words), Ethical Considerations subsection in Methods, inline
 portrait tables with true XML superscript footnotes, 300-DPI figures, Discussion
 subsections in JMIR template order (Principal Results, Limitations, Comparison
 With Prior Work, Conclusions), separated Back Matter Heading 3 declarations
-(Acknowledgments, Data Availability, Authors' Contributions, Funding, Conflicts
-of Interest, Use of Generative Artificial Intelligence, Abbreviations), and
+(Acknowledgments, Funding, Conflicts of Interest, Data Availability, Authors'
+Contributions, Abbreviations, Use of Generative Artificial Intelligence), and
 JMIR/NLM RefCheck numbered references (sentence-case titles, NLM journal
 abbreviations without periods, plain numbering, and ``doi:`` / ``URL:`` tags).
 """
@@ -71,6 +71,7 @@ SENTENCE_CASE_TITLES: Dict[str, str] = {
     "agustriawan2026protein": "Protein and peptide design with generative AI",
     "hansun2025tb": "Diagnostic performance of artificial intelligence-based methods for tuberculosis detection: systematic review",
     "pharmagnnrepo": "PharmaGNN: substructure cross-attention GNN for drug-drug interaction prediction and evaluation (source code and reproducibility artifacts)",
+    "pharmagnndemo": "PharmaGNN hosted reviewer demonstration: frozen 20-drug prediction catalog with artifact checksums",
 }
 
 
@@ -250,6 +251,8 @@ def load_extra_split_stats(repo_root: Path) -> Dict[str, str]:
                 + ", ".join(str(int(x)) for x in seeds[:-1])
                 + f", and {int(seeds[-1])}"
             ),
+            f"{prefix}Epochs": str(int(cfg["epochs"])),
+            f"{prefix}Patience": str(int(cfg["patience"])),
             f"{prefix}Folds": str(int(art["folds"])),
             f"{prefix}Families": fmt(art["scaffold_families"]),
             f"{prefix}Ringless": fmt(art["ringless_families"]),
@@ -373,8 +376,9 @@ def load_extra_split_stats(repo_root: Path) -> Dict[str, str]:
         **kfold_macros("scafCv", kfold),
         **kfold_macros("scafCvRing", kfold_ring),
         # Same two schemes on the cold-start fold, where the unit that arrives
-        # or leaves is a whole drug. PharmaGNN is absent because its five
-        # structure-keyed cold-start runs saved summary metrics only.
+        # or leaves is a whole drug. PharmaGNN is scored from the Tesla T4
+        # parity lane, because the published cold-start runs saved summary
+        # metrics without the weights needed to recover per-row predictions.
         # Primary and secondary Welch tests, AUPRC spread, and Holm-adjusted P
         # values all come from runs_kaggle/multiplicity_correction.json, which
         # recomputes them from the per-seed AUROCs; these override the
@@ -546,6 +550,19 @@ def load_extra_split_stats(repo_root: Path) -> Dict[str, str]:
         "csClusterSsiP": str(cs_boot("ssi_ddi_minus_ecfp4_xgboost", "cluster_bootstrap")["p_two_sided"]),
         "csClusterGmpnnCi": boot_ci(cs_boot("gmpnn_cs_minus_ecfp4_xgboost", "cluster_bootstrap")),
         "csClusterGmpnnP": str(cs_boot("gmpnn_cs_minus_ecfp4_xgboost", "cluster_bootstrap")["p_two_sided"]),
+        "csPointGnn": f"{coldstart_boot['contrasts']['pharmagnn_minus_ecfp4_xgboost']['point_difference']:+.4f}",
+        "csPairGnnCi": boot_ci(cs_boot("pharmagnn_minus_ecfp4_xgboost", "pair_bootstrap")),
+        "csClusterGnnCi": boot_ci(cs_boot("pharmagnn_minus_ecfp4_xgboost", "cluster_bootstrap")),
+        "csClusterGnnP": str(cs_boot("pharmagnn_minus_ecfp4_xgboost", "cluster_bootstrap")["p_two_sided"]),
+        "csPointGnnSsi": f"{coldstart_boot['contrasts']['pharmagnn_minus_ssi_ddi']['point_difference']:+.4f}",
+        "csPairGnnSsiCi": boot_ci(cs_boot("pharmagnn_minus_ssi_ddi", "pair_bootstrap")),
+        "csClusterGnnSsiCi": boot_ci(cs_boot("pharmagnn_minus_ssi_ddi", "cluster_bootstrap")),
+        "csClusterGnnSsiP": str(cs_boot("pharmagnn_minus_ssi_ddi", "cluster_bootstrap")["p_two_sided"]),
+        "csPointGnnGmpnn": f"{coldstart_boot['contrasts']['pharmagnn_minus_gmpnn_cs']['point_difference']:+.4f}",
+        "csPairGnnGmpnnCi": boot_ci(cs_boot("pharmagnn_minus_gmpnn_cs", "pair_bootstrap")),
+        "csClusterGnnGmpnnCi": boot_ci(cs_boot("pharmagnn_minus_gmpnn_cs", "cluster_bootstrap")),
+        "csClusterGnnGmpnnP": str(cs_boot("pharmagnn_minus_gmpnn_cs", "cluster_bootstrap")["p_two_sided"]),
+        "csT4PharmaMean": f"{coldstart_boot['point_auroc_mean']['pharmagnn']:.4f}",
         # Shared-accelerator arm: all 3 architectures retrained on one Tesla T4
         # from the same graph bundle and split index arrays, so the scaffold
         # margin no longer rides on a hardware difference.
@@ -634,6 +651,15 @@ def parse_bibtex(path: Path) -> Dict[str, Dict[str, str]]:
         "year": "2026",
         "accessed": "2026-12-15",
     }
+    entries["pharmagnndemo"] = {
+        "_type": "misc",
+        "author": "Aliyah, Amanda and Sopyan, Aisha Reissani and Sembiring, Kenny Valent Winalda and Zahra, Vaurolla Az and Agustriawan, David",
+        "title": "PharmaGNN hosted reviewer demonstration: frozen 20-drug prediction catalog with artifact checksums",
+        "howpublished": "Vercel",
+        "url": "https://pharmagnn.vercel.app",
+        "year": "2026",
+        "accessed": "2026-12-24",
+    }
     return entries
 
 
@@ -705,6 +731,7 @@ def format_ama_reference(key: str, entry: Dict[str, str]) -> str:
         vol = _clean_bib_value(entry.get("volume", ""))
         pages = _clean_bib_value(entry.get("pages", "")).replace("–", "-")
         note = _clean_bib_value(entry.get("note", ""))
+        url = _clean_bib_value(entry.get("url", ""))
         loc = f"In: {book}; {year}"
         if vol:
             loc += f";{vol}"
@@ -713,6 +740,8 @@ def format_ama_reference(key: str, entry: Dict[str, str]) -> str:
         loc += "."
         if note and not doi:
             loc += f" {note}."
+        if url:
+            loc += f" URL: {url}"
         out = f"{authors} {title_punct} {loc}"
     elif etype == "incollection":
         book = _clean_bib_value(entry.get("booktitle", ""))
@@ -1061,6 +1090,8 @@ def build_manuscript() -> Tuple[Path, int, int]:
 
     p_cold = _fmt_jmir_p(N["skWelchColdP"])
     p_scaf = _fmt_jmir_p(N["skWelchScafP"])
+    p_cold_tc = _fmt_jmir_p(N["welchPColdOrig"])
+    p_scaf_tc = _fmt_jmir_p(N["welchPScafOrig"])
     # Same-split scaffold stats: PharmaGNN retrained locally so all 4 models
     # share one 8,873-row test set (see the ss* block in numbers.tex).
     p_ss_xgb = _fmt_jmir_p(N["ssWelchXgbP"])
@@ -1084,6 +1115,9 @@ def build_manuscript() -> Tuple[Path, int, int]:
     p_sec_gmpnn = _fmt_jmir_p(N["secColdGmpnnP"])
     p_cs_ssi = _fmt_jmir_p(N["csClusterSsiP"])
     p_cs_gmpnn = _fmt_jmir_p(N["csClusterGmpnnP"])
+    p_cs_gnn = _fmt_jmir_p(N["csClusterGnnP"])
+    p_cs_gnn_ssi = _fmt_jmir_p(N["csClusterGnnSsiP"])
+    p_cs_gnn_gmpnn = _fmt_jmir_p(N["csClusterGnnGmpnnP"])
     p_boot_gmpnn = _fmt_jmir_p(N["scafClusterGmpnnP"])
     p_boot_ssi = _fmt_jmir_p(N["scafClusterSsiP"])
     # Welch-Satterthwaite degrees of freedom recomputed from the SDs and seed
@@ -1134,14 +1168,14 @@ def build_manuscript() -> Tuple[Path, int, int]:
     )
     _add_formatted_paragraph(
         doc,
-        "David Agustriawan, [DEGREES]\n"
-        "Department of Informatics\n"
+        "David Agustriawan, PhD\n"
+        "Department of Informatics, Faculty of Engineering and Informatics\n"
         "Universitas Multimedia Nusantara\n"
-        "[STREET ADDRESS]\n"
-        "Tangerang, Banten [POSTAL CODE]\n"
+        "A Bldg, 5th Fl\n"
+        "Tangerang, 15810\n"
         "Indonesia\n"
-        "Phone: [PHONE, INTERNATIONAL FORMAT]\n"
-        "Email: [CORRESPONDING AUTHOR EMAIL]",
+        "Phone: 62 87781535936\n"
+        "Email: david.agustriawan@umn.ac.id",
         bold_prefix="Corresponding Author:\n",
         space_after=10,
         font_size=9.5,
@@ -1248,7 +1282,7 @@ def build_manuscript() -> Tuple[Path, int, int]:
 
     _add_formatted_paragraph(
         doc,
-        "Two dataset builds consequently coexist in this study, and we map each to the results it supports. The structure-keyed zero-defect rebuild described above drives the dataset integrity audit and the full multi-seed, 3-scenario head-to-head generalization comparison (Tables 2 through 4). The earlier twin-clean TDC build, which merges structural twins only when forming the cold-start split and otherwise keys drugs by DrugBank accession rather than by stereo-insensitive 2D structure, so that uniform negative sampling, duplicate unordered pairs, and contradictory labels remain in the table itself, drives the checkpoints behind the calibration and fingerprint-complementarity analyses, the explainability verification (Table 5), the external clinical feasibility gates (Table 7), and the exported edge ONNX artifact (Figure 3), because those checkpoints are the binaries the prototype API actually serves. Absolute AUROC values are therefore not comparable between the 2 groups of analyses; every model-versus-model claim we report is made within a single build on a single shared deterministic test partition; and both conclusions that rest on twin-clean checkpoints, namely fingerprint complementarity and the attribution-versus-motif dissociation, are rescored on the structure-keyed scaffold fold and reported next to their twin-clean counterparts.",
+        "Two dataset builds consequently coexist in this study, and we map each to the results it supports. The structure-keyed zero-defect rebuild described above drives the dataset integrity audit and the full multi-seed, 3-scenario head-to-head generalization comparison (Tables 2-4). The earlier twin-clean TDC build, which merges structural twins only when forming the cold-start split and otherwise keys drugs by DrugBank accession rather than by stereo-insensitive 2D structure, so that uniform negative sampling, duplicate unordered pairs, and contradictory labels remain in the table itself, drives the checkpoints behind the calibration and fingerprint-complementarity analyses, the explainability verification (Table 5), the external clinical feasibility gates (Table 7), and the exported edge ONNX artifact (Figure 3), because those checkpoints are the binaries the prototype API actually serves. Absolute AUROC values are therefore not comparable between the 2 groups of analyses; every model-versus-model claim we report is made within a single build on a single shared deterministic test partition; and both conclusions that rest on twin-clean checkpoints, namely fingerprint complementarity and the attribution-versus-motif dissociation, are rescored on the structure-keyed scaffold fold and reported next to their twin-clean counterparts.",
     )
 
     doc.add_heading("Three-Scenario Evaluation and Splitting Protocols", level=3)
@@ -1358,7 +1392,7 @@ def build_manuscript() -> Tuple[Path, int, int]:
     )
     _add_formatted_paragraph(
         doc,
-        f"Pre-specified external clinical feasibility gates required ground-truth DrugBank interaction status to rank independent real-world clinical endpoints at AUROC ≥{N['gateYardstickMin']} before making clinical utility claims across 4 cohorts: TwoSides polypharmacy signals {c('tatonetti2012twosides')}, openFDA FAERS {c('openfda')} MedDRA 'Drug interaction' reports, FAERS fatal interaction odds ratios, and MIMIC-IV v3.1 {c('johnson2023mimiciv', 'johnson2024mimicivphysionet')} within-patient warfarin Δln(INR) (72-hour run-in, 48-hour pre-window, 168-hour post-window). Every gate was scored with the single deployed twin-clean cold-start checkpoint, the seed-42 member of the 3-seed cold-start ensemble the prototype API serves (own cold-start test AUROC {N['seedFortyTwoRawAuroc']}), rather than with the structure-keyed 5-seed Scenario 2 benchmark grid, with the 2 drug orders averaged so that an external score does not depend on argument order, and each cohort carried inclusion rules fixed in the analysis code before any score was computed. TwoSides was retrieved on {N['tsRetrieved']} and restricted to pairs with at least {N['tsMinPairReports']} co-exposure reports and to events with at least {N['tsMinEventCases']} cases, a pair counting as a signal at a proportional reporting ratio of at least {N['tsMinPrr']} with a normal deviate of {N['tsPrrZ']}. The fatal-interaction odds ratios came from the openFDA drug/event snapshot retrieved on {N['faersRetrieved']} ({N['faersReportsTotal']} reports, {N['faersDeathsTotal']} with a fatal outcome, {N['faersDrugs']} indexed drugs), required at least {N['faersMinReports']} reports and {N['faersMinDeaths']} fatal reports for both members of a pair, and counted a pair as a signal when the lower bound of the 95% CI of the interaction ln odds ratio exceeded 0; {N['faersCensored']} pairs whose counts the API censored were excluded. The MedDRA 'Drug interaction' report gate used the snapshot retrieved on {N['faersIntRetrieved']} ({N['faersIntOutcomeN']} reports carrying that preferred term), required at least {N['faersIntMinCases']} co-reported cases per pair, and excluded {N['faersIntCensored']} censored pairs. The warfarin gate was extracted on {N['mimicInrRetrieved']} and required at least {N['mimicInrMinEvents']} within-patient co-exposure events per partner drug, tested at α={N['mimicInrAlpha']}. No analysis protocol was registered publicly before data extraction; gates, yardstick, and inclusion rules were pre-specified in code rather than in a registry, which is weaker evidence of pre-specification than prospective registration. Group AUROC comparisons used 2-sided Welch *t* tests (α=.05) with Welch-Satterthwaite degrees of freedom reported alongside each *t*; ensemble gains used 2000-sample paired bootstrap 95% CIs. The {N['holmTests']} primary head-to-head comparisons, PharmaGNN against each baseline on the shared scaffold fold plus PharmaGNN against ECFP4+XGBoost on cold-start, were pre-specified as 1 family and are additionally reported with step-down Holm-Bonferroni adjusted P values; all other tests are reported unadjusted as secondary or sensitivity analyses. Because every seed within a group was scored on the same deterministic test partition, these tests quantify seed-initialization variance conditional on that fixed partition rather than sampling variance over chemistry. We therefore added 2 resampling sensitivity analyses on the structure-keyed scaffold fold, {N['scafBootReps']} replicates each: a pair bootstrap that resamples test rows, and a 2-way dyadic cluster bootstrap that resamples the {N['scafBootClusters']} Bemis-Murcko scaffold keys so that an entire ring system enters or leaves a replicate together. Both schemes were rerun on the structure-keyed cold-start fold with the resampling unit set to the {N['csBootDrugs']} unique stereo-insensitive test drugs, pairing drug a with drug b at weight equal to the product of their draw counts; that fold's PharmaGNN runs stored summary metrics only, so the cold-start resampling contrasts are each GNN baseline against ECFP4+XGBoost. The external-gate intervals were likewise computed under both units, pairs and endpoint drugs drawn dyadically, because gate cohorts contain hub drugs that recur in hundreds of pairs. We report the chemical prediction model against the TRIPOD+AI statement {c('collins2024tripodai')}. Items that presuppose individual participant enrollment, namely participant flow, baseline characteristics, and patient and public involvement, do not apply to the pair-level chemical model, which is developed entirely from DrugBank chemistry. The MIMIC-IV analyses do use individual patient records, and the patient-level quantities they produce, namely the warfarin Δln(INR) gate, the FiLM fusion diagnostics, the odds-ratio modifiers, and the served risk bands, are prototype feasibility outputs reported against those TRIPOD+AI items we could satisfy from the deidentified extract rather than as an external validation study; they are not offered for clinical use, and we did not conduct the subgroup fairness analyses that any clinical deployment of them would require.",
+        f"Pre-specified external clinical feasibility gates required ground-truth DrugBank interaction status to rank independent real-world clinical endpoints at AUROC ≥{N['gateYardstickMin']} before making clinical utility claims across 4 cohorts: TwoSides polypharmacy signals {c('tatonetti2012twosides')}, openFDA FAERS {c('openfda')} MedDRA 'Drug interaction' reports, FAERS fatal interaction odds ratios, and MIMIC-IV v3.1 {c('johnson2023mimiciv', 'johnson2024mimicivphysionet')} within-patient warfarin Δln(INR) (72-hour run-in, 48-hour pre-window, 168-hour post-window). Every gate was scored with the single deployed twin-clean cold-start checkpoint, the seed-42 member of the 3-seed cold-start ensemble the prototype API serves (own cold-start test AUROC {N['seedFortyTwoRawAuroc']}), rather than with the structure-keyed 5-seed Scenario 2 benchmark grid, with the 2 drug orders averaged so that an external score does not depend on argument order, and each cohort carried inclusion rules fixed in the analysis code before any score was computed. TwoSides was retrieved on {N['tsRetrieved']} and restricted to pairs with at least {N['tsMinPairReports']} co-exposure reports and to events with at least {N['tsMinEventCases']} cases, a pair counting as a signal at a proportional reporting ratio of at least {N['tsMinPrr']} with a normal deviate of {N['tsPrrZ']}. The fatal-interaction odds ratios came from the openFDA drug/event snapshot retrieved on {N['faersRetrieved']} ({N['faersReportsTotal']} reports, {N['faersDeathsTotal']} with a fatal outcome, {N['faersDrugs']} indexed drugs), required at least {N['faersMinReports']} reports and {N['faersMinDeaths']} fatal reports for both members of a pair, and counted a pair as a signal when the lower bound of the 95% CI of the interaction ln odds ratio exceeded 0; {N['faersCensored']} pairs whose counts the API censored were excluded. The MedDRA 'Drug interaction' report gate used the snapshot retrieved on {N['faersIntRetrieved']} ({N['faersIntOutcomeN']} reports carrying that preferred term), required at least {N['faersIntMinCases']} co-reported cases per pair, and excluded {N['faersIntCensored']} censored pairs. The warfarin gate was extracted on {N['mimicInrRetrieved']} and required at least {N['mimicInrMinEvents']} within-patient co-exposure events per partner drug, tested at α={N['mimicInrAlpha']}. No analysis protocol was registered publicly before data extraction; gates, yardstick, and inclusion rules were pre-specified in code rather than in a registry, which is weaker evidence of pre-specification than prospective registration. Group AUROC comparisons used 2-sided Welch *t* tests (α=.05) with Welch-Satterthwaite degrees of freedom reported alongside each *t*; ensemble gains used 2000-sample paired bootstrap 95% CIs. The {N['holmTests']} primary head-to-head comparisons, PharmaGNN against each baseline on the shared scaffold fold plus PharmaGNN against ECFP4+XGBoost on cold-start, were pre-specified as 1 family and are additionally reported with step-down Holm-Bonferroni adjusted P values; all other tests are reported unadjusted as secondary or sensitivity analyses. Because every seed within a group was scored on the same deterministic test partition, these tests quantify seed-initialization variance conditional on that fixed partition rather than sampling variance over chemistry. We therefore added 2 resampling sensitivity analyses on the structure-keyed scaffold fold, {N['scafBootReps']} replicates each: a pair bootstrap that resamples test rows, and a 2-way dyadic cluster bootstrap that resamples the {N['scafBootClusters']} Bemis-Murcko scaffold keys so that an entire ring system enters or leaves a replicate together. Both schemes were rerun on the structure-keyed cold-start fold with the resampling unit set to the {N['csBootDrugs']} unique stereo-insensitive test drugs, pairing drug a with drug b at weight equal to the product of their draw counts. That fold's published PharmaGNN runs stored summary metrics only, so it enters through that T4 arm (mean AUROC {N['csT4PharmaMean']} vs {N['skGnnColdMean']} published), each prediction checked row for row against the labels. The external-gate intervals were likewise computed under both units, pairs and endpoint drugs drawn dyadically, because gate cohorts contain hub drugs that recur in hundreds of pairs. We report the chemical prediction model against the TRIPOD+AI statement {c('collins2024tripodai')}. Items that presuppose individual participant enrollment, namely participant flow, baseline characteristics, and patient and public involvement, do not apply to the pair-level chemical model, which is developed entirely from DrugBank chemistry. The MIMIC-IV analyses do use individual patient records, and the patient-level quantities they produce, namely the warfarin Δln(INR) gate, the FiLM fusion diagnostics, the odds-ratio modifiers, and the served risk bands, are prototype feasibility outputs reported against those TRIPOD+AI items we could satisfy from the deidentified extract rather than as an external validation study; they are not offered for clinical use, and we did not conduct the subgroup fairness analyses that any clinical deployment of them would require.",
     )
     _add_formatted_paragraph(
         doc,
@@ -1390,7 +1424,7 @@ def build_manuscript() -> Tuple[Path, int, int]:
     doc.add_heading("Ethical Considerations", level=3)
     _add_formatted_paragraph(
         doc,
-        f"This study performed secondary computational analysis of publicly available chemical and pharmacovigilance databases (TDC DrugBank, TwoSides, and openFDA FAERS) and credentialed de-identified electronic health records from MIMIC-IV v3.1 {c('johnson2023mimiciv', 'johnson2024mimicivphysionet')}. Access to MIMIC-IV v3.1 was obtained after completing required human subjects research training and signing the PhysioNet Credentialed Health Data Use Agreement (DUA) {c('goldberger2000physionet')}. No identifiable human subject data were accessed or redistributed; all reported clinical summaries are strictly aggregated with small-cell suppression (*n*<11). Because the study exclusively analyzed de-identified secondary records, separate institutional review board approval and informed consent were not required.",
+        f"This secondary analysis used public databases (TDC DrugBank, TwoSides, openFDA FAERS) and de-identified MIMIC-IV v3.1 records {c('johnson2023mimiciv', 'johnson2024mimicivphysionet')}, accessed after human subjects training under the PhysioNet Data Use Agreement (DUA) {c('goldberger2000physionet')}. MIMIC-IV collection and release were approved by the Beth Israel Deaconess Medical Center Institutional Review Board (IRB) with a waiver of informed consent {c('johnson2023mimiciv', 'johnson2024mimicivphysionet')}. Under Universitas Multimedia Nusantara policy and 45 CFR 46.102(e), secondary analysis of de-identified records without re-identification keys is exempt from local IRB review. Clinical summaries are aggregated with small-cell suppression (*n*<11). No participant compensation occurred, and no identifiable patient images appear.",
     )
 
     # =====================================================================
@@ -1435,7 +1469,7 @@ def build_manuscript() -> Tuple[Path, int, int]:
     doc.add_heading("Dataset Hygiene Unmasks a Significant GNN Advantage Over Fingerprints", level=3)
     _add_formatted_paragraph(
         doc,
-        f"Comparing 5-seed PharmaGNN against the order-invariant 5-seed ECFP4+XGBoost control and head-to-head external GNN baselines (SSI-DDI and GMPNN-CS) trained on identical splits and identical {N['nAtomFeatures']}-dimensional atom descriptors revealed a central reversal (Table 4 and Figure 2A). On the original twin-clean TDC table (which retains uniform negative sampling and label conflicts), PharmaGNN did not statistically beat ECFP4+XGBoost on either Scenario 2 cold-start drugs ({N['gnnColdMean']} [SD {N['gnnColdSd']}] vs {N['xgbColdMean']} [SD {N['xgbColdSd']}]; Welch *t*~{df_cold_tc}~={N['welchTColdOrig']}, not significant) or Scenario 3 Bemis-Murcko scaffolds ({N['gnnScafMean']} [SD {N['gnnScafSd']}] vs {N['xgbScafMean']} [SD {N['xgbScafSd']}]; Welch *t*~{df_scaf_tc}~={N['welchTScafOrig']}, not significant).",
+        f"Comparing 5-seed PharmaGNN against the order-invariant 5-seed ECFP4+XGBoost control and head-to-head external GNN baselines (SSI-DDI and GMPNN-CS) trained on identical splits and identical {N['nAtomFeatures']}-dimensional atom descriptors revealed a central reversal (Table 4 and Figure 2A). On the original twin-clean TDC table (which retains uniform negative sampling and label conflicts), PharmaGNN did not statistically beat ECFP4+XGBoost on either Scenario 2 cold-start drugs ({N['gnnColdMean']} [SD {N['gnnColdSd']}] vs {N['xgbColdMean']} [SD {N['xgbColdSd']}]; Welch *t*~{df_cold_tc}~={N['welchTColdOrig']}, *P*{p_cold_tc}) or Scenario 3 Bemis-Murcko scaffolds ({N['gnnScafMean']} [SD {N['gnnScafSd']}] vs {N['xgbScafMean']} [SD {N['xgbScafSd']}]; Welch *t*~{df_scaf_tc}~={N['welchTScafOrig']}, *P*{p_scaf_tc}).",
     )
     _add_formatted_paragraph(
         doc,
@@ -1443,12 +1477,12 @@ def build_manuscript() -> Tuple[Path, int, int]:
     )
     _add_formatted_paragraph(
         doc,
-        f"Re-implementations of SSI-DDI ({N['ssiParamCount']} parameters) and GMPNN-CS ({N['gmpnnParamCount']} parameters) trained across {N['skSsiSeeds']} seeds under identical clean structure-keyed splits achieved {N['skSsiColdMean']} (SD {N['skSsiColdSd']}) and {N['skGmpnnColdMean']} (SD {N['skGmpnnColdSd']}) on cold-start, and {N['skSsiScafMean']} (SD {N['skSsiScafSd']}) and {N['skGmpnnScafMean']} (SD {N['skGmpnnScafSd']}) on scaffolds. On cold-start, PharmaGNN was not distinguishable from either GNN baseline in secondary unadjusted tests (vs SSI-DDI {N['secColdSsiDiff']} AUROC, Welch *t*~{df_sec_ssi}~={N['secColdSsiT']}, *P*{p_sec_ssi}; vs GMPNN-CS {N['secColdGmpnnDiff']}, *t*~{df_sec_gmpnn}~={N['secColdGmpnnT']}, *P*{p_sec_gmpnn}), so the pre-specified cold-start claim is against ECFP4+XGBoost only. All 3 2D substructure GNNs outperformed circular Morgan fingerprints on both inductive scenarios once benchmark shortcuts were removed, while PharmaGNN ranked highest overall on the full scaffold test set, significantly outperforming GMPNN-CS ({N['ssWelchGmpnnDiff']} AUROC; Welch *t*~{df_ss_gmpnn}~={N['ssWelchGmpnnT']}, *P*{p_ss_gmpnn}) and SSI-DDI ({N['ssWelchSsiDiff']}; *t*~{df_ss_ssi}~={N['ssWelchSsiT']}, *P*{p_ss_ssi}). Treating the {N['holmTests']} primary head-to-head AUROC comparisons as 1 family, each remains significant after step-down Holm-Bonferroni correction (adjusted *P*{N['holmScafXgbP']} against ECFP4+XGBoost and *P*{N['holmScafGmpnnP']} against GMPNN-CS on scaffolds, *P*{N['holmColdXgbP']} against ECFP4+XGBoost on cold-start, and *P*{N['holmScafSsiP']} against SSI-DDI). All 4 models were scored on 1 identical {N['ssScafTestRows']}-pair scaffold test set built with RDKit 2023.09.6, with PharmaGNN trained over {N['ssScafSeeds']} seeds under that same build. Because that fold is dominated by ring-free drugs (Limitations), we rescored every saved per-row prediction on the {N['rbTestRows']} test pairs in which both drugs carry a ring system. All 4 models improved (PharmaGNN {N['rbGnnMean']}, SD {N['rbGnnSd']}; GMPNN-CS {N['rbGmpnnMean']}, SD {N['rbGmpnnSd']}; SSI-DDI {N['rbSsiMean']}, SD {N['rbSsiSd']}; ECFP4+XGBoost {N['rbXgbMean']}, SD {N['rbXgbSd']}), and PharmaGNN's margin over ECFP4+XGBoost held ({N['rbXgbDiff']} AUROC; Welch *t*~{df_rb_xgb}~={N['rbXgbT']}, *P*{p_rb_xgb}), but its margins over SSI-DDI ({N['rbSsiDiff']}; *t*~{df_rb_ssi}~={N['rbSsiT']}, *P*{p_rb_ssi}) and GMPNN-CS ({N['rbGmpnnDiff']}; *t*~{df_rb_gmpnn}~={N['rbGmpnnT']}, *P*{p_rb_gmpnn}) were no longer distinguishable from 0. The separation between the 3 substructure GNNs on this split therefore rests on ring-free chemistry rather than on unseen ring systems, whereas their joint advantage over circular fingerprints does not. Resampling the evaluation units rather than the training seeds bounded these margins from both sides ({N['scafBootReps']} replicates each). A pair bootstrap over test rows kept every scaffold margin above 0 (*P*{p_boot_pair}; 95% CI {N['scafPairXgbCi']} vs ECFP4+XGBoost, {N['scafPairGmpnnCi']} vs GMPNN-CS, and {N['scafPairSsiCi']} vs SSI-DDI), whereas a 2-way dyadic cluster bootstrap over the {N['scafBootClusters']} Bemis-Murcko scaffold keys widened all 3 intervals to include 0 ({N['scafClusterXgbCi']}, *P*{p_boot_xgb}; {N['scafClusterGmpnnCi']}, *P*{p_boot_gmpnn}; and {N['scafClusterSsiCi']}, *P*{p_boot_ssi}), because 1 key, the ring-free class, carries {N['scafBootTopClusterPct']}% of all test endpoints. We repeated both schemes on the structure-keyed cold-start fold ({N['csBootRows']} pairs over {N['csBootDrugs']} unique stereo-insensitive test drugs), where the unit that arrives or leaves is a whole drug rather than a ring system. PharmaGNN could not be included there because its {N['skSsiSeeds']} cold-start runs saved summary metrics without per-row predictions, so the testable contrast was each GNN baseline against ECFP4+XGBoost: the pair bootstrap again kept both margins above 0 (SSI-DDI {N['csPointSsi']} AUROC, 95% CI {N['csPairSsiCi']}; GMPNN-CS {N['csPointGmpnn']}, {N['csPairGmpnnCi']}), whereas the 2-way dyadic drug bootstrap widened both to include 0 ({N['csClusterSsiCi']}, *P*{p_cs_ssi}; {N['csClusterGmpnnCi']}, *P*{p_cs_gmpnn}). These margins are therefore robust to seed and pair resampling but not to resampling whole drugs or whole chemical series.",
+        f"Re-implementations of SSI-DDI ({N['ssiParamCount']} parameters) and GMPNN-CS ({N['gmpnnParamCount']} parameters) trained across {N['skSsiSeeds']} seeds under identical clean structure-keyed splits achieved {N['skSsiColdMean']} (SD {N['skSsiColdSd']}) and {N['skGmpnnColdMean']} (SD {N['skGmpnnColdSd']}) on cold-start, and {N['skSsiScafMean']} (SD {N['skSsiScafSd']}) and {N['skGmpnnScafMean']} (SD {N['skGmpnnScafSd']}) on scaffolds. On cold-start, PharmaGNN was not distinguishable from either GNN baseline in secondary unadjusted tests (vs SSI-DDI {N['secColdSsiDiff']} AUROC, Welch *t*~{df_sec_ssi}~={N['secColdSsiT']}, *P*{p_sec_ssi}; vs GMPNN-CS {N['secColdGmpnnDiff']}, *t*~{df_sec_gmpnn}~={N['secColdGmpnnT']}, *P*{p_sec_gmpnn}), so the pre-specified cold-start claim is against ECFP4+XGBoost only. All 3 2D substructure GNNs outperformed circular Morgan fingerprints on both inductive scenarios once benchmark shortcuts were removed, while PharmaGNN ranked highest overall on the full scaffold test set, significantly outperforming GMPNN-CS ({N['ssWelchGmpnnDiff']} AUROC; Welch *t*~{df_ss_gmpnn}~={N['ssWelchGmpnnT']}, *P*{p_ss_gmpnn}) and SSI-DDI ({N['ssWelchSsiDiff']}; *t*~{df_ss_ssi}~={N['ssWelchSsiT']}, *P*{p_ss_ssi}). Treating the {N['holmTests']} primary head-to-head AUROC comparisons as 1 family, each remains significant after step-down Holm-Bonferroni correction (adjusted *P*{N['holmScafXgbP']} against ECFP4+XGBoost and *P*{N['holmScafGmpnnP']} against GMPNN-CS on scaffolds, *P*{N['holmColdXgbP']} against ECFP4+XGBoost on cold-start, and *P*{N['holmScafSsiP']} against SSI-DDI). All 4 models were scored on 1 identical {N['ssScafTestRows']}-pair scaffold test set built with RDKit 2023.09.6, with PharmaGNN trained over {N['ssScafSeeds']} seeds under that same build. Because that fold is dominated by ring-free drugs (Limitations), we rescored every saved per-row prediction on the {N['rbTestRows']} test pairs in which both drugs carry a ring system. All 4 models improved (PharmaGNN {N['rbGnnMean']}, SD {N['rbGnnSd']}; GMPNN-CS {N['rbGmpnnMean']}, SD {N['rbGmpnnSd']}; SSI-DDI {N['rbSsiMean']}, SD {N['rbSsiSd']}; ECFP4+XGBoost {N['rbXgbMean']}, SD {N['rbXgbSd']}), and PharmaGNN's margin over ECFP4+XGBoost held ({N['rbXgbDiff']} AUROC; Welch *t*~{df_rb_xgb}~={N['rbXgbT']}, *P*{p_rb_xgb}), but its margins over SSI-DDI ({N['rbSsiDiff']}; *t*~{df_rb_ssi}~={N['rbSsiT']}, *P*{p_rb_ssi}) and GMPNN-CS ({N['rbGmpnnDiff']}; *t*~{df_rb_gmpnn}~={N['rbGmpnnT']}, *P*{p_rb_gmpnn}) were no longer distinguishable from 0. The separation between the 3 substructure GNNs on this split therefore rests on ring-free chemistry rather than on unseen ring systems, whereas their joint advantage over circular fingerprints does not. Resampling the evaluation units rather than the training seeds bounded these margins from both sides ({N['scafBootReps']} replicates each). A pair bootstrap over test rows kept every scaffold margin above 0 (*P*{p_boot_pair}; 95% CI {N['scafPairXgbCi']} vs ECFP4+XGBoost, {N['scafPairGmpnnCi']} vs GMPNN-CS, and {N['scafPairSsiCi']} vs SSI-DDI), whereas a 2-way dyadic cluster bootstrap over the {N['scafBootClusters']} Bemis-Murcko scaffold keys widened all 3 intervals to include 0 ({N['scafClusterXgbCi']}, *P*{p_boot_xgb}; {N['scafClusterGmpnnCi']}, *P*{p_boot_gmpnn}; and {N['scafClusterSsiCi']}, *P*{p_boot_ssi}), because 1 key, the ring-free class, carries {N['scafBootTopClusterPct']}% of all test endpoints. We repeated both schemes on the structure-keyed cold-start fold ({N['csBootRows']} pairs over {N['csBootDrugs']} unique stereo-insensitive test drugs), where the unit that arrives or leaves is a whole drug rather than a ring system. The pair bootstrap kept every ECFP4+XGBoost margin above 0 (PharmaGNN {N['csPointGnn']}, 95% CI {N['csPairGnnCi']}; SSI-DDI {N['csPointSsi']}, {N['csPairSsiCi']}; GMPNN-CS {N['csPointGmpnn']}, {N['csPairGmpnnCi']}), whereas the dyadic drug bootstrap widened all 3 to include 0 ({N['csClusterGnnCi']}, *P*{p_cs_gnn}; {N['csClusterSsiCi']}, *P*{p_cs_ssi}; {N['csClusterGmpnnCi']}, *P*{p_cs_gmpnn}). PharmaGNN led GMPNN-CS under pair but not drug resampling ({N['csPointGnnGmpnn']}, pair 95% CI {N['csPairGnnGmpnnCi']}; cluster {N['csClusterGnnGmpnnCi']}, *P*{p_cs_gnn_gmpnn}), and tied SSI-DDI ({N['csPointGnnSsi']}, pair {N['csPairGnnSsiCi']}; cluster {N['csClusterGnnSsiCi']}, *P*{p_cs_gnn_ssi}).",
     )
 
     _add_formatted_paragraph(
         doc,
-        f"Because every scaffold figure above comes from 1 fixed Bemis-Murcko partition, we repeated the fingerprint comparison across {N['scafCvFolds']} scaffold-disjoint folds of the same structure-keyed table. Whole Murcko families were assigned to folds by the same deterministic hash, each ring-free drug was keyed individually so the {N['scafCvRingless']} ringless compounds spread across folds instead of filling 1, and every round retrained PharmaGNN from scratch on the families outside its test and validation folds under the reported configuration ({N['scafCvSeedPhrase']}, against the {N['ssScafSeeds']} seeds averaged on the single partition) while scoring ECFP4+XGBoost on the identical rows ({N['scafCvTrainMin']}–{N['scafCvTrainMax']} training and {N['scafCvTestMin']}–{N['scafCvTestMax']} test pairs per fold, with pairs straddling folds discarded). PharmaGNN averaged {N['scafCvGnnMean']} AUROC (SD {N['scafCvGnnSd']}) against {N['scafCvXgbMean']} (SD {N['scafCvXgbSd']}) for circular fingerprints, a paired margin of {N['scafCvDiff']} AUROC (95% CI {N['scafCvDiffCi']}; *t*~{N['scafCvDf']}~={N['scafCvT']}, *P*{N['scafCvP']}) that favored the GNN in {N['scafCvFoldsFav']} of {N['scafCvFolds']} folds. Dropping every pair that involves a ring-free drug, the stricter reading of an unseen ring system, left a margin of {N['scafCvRingDiff']} AUROC (95% CI {N['scafCvRingDiffCi']}; *t*~{N['scafCvRingDf']}~={N['scafCvRingT']}, *P*{N['scafCvRingP']}) in {N['scafCvRingFoldsFav']} of {N['scafCvRingFolds']} folds. Both protocols reproduce the single-partition result they were built to test ({N['ssGnnScafMean']} AUROC for PharmaGNN and a {N['ssWelchXgbDiff']} fingerprint margin on the 1 shared fold), on smaller training sets than the single 80/10/10 partition, so the advantage over circular fingerprints on unseen ring systems does not depend on which families that partition happened to place in test. Because the {N['scafCvFolds']} folds are cut from 1 hash partition of the scaffold families, their training sets overlap and the per-fold differences are not independent draws, so the paired interval above is anti-conservative and the sign agreement across folds carries more weight than its width. The CV covers the fingerprint contrast only: retraining SSI-DDI and GMPNN-CS per fold was outside this run, so the GNN-versus-GNN ranking remains a single-partition result.",
+        f"Because every scaffold figure above comes from 1 fixed Bemis-Murcko partition, we repeated the fingerprint comparison across {N['scafCvFolds']} scaffold-disjoint folds of the same structure-keyed table. Whole Murcko families were assigned to folds by the same deterministic hash, each ring-free drug was keyed individually so the {N['scafCvRingless']} ringless compounds spread across folds instead of filling 1, and every round retrained PharmaGNN from scratch on the families outside its test and validation folds under a reduced training budget ({N['scafCvEpochs']}-epoch cap with early-stopping patience {N['scafCvPatience']}, against the 60-epoch cap and patience 10 used on the single partition, and {N['scafCvSeedPhrase']}, against the {N['ssScafSeeds']} seeds averaged there) while scoring ECFP4+XGBoost on the identical rows ({N['scafCvTrainMin']}–{N['scafCvTrainMax']} training and {N['scafCvTestMin']}–{N['scafCvTestMax']} test pairs per fold, with pairs straddling folds discarded). PharmaGNN averaged {N['scafCvGnnMean']} AUROC (SD {N['scafCvGnnSd']}) against {N['scafCvXgbMean']} (SD {N['scafCvXgbSd']}) for circular fingerprints, a paired margin of {N['scafCvDiff']} AUROC (95% CI {N['scafCvDiffCi']}; *t*~{N['scafCvDf']}~={N['scafCvT']}, *P*{N['scafCvP']}) that favored the GNN in {N['scafCvFoldsFav']} of {N['scafCvFolds']} folds. Dropping every pair that involves a ring-free drug, the stricter reading of an unseen ring system, left a margin of {N['scafCvRingDiff']} AUROC (95% CI {N['scafCvRingDiffCi']}; *t*~{N['scafCvRingDf']}~={N['scafCvRingT']}, *P*{N['scafCvRingP']}) in {N['scafCvRingFoldsFav']} of {N['scafCvRingFolds']} folds. Both protocols reproduce the single-partition result they were built to test ({N['ssGnnScafMean']} AUROC for PharmaGNN and a {N['ssWelchXgbDiff']} fingerprint margin on the 1 shared fold), on smaller training sets and a shorter training budget than the single 80/10/10 partition, so the advantage over circular fingerprints on unseen ring systems does not depend on which families that partition happened to place in test. The smaller per-fold training sets shrink both arms, but the epoch cap constrains PharmaGNN alone, because ECFP4+XGBoost trains its full 300 trees here exactly as it does on the single partition. The paired margin is therefore conservative against an undertrained PharmaGNN rather than inflated by one, and the per-fold AUROC values are not comparable with the single-partition figures reported above. Because the {N['scafCvFolds']} folds are cut from 1 hash partition of the scaffold families, their training sets overlap and the per-fold differences are not independent draws, so the paired interval above is anti-conservative and the sign agreement across folds carries more weight than its width. The CV covers the fingerprint contrast only: retraining SSI-DDI and GMPNN-CS per fold was outside this run, so the GNN-versus-GNN ranking remains a single-partition result.",
     )
 
     _add_jmir_table(
@@ -1541,7 +1575,7 @@ def build_manuscript() -> Tuple[Path, int, int]:
     doc.add_heading("External Clinical Feasibility Gates and EHR Multimodal Error Analysis", level=3)
     _add_formatted_paragraph(
         doc,
-        f"All 4 pre-specified external clinical feasibility gates failed (Table 7 and Figure 4A). Across TwoSides ({N['tsAllN']} pairs; 98.9% signal saturation), openFDA FAERS Drug Interaction reports ({N['faersIntAllN']} pairs), FAERS fatal interaction reports ({N['faersDeathAllN']} pairs), and MIMIC-IV v3.1 within-patient warfarin INR shifts ({N['mimicInrEvents']} events; {N['mimicInrPartners']} partner drugs), neither PharmaGNN cold-start scores ({N['faersDeathUnseenModel']}–{N['tsUnseenModel']}) nor ground-truth DrugBank interaction status itself ({N['faersIntUnseenKnown']}–{N['tsUnseenKnown']}) cleared the pre-specified AUROC ≥{N['gateYardstickMin']} yardstick. In TwoSides, co-reporting volume log(*n*~AB~) alone attained {N['tsAllVolume']} AUROC across all {N['tsAllN']} evaluated pairs and {N['tsUnseenVolume']} on the {N['tsUnseenN']}-pair unseen-drug slice, confirming observational volume confounding. In MIMIC-IV warfarin INR, positive pharmacological controls (eg, ketorolac, diltiazem, fluconazole, and amiodarone) produced expected INR elevations, yet binary DrugBank status could not rank partners by clinical INR excess (AUROC {N['mimicInrYardstickAuroc']}, Mann-Whitney *P*{p_mimic}). Bootstraps separate decisive failures from uninformative ones, under 2 resampling units ({N['gateBootReps']} replicates each): the evaluated pair, and the endpoint drug drawn dyadically, which is the conservative unit because 1 TwoSides drug alone appears in {N['gateTsHubPairs']} of the {N['tsUnseenN']} unseen-drug pairs spread over {N['gateTsUnseenDrugs']} drugs. Both FAERS intervals lay entirely below the yardstick, for fatal interaction odds ratios (PharmaGNN {N['faersDeathUnseenModel']}, 95% CI {N['faersDeathUnseenModelCi']}; DrugBank-known {N['faersDeathUnseenKnown']}, 95% CI {N['faersDeathUnseenKnownCi']}) and for 'Drug interaction' reports (PharmaGNN {N['faersIntUnseenModel']}, 95% CI {N['faersIntUnseenModelCi']}; DrugBank-known {N['faersIntUnseenKnown']}, 95% CI {N['faersIntUnseenKnownCi']}), and both stayed below it when whole drugs rather than pairs were resampled (fatal odds ratios: PharmaGNN {N['faersDeathUnseenModelDrugCi']}, DrugBank-known {N['faersDeathUnseenKnownDrugCi']}; 'Drug interaction' reports: PharmaGNN {N['faersIntUnseenModelDrugCi']}, DrugBank-known {N['faersIntUnseenKnownDrugCi']}), whereas the TwoSides unseen-drug DrugBank-known interval ({N['tsUnseenKnown']}, 95% CI {N['tsUnseenKnownCi']}) and the MIMIC-IV yardstick interval ({N['mimicInrYardstickAuroc']}, 95% CI {N['mimicInrKnownCi']}) were wide enough to include AUROC {N['gateYardstickMin']}, so those 2 endpoints are uninformative at their current sample sizes rather than demonstrably null; drug-level resampling roughly doubles every width (TwoSides unseen-drug DrugBank-known {N['tsUnseenKnownDrugCi']}, PharmaGNN {N['tsUnseenModelDrugCi']}), which widens the uninformative endpoints further without changing any gate verdict. The 2 FAERS endpoints therefore fail decisively, while TwoSides unseen-drug and MIMIC-IV warfarin fail without resolving power.",
+        f"All 4 pre-specified external clinical feasibility gates failed (Table 7 and Figure 4A). Across TwoSides ({N['tsAllN']} pairs; 98.9% signal saturation), openFDA FAERS Drug Interaction reports ({N['faersIntAllN']} pairs), FAERS fatal interaction reports ({N['faersDeathAllN']} pairs), and MIMIC-IV v3.1 within-patient warfarin INR shifts ({N['mimicInrEvents']} events; {N['mimicInrPartners']} partner drugs), neither PharmaGNN cold-start scores ({N['faersDeathUnseenModel']}–{N['tsUnseenModel']}) nor ground-truth DrugBank interaction status itself ({N['faersIntUnseenKnown']}–{N['tsUnseenKnown']}) cleared the pre-specified AUROC ≥{N['gateYardstickMin']} yardstick. In TwoSides, co-reporting volume log(*n*~AB~) alone attained {N['tsAllVolume']} AUROC across all {N['tsAllN']} evaluated pairs and {N['tsUnseenVolume']} on the {N['tsUnseenN']}-pair unseen-drug slice, confirming observational volume confounding. In MIMIC-IV warfarin INR, positive pharmacological controls (eg, ketorolac, diltiazem, fluconazole, and amiodarone) produced expected INR elevations, yet binary DrugBank status could not rank partners by clinical INR excess (AUROC {N['mimicInrYardstickAuroc']}, Mann-Whitney *P*{p_mimic}). Bootstraps separate decisive failures from uninformative ones, under 2 resampling units ({N['gateBootReps']} replicates each): the evaluated pair, and the endpoint drug drawn dyadically, which is the conservative unit because 1 TwoSides drug alone appears in {N['gateTsHubPairs']} of the {N['tsUnseenN']} unseen-drug pairs spread over {N['gateTsUnseenDrugs']} drugs. All 4 FAERS pair-bootstrap intervals lay entirely below the yardstick, for fatal interaction odds ratios (PharmaGNN {N['faersDeathUnseenModel']}, 95% CI {N['faersDeathUnseenModelCi']}; DrugBank-known {N['faersDeathUnseenKnown']}, 95% CI {N['faersDeathUnseenKnownCi']}) and for 'Drug interaction' reports (PharmaGNN {N['faersIntUnseenModel']}, 95% CI {N['faersIntUnseenModelCi']}; DrugBank-known {N['faersIntUnseenKnown']}, 95% CI {N['faersIntUnseenKnownCi']}), and 3 of those 4 intervals stayed below it when whole drugs rather than pairs were resampled (fatal odds ratios: PharmaGNN {N['faersDeathUnseenModelDrugCi']}, DrugBank-known {N['faersDeathUnseenKnownDrugCi']}; 'Drug interaction' reports: DrugBank-known {N['faersIntUnseenKnownDrugCi']}); the 1 exception is the PharmaGNN 'Drug interaction' arm, whose drug-level interval ({N['faersIntUnseenModelDrugCi']}) crosses the yardstick at its upper bound, so that arm's decisive verdict rests on the pair bootstrap alone. The TwoSides unseen-drug DrugBank-known interval ({N['tsUnseenKnown']}, 95% CI {N['tsUnseenKnownCi']}) and the MIMIC-IV yardstick interval ({N['mimicInrYardstickAuroc']}, 95% CI {N['mimicInrKnownCi']}) were wide enough to include AUROC {N['gateYardstickMin']}, so those 2 endpoints are uninformative at their current sample sizes rather than demonstrably null; drug-level resampling roughly doubles every width (TwoSides unseen-drug DrugBank-known {N['tsUnseenKnownDrugCi']}, PharmaGNN {N['tsUnseenModelDrugCi']}), which widens the uninformative endpoints further without changing any gate verdict. FAERS fatal interaction reports therefore fail decisively under both resampling units, and the FAERS 'Drug interaction' gate also fails decisively under both units on its DrugBank-known arm, with only the PharmaGNN arm of that gate reaching the yardstick at the upper bound of its drug-level interval, while TwoSides unseen-drug and MIMIC-IV warfarin fail without resolving power.",
     )
     _add_formatted_paragraph(
         doc,
@@ -1588,7 +1622,7 @@ def build_manuscript() -> Tuple[Path, int, int]:
         ],
         col_widths=[1.70, 1.15, 1.30, 1.40, 0.95],
         font_size=9.5,
-        footnote=f"^a^Signals are the pairs meeting each endpoint's pre-specified signal rule, so the slice column reads evaluated pairs/signal-positive pairs; for the MIMIC-IV gate the unit is the warfarin partner drug and the second count is the DrugBank-known partners. The warfarin row prints the published yardstick AUROC; its interval was recomputed from the archived per-partner summary table, whose rounded excess values move the point estimate by 0.0002. CIs are {N['gateBootReps']}-replicate percentile bootstraps that resample the evaluated pairs (partner drugs for MIMIC-IV), recomputed in runs_local/external_gate_cis.json; the conservative drug-level intervals, which resample endpoint drugs dyadically and are reported in the text, are roughly twice as wide and leave every verdict unchanged. The MIMIC-IV row reports the DrugBank-known-versus-excess-ln(INR) yardstick, which stopped the gate before PharmaGNN scores were evaluated. AUROC: area under the receiver operating characteristic curve; CI: confidence interval; FAERS: US Food and Drug Administration Adverse Event Reporting System; INR: international normalized ratio; OR: odds ratio.",
+        footnote=f"^a^Signals are the pairs meeting each endpoint's pre-specified signal rule, so the slice column reads evaluated pairs/signal-positive pairs; for the MIMIC-IV gate the unit is the warfarin partner drug and the second count is the DrugBank-known partners. The warfarin row prints the published yardstick AUROC; its interval was recomputed from the archived per-partner summary table, whose rounded excess values move the point estimate by 0.0002. CIs are {N['gateBootReps']}-replicate percentile bootstraps that resample the evaluated pairs (partner drugs for MIMIC-IV), recomputed in runs_local/external_gate_cis.json; the conservative drug-level intervals, which resample endpoint drugs dyadically and are reported in the text, are roughly twice as wide and leave every gate verdict unchanged, although the PharmaGNN arm of the FAERS 'Drug interaction' gate then reaches the yardstick at its upper bound. The MIMIC-IV row reports the DrugBank-known-versus-excess-ln(INR) yardstick, which stopped the gate before PharmaGNN scores were evaluated. AUROC: area under the receiver operating characteristic curve; CI: confidence interval; FAERS: US Food and Drug Administration Adverse Event Reporting System; INR: international normalized ratio; OR: odds ratio.",
     )
 
     _add_jmir_figure(
@@ -1628,7 +1662,7 @@ def build_manuscript() -> Tuple[Path, int, int]:
     )
 
     # =====================================================================
-    # JMIR BACK MATTER DECLARATIONS (Separate Heading 3 sections per JMIR policy)
+    # JMIR BACK MATTER DECLARATIONS (Separate Heading 3 sections in JMIR order)
     # =====================================================================
     doc.add_heading("Acknowledgments", level=3)
     _add_formatted_paragraph(
@@ -1636,31 +1670,27 @@ def build_manuscript() -> Tuple[Path, int, int]:
         f"The authors gratefully acknowledge the Department of Informatics, Universitas Multimedia Nusantara (UMN), Tangerang, Indonesia, for institutional academic support, research facilitation, and supervision throughout this work, and thank the PhysioNet team for maintaining credentialed access to MIMIC-IV v3.1 {c('goldberger2000physionet')}.",
     )
 
+    doc.add_heading("Funding", level=3)
+    _add_formatted_paragraph(
+        doc,
+        "This work was supported by institutional academic resources from Universitas "
+        "Multimedia Nusantara (UMN), Tangerang, Indonesia, which will also cover the "
+        "article processing fee for this publication. No external grant number applies.",
+    )
+
+    doc.add_heading("Conflicts of Interest", level=3)
+    _add_formatted_paragraph(doc, "None declared.")
+
     doc.add_heading("Data Availability", level=3)
     _add_formatted_paragraph(
         doc,
-        f"Public chemical and pharmacovigilance datasets analyzed during this study are openly available through Therapeutics Data Commons {c('huang2021tdc')}, DrugBank {c('wishart2018drugbank')}, TwoSides {c('tatonetti2012twosides')}, and openFDA FAERS {c('openfda')}. Electronic health record analyses used MIMIC-IV v3.1 {c('johnson2024mimicivphysionet')} under credentialed PhysioNet access; per the PhysioNet Data Use Agreement, row-level patient records cannot be redistributed and only aggregate statistics with small-cell suppression (*n*<11) are reported. All source code, structure-keyed dataset rebuild scripts, head-to-head GNN baseline runners, ONNX export benchmarks, figure generation scripts, and {N['testSuiteCount']} automated regression tests are openly available in the project GitHub repository {c('pharmagnnrepo')}.",
+        f"Public chemical and pharmacovigilance datasets analyzed during this study are openly available through Therapeutics Data Commons {c('huang2021tdc')}, DrugBank {c('wishart2018drugbank')}, TwoSides {c('tatonetti2012twosides')}, and openFDA FAERS {c('openfda')}. Electronic health record analyses used MIMIC-IV v3.1 {c('johnson2024mimicivphysionet')} under credentialed PhysioNet access; per the PhysioNet Data Use Agreement, row-level patient records cannot be redistributed and only aggregate statistics with small-cell suppression (*n*<11) are reported. All source code, structure-keyed dataset rebuild scripts, head-to-head GNN baseline runners, ONNX export benchmarks, figure generation scripts, and {N['testSuiteCount']} automated regression tests are openly available under the MIT License in the project GitHub repository {c('pharmagnnrepo')}. A hosted demonstration {c('pharmagnndemo')} replays the stage 1 molecular scores for every ordered pair of a 20-drug catalog, together with the checksums of the checkpoint and ONNX export that produced them, and runs the MIMIC-IV patient-context fusion head and the 2-to-5 drug regimen screen live on top of those replayed scores; scoring arbitrary SMILES strings and the full 1,726-drug catalog require the local API in the repository.",
     )
 
     doc.add_heading("Authors' Contributions", level=3)
     _add_formatted_paragraph(
         doc,
         "AA conceived the study, designed experiments, and drafted the manuscript. ARS performed data curation, software validation, and visualization. KVWS developed the GNN/ONNX codebase, conducted the statistical and EHR evaluations, and revised the manuscript. VAZ curated clinical pharmacological references and validated external gates. DA supervised the research, reviewed methodology, and edited the final manuscript. All authors read and approved the final manuscript.",
-    )
-
-    doc.add_heading("Funding", level=3)
-    _add_formatted_paragraph(
-        doc,
-        "This work was supported by institutional academic resources from Universitas Multimedia Nusantara (UMN), Tangerang, Indonesia. No external grant number applies.",
-    )
-
-    doc.add_heading("Conflicts of Interest", level=3)
-    _add_formatted_paragraph(doc, "None declared.")
-
-    doc.add_heading("Use of Generative Artificial Intelligence", level=3)
-    _add_formatted_paragraph(
-        doc,
-        "During the preparation of this manuscript and supporting codebase, the authors used generative artificial intelligence tools (ChatGPT and large language model assistants) strictly for English language polishing, document formatting, and code refactoring/unit-test scaffolding. No generative artificial intelligence tool was used to fabricate experimental data, model training runs, statistical analyses, or scientific conclusions; all analyses and assertions were executed, audited, and verified by the authors, who take full responsibility for the content of this publication.",
     )
 
     doc.add_heading("Abbreviations", level=3)
@@ -1686,6 +1716,7 @@ def build_manuscript() -> Tuple[Path, int, int]:
         ("InChIKey", "International Chemical Identifier Key"),
         ("INR", "international normalized ratio"),
         ("INT8", "8-bit integer"),
+        ("IRB", "institutional review board"),
         ("LOFO", "leave-one-feature-out"),
         ("MIMIC-IV", "Medical Information Mart for Intensive Care IV"),
         ("MLP", "multilayer perceptron"),
@@ -1697,6 +1728,12 @@ def build_manuscript() -> Tuple[Path, int, int]:
     ]
     for abbr, full in abbreviations:
         _add_formatted_paragraph(doc, f"{abbr}: {full}", space_after=1.5, font_size=10.0)
+
+    doc.add_heading("Use of Generative Artificial Intelligence", level=3)
+    _add_formatted_paragraph(
+        doc,
+        "During the preparation of this manuscript and supporting codebase, the authors used generative artificial intelligence coding and writing assistants—Claude (Opus 5 via Claude Code 2.1, from Anthropic, 2026), Gemini (Gemini 4 via Google Antigravity 1.6, from Google, 2026), and ChatGPT (GPT-5 via chatgpt.com, from OpenAI, 2026)—strictly for English language polishing, document formatting, and code refactoring and unit-test scaffolding. No generative artificial intelligence tool was used to fabricate experimental data, model training runs, statistical analyses, or scientific conclusions; all analyses and assertions were executed, audited, and verified by the authors, who take full responsibility for the content of this publication.",
+    )
 
     # =====================================================================
     # REFERENCES (JMIR/NLM numbered style: 1., 2., ... plain numbers, no italics)
