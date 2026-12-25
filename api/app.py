@@ -278,17 +278,17 @@ REGIME_TO_CALIBRATION_SPLIT = {
 # ECE 0.1142, its own Platt 0.0244), so a scaffold ensemble would need Platt.
 BAGGED_BACKENDS = ("gnn_fp32_cold_start_bag3",)
 BAG_CALIBRATION_NOTE = (
-    "Probabilitas adalah rata-rata ansambel 3 seed, dan penyusutan antar-seed "
-    "itu sendiri sudah mengkalibrasi: ECE mentah 0,0623 mengalahkan Platt pada "
-    "seed tunggal (0,0803), dan menumpuk kalibrator di atas ansambel justru "
-    "memperburuknya (bagian 8.7). Tidak ada kalibrator kedua yang diterapkan."
+    "Probability is the mean of a 3-seed ensemble, and the between-seed "
+    "shrinkage is itself a calibration: raw ECE 0.0623 beats Platt on a single "
+    "seed (0.0803), and stacking a calibrator on top of the ensemble makes it "
+    "worse (audit section 8.7). No second calibrator is applied."
 )
 CALIBRATION_NOTE = (
-    "Probabilitas terkalibrasi Platt (dipasang pada validation split "
-    "ini, diukur pada test; bagian 7.5). Pita risiko tetap mengikuti "
-    "probabilitas mentah: kalibrasi memperbaiki kejujuran agregat, bukan "
-    "keterpisahan, dan pita 'Safe' tetap memuat 31-34% pasangan positif "
-    "pada split entitas di bawah raw, isotonic maupun Platt."
+    "Platt-calibrated probability (fitted on this split's validation fold, "
+    "measured on test; audit section 7.5). Risk bands still follow the raw "
+    "probability: calibration improves aggregate honesty, not separability, and "
+    "31%-34% of the pairs the 'Safe' band holds are positive on entity splits "
+    "under raw, isotonic, and Platt alike."
 )
 _CALIBRATION_CACHE = {}
 

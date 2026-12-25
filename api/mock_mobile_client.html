@@ -147,9 +147,11 @@ li { list-style: none; }
 }
 .topbar-actions { display: flex; align-items: center; gap: var(--space-xs); }
 .btn-icon-label { display: inline-flex; align-items: center; gap: var(--space-2xs); }
-.theme-state-to-dark, .theme-state-to-light { display: none; }
-@media (prefers-color-scheme: light) { .theme-state-to-dark { display: block; } }
-@media (prefers-color-scheme: dark) { .theme-state-to-light { display: block; } }
+.theme-state-to-dark, .theme-state-to-light { display: none; align-items: center; gap: var(--space-2xs); }
+:root[data-color-scheme="light"] .theme-state-to-dark { display: inline-flex; }
+:root[data-color-scheme="dark"] .theme-state-to-light { display: inline-flex; }
+@media (prefers-color-scheme: light) { :root:not([data-color-scheme]) .theme-state-to-dark { display: inline-flex; } }
+@media (prefers-color-scheme: dark) { :root:not([data-color-scheme]) .theme-state-to-light { display: inline-flex; } }
 
 .deploy-strip {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm);
@@ -194,7 +196,7 @@ li { list-style: none; }
   border-radius: var(--radius-card);
 }
 .panel-head {
-  display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm);
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
   border-bottom: var(--rule-hair) solid var(--color-rule);
 }
@@ -243,7 +245,11 @@ li { list-style: none; }
   font-size: var(--text-xs); font-weight: 600; color: var(--color-ink-2);
 }
 .field-hint { font-size: var(--text-xs); color: var(--color-muted); font-family: var(--font-body); line-height: 1.4; }
-.field-err { font-size: var(--text-xs); color: var(--color-high); font-weight: 600; }
+.field-err { display: none; font-size: var(--text-xs); color: var(--color-high); font-weight: 600; }
+.field-input[aria-invalid="true"] + .field-err,
+.field-input.user-invalid-fallback + .field-err { display: block; }
+.field-input[aria-invalid="true"], .field-input.user-invalid-fallback,
+.regimen-input-invalid { border-color: var(--color-high); }
 .field-input, .input-field {
   width: 100%; min-height: var(--control-h); padding: 0 var(--space-xs);
   background: var(--color-paper-2); color: var(--color-ink);
@@ -262,7 +268,7 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
   font-size: var(--text-xs); font-weight: 600; color: var(--color-muted);
 }
 .slot-tag { font-size: var(--text-xs); color: var(--color-muted); }
-.mode-segment { display: inline-flex; border: var(--rule-hair) solid var(--color-rule-2); }
+.mode-segment { display: inline-flex; align-self: flex-start; max-width: 100%; border: var(--rule-hair) solid var(--color-rule-2); }
 .mode-btn, .slot-mode-btn {
   min-height: var(--control-h-sm); padding: 0 var(--space-xs);
   background: transparent; border: 0; font-size: var(--text-xs);
@@ -274,6 +280,7 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
 }
 .swap-row { display: flex; justify-content: center; }
 .btn-swap {
+  display: inline-flex; align-items: center; gap: var(--space-2xs);
   min-height: var(--control-h-sm); padding: 0 var(--space-sm);
   background: transparent; border: var(--rule-hair) solid var(--color-rule);
   color: var(--color-muted); font-size: var(--text-xs);
@@ -287,7 +294,7 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
 /* combobox */
 .combo-wrap { position: relative; }
 .combo-listbox {
-  position: absolute; inset-inline: 0; top: calc(100% + 2px); z-index: var(--z-dropdown);
+  position: absolute; inset-inline: 0; top: calc(100% + 2px); z-index: calc(var(--z-dropdown) + 10);
   max-height: 15rem; overflow-y: auto;
   background: var(--color-sheet); border: var(--rule-bar) solid var(--color-rule-2);
 }
@@ -303,10 +310,12 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
 
 /* scenarios and presets */
 .scenarios-block { display: flex; flex-direction: column; gap: var(--space-xs); }
+.mol-card .motif-wrap { padding: var(--space-xs) var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); }
 .scenario-list, .preset-row, .badge-row, .motif-wrap, .regimen-chips {
   display: flex; flex-wrap: wrap; gap: var(--space-2xs);
 }
 .scenario-chip, .preset-btn {
+  display: inline-flex; align-items: center; gap: var(--space-2xs);
   min-height: var(--control-h-sm); padding: 0 var(--space-xs);
   background: transparent; border: var(--rule-hair) solid var(--color-rule-2);
   font-size: var(--text-xs); color: var(--color-ink-2);
@@ -320,11 +329,12 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
 .regimen-chip {
   display: inline-flex; align-items: center; gap: var(--space-2xs);
   padding: var(--space-3xs) var(--space-2xs) var(--space-3xs) var(--space-xs);
+  max-width: 100%; min-width: 0; overflow-wrap: anywhere; flex-wrap: wrap;
   border: var(--rule-hair) solid var(--color-rule-2); font-size: var(--text-xs);
 }
 .regimen-chip-tag { color: var(--color-muted); }
 .regimen-chip button {
-  min-width: 20px; min-height: 20px; background: transparent; border: 0;
+  min-width: 24px; min-height: 24px; background: transparent; border: 0;
   color: var(--color-muted); cursor: pointer; line-height: 1;
 }
 .regimen-chip button:hover { color: var(--color-high); }
@@ -340,7 +350,7 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
 .regimen-err { font-size: var(--text-xs); color: var(--color-high); font-weight: 600; }
 .regimen-empty { font-size: var(--text-xs); color: var(--color-muted); font-family: var(--font-body); }
 .regimen-run { display: flex; }
-.regimen-run .btn-ghost { width: 100%; min-height: var(--hit); }
+.btn-ghost.regimen-run { width: 100%; min-height: var(--hit); }
 
 /* patient drawer */
 .patient-drawer { display: flex; flex-direction: column; gap: var(--space-sm); }
@@ -375,11 +385,11 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
   border-left-width: var(--rule-bar);
   font-size: var(--text-sm); color: var(--color-ink);
 }
-.empty-stage { padding: var(--space-xl) var(--space-md); text-align: left; }
+.empty-stage { display: flex; flex-direction: column; gap: var(--space-lg); padding: var(--space-xl) var(--space-md); text-align: left; }
 .empty-hero { display: flex; flex-direction: column; gap: var(--space-sm); max-width: 54ch; }
 .empty-hero h2 { font-size: var(--text-xl); }
 .empty-hero p { font-family: var(--font-body); color: var(--color-ink-2); }
-.skeleton-wrap { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md); }
+.skeleton-wrap { display: flex; flex-direction: column; gap: var(--space-sm); }
 .skel-block {
   height: 1rem; background: var(--color-sheet-2);
   animation: skel var(--dur-short) var(--ease-out) infinite alternate;
@@ -437,7 +447,7 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
 .verify-chip-blocked { border-style: dashed; }
 .verify-foot { font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-muted); }
 .verify-step-actions { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
-.bench-table .path-col, .bench-table .hash-col { font-family: var(--font-mono); font-size: var(--text-xs);
+.bench-table .path-col, .bench-table .hash-col { font-family: var(--font-mono); font-size: var(--text-xs); white-space: normal;
   overflow-wrap: anywhere; }
 .hash-line + .hash-line { margin-top: var(--space-3xs); }
 
@@ -473,7 +483,7 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
 /* risk gauge */
 .gauge-wrap { display: flex; flex-direction: column; gap: var(--space-2xs); }
 .gauge-track { position: relative; height: 10px; background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); }
-.gauge-seg { position: absolute; top: 0; bottom: 0; }
+.gauge-seg { position: absolute; top: 0; bottom: 0; left: 0; }
 .gauge-seg.safe { background: color-mix(in oklab, var(--color-safe) 30%, transparent); }
 .gauge-seg.medium { background: color-mix(in oklab, var(--color-medium) 30%, transparent); }
 .gauge-seg.high { background: color-mix(in oklab, var(--color-high) 30%, transparent); }
@@ -483,9 +493,18 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
   background: var(--color-accent);
 }
 .gauge-scale {
-  display: flex; justify-content: space-between;
+  position: relative; height: 1.25em;
   font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted);
   font-variant-numeric: tabular-nums;
+}
+.gauge-scale > span { position: absolute; top: 0; white-space: nowrap; }
+.gauge-scale > span:first-child { left: 0; }
+.gauge-scale > span:last-child { right: 0; }
+.gauge-scale > span.gauge-cut { transform: translateX(-50%); }
+@media (max-width: 40rem) {
+  .gauge-scale { height: auto; display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+  .gauge-scale > span, .gauge-scale > span:first-child,
+  .gauge-scale > span:last-child, .gauge-scale > span.gauge-cut { position: static; transform: none; }
 }
 
 /* metric strip */
@@ -502,16 +521,15 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
 /* provenance strip */
 .provenance-strip {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  border: var(--rule-hair) solid var(--color-rule); background: var(--color-sheet);
+  border: var(--rule-hair) solid var(--color-rule); background: var(--color-rule); gap: var(--rule-hair);
 }
-.prov-item { padding: var(--space-xs) var(--space-md); min-width: 0; }
-.prov-item + .prov-item { border-left: var(--rule-hair) solid var(--color-rule); }
+.prov-item { padding: var(--space-xs) var(--space-md); min-width: 0; background: var(--color-sheet); }
 .prov-item dt { font-size: var(--text-xs); color: var(--color-muted); }
 .prov-item dd { font-family: var(--font-mono); font-size: var(--text-sm); overflow-wrap: anywhere; }
 
 /* badges */
 .badge {
-  display: inline-flex; align-items: center; gap: var(--space-3xs);
+  display: inline-flex; flex: none; white-space: nowrap; align-items: center; gap: var(--space-3xs);
   font-size: var(--text-xs);
   padding: var(--space-3xs) var(--space-2xs);
   border: var(--rule-hair) solid var(--color-rule-2); color: var(--color-ink-2);
@@ -521,7 +539,7 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
 .badge.high { border-color: var(--color-high); color: var(--color-high); }
 .badge.accent { border-color: var(--color-accent); color: var(--color-accent); }
 .badge.mask { border-style: dashed; }
-.dot { width: 6px; height: 6px; background: currentColor; flex: none; }
+.dot { display: inline-block; width: 6px; height: 6px; background: currentColor; flex: none; }
 
 /* science notes */
 .sci-note {
@@ -546,19 +564,19 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
 /* paired bars */
 .dual-bars { display: flex; flex-direction: column; gap: var(--space-xs); }
 .bar-group { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); gap: var(--space-xs); align-items: center; }
-.bar-caption { font-size: var(--text-xs); color: var(--color-muted); }
+.bar-caption { display: flex; justify-content: space-between; gap: var(--space-xs); font-size: var(--text-xs); color: var(--color-muted); }
 .bar-rail { height: 8px; background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); }
 .bar-fill { height: 100%; background: var(--color-ink); }
 .bar-fill.secondary { background: var(--color-muted); }
 
 /* molecules */
 .mol-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-sm); }
-.mol-card { border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); display: flex; flex-direction: column; }
+.mol-card { border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); display: flex; flex-direction: column; min-width: 0; }
 .mol-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2xs);
   padding: var(--space-xs) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
-.mol-name { font-weight: 600; font-size: var(--text-sm); }
-.mol-stage { display: grid; place-items: center; min-height: 12rem; padding: var(--space-xs); }
-.mol-stage img, .mol-stage svg { max-height: 16rem; }
+.mol-name { font-weight: 600; font-size: var(--text-sm); min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.mol-stage { position: relative; display: grid; place-items: center; min-height: 12rem; padding: var(--space-xs); }
+.mol-stage img, .mol-stage svg { max-height: 16rem; width: auto; object-fit: contain; }
 .mol-stage-msg { font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-muted); text-align: center; }
 .mol-smiles-row { display: flex; align-items: flex-start; gap: var(--space-2xs);
   padding: var(--space-xs) var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); }
@@ -566,7 +584,7 @@ textarea.field-input, textarea.input-field, .mono-input { padding: var(--space-x
 .copy-btn { min-height: var(--control-h-sm); padding: 0 var(--space-xs); background: transparent;
   border: var(--rule-hair) solid var(--color-rule); font-size: var(--text-xs); color: var(--color-muted); flex: none; }
 .copy-btn:hover { color: var(--color-ink); }
-.motif-tag { font-size: var(--text-xs); padding: var(--space-3xs) var(--space-2xs); border: var(--rule-hair) solid var(--color-rule-2); color: var(--color-muted); }
+.motif-tag { font-size: var(--text-xs); padding: var(--space-3xs) var(--space-2xs); border: var(--rule-hair) solid var(--color-rule-2); color: var(--color-muted); background: var(--color-sheet); }
 .motif-tag.cyp { border-color: var(--color-medium); color: var(--color-medium); }
 .motif-tag.brenk { border-color: var(--color-high); color: var(--color-high); }
 
@@ -640,9 +658,8 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
 
 /* capability grid */
 .capability-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  border: var(--rule-hair) solid var(--color-rule); }
-.capability-cell { padding: var(--space-xs) var(--space-sm); font-size: var(--text-xs);
-  border-right: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); }
+  gap: var(--rule-hair); border: var(--rule-hair) solid var(--color-rule); background: var(--color-rule); }
+.capability-cell { padding: var(--space-xs) var(--space-sm); font-size: var(--text-xs); background: var(--color-sheet); }
 
 /* ============ provenance dialog ============ */
 .prov-dialog {
@@ -652,7 +669,7 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
   border: var(--rule-bar) solid var(--color-rule-2); border-radius: var(--radius-card);
 }
 .prov-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
-.prov-dialog::backdrop { background: color-mix(in oklab, var(--color-ink) 55%, transparent); }
+.prov-dialog::backdrop { background: oklch(12% 0.02 245 / 0.62); }
 .dialog-head {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--space-sm); padding: var(--space-sm) var(--space-md);
@@ -661,8 +678,8 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
 .dialog-head h1 { font-size: var(--text-lg); }
 .dialog-body { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-md); overflow-y: auto; }
 .fact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  border: var(--rule-hair) solid var(--color-rule); }
-.fact-card { padding: var(--space-xs) var(--space-sm); border-right: var(--rule-hair) solid var(--color-rule); }
+  gap: var(--rule-hair); border: var(--rule-hair) solid var(--color-rule); background: var(--color-rule); }
+.fact-card { padding: var(--space-xs) var(--space-sm); background: var(--color-sheet); }
 .fact-card dt { font-size: var(--text-xs); color: var(--color-muted); }
 .fact-card dd { font-family: var(--font-mono); font-size: var(--text-sm); }
 
@@ -680,6 +697,7 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
   .brand { flex: 1 1 100%; }
   .brand-text { flex-direction: row; align-items: baseline; gap: var(--space-xs); flex-wrap: wrap; }
   .topbar-actions { flex: 1 1 100%; justify-content: flex-start; flex-wrap: wrap; }
+  html { scroll-padding-top: 7rem; }
   :root { --text-figure: 1.875rem; }
   .topbar-inner, .deploy-strip, .workbench, .site-footer { padding-inline: var(--space-sm); }
   .workbench { padding-block: var(--space-sm); gap: var(--space-sm); }
@@ -687,7 +705,6 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
   .metric-strip { grid-template-columns: minmax(0, 1fr); }
   .metric-cell + .metric-cell { border-left: 0; border-top: var(--rule-hair) solid var(--color-rule); }
   .provenance-strip { grid-template-columns: minmax(0, 1fr); }
-  .prov-item + .prov-item { border-left: 0; border-top: var(--rule-hair) solid var(--color-rule); }
   .bar-group { grid-template-columns: minmax(0, 1fr); gap: var(--space-3xs); }
   .verify-step { grid-template-columns: 1.5rem minmax(0, 1fr); gap: var(--space-xs); }
   .lab-grid { grid-template-columns: minmax(0, 1fr); }
@@ -716,6 +733,8 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
 @media (pointer: coarse) {
   .btn-ghost, .mode-btn, .tri-btn, .preset-btn, .scenario-chip, .copy-btn,
   .slot-mode-btn, .regimen-add-btn, .verify-step-btn, .btn-swap, .regimen-cell { min-height: var(--hit); }
+  .field-input, .input-field { min-height: var(--hit); }
+  .regimen-chip button { min-width: var(--hit); min-height: var(--hit); }
 }
 
 </style>
@@ -1173,7 +1192,7 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
         <div class="verify-actions">
           <button type="button" class="btn-ghost" id="verifyRunAllBtn">Run all four checks</button>
         </div>
-        <p class="verify-foot">Each check calls this deployment’s own <code>/api/predict</code> and prints the figure it got back, so nothing in this panel is written in by hand. Once a check has run, its second button copies that exact request as a <code>curl</code> command you can paste into a terminal. <strong>Benchmarks</strong> in the header holds the held-out test metrics, the baselines these results are measured against, and the checksum of every artifact this deployment loaded.</p>
+        <p class="verify-foot">Each check calls this deployment’s own <code>/api/predict</code> and prints the figure it got back, so nothing in this panel is written in by hand. Once a check has run, its second button copies that exact request as a <code>curl</code> command you can paste into a terminal. <strong>Benchmarks</strong> in the header holds the held-out test metrics, the baselines these results are measured against, and the checksum of every artifact behind the numbers on this page.</p>
       </div>
     </details>
 
@@ -1212,7 +1231,7 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
           <div class="skel-block" style="height:64px"></div>
         </div>
       </div>
-      <div class="panel" style="padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+      <div class="panel" style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:16px">
         <div class="skel-block" style="height:210px"></div>
         <div class="skel-block" style="height:210px"></div>
       </div>
@@ -1288,8 +1307,8 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
           </div>
           <div class="gauge-scale" id="gScale">
             <span>0% Safe</span>
-            <span id="gCutLow">40%</span>
-            <span id="gCutHigh">70%</span>
+            <span class="gauge-cut" id="gCutLow">40%</span>
+            <span class="gauge-cut" id="gCutHigh">70%</span>
             <span>100% High</span>
           </div>
         </div>
@@ -1381,17 +1400,18 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
       </div>
       <div class="fact-card">
         <dt>Scaffold-split AUROC</dt>
-        <dd>0.6260 structure-keyed</dd>
+        <dd>0.6359 structure-keyed</dd>
       </div>
       <div class="fact-card">
         <dt>Verification</dt>
-        <dd>960 automated tests</dd>
+        <dd>1037 automated tests</dd>
       </div>
     </dl>
 
     <div class="dialog-section">
-      <h2 class="panel-title">Artifacts this deployment loaded</h2>
-      <p class="dialog-prose">Read from <code>/api/capabilities</code> when the page loaded, so these are the files this server answered with. Hash a clone of the repository with <code>md5sum</code>, or with <code>shasum -a 256</code> where a sha256 digest is listed, and the digests must match.</p>
+      <h2 class="panel-title" id="artifactTitle">Artifacts behind these answers</h2>
+      <p class="dialog-prose" id="artifactScope"></p>
+      <p class="dialog-prose">Digests are read from <code>/api/capabilities</code> when the page loads. Hash a clone of the repository with <code>md5sum</code>, or with <code>shasum -a 256</code> where a sha256 digest is listed, and the digests must match.</p>
       <div class="bench-table-wrap">
         <table class="bench-table">
           <thead>
@@ -1411,7 +1431,7 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
 
     <div class="dialog-section">
       <h2 class="panel-title">Cold-start benchmark on unseen drugs</h2>
-      <p class="dialog-prose">Five seeds per model on the same structure-keyed splits, both baselines retrained on the same 2 × Tesla T4 kernel. Mean ± SD across seeds.</p>
+      <p class="dialog-prose">Five seeds per model on the same structure-keyed splits, both baselines retrained on the same 2 × Tesla T4 kernel. Mean ± SD across seeds. The pre-specified cold-start claim is against ECFP4 + XGBoost only. PharmaGNN is not distinguishable from either GNN baseline in unadjusted secondary Welch tests (vs SSI-DDI 0.0011 AUROC, <i>t</i><sub>7.33</sub> = -0.087, <i>P</i> = .93; vs GMPNN-CS 0.0173 AUROC, <i>t</i><sub>6.33</sub> = 2.083, <i>P</i> = .08), so read the top 3 rows as a tie.</p>
       <div class="bench-table-wrap">
         <table class="bench-table">
           <thead>
@@ -1422,20 +1442,20 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
             </tr>
           </thead>
           <tbody>
+            <tr>
+              <td>SSI-DDI</td>
+              <td class="num-col">5</td>
+              <td class="num-col">0.6978 ± 0.0221</td>
+            </tr>
             <tr class="is-highlight">
               <td>PharmaGNN (ours)</td>
               <td class="num-col">5</td>
               <td class="num-col">0.6967 ± 0.0162</td>
             </tr>
             <tr>
-              <td>SSI-DDI</td>
-              <td class="num-col">5</td>
-              <td class="num-col">0.6957 ± 0.0176</td>
-            </tr>
-            <tr>
               <td>GMPNN-CS</td>
               <td class="num-col">5</td>
-              <td class="num-col">0.6838 ± 0.0156</td>
+              <td class="num-col">0.6794 ± 0.0092</td>
             </tr>
             <tr>
               <td>ECFP4 + XGBoost</td>
@@ -1601,6 +1621,10 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
 
   function applyColorScheme(stored) {
     metaColorScheme.content = stored || "light dark";
+    // The icon swap used to key off prefers-color-scheme, which ignores an
+    // explicit choice, so the button kept advertising the scheme already on.
+    document.documentElement.dataset.colorScheme =
+      stored || (systemDarkMq.matches ? "dark" : "light");
   }
 
   $("themeToggle").addEventListener("click", () => {
@@ -1993,12 +2017,20 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
     // The labs live behind a disclosure, so switching to the fusion head has to
     // open it; otherwise the reviewer sees a mode with no fields.
     const patientDisclosure = $("patientDisclosure");
-    if (patientDisclosure && enabled) patientDisclosure.open = true;
+    if (patientDisclosure) patientDisclosure.open = enabled;
     updateDockStatus();
   }
 
   $("modeUnimodal").addEventListener("click", () => setPatientMode(false));
   $("modeMultimodal").addEventListener("click", () => setPatientMode(true));
+
+  // Opening the disclosure by hand used to reveal an empty box, because the form
+  // stays hidden until the fusion arm is on. Opening it now turns that arm on.
+  $("patientDisclosure").addEventListener("toggle", (e) => {
+    if (!e.target.open || state.patientMode) return;
+    if (can("patient_context")) setPatientMode(true);
+    else e.target.open = false;
+  });
 
   function setTriValue(key, val) {
     state.tri[key] = val;
@@ -2624,12 +2656,18 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
       ? d.multimodal.risk_thresholds.high : 0.70;
     const pctVal = Math.max(0, Math.min(100, (d.personalized_risk_score || 0) * 100));
 
+    $("gSegSafe").style.left = "0%";
     $("gSegSafe").style.width = (lowCut * 100) + "%";
+    $("gSegMed").style.left = (lowCut * 100) + "%";
     $("gSegMed").style.width = ((highCut - lowCut) * 100) + "%";
+    $("gSegHigh").style.left = (highCut * 100) + "%";
     $("gSegHigh").style.width = ((1 - highCut) * 100) + "%";
     $("gFill").className = "gauge-fill " + rCls;
     $("gFill").style.width = pctVal.toFixed(1) + "%";
     $("gMarker").style.left = Math.min(99, Math.max(1, pctVal)).toFixed(1) + "%";
+    // Clamped so a threshold near either end does not push its label off the track.
+    $("gCutLow").style.left = Math.min(88, Math.max(12, lowCut * 100)).toFixed(1) + "%";
+    $("gCutHigh").style.left = Math.min(88, Math.max(12, highCut * 100)).toFixed(1) + "%";
     $("gCutLow").textContent = Math.round(lowCut * 100) + "% Med";
     $("gCutHigh").textContent = Math.round(highCut * 100) + "% High";
 
@@ -2653,9 +2691,11 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
         sub: isMultimodal ? (d.multimodal?.fusion_arm || "FiLM fusion") : "Drugs-only branch",
       },
       {
-        k: "Inference latency",
+        k: isHostedPreview() ? "Response time" : "Inference latency",
         v: (d.inference_latency_ms != null ? d.inference_latency_ms.toFixed(2) + " ms" : "n/a"),
-        sub: "End-to-end API",
+        sub: !isHostedPreview()
+          ? "End-to-end API"
+          : (isMultimodal ? "Replayed GNN score + live fusion head" : "Fixture lookup, no model run"),
       },
     ];
     metrics.forEach((m) => {
@@ -2798,7 +2838,7 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
 
       const stage = el("div", "mol-stage");
       const skel = el("div", "skel-block");
-      skel.style.cssText = "position:absolute;inset:0;border-radius:0";
+      skel.style.cssText = "position:absolute;inset:0;height:auto;border-radius:0";
       stage.append(skel);
 
       const img = document.createElement("img");
@@ -2816,7 +2856,7 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
       stage.append(img);
 
       const smiRow = el("div", "mol-smiles-row");
-      const code = el("code", null, m.smiles);
+      const code = el("code", "mono", m.smiles);
       code.title = m.smiles;
       const copyBtn = el("button", "copy-btn", "Copy");
       copyBtn.type = "button";
@@ -3006,7 +3046,7 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
     textWrap.append(
       el("strong", null, "MIMIC-IV Observational Lab-Ordering Confounding: "),
       document.createTextNode(
-        "In MIMIC-IV hospital data, observed ADE rates jump 3.5× between patients with 0/6 vs. 6/6 ordered labs because clinicians order labs for sicker patients. Always inspect Value-only (mask = 1) separately from Mask-only (mask = 0) so healthcare-process missingness is not mistaken for physiological organ effect."
+        "In MIMIC-IV hospital data, observed ADE rates jump 3.2× between patients with 0/6 vs. 6/6 ordered labs because clinicians order labs for sicker patients. Always inspect Value-only (mask = 1) separately from Mask-only (mask = 0) so healthcare-process missingness is not mistaken for physiological organ effect."
       )
     );
     caution.append(iconSvg, textWrap);
@@ -3049,13 +3089,25 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
     return value ? String(value).slice(0, 8) : "unknown";
   }
 
+  function isHostedPreview() {
+    return (state.capabilities || FULL_CAPABILITIES).deployment === "hosted_preview";
+  }
+
   function provenanceLine(caps, full) {
     const prov = caps.provenance || {};
     const parts = [
       "PharmaGNN " + (caps.deployment === "hosted_preview" ? "hosted preview" : "local API"),
     ];
-    if (prov.git_commit) parts.push("commit " + (full ? prov.git_commit : shortHash(prov.git_commit)));
-    if (prov.stage1_runtime) parts.push("stage 1 " + prov.stage1_runtime);
+    // On the hosted preview both fields describe the run that froze the fixtures,
+    // not a model this request executed.
+    const frozen = caps.deployment === "hosted_preview";
+    if (prov.git_commit) {
+      parts.push((frozen ? "fixtures from commit " : "commit ")
+        + (full ? prov.git_commit : shortHash(prov.git_commit)));
+    }
+    if (prov.stage1_runtime) {
+      parts.push((frozen ? "scored with " : "stage 1 ") + prov.stage1_runtime);
+    }
     if (prov.checkpoint_md5) {
       parts.push("checkpoint md5 " + (full ? prov.checkpoint_md5 : shortHash(prov.checkpoint_md5) + "\u2026"));
     }
@@ -3082,6 +3134,16 @@ button.regimen-cell:hover { border-color: var(--color-rule-2); }
     const copy = $("deployCopy");
 
     $("deployBadge").textContent = hosted ? "Hosted preview" : "Local API";
+    const artifactTitle = $("artifactTitle");
+    const artifactScope = $("artifactScope");
+    if (artifactTitle && artifactScope) {
+      artifactTitle.textContent = hosted
+        ? "Artifacts behind the frozen responses"
+        : "Artifacts this server loaded";
+      artifactScope.textContent = hosted
+        ? "This preview runs without PyTorch, so the serverless function never opens these files. It replays responses that these artifacts produced offline, and the digests below identify them. Run python api/app.py to have a server load the weights and score your input directly."
+        : "This server loaded these files at startup, so every answer on this page was computed from them.";
+    }
     strip.classList.toggle("deploy-strip-hosted", hosted);
     copy.textContent = "";
     if (caps.notice) copy.append(document.createTextNode(caps.notice + " "));
