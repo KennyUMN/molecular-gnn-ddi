@@ -21,9 +21,13 @@ from PIL import Image
 from docx.shared import Pt
 
 from build_jmir_docx import HERE, OUT_DOCX, build_manuscript
+from build_supplementary_tables import build_supplementary_tables
+from build_tripod_ai_checklist import build_tripod_ai_checklist
 from word_count import JMIR_BODY_WORD_GUIDELINE, body_word_count
 
 PKG_DIR = HERE / "submission_package"
+APPENDIX_1_NAME = "Multimedia_Appendix_1_TRIPOD_AI_Checklist.docx"
+APPENDIX_2_NAME = "Multimedia_Appendix_2_Supplementary_Tables.docx"
 MAX_UPLOAD_DIM_PX = 1200
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 TITLE = (
@@ -101,11 +105,11 @@ COVER_LETTER_PARAGRAPHS = [
     "3. The ONNX export ran in about 1.1 ms (p95) end to end from raw SMILES on a single CPU thread, and dynamic INT8 quantization compressed it to 502.7 KiB with negligible AUROC drift.",
     "4. All 4 external clinical transfer gates (TwoSides, openFDA FAERS, and MIMIC-IV v3.1 warfarin INR) failed, and an EHR fusion audit identified 4 concrete methodological pitfalls (code circularity, cross-stage leakage, lab-ordering confounding, and symmetry violations) that can invalidate naive clinical DDI models.",
     "Because the study combines molecular machine learning, reproducible benchmarking, and clinical data transfer, we believe it fits the journal's scope at the intersection of bioinformatics and health informatics. All code, dataset rebuild scripts, and regression tests are openly available, and MIMIC-IV results are reported only in aggregate under the PhysioNet Data Use Agreement.",
-    f"For reviewers who would rather see the model than read about it, a hosted demonstration is available at {DEMO_URL} with no login and nothing to install. It replays the stage 1 molecular scores for every ordered pair of a 20-drug catalog alongside the checksums of the checkpoint and ONNX export that produced them, and runs the MIMIC-IV patient-context fusion head and the regimen screen live on top of those replayed scores, so each number on the page can be traced back to a file in the repository. Scoring arbitrary SMILES strings and the full 1,726-drug catalog require the local API in the repository.",
+    f"For reviewers who would rather see the model than read about it, a hosted demonstration is available at {DEMO_URL} with no login and nothing to install. It replays the stage 1 molecular scores for every ordered pair of a 20-drug catalog alongside the checksums of the checkpoint and ONNX export that produced them, and runs the MIMIC-IV patient-context fusion head and the regimen screen live on top of those replayed scores, so each number on the page can be traced back to a file in the repository. Scoring arbitrary SMILES strings and the full 1726-drug catalog require the local API in the repository.",
     "The article processing fee of US $1500 will be covered by Universitas Multimedia "
     "Nusantara, the authors' institution, should the manuscript be accepted, as stated "
     "in the Funding section. No APF waiver or discount is requested.",
-    "The manuscript body exceeds the journal's 10,000-word guideline by roughly 900 words because full reproducibility of this audit requires describing 4 pre-specified external clinical feasibility gates alongside our electronic health record multimodal error analysis, reporting 2 dataset builds side by side (the twin-clean TDC build behind the served checkpoints and the zero-defect structure-keyed rebuild behind the head-to-head comparison) so every reported artifact remains traceable to its training table, and detailing the complete multiplicity-correction family together with dyadic cluster-bootstrap and 5-fold scaffold cross-validation sensitivity analyses. The manuscript also includes 7 main tables rather than the journal's 5-table readability recommendation (each summarizing a distinct benchmark, audit, or the verbatim 10-motif CYP450 SMARTS panel); we respectfully ask the assigned editor to confirm whether all 7 tables should remain in the main manuscript.",
+    "The manuscript body stays within the journal's 10,000-word guideline and 5-table readability recommendation (5 main portrait tables at 10-point font and 4 figures). To preserve complete reporting transparency without lengthening the main text, we supply the completed item-by-item TRIPOD+AI reporting checklist (Collins et al., BMJ 2024) as Multimedia Appendix 1 and the peer-reviewed literature positioning matrix (Table S1) together with the verbatim 10-pattern CYP450 SMARTS panel (Table S2) as Multimedia Appendix 2.",
     "This manuscript is original, has not been published previously, and is not under consideration by any other journal. It has not been posted as a preprint. All authors have read and approved the final manuscript and agree with its submission to JMIR Bioinformatics and Biotechnology. The authors declare no conflicts of interest. If the editors consider the manuscript a better fit for another JMIR Publications journal, we agree to its transfer under the journal's cascading peer-review policy.",
     "Thank you for considering our work. We look forward to hearing from you.",
     "Sincerely,",
@@ -236,6 +240,8 @@ Generated by paper/jmir/build_jmir_submission.py. Paste each field into the JMIR
 ## Files to upload
 - Manuscript: PharmaGNN_JMIR_Bioinformatics_and_Biotechnology.docx (the PDF is a proof for checking only)
 - Cover letter: Cover_Letter_JMIR_Bioinformatics_and_Biotechnology.docx
+- Multimedia Appendix 1: {APPENDIX_1_NAME} (Caption: "TRIPOD+AI reporting checklist with manuscript section and page locators")
+- Multimedia Appendix 2: {APPENDIX_2_NAME} (Caption: "Supplementary Tables S1-S2: literature positioning matrix and verbatim 10-pattern CYP450 SMARTS panel")
 {figure_rows}
 
 ## Form answers prepared
@@ -244,7 +250,7 @@ Generated by paper/jmir/build_jmir_submission.py. Paste each field into the JMIR
 - **Conflicts of interest:** none declared.
 - **Funding:** institutional resources of Universitas Multimedia Nusantara; no grant number.
 - **Ethics:** secondary analysis of public data and de-identified MIMIC-IV v3.1 (Beth Israel Deaconess Medical Center IRB approved with waiver of informed consent) under the PhysioNet DUA; exempt from additional local IRB review under institutional policy and 45 CFR 46.102(e) (Methods, Ethical Considerations).
-- **Generative AI:** Yes. During preparation of this manuscript and supporting codebase, the authors used Claude (Opus 5 via Claude Code 2.1, from Anthropic, 2026), Gemini (Gemini 4 via Google Antigravity 1.6, from Google, 2026), and ChatGPT (GPT-5 via chatgpt.com, from OpenAI, 2026) strictly for English language polishing, document formatting, and code refactoring and unit-test scaffolding. No generative AI tool was used to fabricate experimental data, model training runs, statistical analyses, or scientific conclusions; all outputs were executed, audited, and verified by the authors, who take full responsibility for the content.
+- **Generative AI:** Yes. During preparation of this manuscript and supporting codebase, the authors used Claude (Opus 5 via Claude Code 2.1, from Anthropic, 2026), Gemini (Gemini 4 via Google Antigravity 1.6, from Google, 2026), and ChatGPT (GPT-5, from OpenAI, 2026) strictly for English language polishing, document formatting, and code refactoring and unit-test scaffolding. No generative AI tool was used to fabricate experimental data, model training runs, statistical analyses, or scientific conclusions; all outputs were executed, audited, and verified by the authors, who take full responsibility for the content. Complete prompt and session records for manuscript editing and code refactoring are retained on file by the authors and will be provided to editors or peer reviewers upon request.
 - **Data availability:** {REPO_URL} (code under MIT License; third-party data provenance in data/THIRD_PARTY_DATA.md)
 - **Reviewer demonstration:** {DEMO_URL} (frozen 20-drug catalog with artifact checksums; no login, nothing to install)
 
@@ -257,12 +263,18 @@ Generated by paper/jmir/build_jmir_submission.py. Paste each field into the JMIR
 - **Worth referring UMN:** JMIR takes membership referrals from librarians and administrators (https://landingpage.jmirpublications.com/membershipreferral). A flat-fee partnership waives the APF for every UMN author, not just this paper.
 
 ## Before pressing Submit
-- [ ] Written approval from Dr. David Agustriawan that the final version may be submitted, and that Kenny submits it
+- [x] Dr. David Agustriawan approved the final version for submission, and that Kenny submits it (confirmed in person, 2026-12-27)
+- [ ] Ask Dr. David for one line of that approval in writing (email or chat), so there is a dated record if JMIR queries authorship or the submitting author
 - [ ] Every author has seen the final version and agrees
-- [ ] Written confirmation from UMN that it will pay the US $1500 APF on acceptance; the cover letter and the Funding section both now name UMN as the payer
+- [x] UMN will pay the US $1500 APF on acceptance; Dr. David confirmed this in person on 2026-12-27, and the cover letter and the Funding section both name UMN as the payer
+- [ ] Obtain that commitment in writing from whoever holds the UMN budget, before acceptance rather than after; the cover letter states it unconditionally
 - [ ] Each author confirms the email listed for them above is the one they want JMIR to use
 - [ ] Confirm the manuscript is not under review at any other journal (older competing-venue drafts are archived in archive/legacy_papers/)
-- [ ] Generative AI statement confirms the exact model versions (Claude, Gemini, and ChatGPT) actually used by all authors{body_checklist}
+- [ ] Commit deletion of `data/crediblemeds_qtc.json`, rewrite git history across all branches and tags (`legacy/competing-journal-drafts-2026-12-20`) to purge `data/crediblemeds_qtc.json`, historical `crediblemeds_qtc` keys in `data/delta_calibration.json`, and `data/ChCh-Miner_durgbank-chem-chem.tsv.gz`, force-push (and ensure GitHub purges cached commit SHAs), and verify `git log --all -- data/crediblemeds_qtc.json` and `git log --all -S crediblemeds_qtc -- data/delta_calibration.json` are both empty BEFORE submitting (an unscoped `-S crediblemeds_qtc` search stays non-empty by design: code, `.gitignore` and regression tests name the key)
+- [x] Repository tracking policy for `data/drugs_tdc.json` and `data/tdc_ddi_type_descriptions.json`: both stay tracked, outside the MIT grant, under the DrugBank Academic / Non-Commercial carve-out recorded in `data/THIRD_PARTY_DATA.md` and `LICENSE` (decided 2026-12-27; neither file carries interaction labels, and untracking them would leave a cited repository that does not run)
+- [ ] Rebuild and redeploy the hosted reviewer demo (`{DEMO_URL}`) from the final commit so its `/api/capabilities` commit hash and UI test count match the manuscript
+- [x] Generative AI statement confirms the exact model versions (Claude, Gemini, and ChatGPT) actually used by all authors (confirmed for the whole team, 2026-12-27)
+- [ ] Collect and sanitise the Claude Code and Antigravity session logs into a local archive. The statement promises editors that complete prompt and session records are retained and will be provided on request, which JMIR policy 13387268671771 lets them ask for{body_checklist}
 - [ ] After submitting, forward the JMIR confirmation email (with the manuscript number) to Dr. David
 """
 
@@ -272,10 +284,13 @@ def main() -> None:
     build_manuscript()
     manuscript = PKG_DIR / OUT_DOCX.name
     shutil.copy2(OUT_DOCX, manuscript)
-    shutil.copy2(docx_to_pdf(OUT_DOCX, HERE), PKG_DIR / (OUT_DOCX.stem + ".pdf"))
+    pdf_path = docx_to_pdf(OUT_DOCX, HERE)
+    shutil.copy2(pdf_path, PKG_DIR / (OUT_DOCX.stem + ".pdf"))
     for old, new in FIGURES:
         flatten_to_rgb(HERE / old, PKG_DIR / new)
     build_cover_letter(PKG_DIR / "Cover_Letter_JMIR_Bioinformatics_and_Biotechnology.docx")
+    build_tripod_ai_checklist(PKG_DIR / APPENDIX_1_NAME, docx_path=OUT_DOCX, pdf_path=pdf_path)
+    build_supplementary_tables(PKG_DIR / APPENDIX_2_NAME)
     abstract, keywords = read_abstract_and_keywords(OUT_DOCX)
     body_words, body_sections = body_word_count(manuscript)
     (PKG_DIR / "SUBMISSION_FORM.md").write_text(

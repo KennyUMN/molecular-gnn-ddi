@@ -17,7 +17,7 @@
 [![Architecture Diagram](https://img.shields.io/badge/Architecture-Animated%20Trace-8B5CF6?style=for-the-badge&logo=github-actions)](docs/architecture.gif)
 [![JMIR Manuscript PDF](https://img.shields.io/badge/JMIR%20Manuscript-PDF%20Proof-0284C7?style=for-the-badge&logo=adobe-acrobat-reader)](paper/jmir/PharmaGNN_JMIR_Bioinformatics_and_Biotechnology.pdf)
 [![Coursework Archive](https://img.shields.io/badge/Archive-Slides%20%26%20Coursework-64748B?style=for-the-badge)](archive/README.md)
-[![Test Suite](https://img.shields.io/badge/Tests-1037%20Passed-10B981?style=for-the-badge&logo=pytest)](tests/)
+[![Test Suite](https://img.shields.io/badge/Tests-1065%20Passed-10B981?style=for-the-badge&logo=pytest)](tests/)
 
 > This English README is the reference version for readers of the manuscript submitted to
 > *JMIR Bioinformatics and Biotechnology*; [README.md](README.md) is the Indonesian
@@ -41,7 +41,7 @@
      $$\text{Risk}_{\text{final}} = \sigma\left(\text{logit}(S_{\text{mol}}) + \Delta_{\text{demo}} + \Delta_{\text{renal}} + \Delta_{\text{pgx}} + \Delta_{\text{cardiac}} + \Delta_{\text{herbal}}\right)$$
    - **Tier 1 (Fallback):** pure chemistry when no medical record is available ($\Delta = 0$).
    - **Tier 2 (Demographics):** an age penalty for $\ge 65$ years ($\Delta_{\text{age}} = +0.4339 = \ln(\text{ROR})$, the raw fatal-endpoint ROR from the openFDA snapshot of 2026-09-22 over 6 drug pairs, with no confounder adjustment), pregnancy ($+0.10$, a hand-set constant), and hepatic impairment ($+0.12$, applied only for `hepatic_impairment`; hand-set constant).
-   - **Tier 3:** a linear renal penalty $(1 - \text{eGFR}/90) \times 0.25$ (eGFR supplied as input), CYP450 / transporter genotype ($+0.45$ poor, $+0.225$ intermediate; allele-function tables from ClinPGx/CPIC, weights hand-set), QTc risk ($+0.35$ / $+0.20$; applied only when one drug of the pair appears on the CredibleMeds known/possible-risk list), and herbal (Jamu) interactions ($\le 0.40$, exact name match).
+   - **Tier 3:** a linear renal penalty $(1 - \text{eGFR}/90) \times 0.25$ (eGFR supplied as input), CYP450 / transporter genotype ($+0.45$ poor, $+0.225$ intermediate; allele-function tables from ClinPGx/CPIC, weights hand-set), QTc risk ($+0.35$ / $+0.20$; gated against a user-supplied local CredibleMeds known/possible-risk file when provided, or retained conservatively unscreened when absent — see `data/THIRD_PARTY_DATA.md`), and herbal (Jamu) interactions ($\le 0.40$, exact name match).
    - **Validation status:** the Stage 2 weights are hand-set constants or coarse calibrations, **have not been validated** against any patient-outcome data, and no Stage 2 metric exists in `runs_kaggle/`. The age, pregnancy, hepatic, renal, and PGx penalties apply to **any drug pair** (they are pair-independent); only the QTc penalty is gated by the drug pair itself.
 
 ---
@@ -205,7 +205,7 @@ molecular-gnn-ddi/
     └── test_audit_stage2_fixes.py       # Regression tests for the Stage 2 / API audit fixes
 ```
 
-> 1037 unit tests in total (`make check` / `pytest -q`): all of them pass when the local artefacts (the `runs_kaggle/random/best_model.pt` checkpoint, the full dataset) are present. On a fresh clone from GitHub (those artefacts are gitignored), the tests that need a local checkpoint skip themselves with an explicit reason.
+> 1065 unit tests in total (`make check` / `pytest -q`): all of them pass when the local artefacts (the `runs_kaggle/random/best_model.pt` checkpoint, the full dataset) are present. On a fresh clone from GitHub (those artefacts are gitignored), the tests that need a local checkpoint skip themselves with an explicit reason.
 
 ---
 

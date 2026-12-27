@@ -72,8 +72,8 @@ def test_no_manuscript_paragraph_is_entirely_bold() -> None:
 
 @pytest.mark.skipif(not DOCX.exists(), reason="manuscript not built")
 def test_structured_abstract_stays_within_the_jmir_word_limit() -> None:
-    """JMIR caps the structured abstract at 450 words, counted the same way
-    build_jmir_submission.py reports it in SUBMISSION_FORM.md."""
+    """JMIR caps the structured abstract at 450 words; keep <=435 whitespace
+    words for a 15-word buffer against portal tokenizers that split hyphens."""
     docx = pytest.importorskip("docx")
     paragraphs = [p.text for p in docx.Document(str(DOCX)).paragraphs]
     start = paragraphs.index("Abstract") + 1
@@ -86,4 +86,4 @@ def test_structured_abstract_stays_within_the_jmir_word_limit() -> None:
     else:
         pytest.fail("Keywords paragraph not found after the abstract")
     words = sum(len(p.split()) for p in body)
-    assert words <= 450, f"structured abstract is {words} words, limit 450"
+    assert words <= 435, f"structured abstract is {words} words, safety ceiling 435 (JMIR hard limit 450)"

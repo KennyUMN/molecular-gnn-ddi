@@ -9,31 +9,51 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.personalization import PatientRiskAdjustment, is_qt_prolonging
+from src.personalization import PatientRiskAdjustment, is_qt_prolonging, reload_qt_table
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class TestQtGating(unittest.TestCase):
-    """S2-07: the QTc penalty needs a QT-prolonging drug in the pair."""
+    """S2-07: the QTc penalty is gated when a user supplies a local QTdrugs list
+    and degrades conservatively when no local list is configured."""
 
     def setUp(self):
         self.adj = PatientRiskAdjustment()
         self.profile = {"tier": 3, "baseline_qtc": 485.0}
+        self._tmp = tempfile.mkdtemp()
+        self._qt_path = os.path.join(self._tmp, "local_qt.json")
+        with open(self._qt_path, "w", encoding="utf-8") as f:
+            json.dump(
+                {
+                    "risk_categories": {
+                        "known_risk": {"drugs": ["synthetic_known_qt"]},
+                        "possible_risk": {"drugs": ["synthetic_possible_qt"]},
+                    }
+                },
+                f,
+            )
 
-    def test_crediblemeds_map_is_read(self):
-        self.assertTrue(is_qt_prolonging(["Simvastatin", "Amiodarone"]))
-        self.assertTrue(is_qt_prolonging(["quetiapine"]))  # possible_risk
+    def tearDown(self):
+        reload_qt_table()
+        shutil.rmtree(self._tmp)
+
+    def test_local_qt_map_is_read(self):
+        reload_qt_table(self._qt_path)
+        self.assertTrue(is_qt_prolonging(["Simvastatin", "synthetic_known_qt"]))
+        self.assertTrue(is_qt_prolonging(["synthetic_possible_qt"]))
         self.assertFalse(is_qt_prolonging(["Simvastatin", "Metformin"]))
 
-    def test_no_qt_drug_no_cardiac_penalty(self):
+    def test_no_qt_drug_no_cardiac_penalty_when_local_table_present(self):
+        reload_qt_table(self._qt_path)
         res = self.adj.adjust(0.40, self.profile, drugs=("Simvastatin", "Metformin"))
         self.assertEqual(res["delta_cardiac"], 0.0)
         self.assertEqual(res["risk_score"], 0.40)
         self.assertIn("cardiac_penalty_skipped", res["detail"])
 
-    def test_qt_drug_keeps_cardiac_penalty(self):
-        res = self.adj.adjust(0.40, self.profile, drugs=("Warfarin", "Amiodarone"))
+    def test_qt_drug_keeps_cardiac_penalty_when_local_table_present(self):
+        reload_qt_table(self._qt_path)
+        res = self.adj.adjust(0.40, self.profile, drugs=("Warfarin", "synthetic_known_qt"))
         self.assertAlmostEqual(res["delta_cardiac"], 0.35, places=6)
 
     def test_without_drugs_behaviour_is_unchanged(self):
@@ -99,20 +119,26 @@ class TestTierCapIsReported(unittest.TestCase):
 class TestCalibrateRerun(unittest.TestCase):
     """S2-09: rerunning calibrate_deltas.py keeps the hand-curated tables."""
 
-    def test_rerun_keeps_herbal_crediblemeds_and_extra_genes(self):
+    def test_rerun_keeps_herbal_and_extra_genes_and_strips_crediblemeds(self):
         sys.path.insert(0, os.path.join(ROOT, "data"))
         import calibrate_deltas as cd
         tmp = tempfile.mkdtemp()
         try:
             path = os.path.join(tmp, "delta_calibration.json")
-            shutil.copy(os.path.join(ROOT, "data", "delta_calibration.json"), path)
+            seed_cal = json.load(open(os.path.join(ROOT, "data", "delta_calibration.json")))
+            # Inject a legacy crediblemeds_qtc block to verify rerun strips it.
+            seed_cal["crediblemeds_qtc"] = {"risk_categories": {"known_risk": {"drugs": ["synthetic_qt"]}}}
+            seed_cal.setdefault("sources", {})["crediblemeds_qtc"] = "legacy"
+            with open(path, "w") as f:
+                json.dump(seed_cal, f)
             with mock.patch.object(cd, "pull_allele_functions", return_value={"CYP2C9": {"*2": "decreased"}}), \
                     mock.patch.object(cd, "pull_faers_age_ror", return_value={"fatal_outcome": {
                         "ror_age65_vs_0_64": 1.0, "ln_ror": 0.0, "n_reports_with_age": 1}}):
                 cd.main(path=path)
             out = json.load(open(path))
             self.assertTrue(out["herbal_interactions"]["herbals"]["grapefruit"])
-            self.assertIn("crediblemeds_qtc", out)
+            self.assertNotIn("crediblemeds_qtc", out)
+            self.assertNotIn("crediblemeds_qtc", out.get("sources", {}))
             self.assertIn("SLCO1B1", out["pgx_allele_function"])
             self.assertIn("HLA-B", out["pgx_allele_function"])
         finally:

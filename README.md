@@ -17,7 +17,7 @@
 [![Architecture Diagram](https://img.shields.io/badge/Architecture-Animated%20Trace-8B5CF6?style=for-the-badge&logo=github-actions)](docs/architecture.gif)
 [![JMIR Manuscript PDF](https://img.shields.io/badge/JMIR%20Manuscript-PDF%20Proof-0284C7?style=for-the-badge&logo=adobe-acrobat-reader)](paper/jmir/PharmaGNN_JMIR_Bioinformatics_and_Biotechnology.pdf)
 [![Coursework Archive](https://img.shields.io/badge/Archive-Slides%20%26%20Coursework-64748B?style=for-the-badge)](archive/README.md)
-[![Test Suite](https://img.shields.io/badge/Tests-1037%20Passed-10B981?style=for-the-badge&logo=pytest)](tests/)
+[![Test Suite](https://img.shields.io/badge/Tests-1065%20Passed-10B981?style=for-the-badge&logo=pytest)](tests/)
 
 ---
 
@@ -34,7 +34,7 @@
      $$\text{Risk}_{\text{final}} = \sigma\left(\text{logit}(S_{\text{mol}}) + \Delta_{\text{demo}} + \Delta_{\text{renal}} + \Delta_{\text{pgx}} + \Delta_{\text{cardiac}} + \Delta_{\text{herbal}}\right)$$
    - **Tier 1 (Fallback):** Prediksi kimia murni saat data rekam medis tidak tersedia ($\Delta = 0$).
    - **Tier 2 (Demografis):** Penalti usia lanjut $\ge 65$ tahun ($\Delta_{\text{age}} = +0.4339$ = $\ln(\text{ROR})$ mentah endpoint *fatal* dari snapshot openFDA 2026-09-22, 6 pasangan obat, tanpa penyesuaian *confounder*), kehamilan ($+0.10$, konstanta tangan), gangguan fungsi hati ($+0.12$, hanya untuk `hepatic_impairment`; konstanta tangan).
-   - **Tier 3:** Penalti ginjal linear $(1 - \text{eGFR}/90) \times 0.25$ (eGFR diberikan sebagai input), genotipe CYP450 / transporter ($+0.45$ poor, $+0.225$ intermediate; tabel fungsi alel dari ClinPGx/CPIC, bobot adalah konstanta tangan), risiko QTc ($+0.35$ / $+0.20$; hanya berlaku bila salah satu obat dalam pasangan ada di daftar CredibleMeds *known/possible risk*), dan interaksi Jamu/herbal ($\le 0.40$, cocok nama persis).
+   - **Tier 3:** Penalti ginjal linear $(1 - \text{eGFR}/90) \times 0.25$ (eGFR diberikan sebagai input), genotipe CYP450 / transporter ($+0.45$ poor, $+0.225$ intermediate; tabel fungsi alel dari ClinPGx/CPIC, bobot adalah konstanta tangan), risiko QTc ($+0.35$ / $+0.20$; disaring dengan berkas lokal CredibleMeds *known/possible risk* milik pengguna bila tersedia, atau dipertahankan secara konservatif tanpa penyaringan bila tidak tersedia — lihat `data/THIRD_PARTY_DATA.md`), dan interaksi Jamu/herbal ($\le 0.40$, cocok nama persis).
    - **Status validasi:** bobot Stage 2 adalah konstanta tangan atau hasil kalibrasi kasar, **belum divalidasi** terhadap data luaran pasien mana pun, dan tidak ada metrik Stage 2 di `runs_kaggle/`. Penalti usia, kehamilan, hati, ginjal, dan PGx berlaku untuk **pasangan obat apa pun** (tidak bergantung pada pasangan); hanya penalti QTc yang disaring oleh pasangan obat.
 
 ---
@@ -198,7 +198,7 @@ molecular-gnn-ddi/
     └── test_audit_stage2_fixes.py       # Regresi perbaikan audit Stage 2 / API (17 tes)
 ```
 
-> Total 1037 unit test (`make check` / `pytest -q`): seluruh tes lulus bila artefak lokal (checkpoint `runs_kaggle/random/best_model.pt`, dataset penuh) ada. Pada *clone* segar dari GitHub (artefak di-*gitignore*), tes yang membutuhkan checkpoint lokal otomatis di-*skip* dengan alasan jelas.
+> Total 1065 unit test (`make check` / `pytest -q`): seluruh tes lulus bila artefak lokal (checkpoint `runs_kaggle/random/best_model.pt`, dataset penuh) ada. Pada *clone* segar dari GitHub (artefak di-*gitignore*), tes yang membutuhkan checkpoint lokal otomatis di-*skip* dengan alasan jelas.
 
 ---
 

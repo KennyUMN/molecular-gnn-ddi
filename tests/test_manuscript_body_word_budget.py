@@ -24,8 +24,9 @@ FORM = JMIR_DIR / "submission_package" / "SUBMISSION_FORM.md"
 sys.path.insert(0, str(JMIR_DIR))
 from word_count import JMIR_BODY_WORD_GUIDELINE, body_word_count  # noqa: E402
 
-# Measured 2026-12-24. Lower this when the body shrinks; never raise it.
-BODY_WORD_CEILING = 10_919
+# Tightened 2026-12-26 after trimming the manuscript body below JMIR's guideline.
+# Lower this further if the body shrinks; never raise it above 10,000.
+BODY_WORD_CEILING = 10_000
 
 
 @pytest.fixture(scope="module")
