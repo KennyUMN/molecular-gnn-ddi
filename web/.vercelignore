@@ -1,3 +1,8 @@
 __pycache__
 *.pyc
 .pytest_cache
+
+# Never upload local secrets. Vercel injects runtime env from project settings,
+# so these are only ever needed on this machine.
+.env
+.env.*
