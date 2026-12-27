@@ -19,6 +19,8 @@ from pathlib import Path
 
 import pytest
 
+from _artifacts import need_sources
+
 ROOT = Path(__file__).resolve().parent.parent
 ARTIFACT = ROOT / "runs_local" / "onnx_int8_drift.json"
 SPLITS = ("random", "cold_start", "scaffold")
@@ -45,7 +47,7 @@ def test_sizes_match_the_exports_on_disk(drift):
         block = drift["splits"][name]
         for key, rel in (("fp32_size_kib", block["fp32_artifact"]), ("int8_size_kib", block["int8_artifact"])):
             path = ROOT / rel
-            assert path.is_file(), rel
+            need_sources(path)
             assert block[key] == pytest.approx(path.stat().st_size / 1024.0, abs=0.05), rel
 
 

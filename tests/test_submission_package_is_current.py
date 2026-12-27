@@ -9,8 +9,8 @@ draft. This guard compares the package against the manuscript currently on
 disk, so a package built before the last manuscript edit fails here instead
 of being uploaded.
 
-The whole module skips when the package directory is absent (a fresh clone
-has not built it) or when the deliverable dependencies from
+Every test here skips when the uploaded manuscript is absent (a fresh clone
+has not built the package) or when the deliverable dependencies from
 requirements-docs.txt are not installed, following the repository's existing
 convention for artefact-dependent tests.
 """
@@ -27,17 +27,27 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 JMIR_DIR = REPO_ROOT / "paper" / "jmir"
 PKG_DIR = JMIR_DIR / "submission_package"
 
-if not PKG_DIR.is_dir():
-    pytest.skip(
-        "paper/jmir/submission_package/ not built; run paper/jmir/build_jmir_submission.py",
-        allow_module_level=True,
-    )
-
 sys.path.insert(0, str(JMIR_DIR))
+import build_jmir_docx as manuscript_builder  # noqa: E402
 import build_jmir_submission as submission  # noqa: E402
+import build_tripod_ai_checklist as checklist_builder  # noqa: E402
 
 MANUSCRIPT = PKG_DIR / submission.OUT_DOCX.name
+
+# Keyed to a generated deliverable, not to PKG_DIR: SUBMISSION_FORM.md is the one
+# tracked file in that directory, so the directory exists in a fresh clone that
+# has built nothing, and testing for it let all six guards fail on a clone
+# instead of skipping. A per-test marker rather than a module-level skip,
+# because skipping at module level stops collection, which reports nine tests
+# as one skip and makes the suite look eight tests smaller than
+# tests/test_advertised_test_count.py expects.
+pytestmark = pytest.mark.skipif(
+    not MANUSCRIPT.is_file(),
+    reason="paper/jmir/submission_package/ not built; run `make submission`",
+)
 PDF_PROOF = PKG_DIR / (submission.OUT_DOCX.stem + ".pdf")
+APPENDIX_1 = PKG_DIR / submission.APPENDIX_1_NAME
+APPENDIX_2 = PKG_DIR / submission.APPENDIX_2_NAME
 FORM = PKG_DIR / "SUBMISSION_FORM.md"
 
 
@@ -54,6 +64,8 @@ def test_every_required_upload_exists() -> None:
         MANUSCRIPT.name,
         PDF_PROOF.name,
         "Cover_Letter_JMIR_Bioinformatics_and_Biotechnology.docx",
+        APPENDIX_1.name,
+        APPENDIX_2.name,
         FORM.name,
         *(uploaded for _, uploaded in submission.FIGURES),
     ]
@@ -127,6 +139,8 @@ def test_submission_form_carries_the_current_metadata_and_abstract() -> None:
         submission.TITLE,
         submission.AFFILIATION,
         submission.REPO_URL,
+        submission.APPENDIX_1_NAME,
+        submission.APPENDIX_2_NAME,
         keywords,
         *(name for name, _ in submission.AUTHORS),
     ]:
@@ -140,8 +154,8 @@ def test_submission_form_carries_the_current_metadata_and_abstract() -> None:
 
 
 def test_pdf_proof_renders_the_current_manuscript() -> None:
-    fitz = pytest.importorskip("fitz", reason="pymupdf (requirements-docs.txt) not installed")
-    with fitz.open(PDF_PROOF) as pdf:
+    pymupdf = pytest.importorskip("pymupdf", reason="pymupdf (requirements-docs.txt) not installed")
+    with pymupdf.open(PDF_PROOF) as pdf:
         assert pdf.page_count > 0, f"{PDF_PROOF.name} has no pages"
         rendered = _collapse(" ".join(page.get_text() for page in pdf))
     assert _collapse(submission.TITLE) in rendered, (
@@ -152,4 +166,32 @@ def test_pdf_proof_renders_the_current_manuscript() -> None:
     assert opening in rendered, (
         f"{PDF_PROOF.name} predates the current abstract (missing {opening!r}); "
         "rebuild with paper/jmir/build_jmir_submission.py"
+    )
+
+
+def test_multimedia_appendices_are_current_against_the_manuscript() -> None:
+    pytest.importorskip("pymupdf", reason="pymupdf (requirements-docs.txt) not installed")
+    # Appendix 1: every TRIPOD+AI item and resolved PDF page number must match live build.
+    expected_rows = checklist_builder.resolve_checklist_rows(
+        docx_path=submission.OUT_DOCX, pdf_path=PDF_PROOF
+    )
+    app1_table = docx.Document(str(APPENDIX_1)).tables[0]
+    assert len(app1_table.rows) == 1 + len(expected_rows), (
+        f"{APPENDIX_1.name} row count drifted; rebuild with make submission"
+    )
+    for row, (entry, locator) in zip(app1_table.rows[1:], expected_rows):
+        assert row.cells[0].text.strip() == entry.item
+        assert row.cells[3].text.strip() == entry.status
+        assert locator in row.cells[4].text, (
+            f"{APPENDIX_1.name} is stale at TRIPOD+AI item {entry.item} "
+            f"(expected {locator!r}); rebuild with make submission"
+        )
+
+    # Appendix 2: CYP450 SMARTS table must match live src/explain.py patterns.
+    app2_doc = docx.Document(str(APPENDIX_2))
+    assert len(app2_doc.tables) == 2
+    rendered_smarts = [row.cells[2].text.strip() for row in app2_doc.tables[1].rows[1:]]
+    expected_smarts = [smarts for _, _, smarts in manuscript_builder.cyp_panel(REPO_ROOT)]
+    assert rendered_smarts == expected_smarts, (
+        f"{APPENDIX_2.name} CYP450 SMARTS table drifted; rebuild with make submission"
     )

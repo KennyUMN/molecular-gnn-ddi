@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+from _artifacts import checkout_write_skew, need_sources
+
 ROOT = Path(__file__).resolve().parent.parent
 ARTIFACT = ROOT / "runs_local" / "external_gate_cis.json"
 SOURCES = [
@@ -40,9 +42,11 @@ def gates():
 
 
 def test_the_artifact_is_newer_than_every_gate_run():
-    stamp = ARTIFACT.stat().st_mtime
-    for source in SOURCES:
-        assert source.is_file(), source
+    # The present subset, so one absent gitignored input does not stop the
+    # remaining tracked gate files being compared.
+    sources = need_sources(*SOURCES)
+    stamp = ARTIFACT.stat().st_mtime + checkout_write_skew(ARTIFACT, *sources)
+    for source in sources:
         assert stamp >= source.stat().st_mtime, (
             f"{source.relative_to(ROOT)} changed after {ARTIFACT.relative_to(ROOT)}; "
             f"regenerate with `{REGENERATE}`"

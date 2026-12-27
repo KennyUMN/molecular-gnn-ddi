@@ -21,6 +21,8 @@ from pathlib import Path
 
 import pytest
 
+from _artifacts import checkout_write_skew
+
 ROOT = Path(__file__).resolve().parent.parent
 ARTIFACT = ROOT / "runs_local" / "attribution_alert_structkeyed_scaffold.json"
 DATA = ROOT / "data" / "tdc_drugbank_ddi_structkeyed.csv"
@@ -43,7 +45,7 @@ def alerts():
 
 
 def test_artifact_is_newer_than_its_sources(alerts):
-    stamp = ARTIFACT.stat().st_mtime
+    stamp = ARTIFACT.stat().st_mtime + checkout_write_skew(ARTIFACT, DATA, CHECKPOINT)
     stale = [str(p.relative_to(ROOT)) for p in (DATA, CHECKPOINT)
              if p.is_file() and p.stat().st_mtime > stamp]
     assert not stale, (f"{ARTIFACT.relative_to(ROOT)} is older than {stale}; "

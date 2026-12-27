@@ -27,6 +27,8 @@ import numpy as np
 import pytest
 from sklearn.metrics import roc_auc_score
 
+from _artifacts import checkout_write_skew, need_sources
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "audit_scaffold_cluster_bootstrap.py"
 ARTIFACT = ROOT / "runs_local" / "scaffold_cluster_bootstrap.json"
@@ -66,9 +68,9 @@ def _sources() -> list[Path]:
         paths.extend(per_seed.values())
     # Every source the script treats as mandatory must exist, or the
     # freshness check below would silently pass on a deleted input.
-    missing = [str(p) for p in paths if not p.is_file()]
-    assert not missing, f"source files the artifact was built from are gone: {missing}"
-    return paths
+    # Returns only the present ones, so one gitignored dataset being
+    # absent does not stop the per-seed prediction files being checked.
+    return need_sources(*paths)
 
 
 def test_weighted_auroc_matches_sklearn_with_unit_weights():
@@ -94,7 +96,9 @@ def test_integer_weights_equal_row_replication():
 
 @requires_artifact
 def test_bootstrap_is_newer_than_every_file_it_summarises():
-    stale = [p for p in _sources() if p.stat().st_mtime > ARTIFACT.stat().st_mtime]
+    sources = _sources()
+    allowance = ARTIFACT.stat().st_mtime + checkout_write_skew(ARTIFACT, *sources)
+    stale = [p for p in sources if p.stat().st_mtime > allowance]
     assert not stale, (
         "scaffold_cluster_bootstrap.json is older than "
         + ", ".join(str(p.relative_to(ROOT)) for p in sorted(stale))

@@ -13,6 +13,7 @@ it instead of each module inventing its own wording.
 Deliberately `exists()` rather than an environment flag: a machine that has the
 file must never be able to skip the test that reads it.
 """
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -66,3 +67,84 @@ def need_checkpoints(*paths):
     if missing:
         pytest.skip(f"{CHECKPOINT_HINT}; missing: "
                     + ", ".join(str(p) for p in missing))
+
+
+# A clone has the code and every tracked measurement JSON, but none of the
+# gitignored inputs those measurements were built from, and no record of when
+# anything was written. The two helpers below keep the provenance guards that
+# read either one from reporting a clean clone as broken code. Measured on a
+# clone of this tree, they are the difference between 7 red tests and 0.
+CHECKOUT_WRITE_SKEW_SECONDS = 5.0
+
+
+def _rel(path) -> str:
+    path = Path(path)
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
+def _git(*args, stdin: str | None = None):
+    """Run git at ROOT. Returns None when git cannot answer, so callers stay strict."""
+    try:
+        done = subprocess.run(
+            ("git",) + args, cwd=ROOT, input=stdin,
+            capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done
+
+
+def need_sources(*paths) -> list[Path]:
+    """Return the inputs that are present, failing on any tracked one that is gone.
+
+    The freshness guards each assert that every file an artifact was built from
+    still exists, so a deleted input cannot make the staleness comparison
+    vacuously pass. On a fresh clone the datasets and checkpoints are absent by
+    design, which turned a 68 MB download into 5 red tests. Asks git which paths
+    are ignored instead of matching patterns here; a path git tracks and that is
+    genuinely gone still fails the assertion.
+
+    Returns the present subset rather than skipping outright, because these
+    guards each hang 10 to 20 tracked prediction files behind one ignored CSV,
+    and skipping on that CSV would stop checking all of them. Skips only when no
+    input is left to compare.
+    """
+    present = [Path(p) for p in paths if Path(p).is_file()]
+    missing = [Path(p) for p in paths if not Path(p).is_file()]
+    if missing:
+        rels = [_rel(p) for p in missing]
+        done = _git("check-ignore", "--stdin", stdin="\n".join(rels))
+        # check-ignore exits 1 when nothing matched, which is an answer, not a failure.
+        answered = done is not None and done.returncode in (0, 1)
+        reported = {line.strip() for line in done.stdout.splitlines()} if answered else set()
+        tracked_and_gone = [r for r in rels if r not in reported]
+        assert not tracked_and_gone, (
+            f"source files the artifact was built from are gone: {tracked_and_gone}")
+    if not present:
+        pytest.skip("every input is absent because .gitignore keeps it out of git; "
+                    "rebuild or download them to run this")
+    return present
+
+
+def checkout_write_skew(*paths) -> float:
+    """Seconds an artifact may lag its sources before it counts as stale.
+
+    Normally zero: a regenerated input must leave its artifact behind. But
+    `git checkout` writes a tree in alphabetical order, so a fresh clone stamps
+    `data/` milliseconds before `runs_local/` and `runs_local/` before `tools/`
+    (measured on a clone of this tree: 20 ms), which two guards read as a stale
+    artifact. When git reports every path byte-identical to HEAD, no input has
+    been regenerated since the commit and those timestamps are only checkout's
+    write order, so the ordering within one window carries no information.
+    Regenerating a *tracked* input makes it dirty, which drops the allowance
+    back to zero and leaves the guard exactly as strict as it was written to be.
+    `git status` says nothing about an ignored input, so for those the allowance
+    stays at 5 s and a regeneration finishing within 5 s of its artifact is not
+    caught; anything later still is.
+    """
+    done = _git("status", "--porcelain", "--", *[_rel(p) for p in paths])
+    if done is None or done.returncode != 0:
+        return 0.0
+    return 0.0 if done.stdout.strip() else CHECKOUT_WRITE_SKEW_SECONDS

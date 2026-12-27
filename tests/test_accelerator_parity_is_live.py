@@ -20,6 +20,8 @@ from pathlib import Path
 
 import pytest
 
+from _artifacts import checkout_write_skew
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "audit_accelerator_parity.py"
 ARTIFACT = ROOT / "runs_local" / "accelerator_parity.json"
@@ -57,7 +59,9 @@ def _sources() -> list[Path]:
 
 @requires_artifact
 def test_the_artifact_is_newer_than_every_run_it_summarises():
-    stale = [p for p in _sources() if p.stat().st_mtime > ARTIFACT.stat().st_mtime]
+    sources = _sources()
+    allowance = ARTIFACT.stat().st_mtime + checkout_write_skew(ARTIFACT, *sources)
+    stale = [p for p in sources if p.stat().st_mtime > allowance]
     assert not stale, (
         "accelerator_parity.json is older than "
         + ", ".join(str(p.relative_to(ROOT)) for p in sorted(stale))

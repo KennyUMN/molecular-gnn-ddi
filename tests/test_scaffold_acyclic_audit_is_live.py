@@ -26,6 +26,8 @@ from pathlib import Path
 
 import pytest
 
+from _artifacts import checkout_write_skew, need_sources
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "audit_scaffold_acyclic_share.py"
 ARTIFACT = ROOT / "runs_local" / "scaffold_acyclic_audit.json"
@@ -65,14 +67,16 @@ def _sources() -> list[Path]:
         paths.extend(per_seed.values())
     # Every source the script treats as mandatory must exist, or the
     # freshness check below would silently pass on a deleted input.
-    missing = [str(p) for p in paths if not p.is_file()]
-    assert not missing, f"source files the artifact was built from are gone: {missing}"
-    return paths
+    # Returns only the present ones, so one gitignored dataset being
+    # absent does not stop the per-seed prediction files being checked.
+    return need_sources(*paths)
 
 
 @requires_artifact
 def test_audit_is_newer_than_every_file_it_summarises():
-    stale = [p for p in _sources() if p.stat().st_mtime > ARTIFACT.stat().st_mtime]
+    sources = _sources()
+    allowance = ARTIFACT.stat().st_mtime + checkout_write_skew(ARTIFACT, *sources)
+    stale = [p for p in sources if p.stat().st_mtime > allowance]
     assert not stale, (
         "scaffold_acyclic_audit.json is older than "
         + ", ".join(str(p.relative_to(ROOT)) for p in sorted(stale))

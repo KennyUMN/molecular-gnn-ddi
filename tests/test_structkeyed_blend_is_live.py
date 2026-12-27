@@ -23,6 +23,8 @@ import numpy as np
 import pytest
 from sklearn.metrics import average_precision_score, roc_auc_score
 
+from _artifacts import checkout_write_skew, need_sources
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "audit_structkeyed_blend.py"
 ARTIFACT = ROOT / "runs_local" / "structkeyed_scaffold_blend.json"
@@ -75,14 +77,15 @@ def _sources() -> list[Path]:
         paths.extend(per_seed.values())
     # Every source the script treats as mandatory must exist, or the
     # freshness check below would silently pass on a deleted input.
-    missing = [str(p) for p in paths if not p.is_file()]
-    assert not missing, f"source files the artifact was built from are gone: {missing}"
-    return paths
+    # Returns only the present ones, so one gitignored dataset being
+    # absent does not stop the per-seed prediction files being checked.
+    return need_sources(*paths)
 
 
 def test_artifact_is_newer_than_its_sources(blend):
-    stamp = ARTIFACT.stat().st_mtime
-    stale = [str(p.relative_to(ROOT)) for p in _sources() if p.stat().st_mtime > stamp]
+    sources = _sources()
+    stamp = ARTIFACT.stat().st_mtime + checkout_write_skew(ARTIFACT, *sources)
+    stale = [str(p.relative_to(ROOT)) for p in sources if p.stat().st_mtime > stamp]
     assert not stale, (f"{ARTIFACT.relative_to(ROOT)} is older than {stale}; "
                        f"regenerate it with `{REGENERATE}`")
 
