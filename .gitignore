@@ -133,6 +133,11 @@ web/api/__pycache__/
 # it; data/download_dataset.py re-fetches it on demand.
 data/ChCh-Miner_durgbank-chem-chem.tsv.gz
 
+# AZCERT CredibleMeds QTdrugs list: AZCERT Terms of Use forbid public
+# redistribution. Users who register individually at https://crediblemeds.org
+# may place their local JSON export here (or point PHARMAGNN_QT_TABLE at it).
+data/crediblemeds_qtc.json
+
 # Local state of the hallmark design skill (a per-machine salt, not project content).
 .hallmark/
 

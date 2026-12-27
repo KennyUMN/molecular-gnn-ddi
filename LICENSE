@@ -19,3 +19,17 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+SCOPE: This MIT grant covers only original source code, scripts, tests, and
+manuscript build tooling authored for PharmaGNN. It does not re-license any
+third-party dataset or reference table under data/. Two tracked files are
+derived from DrugBank via Therapeutics Data Commons and carry DrugBank
+Academic / Non-Commercial terms instead of this license:
+
+  data/drugs_tdc.json
+  data/tdc_ddi_type_descriptions.json
+
+See data/THIRD_PARTY_DATA.md for the provenance of every third-party file and
+the terms that govern it.

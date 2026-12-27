@@ -17,8 +17,10 @@ src/personalization.py, asserted against the poor-metabolizer examples in
 MASTER_PROJECT_SPECIFICATION.md 3.3.
 
 Output: data/delta_calibration.json, consumed by src/personalization.py.
-Keys this script does not generate (crediblemeds_qtc, herbal_interactions,
-hla_b_cpic, slco1b1_cpcic) are carried over from the existing file on rerun.
+Keys this script does not generate (herbal_interactions, hla_b_cpic,
+slco1b1_cpcic) are carried over from the existing file on rerun. Any legacy
+crediblemeds_qtc key is stripped on rerun because AZCERT Terms of Use prohibit
+redistributing the CredibleMeds QTdrugs list in a public repository.
 """
 import json
 import math
@@ -141,9 +143,14 @@ def main(path=None):
     path = path or os.path.join(os.path.dirname(__file__), "delta_calibration.json")
     try:
         with open(path) as f:
-            out = json.load(f)  # keep hand-curated tables (herbal, CredibleMeds, ...) on rerun
+            out = json.load(f)  # keep non-restricted hand-curated tables (herbal, ...) on rerun
     except (OSError, ValueError):
         out = {}
+    # AZCERT prohibits republishing the CredibleMeds QTdrugs list; never retain
+    # or re-embed it in delta_calibration.json on rerun.
+    out.pop("crediblemeds_qtc", None)
+    if isinstance(out.get("sources"), dict):
+        out["sources"].pop("crediblemeds_qtc", None)
     assert out.get("herbal_interactions", {}).get("herbals"), \
         "herbal table missing: restore data/herbal_interactions.json into delta_calibration.json"
     out["retrieved"] = time.strftime("%Y-%m-%d")

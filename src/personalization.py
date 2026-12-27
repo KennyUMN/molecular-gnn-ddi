@@ -15,7 +15,10 @@ Renal, cardiac and herbal weights are hand-set knobs (MASTER_PROJECT_SPECIFICATI
 3.3), not fitted to any outcome data; no Stage 2 weight is clinically validated.
 Limitation: age, pregnancy, hepatic, renal and PGx penalties are pair-independent
 (applied to any drug pair). Only the cardiac/QTc penalty is gated on the pair's
-drugs (CredibleMeds list) when `drugs` is passed to adjust().
+drugs when a user-supplied local CredibleMeds QTdrugs file is configured
+(data/crediblemeds_qtc.json or PHARMAGNN_QT_TABLE) and `drugs` is passed to
+adjust(); without that local file, ECG-triggered QTc risk tiers are retained
+conservatively unscreened rather than silently cleared.
 """
 import json
 import math
@@ -30,28 +33,65 @@ except (OSError, ValueError):
     _CAL = {}  # graceful: fall back to the spec knobs and the legacy allele set
 
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
+QT_TABLE_ENV_VAR = "PHARMAGNN_QT_TABLE"
+DEFAULT_QT_TABLE_PATH = os.path.join(_DATA_DIR, "crediblemeds_qtc.json")
 
 
 def _load_table(name):
-    """Committed standalone table first (survives a calibrate_deltas.py rerun),
-    then the copy embedded in delta_calibration.json."""
+    """Load a standalone JSON table from data/<name>.json.
+
+    Never falls back to delta_calibration.json so aggregate calibration files
+    cannot become a second redistribution path for restricted reference lists.
+    """
     try:
         with open(os.path.join(_DATA_DIR, name + ".json")) as f:
             return json.load(f)
     except (OSError, ValueError):
-        return _CAL.get(name, {})
+        return {}
+
+
+def load_qt_table(path=None):
+    """Load a user-supplied local CredibleMeds QTdrugs JSON table.
+
+    Reads only from an explicit ``path``, ``PHARMAGNN_QT_TABLE``, or the
+    gitignored local path ``data/crediblemeds_qtc.json``. Never reads from
+    ``data/delta_calibration.json`` because AZCERT Terms of Use prohibit
+    redistributing the QTdrugs list in a public repository.
+    """
+    target = path or os.environ.get(QT_TABLE_ENV_VAR) or DEFAULT_QT_TABLE_PATH
+    try:
+        with open(target) as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except (OSError, ValueError, TypeError):
+        return {}
 
 
 _HERBAL_DB = _load_table("herbal_interactions").get("herbals", {})
-# Lowercase drug names that CredibleMeds lists as Known or Possible QT risk.
-_QT_RISK_CATEGORIES = _load_table("crediblemeds_qtc").get("risk_categories", {})
-_QT_DRUGS = {d for cat in ("known_risk", "possible_risk")
-             for d in _QT_RISK_CATEGORIES.get(cat, {}).get("drugs", [])}
-# AZCERT licenses the QTdrugs list per registered user, so a clone may legitimately
-# ship without it. An empty set makes every drug look QT-safe, which would zero the
-# cardiac penalty below for every patient, so callers must be able to tell "screened,
-# no QT drug" apart from "never screened".
-QT_TABLE_AVAILABLE = bool(_QT_DRUGS)
+_QT_RISK_CATEGORIES = {}
+_QT_DRUGS = set()
+# AZCERT licenses the QTdrugs list per individually registered user, so this
+# public repository ships without it. An empty set would make every drug look
+# QT-safe and silently zero the cardiac penalty for every patient, so callers
+# must be able to tell "screened, no QT drug" apart from "never screened".
+QT_TABLE_AVAILABLE = False
+
+
+def reload_qt_table(path=None):
+    """Reload the local user-supplied QTdrugs table and update availability."""
+    global _QT_RISK_CATEGORIES, _QT_DRUGS, QT_TABLE_AVAILABLE
+    _QT_RISK_CATEGORIES = load_qt_table(path).get("risk_categories", {})
+    _QT_DRUGS = {
+        str(d).strip().lower()
+        for cat in ("known_risk", "possible_risk")
+        for d in _QT_RISK_CATEGORIES.get(cat, {}).get("drugs", [])
+        if str(d or "").strip()
+    }
+    QT_TABLE_AVAILABLE = bool(_QT_DRUGS)
+    return QT_TABLE_AVAILABLE
+
+
+reload_qt_table()
 
 
 MIN_HERBAL_NAME_LEN = 3
@@ -62,7 +102,11 @@ def _norm_herb(name):
 
 
 def is_qt_prolonging(drugs):
-    """True if any of the given drug names is on the CredibleMeds known/possible list."""
+    """Return True if any drug is on the local known/possible QTdrugs list,
+    False if screened and absent, or None when no local QTdrugs table is loaded.
+    """
+    if not QT_TABLE_AVAILABLE:
+        return None
     return any(str(d or "").strip().lower() in _QT_DRUGS for d in drugs or ())
 
 
@@ -321,10 +365,12 @@ class PatientRiskAdjustment:
 
             if delta_cardiac and drugs is not None:
                 if not QT_TABLE_AVAILABLE:
-                    # Retain the penalty rather than drop it: an unscreened pair is
-                    # unknown risk, not cleared risk.
+                    # Retain the ECG-triggered penalty tier rather than drop it:
+                    # an unscreened pair is unknown risk, not cleared risk.
                     detail["qt_screening_unavailable"] = (
-                        "CredibleMeds QTdrugs list absent; cardiac penalty retained unscreened")
+                        "CredibleMeds QTdrugs list absent; supply a registered local "
+                        "file at data/crediblemeds_qtc.json or set PHARMAGNN_QT_TABLE; "
+                        "cardiac penalty retained unscreened")
                 elif not is_qt_prolonging(drugs):
                     detail["cardiac_penalty_skipped"] = "no QT-prolonging drug in pair"
                     delta_cardiac = 0.0
