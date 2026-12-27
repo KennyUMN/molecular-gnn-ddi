@@ -54,6 +54,158 @@ DEFAULT_MIMIC_HOSP = Path(os.environ.get("MIMIC_DIR", str(Path.home() / "data/mi
 DEFAULT_DERIVED_DIR = DEFAULT_MIMIC_HOSP.parent / "derived"
 DEFAULT_STATS_PATH = ROOT / "data" / "mimic_multimodal_stats.json"
 SMALL_CELL = 11
+LAB_FEATURE_NAMES: Tuple[str, ...] = ("egfr", "alt", "ast", "bilirubin", "potassium", "inr")
+
+
+def _suppress_complement(
+    bins: List[Dict[str, object]], row_counts: List[int], small_cell: int
+) -> None:
+    """Suppress a second bin when exactly one is suppressed, in place.
+
+    The bins partition the cohort and total_rows is published alongside them, so
+    with one bin hidden its row count is just total_rows minus the six published
+    ones. Hiding the next-smallest bin as well leaves an attacker with the sum of
+    two unknowns. The smallest remaining bin is chosen because it costs the
+    figure the least precise point; no bin in the shipped MIMIC-IV v3.1 cohort is
+    suppressed (the smallest holds 11,138 rows), so this is a guard against a
+    future cohort, not a change to the published numbers.
+    """
+    hidden = [i for i, b in enumerate(bins) if b["suppressed"]]
+    if len(hidden) != 1:
+        return
+    primary = hidden[0]
+    bins[primary]["suppression_reason"] = f"cell below the n < {small_cell} threshold"
+    candidates = [i for i in range(len(bins)) if i != primary]
+    if not candidates:
+        return
+    partner = min(candidates, key=lambda i: row_counts[i])
+    bins[partner].update({
+        "samples": f"withheld with bin {bins[primary]['labs_ordered']}",
+        "positive_ade_samples": f"withheld with bin {bins[primary]['labs_ordered']}",
+        "ade_rate_unweighted": None,
+        "ade_rate_weighted": None,
+        "ade_rate_unweighted_pct": None,
+        "ade_rate_weighted_pct": None,
+        "suppressed": True,
+        "suppression_reason": (
+            f"complementary suppression: bin {bins[primary]['labs_ordered']} is below the "
+            f"n < {small_cell} threshold and the published total would otherwise recover it"
+        ),
+    })
+
+
+def compute_lab_ordering_ade_ladder(
+    x_pat: np.ndarray,
+    y: np.ndarray,
+    weights: np.ndarray,
+    small_cell: int = SMALL_CELL,
+) -> Dict[str, object]:
+    """Aggregate observed ADE rate across 0/6..6/6 baseline lab-ordering bins.
+
+    Enforces PhysioNet small-cell suppression (n < small_cell) on total rows,
+    positive ADE rows, and non-ADE rows. The bins partition the cohort and
+    total_rows is published, so a lone suppressed bin is recoverable by
+    subtracting the others; a second bin is therefore suppressed alongside it,
+    leaving only the pair's sum derivable. The threshold counts sampled pair rows,
+    not admissions, and up to max_pairs_per_hadm=3 rows come from one admission,
+    so small_cell rows can be as few as ceil(small_cell / 3) admissions; every bin
+    in the shipped cohort holds over 11,000 rows, so no bin is near either reading.
+    Returns only aggregate statistics (no patient IDs).
+    """
+    n_features = len(PATIENT_FEATURE_NAMES)
+    if x_pat.ndim != 2 or x_pat.shape[1] != 2 * n_features:
+        raise ValueError(f"expected x_pat shape (N, {2 * n_features}), got {x_pat.shape}")
+    lab_mask_cols = [n_features + PATIENT_FEATURE_NAMES.index(f) for f in LAB_FEATURE_NAMES]
+    n_labs = np.rint(x_pat[:, lab_mask_cols]).sum(axis=1).astype(np.int64)
+    y_arr = np.asarray(y, dtype=np.float64)
+    w_arr = np.asarray(weights, dtype=np.float64)
+
+    total_labs = len(LAB_FEATURE_NAMES)
+    bins: List[Dict[str, object]] = []
+    row_counts: List[int] = []
+    for k in range(total_labs + 1):
+        m = n_labs == k
+        n_rows = int(m.sum())
+        n_pos = int(np.rint(y_arr[m].sum())) if n_rows > 0 else 0
+        n_neg = n_rows - n_pos
+        suppressed = (
+            n_rows < small_cell
+            or (0 < n_pos < small_cell)
+            or (0 < n_neg < small_cell)
+        )
+        row_counts.append(n_rows)
+        if suppressed:
+            bins.append({
+                "labs_ordered": k,
+                "total_labs": total_labs,
+                "samples": f"<{small_cell}" if n_rows < small_cell else n_rows,
+                "positive_ade_samples": f"<{small_cell}",
+                "ade_rate_unweighted": None,
+                "ade_rate_weighted": None,
+                "ade_rate_unweighted_pct": None,
+                "ade_rate_weighted_pct": None,
+                "suppressed": True,
+            })
+        else:
+            rate_unwt = float(y_arr[m].mean())
+            w_sum = float(w_arr[m].sum())
+            rate_wt = float(np.sum(y_arr[m] * w_arr[m]) / w_sum) if w_sum > 0 else rate_unwt
+            bins.append({
+                "labs_ordered": k,
+                "total_labs": total_labs,
+                "samples": n_rows,
+                "positive_ade_samples": n_pos,
+                "ade_rate_unweighted": round(rate_unwt, 6),
+                "ade_rate_weighted": round(rate_wt, 6),
+                "ade_rate_unweighted_pct": round(100.0 * rate_unwt, 2),
+                "ade_rate_weighted_pct": round(100.0 * rate_wt, 2),
+                "suppressed": False,
+            })
+
+    _suppress_complement(bins, row_counts, small_cell)
+
+    return {
+        "cohort_scope": "all_splits_overlapping_ddi_rows",
+        "total_rows": int(len(y_arr)),
+        "lab_features": list(LAB_FEATURE_NAMES),
+        "weighting": "1/k_sampled_pairs_per_admission",
+        "small_cell_threshold": int(small_cell),
+        "bins": bins,
+    }
+
+
+def refresh_lab_ordering_ladder_from_cache(
+    cache_path: Path,
+    stats_path: Path = DEFAULT_STATS_PATH,
+    small_cell: int = SMALL_CELL,
+) -> Dict[str, object]:
+    """Compute and attach lab_ordering_ade_ladder to stats_path from a matching .npz cache."""
+    stats = json.loads(stats_path.read_text(encoding="utf-8"))
+    with np.load(cache_path) as data:
+        x_pat = data["x_pat"]
+        y = data["y"]
+        weights = data["weights"]
+        splits = data["splits"]
+        is_cold_pair = data["is_cold_pair"]
+
+    for code, name in ((0, "train"), (1, "val"), (2, "test")):
+        m = splits == code
+        rec = stats["splits_patient_disjoint"][name]
+        if int(m.sum()) != rec["samples"] or int(np.rint(y[m].sum())) != rec["positive_ade_samples"]:
+            raise ValueError(f"cache {cache_path} disagrees with {stats_path} on split {name!r}")
+    cold = (splits == 2) & is_cold_pair
+    if int(cold.sum()) != stats["test_cold_pair_subset"]["samples"]:
+        raise ValueError(f"cache {cache_path} disagrees with {stats_path} on test_cold_pair_subset")
+    n_features = len(PATIENT_FEATURE_NAMES)
+    for idx_f, fname in enumerate(PATIENT_FEATURE_NAMES):
+        obs = round(float(x_pat[:, n_features + idx_f].mean()), 4)
+        if obs != stats["patient_feature_coverage"][fname]:
+            raise ValueError(f"cache {cache_path} disagrees with {stats_path} on feature {fname!r}")
+
+    ladder = compute_lab_ordering_ade_ladder(x_pat, y, weights, small_cell=small_cell)
+    stats["lab_ordering_ade_ladder"] = ladder
+    stats_path.write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
+    return ladder
 
 # MIMIC-IV blood lab itemids
 ITEM_ALT = 50861
@@ -659,6 +811,9 @@ def build_cohort(
             "ade_rate": round(float(y_arr[test_cold_mask].mean()), 4) if test_cold_mask.sum() >= SMALL_CELL else None,
         },
         "patient_feature_coverage": feature_coverage,
+        "lab_ordering_ade_ladder": compute_lab_ordering_ade_ladder(
+            x_pat_norm, y_arr, w_arr, small_cell=SMALL_CELL
+        ),
         "normalizer_train_stats": normalizer.to_dict(),
         "elapsed_seconds": round(time.time() - t0, 1),
     }
@@ -677,7 +832,18 @@ def main() -> None:
     parser.add_argument("--stats-path", type=Path, default=DEFAULT_STATS_PATH)
     parser.add_argument("--max-pairs-per-hadm", type=int, default=3)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--refresh-ladder-only",
+        action="store_true",
+        help="Recompute lab_ordering_ade_ladder from the derived .npz cache into stats_path.",
+    )
     args = parser.parse_args()
+
+    if args.refresh_ladder_only:
+        cache_path = args.derived_dir / f"mimic_multimodal_{args.backbone_ckpt.parent.name}.npz"
+        refresh_lab_ordering_ladder_from_cache(cache_path=cache_path, stats_path=args.stats_path)
+        print(f"Refreshed lab_ordering_ade_ladder in {args.stats_path} from {cache_path}")
+        return
 
     build_cohort(
         mimic_hosp=args.mimic_dir,

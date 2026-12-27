@@ -165,7 +165,7 @@ def make_fig2() -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.5), dpi=300)
 
     # Panel A: Head-to-head 4-model benchmark on zero-defect Structure-Keyed splits
-    splits = [("cold_start", "Cold-Start (n = 3,469)"), ("scaffold", "Bemis–Murcko Scaffold (n = 8,873)")]
+    splits = [("cold_start", "Cold-Start (n = 3469)"), ("scaffold", "Bemis-Murcko Scaffold (n = 8873)")]
     x = np.arange(len(splits))
     w = 0.19
 
@@ -297,7 +297,7 @@ def make_fig3() -> None:
     for i, (s, _) in enumerate(splits):
         lift = alt_s[s]["mean_lift_over_chance"]
         top_y = max(hit[i], chg[i])
-        ax2.text(x[i], top_y + 0.015, f"Lift {lift:+.4f}", ha="center", va="bottom",
+        ax2.text(x[i], top_y + 0.015, f"Lift {lift:+.4f}".replace("-", "−"), ha="center", va="bottom",
                  fontsize=8.2, fontweight="bold", color="#9A3412")
 
     ax2.set_xticks(x)
@@ -313,7 +313,7 @@ def make_fig3() -> None:
         f"FP32 {int8_any['fp32_size_kib']:.1f} KiB | INT8 {int8_any['int8_size_kib']:.1f} KiB "
         f"(max ΔAUROC {_sci_unicode(int8['max_auroc_abs_drift'])})\n"
         f"Infer p50={lat['inference_ms']['median_ms']:.2f} ms, p95={lat['inference_ms']['p95_ms']:.2f} ms\n"
-        f"End-to-end p95={lat['end_to_end_ms']['p95_ms']:.2f} ms (budget 15 ms)"
+        f"End-to-end p95={lat['end_to_end_ms']['p95_ms']:.2f} ms"
     )
     ax2.text(
         0.02, 0.97, edge_txt, transform=ax2.transAxes, va="top", ha="left", fontsize=7.3,
@@ -338,9 +338,9 @@ def make_fig4() -> None:
 
     # Panel A: 4 Pre-Specified External Clinical Feasibility Gates
     gates = [
-        "TwoSides\nSignals\n(n=7,662)",
-        "FAERS\nInteraction\n(n=4,753)",
-        "FAERS\nFatal OR\n(n=4,838)",
+        "TwoSides\nSignals\n(n=7662)",
+        "FAERS\nInteraction\n(n=4753)",
+        "FAERS\nFatal OR\n(n=4838)",
         "MIMIC-IV\nWarfarin INR\n(143 partners)",
     ]
     xg = np.arange(len(gates))
@@ -364,16 +364,16 @@ def make_fig4() -> None:
     ax1.axhline(0.50, color=C_GRAY, ls=":", lw=1.0)
 
     for rect in b_k:
-        ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.012,
+        ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.004,
                  f"{rect.get_height():.3f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
     for rect in b_m:
-        ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.012,
+        ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.006,
                  f"{rect.get_height():.3f}", ha="center", va="bottom", fontsize=7.8)
     ax1.text(xg[3] + w / 2, 0.515, "Gate\nStopped", ha="center", va="bottom", fontsize=7.4, style="italic", color=C_GRAY)
 
     # Annotate TwoSides report volume shortcut
     ax1.annotate(
-        f"TwoSides volume log(n_AB)\nshortcut = {ts['primary_unseen_drug']['auroc_volume']:.4f}",
+        f"TwoSides volume log($n_{{\\mathrm{{AB}}}}$)\nshortcut = {ts['primary_unseen_drug']['auroc_volume']:.4f}",
         xy=(0, 0.54), xytext=(1.3, 0.67),
         arrowprops=dict(arrowstyle="->", color=C_ORANGE, lw=1.0),
         fontsize=7.8, fontweight="bold", color="#9A3412",
@@ -388,29 +388,42 @@ def make_fig4() -> None:
     ax1.legend(loc="lower left", fontsize=7.5)
 
     # Panel B: MIMIC-IV v3.1 Empirical EHR Audit — Clinical Ordering Confounding
-    # Verified directly on MIMIC-IV 3.1 derived cohort (1,081,120 overlapping DDI rows)
-    # Shows why naive EHR multimodal fusion inverts lab gradients (AST/bilirubin/eGFR)
-    lab_counts = ["0/6\nlabs", "2/6\nlabs", "3/6\nlabs", "5/6\nlabs", "6/6\nlabs"]
-    ade_unwt = [6.05, 9.09, 10.68, 17.80, 19.17]
-    ade_wt = [5.34, 8.61, 10.27, 16.84, 18.56]
-    xl = np.arange(len(lab_counts))
+    # Loaded directly from data/mimic_multimodal_stats.json (all non-suppressed 0/6..6/6 bins)
+    mm_stats = load_json("data/mimic_multimodal_stats.json")
+    ladder = mm_stats["lab_ordering_ade_ladder"]
+    bins = [b for b in ladder["bins"] if not b.get("suppressed")]
+    xl = np.array([int(b["labs_ordered"]) for b in bins], dtype=float)
+    lab_counts = [f"{b['labs_ordered']}/{b['total_labs']}\nlabs" for b in bins]
+    ade_unwt = [100.0 * float(b["ade_rate_unweighted"]) for b in bins]
+    ade_wt = [100.0 * float(b["ade_rate_weighted"]) for b in bins]
+    # The caption and \mimicAuditLabJump quote this as the 0/6-to-6/6 ratio, so a
+    # suppressed endpoint would silently publish a different pair of bins.
+    if (int(bins[0]["labs_ordered"]), int(bins[-1]["labs_ordered"])) != (0, int(bins[-1]["total_labs"])):
+        raise ValueError(
+            "Figure 4B needs both the 0/6 and the full-panel bin unsuppressed to quote a "
+            f"ratio; got {bins[0]['labs_ordered']}/{bins[0]['total_labs']} to "
+            f"{bins[-1]['labs_ordered']}/{bins[-1]['total_labs']}")
+    if ade_unwt[0] <= 0.0:
+        raise ValueError("Figure 4B cannot quote a ratio against a zero baseline ADE rate")
+    ade_jump = ade_unwt[-1] / ade_unwt[0]
+
     ax2.plot(xl, ade_unwt, marker="o", lw=2.2, color=C_ORANGE, label="Observed ADE Rate % (unweighted)")
     ax2.plot(xl, ade_wt, marker="s", lw=2.0, ls="--", color=C_BLUE, label="Observed ADE Rate % (1/k weighted)")
     ax2.fill_between(xl, ade_wt, ade_unwt, color=C_SKY, alpha=0.18)
 
-    for i, (u, wv) in enumerate(zip(ade_unwt, ade_wt)):
-        ax2.text(xl[i], u + 0.65, f"{u:.1f}%", ha="center", va="bottom", fontsize=8, fontweight="bold", color="#9A3412")
+    for x_pos, u_val in zip(xl, ade_unwt):
+        ax2.text(x_pos, u_val + 0.65, f"{u_val:.1f}%", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color="#9A3412")
 
     ax2.annotate(
-        "3.2× ADE jump driven by\nclinician lab-ordering acuity\n(AST/Bili value corr. < 0)",
-        xy=(3.95, 19.4), xytext=(0.15, 19.2),
+        f"{ade_jump:.1f}× ADE jump driven by\nclinician lab-ordering acuity\n(AST/Bili value corr. < 0)",
+        xy=(xl[-1] - 0.12, ade_unwt[-1] + 0.25), xytext=(0.15, 19.2),
         arrowprops=dict(arrowstyle="->", color="#374151", lw=1.0, connectionstyle="arc3,rad=-0.12"),
         fontsize=7.8, fontweight="bold", color="#1F2937",
         bbox=dict(boxstyle="round,pad=0.25", fc="#F3F4F6", ec="#9CA3AF", lw=0.8),
     )
 
     ax2.set_xticks(xl)
-    ax2.set_xticklabels(lab_counts)
+    ax2.set_xticklabels(lab_counts, fontsize=8.3)
     ax2.set_ylim(0, 25.0)
     ax2.set_ylabel("Documented Inpatient ADE Rate (%)")
     ax2.set_xlabel("Baseline Pre-Overlap Lab Panels Ordered (of 6)")

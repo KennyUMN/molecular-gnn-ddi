@@ -94,5 +94,98 @@
       "is_pregnant": 1.0
     }
   },
-  "elapsed_seconds": 107.6
+  "elapsed_seconds": 107.6,
+  "lab_ordering_ade_ladder": {
+    "cohort_scope": "all_splits_overlapping_ddi_rows",
+    "total_rows": 1081120,
+    "lab_features": [
+      "egfr",
+      "alt",
+      "ast",
+      "bilirubin",
+      "potassium",
+      "inr"
+    ],
+    "weighting": "1/k_sampled_pairs_per_admission",
+    "small_cell_threshold": 11,
+    "bins": [
+      {
+        "labs_ordered": 0,
+        "total_labs": 6,
+        "samples": 212788,
+        "positive_ade_samples": 12881,
+        "ade_rate_unweighted": 0.060534,
+        "ade_rate_weighted": 0.053355,
+        "ade_rate_unweighted_pct": 6.05,
+        "ade_rate_weighted_pct": 5.34,
+        "suppressed": false
+      },
+      {
+        "labs_ordered": 1,
+        "total_labs": 6,
+        "samples": 17200,
+        "positive_ade_samples": 1027,
+        "ade_rate_unweighted": 0.059709,
+        "ade_rate_weighted": 0.053555,
+        "ade_rate_unweighted_pct": 5.97,
+        "ade_rate_weighted_pct": 5.36,
+        "suppressed": false
+      },
+      {
+        "labs_ordered": 2,
+        "total_labs": 6,
+        "samples": 214718,
+        "positive_ade_samples": 19520,
+        "ade_rate_unweighted": 0.09091,
+        "ade_rate_weighted": 0.086098,
+        "ade_rate_unweighted_pct": 9.09,
+        "ade_rate_weighted_pct": 8.61,
+        "suppressed": false
+      },
+      {
+        "labs_ordered": 3,
+        "total_labs": 6,
+        "samples": 234398,
+        "positive_ade_samples": 25040,
+        "ade_rate_unweighted": 0.106827,
+        "ade_rate_weighted": 0.10273,
+        "ade_rate_unweighted_pct": 10.68,
+        "ade_rate_weighted_pct": 10.27,
+        "suppressed": false
+      },
+      {
+        "labs_ordered": 4,
+        "total_labs": 6,
+        "samples": 11138,
+        "positive_ade_samples": 1730,
+        "ade_rate_unweighted": 0.155324,
+        "ade_rate_weighted": 0.145794,
+        "ade_rate_unweighted_pct": 15.53,
+        "ade_rate_weighted_pct": 14.58,
+        "suppressed": false
+      },
+      {
+        "labs_ordered": 5,
+        "total_labs": 6,
+        "samples": 92228,
+        "positive_ade_samples": 16418,
+        "ade_rate_unweighted": 0.178015,
+        "ade_rate_weighted": 0.168432,
+        "ade_rate_unweighted_pct": 17.8,
+        "ade_rate_weighted_pct": 16.84,
+        "suppressed": false
+      },
+      {
+        "labs_ordered": 6,
+        "total_labs": 6,
+        "samples": 298650,
+        "positive_ade_samples": 57251,
+        "ade_rate_unweighted": 0.191699,
+        "ade_rate_weighted": 0.185603,
+        "ade_rate_unweighted_pct": 19.17,
+        "ade_rate_weighted_pct": 18.56,
+        "suppressed": false
+      }
+    ]
+  }
 }
